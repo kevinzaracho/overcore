@@ -1,3 +1,4 @@
+import type { FC, ComponentType } from "react";
 import {
   Accordion,
   AccordionChevron,
@@ -43,32 +44,6 @@ import {
   TitleProps,
 } from "@mantine/core";
 
-export const components = {
-  Box,
-  Group,
-  Button,
-  Paper,
-  Container,
-  Text,
-  Anchor,
-  Title,
-  Grid,
-  GridCol,
-  Stack,
-  TextInput,
-  Textarea,
-  List,
-  ListItem,
-  Table,
-  Accordion,
-  AccordionItem,
-  AccordionControl,
-  AccordionChevron,
-  AccordionPanel,
-};
-
-export type TypeAvailableComponents = keyof typeof components;
-
 export interface TypeComponentPropsMap {
   Box: BoxProps;
   Group: GroupProps;
@@ -92,6 +67,36 @@ export interface TypeComponentPropsMap {
   AccordionChevron: AccordionChevronProps;
   AccordionPanel: AccordionPanelProps;
 }
+
+export type TypeAvailableComponents = keyof TypeComponentPropsMap;
+
+// Using explicit type annotation to avoid TS2742 error with composite projects
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ComponentsMap = { [K in TypeAvailableComponents]: FC<any> | ComponentType<any> };
+
+export const components: ComponentsMap = {
+  Box,
+  Group,
+  Button,
+  Paper,
+  Container,
+  Text,
+  Anchor,
+  Title,
+  Grid,
+  GridCol,
+  Stack,
+  TextInput,
+  Textarea,
+  List,
+  ListItem,
+  Table,
+  Accordion,
+  AccordionItem,
+  AccordionControl,
+  AccordionChevron,
+  AccordionPanel,
+};
 
 export type TypeComponent = {
   [K in keyof TypeComponentPropsMap]: {
