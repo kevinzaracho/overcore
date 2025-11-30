@@ -1,22 +1,28 @@
 # Nixpacks configuration for mantine-studio SERVER
 # =================================================
-# Server has old CPU that doesn't support sharp prebuilt binaries
-# Must compile from source with full vips development headers
+# Server has old CPU without SSE4.2 - cannot use prebuilt sharp binaries
+# Must use globally-installed libvips and compile sharp from source
+# See: https://sharp.pixelplumbing.com/install
 
 [variables]
 NODE_ENV = "production"
+# Force sharp to use global libvips (will auto-compile from source)
+SHARP_FORCE_GLOBAL_LIBVIPS = "1"
 
 [phases.setup]
 nixPkgs = ["...", "pkg-config", "python3", "gnumake"]
-# Use apt for libvips-dev since nix vips doesn't expose headers properly
-aptPkgs = ["...", "libvips-dev"]
+# libvips-dev provides headers + pkg-config for vips-cpp
+aptPkgs = ["...", "libvips-dev", "build-essential"]
 
 [phases.install]
-cmds = ["npm ci --include=dev"]
+# node-addon-api is required for building sharp from source
+cmds = [
+  "npm install node-addon-api",
+  "npm ci --include=dev"
+]
 
 [phases.build]
 cmds = [
-  "npm rebuild sharp --build-from-source",
   "cd apps/server && npx prisma generate && npx prisma migrate deploy"
 ]
 
