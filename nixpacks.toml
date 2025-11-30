@@ -1,23 +1,18 @@
 # Nixpacks configuration for mantine-studio SERVER
 # =================================================
-# Fixes sharp compatibility issue with older CPUs
 
 [variables]
-# Keep NODE_ENV=production for runtime optimizations
 NODE_ENV = "production"
 
 [phases.setup]
-# Add build dependencies for compiling sharp from source
-nixPkgs = ["...", "vips", "pkg-config", "python3"]
-aptPkgs = ["...", "build-essential", "libvips-dev"]
+# libvips for sharp runtime (not -dev to avoid heavy deps)
+nixPkgs = ["...", "vips"]
 
 [phases.install]
-# Force install ALL deps (including devDependencies like node-gyp) during build
 cmds = ["npm ci --include=dev"]
 
 [phases.build]
 cmds = [
-  "npm rebuild sharp --build-from-source",
   "cd apps/server && npx prisma generate && npx prisma migrate deploy"
 ]
 
