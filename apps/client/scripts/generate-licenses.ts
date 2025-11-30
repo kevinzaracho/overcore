@@ -1,13 +1,36 @@
-#!/usr/bin/env node
+#!/usr/bin/env tsx
 /**
  * Script to generate licenses.json from all production dependencies
  * Run during build to ensure licenses are always up to date
  */
 
-import { init } from "license-checker";
-import { writeFileSync, mkdirSync } from "fs";
-import { dirname, join } from "path";
-import { fileURLToPath } from "url";
+import { init } from "license-checker-rseidelsohn";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+interface PackageInfo {
+  licenses?: string | string[];
+  repository?: string;
+  publisher?: string;
+  url?: string;
+}
+
+interface LicenseEntry {
+  name: string;
+  version: string;
+  license: string | string[];
+  repository: string | null;
+  publisher: string | null;
+  url: string | null;
+}
+
+interface LicenseOutput {
+  generatedAt: string;
+  totalPackages: number;
+  summary: Record<string, number>;
+  packages: LicenseEntry[];
+}
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, "..", "..", "..");
@@ -22,14 +45,14 @@ init(
     start: rootDir,
     excludePrivatePackages: true,
   },
-  (err, packages) => {
+  (err: Error | null, packages: Record<string, PackageInfo>) => {
     if (err) {
       console.error("Error generating licenses:", err);
       process.exit(1);
     }
 
     // Transform the data into a cleaner format
-    const licenses = Object.entries(packages)
+    const licenses: LicenseEntry[] = Object.entries(packages)
       .map(([name, info]) => {
         // Extract package name and version from the key (e.g., "react@18.2.0")
         const atIndex = name.lastIndexOf("@");
@@ -49,7 +72,7 @@ init(
       .sort((a, b) => a.name.localeCompare(b.name));
 
     // Group by license type for summary
-    const licenseGroups = {};
+    const licenseGroups: Record<string, number> = {};
     for (const pkg of licenses) {
       const licenseType = Array.isArray(pkg.license)
         ? pkg.license.join(", ")
@@ -60,7 +83,7 @@ init(
       licenseGroups[licenseType]++;
     }
 
-    const output = {
+    const output: LicenseOutput = {
       generatedAt: new Date().toISOString(),
       totalPackages: licenses.length,
       summary: licenseGroups,
