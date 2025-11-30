@@ -22,7 +22,6 @@
     "@fontsource/outfit": "^5.2.8",
     "@fontsource/roboto": "^5.2.8",
     "@fontsource/roboto-mono": "^5.2.8",
-    "@mantine-studio/shared": "*",
     "@mantine/code-highlight": "^8.3.8",
     "@mantine/core": "^8.3.8",
     "@mantine/dropzone": "^8.3.8",
