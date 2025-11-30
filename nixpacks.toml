@@ -9,8 +9,8 @@ NODE_ENV = "production"
 
 [phases.setup]
 nixPkgs = ["...", "pkg-config", "python3", "gnumake"]
-# libvips-dev provides headers + pkg-config for vips-cpp
-aptPkgs = ["...", "libvips-dev", "build-essential"]
+# libvips-dev + glib headers for compiling sharp from source
+aptPkgs = ["...", "libvips-dev", "libglib2.0-dev", "build-essential"]
 
 [phases.install]
 cmds = ["npm ci --include=dev"]
