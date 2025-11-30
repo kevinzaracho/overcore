@@ -1,0 +1,17 @@
+# Nixpacks configuration for mantine-studio SERVER
+# =================================================
+# Fixes sharp compatibility issue with older CPUs
+
+[phases.setup]
+# Add build dependencies for compiling sharp from source
+nixPkgs = ["...", "vips", "pkg-config", "python3"]
+aptPkgs = ["...", "build-essential", "libvips-dev"]
+
+[phases.build]
+cmds = [
+  "npm rebuild sharp --build-from-source",
+  "cd apps/server && npx prisma generate && npx prisma migrate deploy"
+]
+
+[start]
+cmd = "cd apps/server && npx tsx ./server.ts"
