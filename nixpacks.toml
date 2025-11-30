@@ -6,8 +6,6 @@
 
 [variables]
 NODE_ENV = "production"
-# Force sharp to use global libvips (will auto-compile from source)
-SHARP_FORCE_GLOBAL_LIBVIPS = "1"
 
 [phases.setup]
 nixPkgs = ["...", "pkg-config", "python3", "gnumake"]
@@ -15,14 +13,11 @@ nixPkgs = ["...", "pkg-config", "python3", "gnumake"]
 aptPkgs = ["...", "libvips-dev", "build-essential"]
 
 [phases.install]
-# node-addon-api is required for building sharp from source
-cmds = [
-  "npm install node-addon-api",
-  "npm ci --include=dev"
-]
+cmds = ["npm ci --include=dev"]
 
 [phases.build]
 cmds = [
+  "cd node_modules/sharp && npm run build",
   "cd apps/server && npx prisma generate && npx prisma migrate deploy"
 ]
 
