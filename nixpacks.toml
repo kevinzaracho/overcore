@@ -3,14 +3,17 @@
 # Fixes sharp compatibility issue with older CPUs
 
 [variables]
-# Force install of devDependencies (node-gyp, etc.) even in production
-NPM_CONFIG_PRODUCTION = "false"
-NPM_CONFIG_OMIT = ""
+# Keep NODE_ENV=production for runtime optimizations
+NODE_ENV = "production"
 
 [phases.setup]
 # Add build dependencies for compiling sharp from source
 nixPkgs = ["...", "vips", "pkg-config", "python3"]
 aptPkgs = ["...", "build-essential", "libvips-dev"]
+
+[phases.install]
+# Force install ALL deps (including devDependencies like node-gyp) during build
+cmds = ["npm ci --include=dev"]
 
 [phases.build]
 cmds = [
