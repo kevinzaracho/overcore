@@ -1,0 +1,238 @@
+import {
+  Anchor,
+  Button,
+  Fieldset,
+  FocusTrap,
+  Group,
+  Paper,
+  PasswordInput,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconArrowLeft, IconLock, IconMail } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router";
+import { LogoText } from "./LogoText";
+import { useQueryAuthChecker } from "./useQueryAuthChecker";
+import { isApiError, getErrorMessage, isPasswordResetRequired } from "../utils/api-errors";
+
+export function AuthLogin() {
+  const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);
+
+  const { queryAuthChecker } = useQueryAuthChecker();
+
+  const mutationAuthLogin = useMutation({
+    mutationKey: ["auth", "login"],
+    mutationFn: async (data: { email: string; password: string }) => {
+      await new Promise((r) => setTimeout(r, 1000));
+
+      const response = await fetch(
+        import.meta.env.VITE_API_URL + "/auth/sign-in",
+        {
+          body: JSON.stringify(data),
+          headers: {
+            "Content-Type": "application/json",
+          },
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      const json = await response.json();
+
+      if (!response.ok || isApiError(json)) {
+        const errorMessage = getErrorMessage(json);
+
+        // Check if this is a password reset required error
+        if (isPasswordResetRequired(errorMessage)) {
+          notifications.hide("auth-login-password-reset");
+          notifications.show({
+            id: "auth-login-password-reset",
+            color: "yellow",
+            title: "Password reset required",
+            message: (
+              <>
+                Your password was reset for security reasons.{" "}
+                <Anchor component={Link} to="/auth/forgot-password" inherit>
+                  Click here to reset your password.
+                </Anchor>
+              </>
+            ),
+            autoClose: false,
+          });
+        } else {
+          notifications.hide("auth-login-error-general");
+          notifications.show({
+            id: "auth-login-error-general",
+            color: "red",
+            title: "Login error",
+            message: errorMessage,
+            autoClose: 5000,
+          });
+        }
+
+        return json;
+      }
+
+      await queryAuthChecker.refetch();
+
+      return json;
+    },
+  });
+
+  return (
+    <>
+      <Paper p={{ base: "md", md: "xl" }} shadow="xl" w={320}>
+        <Stack gap={"lg"}>
+          <LogoText />
+
+          <Stack gap={"xs"}>
+            <Title order={2}>Welcome back</Title>
+
+            <Text c={"dimmed"}>Enter your credentials below</Text>
+          </Stack>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+
+              if (mutationAuthLogin.isPending) {
+                return;
+              }
+
+              const formData = new FormData(e.currentTarget);
+
+              const data = {
+                email: formData.get("email") as string,
+                password: formData.get("password") as string,
+                ...(saveAsEasySignIn ? { easySignIn: true } : {}),
+              };
+
+              void mutationAuthLogin.mutateAsync(data);
+            }}
+          >
+            <FocusTrap>
+              <Fieldset variant="unstyled">
+                <Stack gap={"xl"}>
+                  <Stack>
+                    <Stack about="email-and-password-inputs">
+                      <TextInput
+                        onChange={() => {
+                          mutationAuthLogin.reset();
+                        }}
+                        name="email"
+                        disabled={mutationAuthLogin.isPending}
+                        autoFocus
+                        placeholder="Email"
+                        leftSectionPointerEvents="none"
+                        leftSection={<IconMail size={"1rem"} />}
+                        type="email"
+                        withAsterisk
+                        error={
+                          (
+                            mutationAuthLogin.data as {
+                              properties?: { email?: { errors?: string[] } };
+                            }
+                          )?.properties?.email?.errors?.join(".\n") ?? undefined
+                        }
+                        styles={{
+                          error: {
+                            whiteSpace: "pre-wrap",
+                          },
+                        }}
+                      />
+
+                      <PasswordInput
+                        onChange={() => {
+                          mutationAuthLogin.reset();
+                        }}
+                        name="password"
+                        disabled={mutationAuthLogin.isPending}
+                        placeholder="Password"
+                        leftSectionPointerEvents="none"
+                        leftSection={<IconLock size={"1rem"} />}
+                        type="password"
+                        withAsterisk
+                        error={
+                          (
+                            mutationAuthLogin.data as {
+                              properties?: { password?: { errors?: string[] } };
+                            }
+                          )?.properties?.password?.errors?.join(".\n") ??
+                          undefined
+                        }
+                        styles={{
+                          error: {
+                            whiteSpace: "pre-wrap",
+                          },
+                        }}
+                      />
+                    </Stack>
+
+                    <Group justify="space-between">
+                      <Anchor
+                        c={mutationAuthLogin.isPending ? "dimmed" : undefined}
+                        size="sm"
+                        component={Link}
+                        to={"/auth/forgot-password"}
+                        onClick={(e) => {
+                          if (mutationAuthLogin.isPending) {
+                            e.preventDefault();
+                          }
+                        }}
+                      >
+                        Forgot password?
+                      </Anchor>
+
+                      <Switch
+                        label="Remember me"
+                        labelPosition="left"
+                        checked={saveAsEasySignIn}
+                        onChange={(event) =>
+                          setSaveAsEasySignIn(event.currentTarget.checked)
+                        }
+                      />
+                    </Group>
+                  </Stack>
+
+                  <Group justify="space-between">
+                    <Anchor
+                      c={mutationAuthLogin.isPending ? "dimmed" : undefined}
+                      size="sm"
+                      component={Link}
+                      to={"/auth"}
+                      onClick={(e) => {
+                        if (mutationAuthLogin.isPending) {
+                          e.preventDefault();
+                        }
+                      }}
+                    >
+                      <Group gap={"xs"}>
+                        <IconArrowLeft size={"1rem"} />
+
+                        <Text inherit>Go back</Text>
+                      </Group>
+                    </Anchor>
+
+                    <Button
+                      loading={mutationAuthLogin.isPending}
+                      disabled={mutationAuthLogin.isPending}
+                      type="submit"
+                    >
+                      Login
+                    </Button>
+                  </Group>
+                </Stack>
+              </Fieldset>
+            </FocusTrap>
+          </form>
+        </Stack>
+      </Paper>
+    </>
+  );
+}

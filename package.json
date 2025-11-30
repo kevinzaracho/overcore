@@ -1,0 +1,28 @@
+{
+  "name": "mantine-studio-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "npm@11.6.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "dev:client": "turbo run dev --filter=@mantine-studio/client",
+    "dev:server": "turbo run dev --filter=@mantine-studio/server",
+    "build:client": "turbo run build --filter=@mantine-studio/client",
+    "build:server": "turbo run build --filter=@mantine-studio/server",
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=24.11.1",
+    "npm": ">=11.6.2"
+  }
+}

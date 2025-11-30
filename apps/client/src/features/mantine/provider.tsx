@@ -1,0 +1,128 @@
+import "@mantine/code-highlight/styles.css";
+import {
+  createTheme,
+  DEFAULT_THEME,
+  MantineProvider,
+  MantineTheme,
+  mergeMantineTheme,
+} from "@mantine/core";
+import "@mantine/core/styles.css";
+import "@mantine/dropzone/styles.css";
+import { ModalsProvider } from "@mantine/modals";
+import { Notifications } from "@mantine/notifications";
+import "@mantine/notifications/styles.css";
+import { ReactNode, useMemo } from "react";
+import { useParams } from "react-router";
+import { useQueryThemeEditor } from "../editor/theme/useQueryThemeEditor";
+import { useFontsourceById } from "../fonts/use-fontsource-by-id";
+import { useInjectFontsourceSubset } from "../fonts/use-inject-fontsource-subset";
+import { useQueryCurrentTheme } from "../projects/useCurrentTheme";
+
+export function ProviderMantine({ children }: { children?: ReactNode }) {
+  const { themeId, projectId } = useParams<{
+    themeId: string;
+    projectId: string;
+  }>();
+
+  // Priority 1: Use themeId from params if available
+  const { queryThemeEditor } = useQueryThemeEditor({ themeId });
+
+  // Priority 2: If no themeId but projectId exists, fetch current theme from project
+  const { queryCurrentTheme } = useQueryCurrentTheme({
+    projectId: !themeId && projectId ? projectId : "",
+  });
+
+  // Determine which theme data to use
+  const themeData = useMemo(() => {
+    // Priority 1: Theme from themeId param
+    if (themeId && queryThemeEditor.data?.json) {
+      return queryThemeEditor.data.json as unknown as MantineTheme | undefined;
+    }
+
+    // Priority 2: Current theme from project
+    if (!themeId && projectId && queryCurrentTheme.data?.json) {
+      return queryCurrentTheme.data.json as unknown as MantineTheme | undefined;
+    }
+
+    return undefined;
+  }, [themeId, projectId, queryThemeEditor.data?.json, queryCurrentTheme.data?.json]);
+
+  // Fetch font data for custom fonts
+  const { data: themeFontFamily } = useFontsourceById(
+    themeData?.fontFamily && themeData.fontFamily !== DEFAULT_THEME.fontFamily
+      ? themeData.fontFamily
+      : undefined
+  );
+
+  const { data: themeFontFamilyMonospace } = useFontsourceById(
+    themeData?.fontFamilyMonospace &&
+      themeData.fontFamilyMonospace !== DEFAULT_THEME.fontFamilyMonospace
+      ? themeData.fontFamilyMonospace
+      : undefined
+  );
+
+  const { data: themeHeadingsFontFamily } = useFontsourceById(
+    themeData?.headings?.fontFamily &&
+      themeData.headings.fontFamily !== DEFAULT_THEME.headings.fontFamily
+      ? themeData.headings.fontFamily
+      : undefined
+  );
+
+  // Inject font stylesheets
+  useInjectFontsourceSubset(themeFontFamily, "latin");
+  useInjectFontsourceSubset(themeFontFamilyMonospace, "latin");
+  useInjectFontsourceSubset(themeHeadingsFontFamily, "latin");
+
+  // Build the font families object with proper CSS format
+  const fontFamilies = useMemo(() => {
+    return {
+      ...(themeFontFamily
+        ? {
+            fontFamily: `'${themeFontFamily.family}', ${themeFontFamily.category}`,
+          }
+        : {}),
+
+      ...(themeFontFamilyMonospace
+        ? {
+            fontFamilyMonospace: `'${themeFontFamilyMonospace.family}', ${themeFontFamilyMonospace.category}`,
+          }
+        : {}),
+
+      ...(themeHeadingsFontFamily
+        ? {
+            headings: {
+              ...themeData?.headings,
+              fontFamily: `'${themeHeadingsFontFamily.family}', ${themeHeadingsFontFamily.category}`,
+            },
+          }
+        : {}),
+    };
+  }, [themeFontFamily, themeFontFamilyMonospace, themeHeadingsFontFamily, themeData?.headings]);
+
+  // Merge theme with font families
+  const finalTheme = useMemo(() => {
+    if (!themeData) return DEFAULT_THEME;
+
+    const baseTheme = createTheme({
+      ...themeData,
+      ...fontFamilies,
+    });
+
+    return mergeMantineTheme(DEFAULT_THEME, baseTheme);
+  }, [themeData, fontFamilies]);
+
+  return (
+    <MantineProvider defaultColorScheme="auto" theme={finalTheme}>
+      <ModalsProvider
+        labels={{
+          cancel: "Cancel",
+          confirm: "Confirm",
+        }}
+      >
+        <Notifications position="top-right" />
+
+        {children}
+      </ModalsProvider>
+    </MantineProvider>
+  );
+}

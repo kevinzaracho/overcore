@@ -1,0 +1,127 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String   @id @default(cuid())
+  username       String   @unique
+  email          String   @unique
+  password       String
+  avatarFilename String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessions           Session[]
+  projectMemberships ProjectUserMember[]
+
+  @@index([email])
+}
+
+model Session {
+  id    String @id @default(cuid())
+  token String @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId, token])
+}
+
+model EasySignIn {
+  id     String   @id @default(cuid())
+  emails String[]
+  token  String   @unique
+  ua     String
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([token, id])
+}
+
+model RegisteredCode {
+  id    String @id @default(cuid())
+  email String @unique
+  code  String
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email, code])
+}
+
+model RecoveryCode {
+  id    String @id @default(cuid())
+  email String
+  code  String
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([email, code])
+}
+
+model Project {
+  id   String @id @default(cuid())
+  name String
+
+  currentTheme   Theme?  @relation("CurrentTheme", fields: [currentThemeId], references: [id], onDelete: SetNull)
+  currentThemeId String?
+
+  themes  Theme[]
+  members ProjectUserMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProjectUserMember {
+  id String @id @default(cuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  role String // Valid values: "owner", "editor", "viewer"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, projectId]) // Prevent duplicate memberships
+  @@index([userId, projectId])
+}
+
+model Theme {
+  id   String @id @default(cuid())
+  name String
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  projectsWithCurrentTheme Project[] @relation("CurrentTheme")
+
+  json Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+}

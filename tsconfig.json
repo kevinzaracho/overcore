@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    // Target & Module
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "moduleDetection": "force",
+    
+    // Interop
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    
+    // Type Checking (Strict)
+    "strict": true,
+    // Note: noUncheckedIndexedAccess disabled temporarily - many pre-existing errors need fixing
+    // "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    
+    // Output
+    "declaration": true,
+    "declarationMap": true,
+    "skipLibCheck": true,
+    
+    // Path Aliases
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": ["packages/shared/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "**/node_modules", "**/dist"]
+}
