@@ -1,18 +1,22 @@
 # Nixpacks configuration for mantine-studio SERVER
 # =================================================
+# Server has old CPU that doesn't support sharp prebuilt binaries
+# Must compile from source with vips-dev
 
 [variables]
 NODE_ENV = "production"
 
 [phases.setup]
-# libvips for sharp runtime (not -dev to avoid heavy deps)
-nixPkgs = ["...", "vips"]
+# vips-dev includes headers needed to compile sharp from source
+nixPkgs = ["...", "vips", "pkg-config"]
+nixLibs = ["...", "vips"]
 
 [phases.install]
 cmds = ["npm ci --include=dev"]
 
 [phases.build]
 cmds = [
+  "npm rebuild sharp --verbose",
   "cd apps/server && npx prisma generate && npx prisma migrate deploy"
 ]
 
