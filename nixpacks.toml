@@ -5,19 +5,18 @@
 
 [variables]
 NODE_ENV = "production"
-# Force sharp to compile from source
-npm_config_sharp_build_from_source = "true"
 
 [phases.setup]
-# Include full vips with dev headers for compiling sharp
-nixPkgs = ["...", "vips", "pkg-config", "python3", "gcc", "gnumake"]
+nixPkgs = ["...", "pkg-config", "python3", "gnumake"]
+# Use apt for libvips-dev since nix vips doesn't expose headers properly
+aptPkgs = ["...", "libvips-dev"]
 
 [phases.install]
 cmds = ["npm ci --include=dev"]
 
 [phases.build]
 cmds = [
-  "npm rebuild sharp --build-from-source --verbose",
+  "npm rebuild sharp --build-from-source",
   "cd apps/server && npx prisma generate && npx prisma migrate deploy"
 ]
 
