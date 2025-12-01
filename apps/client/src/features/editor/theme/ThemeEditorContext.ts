@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { MantineThemeOverride } from "@shared/schemas";
 import { ThemeSection } from "./types";
@@ -33,3 +33,13 @@ export interface ThemeEditorContextValue {
 }
 
 export const ThemeEditorContext = createContext<ThemeEditorContextValue | null>(null);
+
+export function useThemeEditorContext(): ThemeEditorContextValue {
+  const context = useContext(ThemeEditorContext);
+  if (!context) {
+    throw new Error(
+      "useThemeEditorContext must be used within a ThemeEditorProvider"
+    );
+  }
+  return context;
+}

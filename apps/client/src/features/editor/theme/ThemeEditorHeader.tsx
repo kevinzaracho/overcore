@@ -1,0 +1,194 @@
+import {
+  ActionIcon,
+  Box,
+  Group,
+  Loader,
+  Menu,
+  MenuDivider,
+  MenuDropdown,
+  MenuItem,
+  MenuTarget,
+  Skeleton,
+  Title,
+  Tooltip,
+} from "@mantine/core";
+import {
+  IconArrowLeft,
+  IconCode,
+  IconDotsVertical,
+  IconPinned,
+} from "@tabler/icons-react";
+import { Link } from "react-router";
+import { useQueryProjectDetails } from "../../projects/queryProjectDetails";
+import { ThemeRename } from "../../projects/ThemeRename";
+import { ThemeDelete } from "../../projects/ThemeDelete";
+import { useMutationSetCurrentTheme } from "../../projects/useCurrentTheme";
+import { isOwner, canEdit } from "@shared/roles";
+import { ExpandCollapse } from "./components/ExpandCollapse";
+import { useThemeEditorContext } from "./ThemeEditorContext";
+import type { ThemeSection } from "./types";
+
+interface ThemeEditorHeaderProps {
+  projectId: string;
+  themeId: string;
+  expandedSections: ThemeSection[];
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
+}
+
+export function ThemeEditorHeader({
+  projectId,
+  themeId,
+  expandedSections,
+  onExpandAll,
+  onCollapseAll,
+}: ThemeEditorHeaderProps) {
+  const { queryThemeEditor, openJsonModal } = useThemeEditorContext();
+  const { queryProjectDetails } = useQueryProjectDetails();
+  const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
+
+  return (
+    <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
+      <Tooltip label="Back to project">
+        <ActionIcon
+          component={Link}
+          to={`/project/${projectId}`}
+          size="md"
+          variant="subtle"
+        >
+          <IconArrowLeft size="1rem" />
+        </ActionIcon>
+      </Tooltip>
+
+      <Box>
+        <Skeleton w="fit-content" visible={queryProjectDetails.isPending}>
+          <Tooltip
+            label={queryProjectDetails.data?.name || "Untitled Project"}
+            openDelay={500}
+            disabled={!queryProjectDetails.data}
+          >
+            <Title
+              c="dimmed"
+              style={{
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+              }}
+              order={6}
+            >
+              {queryProjectDetails.data?.name || "Untitled Project"}
+            </Title>
+          </Tooltip>
+        </Skeleton>
+
+        <Skeleton mt={-8} w="fit-content" visible={queryThemeEditor.isPending}>
+          <Tooltip
+            label={queryThemeEditor.data?.name || "Untitled Theme"}
+            openDelay={500}
+            disabled={!queryThemeEditor.data}
+          >
+            <Title
+              style={{
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+              }}
+              order={3}
+            >
+              {queryThemeEditor.data?.name || "Untitled Theme"}
+            </Title>
+          </Tooltip>
+        </Skeleton>
+      </Box>
+
+      <Group gap="xs">
+        <ExpandCollapse
+          disabled={queryThemeEditor.isPending}
+          expandedSections={expandedSections}
+          onExpandAll={onExpandAll}
+          onCollapseAll={onCollapseAll}
+        />
+
+        {queryThemeEditor.isRefetching ? <Loader size="xs" /> : null}
+
+        {isOwner(queryProjectDetails.data?.yourRole) ? (
+          <ThemeEditorMenu
+            projectId={projectId}
+            themeId={themeId}
+            themeName={queryThemeEditor.data?.name}
+            isActiveTheme={queryProjectDetails.data?.currentTheme?.id === themeId}
+            yourRole={queryProjectDetails.data?.yourRole}
+            onEditJson={openJsonModal}
+            onSetAsActive={() => {
+              mutationSetCurrentTheme.mutate({ projectId, themeId });
+            }}
+            isSettingActive={mutationSetCurrentTheme.isPending}
+          />
+        ) : null}
+      </Group>
+    </Group>
+  );
+}
+
+interface ThemeEditorMenuProps {
+  projectId: string;
+  themeId: string;
+  themeName?: string;
+  isActiveTheme: boolean;
+  yourRole?: string;
+  onEditJson: () => void;
+  onSetAsActive: () => void;
+  isSettingActive: boolean;
+}
+
+function ThemeEditorMenu({
+  projectId,
+  themeId,
+  themeName,
+  isActiveTheme,
+  yourRole,
+  onEditJson,
+  onSetAsActive,
+  isSettingActive,
+}: ThemeEditorMenuProps) {
+  return (
+    <Menu>
+      <MenuTarget>
+        <Tooltip label="More options">
+          <ActionIcon size="md" variant="subtle">
+            <IconDotsVertical size="1rem" />
+          </ActionIcon>
+        </Tooltip>
+      </MenuTarget>
+
+      <MenuDropdown>
+        <ThemeRename
+          themeId={themeId}
+          currentName={themeName}
+          projectId={projectId}
+        />
+
+        <ThemeDelete
+          themeId={themeId}
+          themeName={themeName}
+          projectId={projectId}
+          isActiveTheme={isActiveTheme}
+        />
+
+        <MenuDivider />
+
+        <MenuItem leftSection={<IconCode size="1rem" />} onClick={onEditJson}>
+          Edit as JSON
+        </MenuItem>
+
+        <MenuItem
+          leftSection={<IconPinned size="1rem" />}
+          disabled={!canEdit(yourRole) || isActiveTheme || isSettingActive}
+          onClick={onSetAsActive}
+        >
+          {isActiveTheme ? "Active theme" : "Set as active"}
+        </MenuItem>
+      </MenuDropdown>
+    </Menu>
+  );
+}
