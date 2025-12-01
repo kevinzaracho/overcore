@@ -66,6 +66,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/apps/server ./apps/server
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 # Copy generated Prisma client and migrations
 COPY --from=builder /app/apps/server/prisma/generated ./apps/server/prisma/generated
