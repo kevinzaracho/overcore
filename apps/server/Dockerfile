@@ -11,18 +11,9 @@
 # Ports Exposes: 3000
 
 # =============================================================================
-# Stage 1: Builder - Install dependencies and build sharp from source
+# Stage 1: Builder - Install dependencies
 # =============================================================================
-FROM node:24-bookworm AS builder
-
-# Install build dependencies for sharp (uses system libvips)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 \
-    make \
-    g++ \
-    pkg-config \
-    libvips-dev \
-    && rm -rf /var/lib/apt/lists/*
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -35,10 +26,6 @@ COPY packages/shared/package.json ./packages/shared/
 # Install dependencies
 RUN npm ci --include=dev
 
-# Force rebuild sharp to use system libvips instead of prebuilt binaries
-# This is required for CPUs without SSE4.2 (v2 microarchitecture)
-RUN npm rebuild sharp --build-from-source
-
 # Copy the rest of the source code
 COPY . .
 
@@ -47,25 +34,20 @@ WORKDIR /app/apps/server
 RUN npx prisma generate
 
 # =============================================================================
-# Stage 2: Production - Use full bookworm with libvips runtime
+# Stage 2: Production - Minimal runtime image
 # =============================================================================
-FROM node:24-bookworm AS production
+FROM node:24-bookworm-slim AS production
 
-# Install runtime dependencies (libvips with all its deps, openssl for Prisma, curl for healthcheck)
+# Install runtime dependencies (openssl for Prisma, curl for healthcheck)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     ca-certificates \
     curl \
-    libvips42 \
     && rm -rf /var/lib/apt/lists/*
-
-# Tell sharp to use system libvips at runtime
-ENV SHARP_FORCE_GLOBAL_LIBVIPS=1
 
 WORKDIR /app
 
-# Copy node_modules from builder (includes compiled sharp)
-# Note: In npm workspaces, all deps are hoisted to root node_modules
+# Copy node_modules from builder
 COPY --from=builder /app/node_modules ./node_modules
 
 # Copy application code

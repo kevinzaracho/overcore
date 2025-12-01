@@ -54,7 +54,7 @@
     "nodemailer": "^7.0.10",
     "npm-check-updates": "^19.1.2",
     "recharts": "^3.4.1",
-    "sharp": "^0.34.5",
+    "jimp": "^1.6.0",
     "ua-parser-js": "^2.0.6",
     "zod": "^4.1.12",
     "@mantine-studio/shared": "*"

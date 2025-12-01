@@ -1,6 +1,6 @@
 import { getAuth } from "@/lib/auth";
+import { Jimp } from "jimp";
 import { nanoid } from "nanoid";
-import sharp from "sharp";
 import { minioClient } from "../../../lib/minioClient";
 import prisma from "../../../lib/prisma";
 import { error, notFound, success, unauthorized } from "../../../lib/response";
@@ -35,17 +35,17 @@ export async function POST(request: Request) {
     return error("Empty avatar file", 400);
   }
 
-  const processedAvatar = await sharp(avatarBuffer, { animated: false })
-    .resize(300, 300, { fit: "fill" })
-    .webp()
-    .toBuffer();
+  // Process image with Jimp (pure JS, no native dependencies)
+  const image = await Jimp.read(avatarBuffer);
+  image.cover({ w: 300, h: 300 });
+  const processedAvatar = await image.getBuffer("image/png");
 
-  const fileName = nanoid() + ".webp";
+  const fileName = nanoid() + ".png";
 
   const bucket = "avatar";
 
   await minioClient.putObject(bucket, fileName, processedAvatar, processedAvatar.length, {
-    ContentType: "image/webp",
+    ContentType: "image/png",
   });
 
   if (user.avatarFilename) {
