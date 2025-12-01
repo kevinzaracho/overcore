@@ -77,7 +77,9 @@ model RecoveryCode {
   createdAt DateTime @default(now())
   expiresAt DateTime
 
+  @@index([email])
   @@index([email, code])
+  @@index([expiresAt]) // For cleanup queries
 }
 
 model Project {
@@ -92,6 +94,8 @@ model Project {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([updatedAt]) // For sorting by recent activity
 }
 
 model ProjectUserMember {

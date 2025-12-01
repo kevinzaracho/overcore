@@ -155,3 +155,36 @@ export function buildQueryString(
   const queryString = searchParams.toString();
   return queryString ? `?${queryString}` : "";
 }
+
+/**
+ * Upload FormData (for file uploads)
+ * 
+ * @example
+ * const formData = new FormData();
+ * formData.append("avatar", file);
+ * await apiUpload<{ url: string }>("/user/avatar", formData);
+ */
+export async function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  options?: Omit<RequestInit, "method" | "body" | "headers">
+): Promise<T> {
+  const url = `${API_BASE_URL}${path}`;
+
+  const response = await fetch(url, {
+    ...options,
+    method: "POST",
+    credentials: "include",
+    body: formData,
+    // Don't set Content-Type - browser will set it with boundary
+  });
+
+  const json = await response.json();
+
+  if (!response.ok || isApiError(json)) {
+    const errorMessage = getErrorMessage(json);
+    throw new ApiClientError(errorMessage, response.status);
+  }
+
+  return json as T;
+}

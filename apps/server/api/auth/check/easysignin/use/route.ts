@@ -4,10 +4,15 @@ import { EasySignInUseSchema, type EasySignInUseData } from "@shared/schemas";
 import { SESSION_DURATION_MS, getExpirationDate } from "@shared/constants";
 import { parseCookies } from "../../../../../lib/parseCookies";
 import prisma from "../../../../../lib/prisma";
+import { RATE_LIMITS, withRateLimit } from "../../../../../lib/rate-limit";
 import { to } from "../../../../../lib/to";
 import { withCookieResponse } from "../../../../../lib/withCookiesResponse";
 
 export async function POST(request: Request) {
+  // Rate limiting: 5 easy sign-in attempts per minute
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const responseWithCookies = parseCookies(request);
 
   const cookieEasySignIn = responseWithCookies.get(COOKIE_NAMES.easySignIn)?.value;

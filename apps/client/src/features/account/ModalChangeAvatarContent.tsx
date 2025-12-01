@@ -18,6 +18,7 @@ import { IconUpload, IconUserX, IconX } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuerySessionUser } from "../sidebar/useQuerySessionUser";
+import { apiUpload, ApiClientError } from "../utils/api-client";
 
 export function ModalChangeAvatarContent() {
   const { querySessionUser } = useQuerySessionUser();
@@ -50,39 +51,29 @@ export function ModalChangeAvatarContent() {
   const mutationUploadAvatar = useMutation({
     mutationKey: ["upload-avatar"],
     mutationFn: async (file: File) => {
-      const fileToUpload = new FormData();
-      fileToUpload.append("avatar", file);
+      const formData = new FormData();
+      formData.append("avatar", file);
 
-      try {
-        const response = await fetch(
-          import.meta.env.VITE_API_URL + "/user/avatar",
-          {
-            method: "POST",
-            body: fileToUpload,
-            credentials: "include",
-          }
-        );
+      await apiUpload("/user/avatar", formData);
 
-        if (!response.ok) {
-          const json = (await response.json()) as { message?: string };
+      notifications.show({
+        title: "Success",
+        message: "Avatar uploaded successfully",
+        color: "green",
+      });
 
-          throw new Error(json.message ?? "Failed to upload avatar");
-        }
-
-        notifications.show({
-          title: "Success",
-          message: "Avatar uploaded successfully",
-          color: "green",
-        });
-
-        querySessionUser.refetch();
-      } catch (error) {
-        notifications.show({
-          title: "Error",
-          message: (error as Error).message ?? "Failed to upload avatar",
-          color: "red",
-        });
-      }
+      querySessionUser.refetch();
+    },
+    onError: (error) => {
+      const message = error instanceof ApiClientError 
+        ? error.message 
+        : "Failed to upload avatar";
+      
+      notifications.show({
+        title: "Error",
+        message,
+        color: "red",
+      });
     },
   });
 

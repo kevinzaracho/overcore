@@ -17,7 +17,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { LogoText } from "./LogoText";
-import { apiPost, ApiClientError } from "../utils/api-client";
+import { apiPost } from "../utils/api-client";
 import { getErrorMessage } from "../utils/api-errors";
 
 export function AuthForgotPassword() {
