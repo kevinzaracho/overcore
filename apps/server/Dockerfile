@@ -15,13 +15,14 @@
 # =============================================================================
 FROM node:24-bookworm AS builder
 
-# Install build dependencies for sharp (libvips from source-compatible headers)
-# Using Debian's libvips-dev ensures headers are in standard paths
+# Install build dependencies for sharp (libvips + glib headers for compilation)
+# libglib2.0-dev provides glib-object.h which is required by libvips
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     make \
     g++ \
     libvips-dev \
+    libglib2.0-dev \
     pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
