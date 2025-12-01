@@ -26,6 +26,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
+# Ensure glib headers are in the compiler search path even if pkg-config flags are missing
+ENV CXXFLAGS="-I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include ${CXXFLAGS}"
+ENV CFLAGS="-I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include ${CFLAGS}"
+
 WORKDIR /app
 
 # Copy package files for dependency installation
