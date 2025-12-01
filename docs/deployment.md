@@ -1,77 +1,137 @@
 # Guía de despliegue
 
-Coolify se encarga del build y del hosting desde su interfaz; no usamos Dockerfiles ni nginx custom. Cada workspace del monorepo se configura como una aplicación independiente apuntando a la misma rama.
+Este proyecto usa **Dockerfiles** para el build y deploy en Coolify. Cada app del monorepo tiene su propio Dockerfile optimizado para producción.
 
-## Flujo general en Coolify
+## Arquitectura
 
-1. Conectar el repositorio vía GitHub App y seleccionar la rama `main`.
-2. Crear dos recursos **Application** (uno para `apps/server` y otro para `apps/client`).
-3. Definir comandos de instalación/build/start directamente desde la UI.
-4. Cargar variables de entorno en cada aplicación (Coolify las cifra automáticamente).
-5. Activar **Auto Deploy** para recibir nuevos builds en cada push.
-
----
-
-## Backend (`apps/server`)
-
-| Campo | Valor sugerido |
-| --- | --- |
-| Tipo | Node.js Application |
-| Working directory | `/` (raíz del repo) |
-| Install command | `npm install` |
-| Build command | `npm run lint --filter=@mantine-studio/server` *(opcional, valida tipos)* |
-| Start command | `npm run start --workspace=@mantine-studio/server` |
-| Puerto | `3000` |
-| Healthcheck | `/api/health` (si la ruta existe) |
-
-### Hooks recomendados
-
-Usá el hook de “pre-deploy” para garantizar que Prisma esté sincronizado antes de cada release:
-
-```bash
-cd apps/server
-npx prisma migrate deploy
-npx prisma generate
+```
+┌─────────────────────────────────────────────────────────────┐
+│                         Coolify                              │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────┐    ┌─────────────────────────────┐ │
+│  │   mantine-studio    │    │   mantine-studio-api        │ │
+│  │      (client)       │    │       (server)              │ │
+│  │  nginx:alpine       │    │  node:24-bookworm-slim      │ │
+│  │  Port: 80           │    │  Port: 3000                 │ │
+│  └─────────────────────┘    └─────────────────────────────┘ │
+│           │                            │                     │
+│           └────────────┬───────────────┘                     │
+│                        ▼                                     │
+│                    PostgreSQL                                │
+│                    MinIO (S3)                                │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Variables necesarias
-
-Todas las descritas en `docs/environment.md`, especialmente `DATABASE_URL`, `MINIO_*`, `SMTP_*`, `PORT`, `CORS_ALLOWED_ORIGINS`, `NODE_ENV`.
-
 ---
 
-## Frontend (`apps/client`)
+## Configuración en Coolify
 
-| Campo | Valor sugerido |
+### Backend (`apps/server`)
+
+| Campo | Valor |
 | --- | --- |
-| Tipo | Static Site (Node buildpack) |
-| Working directory | `/` |
-| Install command | `npm install` |
-| Build command | `npm run build --workspace=@mantine-studio/client` |
-| Output directory | `apps/client/dist` |
-| Puerto | `80` (Coolify sirve estáticos por defecto) |
+| **Build Pack** | Dockerfile |
+| **Dockerfile Location** | `apps/server/Dockerfile` |
+| **Docker Build Context** | `.` (raíz del repositorio) |
+| **Ports Exposes** | `3000` |
 
-### Variables necesarias
+> **IMPORTANTE**: El Build Context debe ser la raíz del repo (`.`) porque es un monorepo con workspaces compartidos.
 
-- `VITE_API_URL` apuntando al dominio/puerto del backend.
-- Cualquier otra variable `VITE_*` que requiera el frontend.
+### Frontend (`apps/client`)
 
-Coolify expone el directorio generado y crea el servidor estático automáticamente; solo asigná el dominio en la pestaña “Domains”.
+| Campo | Valor |
+| --- | --- |
+| **Build Pack** | Dockerfile |
+| **Dockerfile Location** | `apps/client/Dockerfile` |
+| **Docker Build Context** | `.` (raíz del repositorio) |
+| **Ports Exposes** | `80` |
 
 ---
 
-## CI/CD y secretos
+## Variables de entorno
 
-- Activá **Auto Deploy** para que cada push construya y publique ambos servicios.
-- Usá la sección “Environment Variables” para guardar secretos cifrados (por app).
-- Si necesitás ejecutar comandos administrativos (por ejemplo, `npm run seed`), utilizá la acción “Run Command” directamente desde Coolify apuntando al workspace correspondiente.
+### Server (obligatorias)
+
+```env
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=postgres://user:pass@host:5432/db
+CORS_ALLOWED_ORIGINS=https://tu-dominio-frontend.com
+SESSION_COOKIE_DOMAIN=.tudominio.com
+COOKIE_DOMAIN=.tudominio.com
+COOKIE_SECURE=true
+COOKIE_SAMESITE=None
+```
+
+### Server (MinIO - para avatares)
+
+```env
+MINIO_ENDPOINT=tu-minio.com
+MINIO_PORT=443
+MINIO_USE_SSL=true
+MINIO_ACCESS_KEY=xxx
+MINIO_SECRET_KEY=xxx
+MINIO_BUCKETS=avatar
+```
+
+### Server (SMTP - para emails)
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=xxx
+SMTP_PASS=xxx
+SMTP_FROM=App Name <no-reply@example.com>
+```
+
+### Client
+
+```env
+VITE_API_URL=https://tu-api.com
+```
+
+---
+
+## Flujo de build
+
+### Server
+
+1. **Stage 1 (builder)**: Imagen `node:24-bookworm` con todas las dependencias de build
+   - Instala libvips-dev, python3, make, g++, pkg-config
+   - Ejecuta `npm ci` (compila sharp desde source para CPUs sin SSE4.2)
+   - Genera el cliente Prisma
+
+2. **Stage 2 (production)**: Imagen `node:24-bookworm-slim` mínima
+   - Solo runtime: libvips42, openssl, curl
+   - Copia node_modules compilados del builder
+   - Ejecuta migrations al iniciar (`prisma migrate deploy`)
+
+### Client
+
+1. **Stage 1 (builder)**: Imagen `node:24-bookworm`
+   - Ejecuta `npm ci`
+   - Build con Vite (`npm run build`)
+
+2. **Stage 2 (production)**: Imagen `nginx:alpine`
+   - Copia archivos estáticos
+   - Configuración SPA (todas las rutas → index.html)
+   - Compresión gzip, headers de cache
+
+---
+
+## Healthchecks
+
+- **Server**: `curl -f http://localhost:3000/api/auth/check`
+- **Client**: `wget --spider http://localhost:80/`
 
 ---
 
 ## Checklist previo a producción
 
-- `npm run lint` pasa sin errores.
-- `npm run build --workspace=@mantine-studio/client` genera `dist/` sin advertencias.
-- Prisma migrations están aplicadas (`prisma migrate deploy`).
-- Buckets declarados en `MINIO_BUCKETS` existen o pueden crearse automáticamente.
-- Dominios, certificados y variables están configurados en Coolify.
+- [ ] Variables de entorno configuradas en Coolify
+- [ ] Dominios asignados con SSL (Coolify lo maneja automáticamente)
+- [ ] Base de datos PostgreSQL accesible
+- [ ] MinIO accesible (si usás avatares)
+- [ ] `npm run lint` pasa sin errores
+- [ ] Auto Deploy activado para la rama `main`
