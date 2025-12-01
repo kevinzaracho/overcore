@@ -103,6 +103,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgsf-1-114 \
     liborc-0.4-0 \
     libimagequant0 \
+    libexif12 \
     && rm -rf /var/lib/apt/lists/*
 
 # Tell sharp to use system libvips at runtime
