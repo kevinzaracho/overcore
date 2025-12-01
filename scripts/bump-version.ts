@@ -14,8 +14,29 @@ import "dotenv/config";
 import { execSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+import { glob } from "glob";
 
-const CLIENT_PACKAGE_PATH = path.resolve(__dirname, "../apps/client/package.json");
+const ROOT_DIR = path.resolve(__dirname, "..");
+const ROOT_PACKAGE_PATH = path.join(ROOT_DIR, "package.json");
+
+/**
+ * Get all package.json paths from workspaces defined in root package.json
+ */
+function getAllPackagePaths(): string[] {
+  const rootPkg = JSON.parse(fs.readFileSync(ROOT_PACKAGE_PATH, "utf-8"));
+  const workspaces: string[] = rootPkg.workspaces || [];
+  
+  const paths: string[] = [ROOT_PACKAGE_PATH];
+  
+  for (const pattern of workspaces) {
+    // Convert workspace pattern to glob pattern for package.json
+    const pkgPattern = path.join(ROOT_DIR, pattern, "package.json");
+    const matches = glob.sync(pkgPattern);
+    paths.push(...matches);
+  }
+  
+  return paths;
+}
 
 type BumpType = "patch" | "minor" | "major";
 
@@ -220,11 +241,45 @@ function analyzeWithHeuristics(diff: string, files: string[]): VersionAnalysis {
 }
 
 /**
- * Bump the version in package.json
+ * Get the highest version from all package.json files
+ */
+function getHighestVersion(): string {
+  const packagePaths = getAllPackagePaths();
+  let highest = "0.0.0";
+  
+  for (const pkgPath of packagePaths) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+      if (pkg.version && compareVersions(pkg.version, highest) > 0) {
+        highest = pkg.version;
+      }
+    } catch {
+      // Skip if file doesn't exist
+    }
+  }
+  
+  return highest;
+}
+
+/**
+ * Compare two semver versions
+ * Returns: 1 if a > b, -1 if a < b, 0 if equal
+ */
+function compareVersions(a: string, b: string): number {
+  const [aMajor, aMinor, aPatch] = a.split(".").map(Number);
+  const [bMajor, bMinor, bPatch] = b.split(".").map(Number);
+  
+  if (aMajor !== bMajor) return aMajor > bMajor ? 1 : -1;
+  if (aMinor !== bMinor) return aMinor > bMinor ? 1 : -1;
+  if (aPatch !== bPatch) return aPatch > bPatch ? 1 : -1;
+  return 0;
+}
+
+/**
+ * Bump the version in all package.json files
  */
 function bumpVersion(bumpType: BumpType): { oldVersion: string; newVersion: string } {
-  const packageJson = JSON.parse(fs.readFileSync(CLIENT_PACKAGE_PATH, "utf-8"));
-  const oldVersion = packageJson.version;
+  const oldVersion = getHighestVersion();
   
   const [major, minor, patch] = oldVersion.split(".").map(Number);
   
@@ -242,10 +297,21 @@ function bumpVersion(bumpType: BumpType): { oldVersion: string; newVersion: stri
       break;
   }
 
-  packageJson.version = newVersion;
-  fs.writeFileSync(CLIENT_PACKAGE_PATH, JSON.stringify(packageJson, null, 2) + "\n");
+  // Update all package.json files
+  const packagePaths = getAllPackagePaths();
+  let count = 0;
+  for (const pkgPath of packagePaths) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+      pkg.version = newVersion;
+      fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+      count++;
+    } catch {
+      // Skip if file doesn't exist
+    }
+  }
 
-  return { oldVersion, newVersion };
+  return { oldVersion, newVersion, count };
 }
 
 /**
@@ -262,9 +328,10 @@ async function main() {
     process.exit(0);
   }
 
-  // Skip if only package.json version changed (avoid infinite loop)
-  if (files.length === 1 && files[0] === "apps/client/package.json") {
-    console.log("Only version file changed, skipping bump");
+  // Skip if only package.json files changed (avoid infinite loop)
+  const onlyPackageJsons = files.every(f => f.endsWith("package.json"));
+  if (onlyPackageJsons) {
+    console.log("Only package.json files changed, skipping bump");
     process.exit(0);
   }
 
@@ -275,11 +342,12 @@ async function main() {
   console.log(`🤖 AI Analysis: ${analysis.bumpType.toUpperCase()}`);
   console.log(`   Reason: ${analysis.reason}\n`);
 
-  const { oldVersion, newVersion } = bumpVersion(analysis.bumpType);
+  const { oldVersion, newVersion, count } = bumpVersion(analysis.bumpType);
 
   console.log(`📦 Version bumped: ${oldVersion} → ${newVersion}`);
-  console.log(`\n✅ Don't forget to stage the version change:`);
-  console.log(`   git add apps/client/package.json`);
+  console.log(`   (Updated ${count} package.json files)`);
+  console.log(`\n✅ Don't forget to stage the version changes:`);
+  console.log(`   git add package.json apps/*/package.json packages/*/package.json`);
 }
 
 main().catch(console.error);

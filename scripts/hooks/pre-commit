@@ -36,9 +36,9 @@ echo "🔄 Running automatic version bump..."
 # Run the bump script
 npx tsx scripts/bump-version.ts
 
-# If bump was successful, stage the updated package.json
+# If bump was successful, stage all updated package.json files
 if [ $? -eq 0 ]; then
-  git add apps/client/package.json
+  git add package.json apps/*/package.json packages/*/package.json 2>/dev/null
   echo "✅ Version bumped and staged"
 fi
 
