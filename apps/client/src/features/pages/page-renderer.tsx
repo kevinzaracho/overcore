@@ -14,6 +14,48 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
+import { TablerIcon } from "./TablerIcon";
+
+/**
+ * Slot value interface - represents an icon configuration in a slot
+ */
+interface SlotValue {
+  type: "TablerIcon";
+  props: {
+    icon: string;
+    color?: string;
+    size?: string;
+    strokeWidth?: number;
+  };
+}
+
+/**
+ * Check if a value is a slot value
+ */
+function isSlotValue(value: unknown): value is SlotValue {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    (value as SlotValue).type === "TablerIcon" &&
+    "props" in value
+  );
+}
+
+/**
+ * Render a slot value to a React element
+ */
+function renderSlotValue(slotValue: SlotValue): ReactNode {
+  if (slotValue.type === "TablerIcon") {
+    return createElement(TablerIcon, {
+      icon: slotValue.props.icon,
+      color: slotValue.props.color || "currentColor",
+      size: slotValue.props.size || "1em",
+      strokeWidth: slotValue.props.strokeWidth || 2,
+    });
+  }
+  return null;
+}
 
 /**
  * Renderer options
@@ -76,6 +118,15 @@ export function renderPageNode(
   // Process props - first fill in any missing required props to prevent crashes
   const propsWithRequired = fillRequiredProps(node.type, node.props ?? {}, node.id);
   const processedProps: Record<string, unknown> = { ...propsWithRequired };
+
+  // Process slot props (leftSection, rightSection, children for ActionIcon, icon for Alert, etc.)
+  const slotProps = ["leftSection", "rightSection", "children", "icon"];
+  for (const slotProp of slotProps) {
+    const propValue = processedProps[slotProp];
+    if (isSlotValue(propValue)) {
+      processedProps[slotProp] = renderSlotValue(propValue);
+    }
+  }
 
   // Process event handler strings
   if (processedProps.onClick && typeof processedProps.onClick === "string") {

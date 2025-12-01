@@ -50,11 +50,14 @@ import {
   IconStepInto,
   IconLayoutList,
   IconCircleOff,
+  IconStar,
+  IconSparkles,
   type Icon,
 } from "@tabler/icons-react";
 
 // Category icons
 export const categoryIcons: Record<string, Icon> = {
+  Custom: IconSparkles,
   Layout: IconLayoutDistributeHorizontal,
   Inputs: IconForms,
   Typography: IconTypography,
@@ -67,6 +70,9 @@ export const categoryIcons: Record<string, Icon> = {
 
 // Component-specific icons (using camelCase for compound components)
 export const componentIcons: Record<string, Icon> = {
+  // Custom components (not part of Mantine)
+  TablerIcon: IconStar,
+
   // Layout
   Box: IconBox,
   Container: IconBox,
@@ -197,6 +203,11 @@ export function getCategoryIcon(category: string): Icon {
  * Get category for a component type
  */
 export function getComponentCategory(type: string): string {
+  // Custom
+  if (["TablerIcon"].includes(type)) {
+    return "Custom";
+  }
+
   // Layout
   if (["Box", "Container", "Flex", "Stack", "Group", "Grid", "GridCol", "SimpleGrid", "Center", "Space", "Divider", "AspectRatio"].includes(type)) {
     return "Layout";

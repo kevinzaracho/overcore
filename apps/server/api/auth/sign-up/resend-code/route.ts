@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   if (bodyError || !requestBody) {
     return Response.json(
-      { error: true, message: bodyError?.message ?? "Invalid request body" },
+      { error: true, message: "Invalid request body" },
       { status: 400 }
     );
   }
@@ -28,96 +28,84 @@ export async function POST(request: Request) {
   if (validationError || !resendCodeData) {
     if (validationError instanceof ZodError) {
       const errorParsed = z.treeifyError(validationError as ZodError<ResendCodeData>);
-
       return Response.json(
         {
           error: true,
-          message: validationError.message ?? "Invalid resend code data",
+          message: "Invalid request data",
           details: errorParsed,
         },
         { status: 400 }
       );
     }
-
     return Response.json(
-      {
-        error: true,
-        message: validationError ?? "Invalid resend code data",
-      },
+      { error: true, message: "Invalid request data" },
       { status: 400 }
     );
   }
 
-  const [registeredCodeError, registeredCode] = await to(
-    prisma.registeredCode.findFirst({
-      where: {
-        email: resendCodeData.email,
-      },
+  // Check if there's a pending registration
+  const [codeErr, existingCode] = await to(
+    prisma.registeredCode.findUnique({
+      where: { email: resendCodeData.email },
     })
   );
 
-  if (registeredCodeError) {
+  if (codeErr) {
+    console.error("[resend-code] Error fetching code:", codeErr);
     return Response.json(
-      {
-        error: true,
-        message: registeredCodeError.message ?? "Error sending registered code",
-      },
+      { error: true, message: "Unable to process request" },
       { status: 500 }
     );
   }
 
-  if (!registeredCode) {
+  if (!existingCode) {
     return Response.json(
-      { error: true, message: "No pending registration found" },
+      { error: true, message: "No pending registration found for this email" },
       { status: 400 }
     );
   }
 
-  if (new Date() < registeredCode.expiresAt) {
-    return Response.json({ error: true, message: "Code is not pending" }, { status: 400 });
-  }
-
-  const verificationCode = customAlphabet("0123456789", 6)();
-
+  // Generate new code
+  const newCode = customAlphabet("0123456789", 6)();
   const expiresAt = getExpirationDate(VERIFICATION_CODE_EXPIRY_MS);
 
-  const [updateError, updatedRegisteredCode] = await to(
+  // Update the code
+  const [updateErr, updatedCode] = await to(
     prisma.registeredCode.update({
-      where: {
-        email: resendCodeData.email,
-      },
-      data: {
-        code: verificationCode,
-        expiresAt: expiresAt,
-      },
+      where: { email: resendCodeData.email },
+      data: { code: newCode, expiresAt },
     })
   );
 
-  if (updateError || !updatedRegisteredCode) {
+  if (updateErr || !updatedCode) {
+    console.error("[resend-code] Error updating code:", updateErr);
     return Response.json(
-      {
-        error: updateError ? String(updateError) : "Failed to register verification code",
-      },
+      { error: true, message: "Unable to generate new code" },
       { status: 500 }
     );
   }
 
-  const [mailError] = await to(
+  // Send email
+  const [mailErr] = await to(
     emailTransporter.sendMail({
       from: DEFAULT_FROM_ADDRESS,
-      to: `"${updatedRegisteredCode.email}" <${updatedRegisteredCode.email}>`,
-      subject: "Welcome to Mantine Studio",
-      text: `Hi! Your PIN for Mantine Studio is ${updatedRegisteredCode.code}. It will expire in 10 minutes.`,
-      html: `<b>Hi! Your PIN for Mantine Studio is ${updatedRegisteredCode.code}. It will expire in 10 minutes.</b>`,
+      to: `"${updatedCode.email}" <${updatedCode.email}>`,
+      subject: "Mantine Studio - New Verification Code",
+      text: `Hi! Your new PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.`,
+      html: `<b>Hi! Your new PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.</b>`,
     })
   );
 
-  if (mailError) {
-    return Response.json({ error: String(mailError) }, { status: 500 });
+  if (mailErr) {
+    console.error("[resend-code] Error sending email:", mailErr);
+    return Response.json(
+      { error: true, message: "Unable to send verification email" },
+      { status: 500 }
+    );
   }
 
   return Response.json(
-    { success: true, message: "Verification code resent successfully" },
+    { success: true, message: "New verification code sent to your email" },
     { status: 200 }
   );
 }

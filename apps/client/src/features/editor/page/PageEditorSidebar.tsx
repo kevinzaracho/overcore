@@ -40,8 +40,7 @@ import { useQueryProjectDetails } from "../../projects/queryProjectDetails";
 import { PageNodeTree } from "../../pages/PageNodeTree";
 import { AddComponentPopup } from "../../pages/AddComponentPopup";
 import { useMutationDeletePage, useMutationRenamePage } from "../../pages/mutationsPages";
-import { getDefaultPropsForType } from "../../pages/default-props";
-import type { PageNode } from "@shared/schemas";
+import { createNodeWithDefaults } from "../../pages/default-props";
 
 export function PageEditorSidebar() {
   const navigate = useNavigate();
@@ -68,12 +67,7 @@ export function PageEditorSidebar() {
   };
 
   const handleAddRootComponent = useCallback((type: string) => {
-    const newNode: PageNode = {
-      id: crypto.randomUUID(),
-      type,
-      props: getDefaultPropsForType(type),
-      children: [],
-    };
+    const newNode = createNodeWithDefaults(type);
     addNode(null, newNode);
   }, [addNode]);
 

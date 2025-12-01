@@ -39,94 +39,105 @@ export async function POST(request: Request) {
     );
   }
 
+  // Find user first
   const [userErr, user] = await to(
     prisma.user.findUnique({
-      where: {
-        email: parsedData.email,
-      },
-      select: {
-        email: true,
-        id: true,
-      },
+      where: { email: parsedData.email },
+      select: { email: true, id: true },
     })
   );
 
   if (userErr) {
-    return Response.json({ error: true, message: "Error fetching user" }, { status: 500 });
-  }
-
-  if (!user) {
-    return Response.json({ error: true, message: "User not found" }, { status: 404 });
-  }
-
-  const [registeredCodeErr, registeredCode] = await to(
-    prisma.registeredCode.findFirst({
-      where: {
-        email: parsedData.email,
-        code: parsedData.code,
-      },
-    })
-  );
-
-  if (registeredCodeErr || !registeredCode) {
+    console.error("[confirm] Error fetching user:", userErr);
     return Response.json(
-      {
-        error: true,
-        message: "Invalid code",
-      },
-      { status: registeredCodeErr ? 500 : 400 }
-    );
-  }
-
-  if (new Date() > registeredCode.expiresAt) {
-    return Response.json({ error: true, message: "Code expired" }, { status: 400 });
-  }
-
-  const [deleteErr] = await to(
-    prisma.registeredCode.delete({
-      where: {
-        email: parsedData.email,
-      },
-    })
-  );
-
-  if (deleteErr) {
-    return Response.json(
-      {
-        error: true,
-        message: deleteErr.message ?? "Error deleting registered code",
-      },
+      { error: true, message: "Unable to verify code" },
       { status: 500 }
     );
   }
 
-  const sessionToken = crypto.randomUUID();
+  if (!user) {
+    return Response.json(
+      { error: true, message: "User not found" },
+      { status: 404 }
+    );
+  }
 
-  const expires = getExpirationDate(SESSION_DURATION_MS);
-
-  const userAgent = request.headers.get("user-agent") || null;
-
-  const [sessionError, session] = await to(
-    prisma.session.create({
-      data: {
-        token: sessionToken,
-        userId: user.id,
-        expiresAt: expires,
-        userAgent,
-      },
-      select: {
-        token: true,
-      },
+  // Find verification code
+  const [codeErr, registeredCode] = await to(
+    prisma.registeredCode.findUnique({
+      where: { email: parsedData.email },
     })
   );
 
-  if (sessionError || !session) {
-    return Response.json({ error: "Unable to create session" }, { status: 500 });
+  if (codeErr) {
+    console.error("[confirm] Error fetching code:", codeErr);
+    return Response.json(
+      { error: true, message: "Unable to verify code" },
+      { status: 500 }
+    );
+  }
+
+  if (!registeredCode) {
+    return Response.json(
+      { error: true, message: "No pending verification found" },
+      { status: 400 }
+    );
+  }
+
+  // Check if code matches
+  if (registeredCode.code !== parsedData.code) {
+    return Response.json(
+      { error: true, message: "Invalid code" },
+      { status: 400 }
+    );
+  }
+
+  // Check if code is expired
+  if (new Date() > registeredCode.expiresAt) {
+    return Response.json(
+      { error: true, message: "Code expired" },
+      { status: 400 }
+    );
+  }
+
+  // Generate session data
+  const sessionToken = crypto.randomUUID();
+  const expiresAt = getExpirationDate(SESSION_DURATION_MS);
+  const userAgent = request.headers.get("user-agent") || null;
+
+  // Use transaction to delete code and create session atomically
+  const [transactionErr, session] = await to(
+    prisma.$transaction(async (tx) => {
+      // Delete verification code
+      await tx.registeredCode.delete({
+        where: { email: parsedData.email },
+      });
+
+      // Create session
+      const newSession = await tx.session.create({
+        data: {
+          token: sessionToken,
+          userId: user.id,
+          expiresAt,
+          userAgent,
+        },
+        select: { token: true },
+      });
+
+      return newSession;
+    })
+  );
+
+  if (transactionErr || !session) {
+    console.error("[confirm] Transaction error:", transactionErr);
+    return Response.json(
+      { error: true, message: "Unable to complete verification" },
+      { status: 500 }
+    );
   }
 
   const response = withCookieResponse({ success: true });
-
-  response.cookies.set(buildSessionCookie(session.token, expires));
+  response.cookies.set(buildSessionCookie(session.token, expiresAt));
 
   return response.finalize();
 }

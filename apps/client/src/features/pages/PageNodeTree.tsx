@@ -13,10 +13,9 @@
 import { useCallback, type DragEvent } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { Box, Stack, Text } from "@mantine/core";
-import type { PageNode } from "@shared/schemas";
 import { usePageEditorContext } from "../editor/page/PageEditorContext";
 import { AddComponentPopup } from "./AddComponentPopup";
-import { getDefaultPropsForType } from "./default-props";
+import { createNodeWithDefaults } from "./default-props";
 import { DragDropProvider, useDragDrop } from "./dnd";
 import { NodeTreeItem } from "./NodeTreeItem";
 
@@ -80,12 +79,7 @@ function PageNodeTreeInner() {
   }, [selectNode]);
 
   const handleAddRootComponent = useCallback((type: string) => {
-    const newNode: PageNode = {
-      id: crypto.randomUUID(),
-      type,
-      props: getDefaultPropsForType(type),
-      children: [],
-    };
+    const newNode = createNodeWithDefaults(type);
     addNode(null, newNode);
   }, [addNode]);
 

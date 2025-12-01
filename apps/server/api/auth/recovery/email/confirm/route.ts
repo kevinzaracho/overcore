@@ -1,61 +1,98 @@
 import z, { ZodError } from "zod";
 import prisma from "../../../../../lib/prisma";
+import { hashPassword } from "../../../../../lib/password";
+import { to } from "../../../../../lib/to";
 import { ConfirmRecoverySchema } from "@shared/schemas";
 import type { ConfirmRecoveryData } from "@shared/schemas";
 
 export async function POST(request: Request) {
-  try {
-    const recoveryBody = (await request.json()) as ConfirmRecoveryData;
+  const [bodyErr, recoveryBody] = await to(request.json() as Promise<ConfirmRecoveryData>);
 
-    try {
-      const { email, code, password } = await ConfirmRecoverySchema.parseAsync(recoveryBody);
+  if (bodyErr || !recoveryBody) {
+    return Response.json(
+      { error: true, message: "Invalid request body" },
+      { status: 400 }
+    );
+  }
 
-      const recoveryCode = await prisma.recoveryCode.findFirst({
-        where: {
-          email: email,
-          code: code,
+  const [parseErr, parsedData] = await to(ConfirmRecoverySchema.parseAsync(recoveryBody));
+
+  if (parseErr || !parsedData) {
+    if (parseErr instanceof ZodError) {
+      return Response.json(
+        {
+          error: true,
+          message: "Validation failed",
+          details: z.treeifyError(parseErr as ZodError<ConfirmRecoveryData>),
         },
+        { status: 400 }
+      );
+    }
+    return Response.json(
+      { error: true, message: "Invalid request data" },
+      { status: 400 }
+    );
+  }
+
+  // Find recovery code
+  const [codeErr, recoveryCode] = await to(
+    prisma.recoveryCode.findFirst({
+      where: {
+        email: parsedData.email,
+        code: parsedData.code,
+      },
+    })
+  );
+
+  if (codeErr) {
+    console.error("[recovery/confirm] Error fetching code:", codeErr);
+    return Response.json(
+      { error: true, message: "Unable to verify code" },
+      { status: 500 }
+    );
+  }
+
+  if (!recoveryCode) {
+    return Response.json(
+      { error: true, message: "Invalid code" },
+      { status: 400 }
+    );
+  }
+
+  if (new Date() > recoveryCode.expiresAt) {
+    return Response.json(
+      { error: true, message: "Code expired" },
+      { status: 400 }
+    );
+  }
+
+  // Hash the new password
+  const hashedPassword = await hashPassword(parsedData.password);
+
+  // Use transaction to update password and delete recovery code
+  const [transactionErr] = await to(
+    prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { email: parsedData.email },
+        data: { password: hashedPassword },
       });
 
-      if (!recoveryCode) {
-        return Response.json({ error: "Invalid code" });
-      }
+      await tx.recoveryCode.delete({
+        where: { id: recoveryCode.id },
+      });
+    })
+  );
 
-      if (recoveryCode.expiresAt < new Date()) {
-        return Response.json({ error: "Code expired" });
-      }
-
-      try {
-        await prisma.$transaction([
-          prisma.user.update({
-            where: {
-              email: email,
-            },
-            data: {
-              password: password,
-            },
-          }),
-          prisma.recoveryCode.delete({
-            where: {
-              id: recoveryCode.id,
-            },
-          }),
-        ]);
-      } catch (error) {
-        return Response.json({ error: error });
-      }
-
-      return Response.json({ success: true });
-    } catch (error) {
-      const zodError = error as ZodError;
-
-      if (zodError instanceof ZodError) {
-        return Response.json({ error: z.treeifyError(zodError) });
-      }
-
-      return Response.json({ error: error });
-    }
-  } catch (error) {
-    return Response.json({ error: error });
+  if (transactionErr) {
+    console.error("[recovery/confirm] Transaction error:", transactionErr);
+    return Response.json(
+      { error: true, message: "Unable to update password" },
+      { status: 500 }
+    );
   }
+
+  return Response.json(
+    { success: true, message: "Password updated successfully" },
+    { status: 200 }
+  );
 }

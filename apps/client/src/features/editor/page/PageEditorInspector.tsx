@@ -43,7 +43,7 @@ import { usePageEditorContext } from "./PageEditorContext";
 import { usePageEditorStore } from "../../pages/pageEditorStore";
 import { getComponentIcon } from "../../pages/component-icons";
 import { AddComponentPopup } from "../../pages/AddComponentPopup";
-import { getDefaultPropsForType } from "../../pages/default-props";
+import { createNodeWithDefaults } from "../../pages/default-props";
 import {
   getComponentSpecificProps,
   getBoxProps,
@@ -57,12 +57,16 @@ import {
   BooleanPropControl,
   ColorPropControl,
   FontFamilyPropControl,
+  IconPropControl,
+  IconSizePropControl,
   NumberPropControl,
   NumberSelectPropControl,
   SelectPropControl,
   SizePropControl,
+  SlotPropControl,
   SpacingPropControl,
   StringPropControl,
+  type SlotValue,
 } from "./controls";
 
 /**
@@ -181,6 +185,37 @@ function PropControl({
           onChange={handleChange}
           description={prop.description}
           options={prop.numberOptions ?? []}
+        />
+      );
+
+    case "icon":
+      return (
+        <IconPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "iconSize":
+      return (
+        <IconSizePropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+          options={prop.options}
+        />
+      );
+
+    case "slot":
+      return (
+        <SlotPropControl
+          label={prop.label}
+          value={value as SlotValue | undefined}
+          onChange={handleChange}
+          description={prop.description}
         />
       );
 
@@ -438,6 +473,7 @@ function NodeHeader({
           <AddComponentPopup
             onSelect={onAddChild}
             tooltipLabel="Add child component"
+            submenuPosition="left"
           />
         </Group>
       </Group>
@@ -620,12 +656,7 @@ export function PageEditorInspector() {
     (type: string) => {
       if (!selectedNodeId) return;
       
-      const newNode: PageNode = {
-        id: crypto.randomUUID(),
-        type,
-        props: getDefaultPropsForType(type),
-        children: [],
-      };
+      const newNode = createNodeWithDefaults(type);
       addNode(selectedNodeId, newNode);
     },
     [addNode, selectedNodeId]

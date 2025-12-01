@@ -38,7 +38,10 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "Button":
       return { children: "Button", variant: "filled" };
     case "ActionIcon":
-      return { variant: "filled" };
+      return { 
+        variant: "filled",
+        children: { type: "TablerIcon", props: { icon: "IconSettings", color: "currentColor", size: "1em" } },
+      };
     case "TextInput":
       return { placeholder: "Enter text...", label: "Label" };
     case "Textarea":
@@ -90,7 +93,12 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
 
     // Feedback
     case "Alert":
-      return { children: "Alert message", title: "Alert", color: "blue" };
+      return { 
+        children: "Alert message", 
+        title: "Alert", 
+        color: "blue",
+        icon: { type: "TablerIcon", props: { icon: "IconInfoCircle", color: "currentColor", size: "1em" } },
+      };
     case "Badge":
       return { children: "Badge" };
     case "Loader":
@@ -116,7 +124,11 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "BackgroundImage":
       return { src: "https://placehold.co/400x300" };
     case "ThemeIcon":
-      return { size: "lg", variant: "light" };
+      return { 
+        size: "lg", 
+        variant: "light",
+        children: { type: "TablerIcon", props: { icon: "IconStar", color: "currentColor", size: "1em" } },
+      };
     case "Timeline":
       return { active: 1, bulletSize: 24 };
     case "TimelineItem":
@@ -176,7 +188,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "Drawer":
       return { title: "Drawer", opened: false };
     case "Popover":
-      return {};
+      return { defaultOpened: true };
     case "PopoverTarget":
       return {};
     case "PopoverDropdown":
@@ -184,13 +196,13 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "Tooltip":
       return { label: "Tooltip" };
     case "HoverCard":
-      return {};
+      return { };
     case "HoverCardTarget":
       return {};
     case "HoverCardDropdown":
       return { children: "Hover card content" };
     case "Menu":
-      return {};
+      return { defaultOpened: true };
     case "MenuTarget":
       return {};
     case "MenuDropdown":
@@ -218,7 +230,97 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "Pill":
       return { children: "Pill" };
 
+    // Custom components (not part of Mantine)
+    case "TablerIcon":
+      return { icon: "IconStar", color: "currentColor", size: "1rem", strokeWidth: 2 };
+
     default:
       return {};
   }
+}
+
+/**
+ * Default Children for components that require valid children to render
+ * 
+ * Some components like PopoverTarget, MenuTarget require a valid element child.
+ * This function returns default children nodes that will be added when creating the component.
+ */
+interface DefaultChildNode {
+  type: string;
+  props: Record<string, unknown>;
+}
+
+export function getDefaultChildrenForType(type: string): DefaultChildNode[] {
+  switch (type) {
+    // Components that require a valid element child (that accepts ref)
+    case "PopoverTarget":
+      return [{ type: "Button", props: { children: "Click me", variant: "default" } }];
+    case "MenuTarget":
+      return [{ type: "Button", props: { children: "Menu", variant: "default" } }];
+    case "HoverCardTarget":
+      return [{ type: "Button", props: { children: "Hover me", variant: "default" } }];
+    case "TooltipFloating":
+      return [{ type: "Button", props: { children: "Hover me", variant: "default" } }];
+    
+    // TabsList should have at least one tab
+    case "TabsList":
+      return [{ type: "TabsTab", props: { value: "tab-1", children: "Tab 1" } }];
+    
+    // Tabs should have TabsList and TabsPanel
+    case "Tabs":
+      return [
+        { type: "TabsList", props: {} },
+        { type: "TabsPanel", props: { value: "tab-1", children: "Panel content" } },
+      ];
+
+    // Menu should have target and dropdown
+    case "Menu":
+      return [
+        { type: "MenuTarget", props: {} },
+        { type: "MenuDropdown", props: {} },
+      ];
+    
+    // MenuDropdown should have items
+    case "MenuDropdown":
+      return [
+        { type: "MenuItem", props: { children: "Item 1" } },
+        { type: "MenuItem", props: { children: "Item 2" } },
+      ];
+
+    // Popover should have target and dropdown
+    case "Popover":
+      return [
+        { type: "PopoverTarget", props: {} },
+        { type: "PopoverDropdown", props: { children: "Dropdown content" } },
+      ];
+
+    // HoverCard should have target and dropdown
+    case "HoverCard":
+      return [
+        { type: "HoverCardTarget", props: {} },
+        { type: "HoverCardDropdown", props: { children: "Hover card content" } },
+      ];
+
+    default:
+      return [];
+  }
+}
+
+/**
+ * Helper to create a PageNode with default props and children recursively
+ */
+export function createNodeWithDefaults(type: string, overrideProps?: Record<string, unknown>): {
+  id: string;
+  type: string;
+  props: Record<string, unknown>;
+  children: ReturnType<typeof createNodeWithDefaults>[];
+} {
+  const defaultChildren = getDefaultChildrenForType(type);
+  const defaultProps = getDefaultPropsForType(type);
+  return {
+    id: crypto.randomUUID(),
+    type,
+    props: { ...defaultProps, ...overrideProps },
+    children: defaultChildren.map(child => createNodeWithDefaults(child.type, child.props)),
+  };
 }

@@ -15,7 +15,10 @@ export type PropType =
   | "spacing"
   | "size"
   | "children"
-  | "fontFamily";
+  | "fontFamily"
+  | "icon"
+  | "iconSize"
+  | "slot";
 
 export interface PropDefinition {
   name: string;
@@ -273,6 +276,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   // Input Components
   Button: [
     { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 95 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Icon or element on the right", priority: 94 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Button variant style", priority: 90, options: buttonVariantOptions },
     { name: "color", type: "color", label: "Color", category: "style", description: "Key of theme.colors", priority: 85, options: colorOptions },
     { name: "size", type: "size", label: "Size", category: "style", description: "Controls height, font-size and padding", priority: 80, options: sizeOptions },
@@ -286,31 +291,34 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   ],
 
   ActionIcon: [
+    { name: "children", type: "slot", label: "Icon", category: "content", description: "Icon inside the button", priority: 100 },
+    { name: "variant", type: "select", label: "Variant", category: "style", options: buttonVariantOptions, priority: 90 },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 85 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 80 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 75 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
+    { name: "loading", type: "boolean", label: "Loading", category: "behavior", defaultValue: false, priority: 50 },
     ...baseLayoutProps,
-    { name: "variant", type: "select", label: "Variant", category: "style", options: buttonVariantOptions },
-    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions },
-    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
-    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions },
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
-    { name: "loading", type: "boolean", label: "Loading", category: "behavior", defaultValue: false },
   ],
 
   TextInput: [
-    ...baseLayoutProps,
-    { name: "label", type: "string", label: "Label", category: "content" },
-    { name: "description", type: "string", label: "Description", category: "content" },
-    { name: "placeholder", type: "string", label: "Placeholder", category: "content" },
-    { name: "error", type: "string", label: "Error", category: "content" },
-    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
-    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions },
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 85 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Icon or element on the right", priority: 84 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 80 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 65 },
     { name: "variant", type: "select", label: "Variant", category: "style", options: [
       { value: "default", label: "Default" },
       { value: "filled", label: "Filled" },
       { value: "unstyled", label: "Unstyled" },
-    ]},
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
-    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false },
-    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false },
+    ], priority: 60 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 50 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 45 },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 40 },
+    ...baseLayoutProps,
   ],
 
   Textarea: [
@@ -329,28 +337,30 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   ],
 
   NumberInput: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 85 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 80 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "min", type: "number", label: "Min", category: "behavior", priority: 60 },
+    { name: "max", type: "number", label: "Max", category: "behavior", priority: 55 },
+    { name: "step", type: "number", label: "Step", category: "behavior", priority: 50 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 40 },
+    { name: "hideControls", type: "boolean", label: "Hide Controls", category: "style", defaultValue: false, priority: 35 },
     ...baseLayoutProps,
-    { name: "label", type: "string", label: "Label", category: "content" },
-    { name: "description", type: "string", label: "Description", category: "content" },
-    { name: "placeholder", type: "string", label: "Placeholder", category: "content" },
-    { name: "error", type: "string", label: "Error", category: "content" },
-    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
-    { name: "min", type: "number", label: "Min", category: "behavior" },
-    { name: "max", type: "number", label: "Max", category: "behavior" },
-    { name: "step", type: "number", label: "Step", category: "behavior" },
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
-    { name: "hideControls", type: "boolean", label: "Hide Controls", category: "style", defaultValue: false },
   ],
 
   PasswordInput: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 85 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 80 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
+    { name: "visible", type: "boolean", label: "Visible", category: "behavior", defaultValue: false, priority: 50 },
     ...baseLayoutProps,
-    { name: "label", type: "string", label: "Label", category: "content" },
-    { name: "description", type: "string", label: "Description", category: "content" },
-    { name: "placeholder", type: "string", label: "Placeholder", category: "content" },
-    { name: "error", type: "string", label: "Error", category: "content" },
-    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
-    { name: "visible", type: "boolean", label: "Visible", category: "behavior", defaultValue: false },
   ],
 
   Checkbox: [
@@ -381,17 +391,19 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   ],
 
   Select: [
-    ...baseLayoutProps,
-    { name: "label", type: "string", label: "Label", category: "content" },
-    { name: "description", type: "string", label: "Description", category: "content" },
-    { name: "placeholder", type: "string", label: "Placeholder", category: "content" },
-    { name: "error", type: "string", label: "Error", category: "content" },
-    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
-    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions },
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
-    { name: "clearable", type: "boolean", label: "Clearable", category: "behavior", defaultValue: false },
-    { name: "searchable", type: "boolean", label: "Searchable", category: "behavior", defaultValue: false },
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 85 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Icon or element on the right", priority: 84 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 80 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 65 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
+    { name: "clearable", type: "boolean", label: "Clearable", category: "behavior", defaultValue: false, priority: 55 },
+    { name: "searchable", type: "boolean", label: "Searchable", category: "behavior", defaultValue: false, priority: 50 },
     { name: "nothingFoundMessage", type: "string", label: "Nothing Found Message", category: "content" },
+    ...baseLayoutProps,
   ],
 
   Slider: [
@@ -494,7 +506,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   // Feedback Components
   Alert: [
     { name: "title", type: "string", label: "Title", category: "content", description: "Alert title", priority: 100 },
-    { name: "children", type: "children", label: "Content", category: "content", priority: 90 },
+    { name: "children", type: "children", label: "Content", category: "content", priority: 95 },
+    { name: "icon", type: "slot", label: "Icon", category: "content", description: "Alert icon", priority: 90 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Alert variant", priority: 85, options: [
       { value: "filled", label: "Filled" },
       { value: "light", label: "Light" },
@@ -613,6 +626,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   ],
 
   ThemeIcon: [
+    { name: "children", type: "slot", label: "Icon", category: "content", description: "Icon inside the container", priority: 105 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Icon container style", priority: 100, options: [
       { value: "filled", label: "Filled" },
       { value: "light", label: "Light" },
@@ -979,6 +993,19 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "error", type: "string", label: "Error", category: "content", description: "Error message", priority: 90 },
     { name: "size", type: "size", label: "Size", category: "style", description: "Radio size", priority: 85, options: sizeOptions },
     ...baseLayoutProps,
+  ],
+
+  // Custom Components (not part of Mantine)
+  TablerIcon: [
+    { name: "icon", type: "icon", label: "Icon", category: "content", description: "Select an icon from Tabler Icons", priority: 100 },
+    { name: "color", type: "string", label: "Color", category: "style", description: "Icon color (CSS color value)", priority: 90 },
+    { name: "size", type: "iconSize", label: "Size", category: "style", description: "Icon size", priority: 80, options: [
+      { value: "0.8rem", label: "0.8rem" },
+      { value: "1rem", label: "1rem" },
+      { value: "1.25rem", label: "1.25rem" },
+      { value: "1.5rem", label: "1.5rem" },
+    ]},
+    { name: "strokeWidth", type: "number", label: "Stroke Width", category: "style", description: "Icon stroke width", priority: 70 },
   ],
 };
 

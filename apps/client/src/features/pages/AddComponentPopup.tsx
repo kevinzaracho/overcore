@@ -18,7 +18,7 @@ import {
   ThemeIcon,
   Tooltip,
 } from "@mantine/core";
-import { IconChevronRight, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconPlus, IconSearch } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
 import { componentCategories } from "./mantine-components";
 import { getComponentIcon, getCategoryIcon } from "./component-icons";
@@ -30,6 +30,8 @@ interface AddComponentPopupProps {
   buttonLabel?: string;
   tooltipLabel?: string;
   fullWidth?: boolean;
+  /** Position of the submenu panel. Use "left" when in the aside/inspector */
+  submenuPosition?: "left" | "right";
 }
 
 export function AddComponentPopup({
@@ -39,6 +41,7 @@ export function AddComponentPopup({
   buttonLabel = "Add Component",
   tooltipLabel = "Add component",
   fullWidth = false,
+  submenuPosition = "right",
 }: AddComponentPopupProps) {
   const [opened, setOpened] = useState(false);
   const [search, setSearch] = useState("");
@@ -121,9 +124,10 @@ export function AddComponentPopup({
         category={category}
         isActive={activeCategory === category}
         onHover={setActiveCategory}
+        submenuPosition={submenuPosition}
       />
     ));
-  }, [filteredCategories, activeCategory]);
+  }, [filteredCategories, activeCategory, submenuPosition]);
 
   // Memoize component list
   const componentList = useMemo(() => {
@@ -201,8 +205,10 @@ export function AddComponentPopup({
             style={{
               position: "absolute",
               top: 0,
-              left: "100%",
-              marginLeft: 4,
+              ...(submenuPosition === "left" 
+                ? { right: "100%", marginRight: 4 }
+                : { left: "100%", marginLeft: 4 }
+              ),
               width: 240,
             }}
           >
@@ -223,12 +229,14 @@ interface CategoryButtonProps {
   category: string;
   isActive: boolean;
   onHover: (category: string) => void;
+  submenuPosition: "left" | "right";
 }
 
 const CategoryButton = React.memo(function CategoryButton({
   category,
   isActive,
   onHover,
+  submenuPosition,
 }: CategoryButtonProps) {
   const iconElement = useMemo(
     () =>
@@ -238,21 +246,35 @@ const CategoryButton = React.memo(function CategoryButton({
     [category]
   );
 
+  const ChevronIcon = submenuPosition === "left" ? IconChevronLeft : IconChevronRight;
+
   return (
     <Button
       variant={isActive ? "light" : "subtle"}
       size="xs"
       fullWidth
       justify="space-between"
-      rightSection={
-        <ThemeIcon size="xs" variant="transparent">
-          <IconChevronRight size="0.75rem" />
-        </ThemeIcon>
-      }
       leftSection={
-        <ThemeIcon size="sm" variant="transparent">
-          {iconElement}
-        </ThemeIcon>
+        submenuPosition === "left" ? (
+          <ThemeIcon size="xs" variant="transparent">
+            <ChevronIcon size="0.75rem" />
+          </ThemeIcon>
+        ) : (
+          <ThemeIcon size="sm" variant="transparent">
+            {iconElement}
+          </ThemeIcon>
+        )
+      }
+      rightSection={
+        submenuPosition === "left" ? (
+          <ThemeIcon size="sm" variant="transparent">
+            {iconElement}
+          </ThemeIcon>
+        ) : (
+          <ThemeIcon size="xs" variant="transparent">
+            <ChevronIcon size="0.75rem" />
+          </ThemeIcon>
+        )
       }
       onMouseEnter={() => onHover(category)}
     >

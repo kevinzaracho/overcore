@@ -64,15 +64,22 @@ export function AuthNew() {
 
       const confirmPath = `/auth/new/confirm?email=${encodeURIComponent(data.email)}${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ""}`;
 
+      // Handle pending registration - navigate to confirm
       if (
         json.error === "There's already a pending registration for this email"
       ) {
         navigate(confirmPath);
+        return json;
       }
 
       if (!response.ok) {
-        const typedJson = json as PrismaError;
+        // Return validation errors from the backend
+        if (json.properties) {
+          return json;
+        }
 
+        // Legacy Prisma error handling
+        const typedJson = json as PrismaError;
         if (
           typedJson.error?.code === "P2002" &&
           typedJson.error?.meta?.target?.includes("email")

@@ -96,11 +96,17 @@ import {
 
 import type { ElementType } from "react";
 
+// Import custom components
+import { TablerIcon } from "./TablerIcon";
+
 /**
  * Map of component type strings to Mantine components
  * Compound components use camelCase (TabsList, not Tabs.List)
  */
 export const mantineComponentsMap: Record<string, ElementType> = {
+  // Custom components (not part of Mantine)
+  TablerIcon,
+
   // Layout
   Box,
   Container,
@@ -218,6 +224,9 @@ export const mantineComponentsMap: Record<string, ElementType> = {
  * Includes all compound components for easy access
  */
 export const componentCategories = {
+  Custom: [
+    "TablerIcon",
+  ],
   Layout: [
     "Box",
     "Container",

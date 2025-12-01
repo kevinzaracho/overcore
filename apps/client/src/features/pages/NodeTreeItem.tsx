@@ -42,7 +42,7 @@ import type { PageNode } from "@shared/schemas";
 import { usePageEditorContext } from "../editor/page/PageEditorContext";
 import { getComponentIcon } from "./component-icons";
 import { AddComponentPopup } from "./AddComponentPopup";
-import { getDefaultPropsForType } from "./default-props";
+import { createNodeWithDefaults } from "./default-props";
 import { useDragDropOptional, DropIndicator, noChildren } from "./dnd";
 
 // Animation variants
@@ -144,12 +144,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
   const handleAddChild = useCallback(
     (type: string) => {
-      const newNode: PageNode = {
-        id: crypto.randomUUID(),
-        type,
-        props: getDefaultPropsForType(type),
-        children: [],
-      };
+      const newNode = createNodeWithDefaults(type);
       addNode(node.id, newNode);
       setIsExpanded(true);
     },
