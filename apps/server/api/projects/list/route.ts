@@ -1,14 +1,8 @@
-import { getAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { success, unauthorized } from "@/lib/response";
+import { success } from "@/lib/response";
 
-export async function GET(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const GET = withAuth(async ({ auth }) => {
   const projectsWithMembership = await prisma.project.findMany({
     where: {
       members: {
@@ -56,4 +50,4 @@ export async function GET(request: Request) {
   }));
 
   return success(projects);
-}
+});

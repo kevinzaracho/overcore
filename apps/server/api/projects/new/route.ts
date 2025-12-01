@@ -1,17 +1,11 @@
-import { getAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { error, success, unauthorized, validationError } from "@/lib/response";
+import { error, success, validationError } from "@/lib/response";
 import { ProjectRole } from "@shared/roles";
 import { parseBody } from "@/lib/validation";
 import { NewProjectSchema } from "@shared/schemas";
 
-export async function POST(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const POST = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, NewProjectSchema);
 
   if (!parsed.success) {
@@ -40,4 +34,4 @@ export async function POST(request: Request) {
     console.error("Error creating new project:", err);
     return error("Failed to create project", 500);
   }
-}
+});

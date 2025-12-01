@@ -17,7 +17,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { LogoText } from "./LogoText";
-import { isApiError, getErrorMessage } from "../utils/api-errors";
+import { apiPost, ApiClientError } from "../utils/api-client";
+import { getErrorMessage } from "../utils/api-errors";
 
 export function AuthForgotPassword() {
   const [emailSent, setEmailSent] = useState(false);
@@ -28,25 +29,7 @@ export function AuthForgotPassword() {
     mutationFn: async (data: { email: string }) => {
       await new Promise((r) => setTimeout(r, 1000));
 
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/auth/forgot-password",
-        {
-          body: JSON.stringify(data),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-          credentials: "include",
-        }
-      );
-
-      const json = await response.json();
-
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
-
-      return json;
+      return apiPost("/auth/forgot-password", data);
     },
     onSuccess: (_data, variables) => {
       setEmailSent(true);

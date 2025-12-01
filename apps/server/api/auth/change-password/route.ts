@@ -3,12 +3,17 @@ import z from "zod";
 import { getAuth } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import prisma from "@/lib/prisma";
+import { RATE_LIMITS, withRateLimit } from "@/lib/rate-limit";
 import { success, unauthorized, badRequest } from "@/lib/response";
 import { to } from "@/lib/to";
 import { ChangePasswordSchema } from "@shared/schemas";
 import type { ChangePasswordData } from "@shared/schemas";
 
 export async function POST(request: Request) {
+  // Rate limiting: 5 password change attempts per minute
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const auth = await getAuth(request);
 
   if (!auth.authenticated) {

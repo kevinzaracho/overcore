@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ThemeEditResponse } from "@shared/types";
+import { apiGet, buildQueryString } from "../../utils/api-client";
 
 export function useQueryThemeEditor({
   themeId,
@@ -14,24 +15,10 @@ export function useQueryThemeEditor({
         throw new Error("Theme ID is required");
       }
 
-      const params = new URLSearchParams({ themeId });
-
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/projects/themes/edit?" + params,
-        {
-          method: "GET",
-          credentials: "include",
-          signal,
-        }
+      return apiGet<ThemeEditResponse>(
+        `/projects/themes/edit${buildQueryString({ themeId })}`,
+        { signal }
       );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch theme details");
-      }
-
-      const data = (await response.json()) as ThemeEditResponse;
-
-      return data;
     },
   });
 

@@ -1,0 +1,157 @@
+/**
+ * API Client - Centralized fetch wrapper for API calls
+ *
+ * Provides:
+ * - Automatic base URL injection
+ * - Credentials handling for cookies
+ * - Consistent error handling
+ * - Type-safe responses
+ */
+
+import { isApiError, getErrorMessage, type ApiError } from "@shared/types";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
+export class ApiClientError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly details?: Record<string, unknown>
+  ) {
+    super(message);
+    this.name = "ApiClientError";
+  }
+}
+
+export interface ApiClientOptions extends Omit<RequestInit, "body"> {
+  body?: unknown;
+  /**
+   * If true, don't throw on error responses - return the error object instead
+   */
+  returnError?: boolean;
+}
+
+/**
+ * Make an API request with automatic JSON handling and error management
+ *
+ * @example
+ * // GET request
+ * const projects = await apiClient<ProjectListItem[]>("/projects/list");
+ *
+ * @example
+ * // POST request with body
+ * const result = await apiClient<CreateProjectResponse>("/projects/new", {
+ *   method: "POST",
+ *   body: { name: "My Project" }
+ * });
+ *
+ * @example
+ * // With abort signal
+ * const result = await apiClient<ProjectDetails>("/projects/details", {
+ *   signal: abortController.signal
+ * });
+ */
+export async function apiClient<T>(
+  path: string,
+  options: ApiClientOptions = {}
+): Promise<T> {
+  const { body, returnError, ...fetchOptions } = options;
+
+  const url = `${API_BASE_URL}${path}`;
+
+  const headers: HeadersInit = {
+    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...fetchOptions.headers,
+  };
+
+  const response = await fetch(url, {
+    ...fetchOptions,
+    headers,
+    credentials: "include",
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  const json = await response.json();
+
+  if (!response.ok || isApiError(json)) {
+    if (returnError) {
+      return json as T;
+    }
+
+    const errorMessage = getErrorMessage(json);
+    const apiError = json as ApiError;
+
+    throw new ApiClientError(
+      errorMessage,
+      response.status,
+      apiError.details
+    );
+  }
+
+  return json as T;
+}
+
+/**
+ * GET request helper
+ */
+export function apiGet<T>(
+  path: string,
+  options?: Omit<ApiClientOptions, "method" | "body">
+): Promise<T> {
+  return apiClient<T>(path, { ...options, method: "GET" });
+}
+
+/**
+ * POST request helper
+ */
+export function apiPost<T>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiClientOptions, "method" | "body">
+): Promise<T> {
+  return apiClient<T>(path, { ...options, method: "POST", body });
+}
+
+/**
+ * PUT request helper
+ */
+export function apiPut<T>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiClientOptions, "method" | "body">
+): Promise<T> {
+  return apiClient<T>(path, { ...options, method: "PUT", body });
+}
+
+/**
+ * DELETE request helper
+ */
+export function apiDelete<T = void>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiClientOptions, "method" | "body">
+): Promise<T> {
+  return apiClient<T>(path, { ...options, method: "DELETE", body });
+}
+
+/**
+ * Build query string from params object
+ *
+ * @example
+ * buildQueryString({ projectId: "123", page: 1 })
+ * // Returns "?projectId=123&page=1"
+ */
+export function buildQueryString(
+  params: Record<string, string | number | boolean | undefined | null>
+): string {
+  const searchParams = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) {
+      searchParams.set(key, String(value));
+    }
+  }
+
+  const queryString = searchParams.toString();
+  return queryString ? `?${queryString}` : "";
+}

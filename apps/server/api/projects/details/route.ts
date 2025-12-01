@@ -1,19 +1,14 @@
-import { getAuth, isMemberOfProject } from "@/lib/auth";
+import { isMemberOfProject } from "@/lib/auth";
+import { withAuth } from "@/lib/auth-middleware";
 import { minioClient } from "@/lib/minioClient";
 import prisma from "@/lib/prisma";
-import { notFound, success, unauthorized, validationError } from "@/lib/response";
+import { notFound, success, validationError } from "@/lib/response";
 import { ViewProjectSchema } from "@shared/schemas";
 
 const AVATAR_BUCKET = "avatar";
 const AVATAR_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-export async function GET(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const GET = withAuth(async ({ request, auth }) => {
   const { searchParams } = new URL(request.url);
   const parseResult = ViewProjectSchema.safeParse({
     projectId: searchParams.get("projectId"),
@@ -95,4 +90,4 @@ export async function GET(request: Request) {
   };
 
   return success(response);
-}
+});

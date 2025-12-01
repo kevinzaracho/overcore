@@ -1,4 +1,5 @@
 import { buildEasySignInCookie, buildSessionCookie, COOKIE_NAMES } from "@/lib/cookieConfig";
+import { RATE_LIMITS, withRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { ZodError } from "zod";
 import z from "zod";
 import { parseCookies } from "../../../lib/parseCookies";
@@ -9,8 +10,18 @@ import { to } from "../../../lib/to";
 import { withCookieResponse } from "../../../lib/withCookiesResponse";
 import { LoginSchema } from "@shared/schemas";
 import type { LoginData } from "@shared/schemas";
+import {
+  SESSION_DURATION_MS,
+  EASY_SIGNIN_DURATION_MS,
+  EASY_SIGNIN_DURATION_SECONDS,
+  getExpirationDate,
+} from "@shared/constants";
 
 export async function POST(request: Request) {
+  // Rate limiting: 5 attempts per minute per IP
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const [payloadError, loginData] = await to<LoginData>(request.json() as Promise<LoginData>);
 
   if (payloadError || !loginData) {
@@ -94,7 +105,7 @@ export async function POST(request: Request) {
 
   const sessionToken = crypto.randomUUID();
 
-  const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expires = getExpirationDate(SESSION_DURATION_MS);
 
   const userAgent = request.headers.get("user-agent") || null;
 
@@ -124,7 +135,7 @@ export async function POST(request: Request) {
   response.cookies.set(buildSessionCookie(session.token, expires));
 
   if (parsedLoginData.easySignIn) {
-    const expiresIn30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const expiresIn30Days = getExpirationDate(EASY_SIGNIN_DURATION_MS);
     const ua = request.headers.get("user-agent") || "unknown";
 
     const requestWithCookies = parseCookies(request);
@@ -163,9 +174,12 @@ export async function POST(request: Request) {
     }
 
     response.cookies.set(
-      buildEasySignInCookie(token, expiresIn30Days, 30 * 24 * 60 * 60)
+      buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)
     );
   }
+
+  // Reset rate limit on successful login
+  resetRateLimit(request, RATE_LIMITS.AUTH_STRICT.keyPrefix);
 
   return response.finalize();
 }

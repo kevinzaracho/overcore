@@ -1,6 +1,7 @@
 import { buildSessionCookie, COOKIE_NAMES } from "@/lib/cookieConfig";
 import { ZodError, treeifyError } from "zod";
 import { EasySignInUseSchema, type EasySignInUseData } from "@shared/schemas";
+import { SESSION_DURATION_MS, getExpirationDate } from "@shared/constants";
 import { parseCookies } from "../../../../../lib/parseCookies";
 import prisma from "../../../../../lib/prisma";
 import { to } from "../../../../../lib/to";
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
 
   const sessionToken = crypto.randomUUID();
 
-  const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expires = getExpirationDate(SESSION_DURATION_MS);
 
   const userAgent = request.headers.get("user-agent") || null;
 

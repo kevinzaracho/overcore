@@ -18,6 +18,7 @@ import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ActiveSession } from "@shared/types";
 import { useQueryDevices } from "./useQueryDevices";
+import { apiPost } from "../../utils/api-client";
 
 const UA_IMAGE_BASE_URL = "https://uaparser.dev/images";
 
@@ -107,22 +108,7 @@ function SessionRevokeButton({ session }: { session: ActiveSession }) {
 
   const mutationRevokeSession = useMutation({
     mutationFn: async (sessionId: string) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + `/auth/sessions/revoke`,
-        {
-          method: "POST",
-          body: JSON.stringify({ sessionId }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to revoke session");
-      }
-
+      await apiPost("/auth/sessions/revoke", { sessionId });
       await queryDevices.refetch();
     },
   });

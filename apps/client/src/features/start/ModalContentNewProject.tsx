@@ -3,7 +3,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
-import { isApiError, getErrorMessage } from "../utils/api-errors";
+import { apiPost, ApiClientError } from "../utils/api-client";
 import type { CreateProjectResponse } from "@shared/types";
 
 export function ModalContentNewProject() {
@@ -11,27 +11,8 @@ export function ModalContentNewProject() {
 
   const mutationProjectNew = useMutation({
     mutationKey: ["project", "new"],
-    mutationFn: async (data: { name: string }): Promise<CreateProjectResponse> => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/projects/new",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-          credentials: "include",
-        }
-      );
-
-      const json = await response.json();
-
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
-
-      return json as CreateProjectResponse;
-    },
+    mutationFn: (data: { name: string }) =>
+      apiPost<CreateProjectResponse>("/projects/new", data),
     onMutate: () => {
       modals.updateModal({
         modalId: "new-project",
@@ -62,7 +43,7 @@ export function ModalContentNewProject() {
 
       notifications.show({
         title: "Error",
-        message: getErrorMessage(error),
+        message: error instanceof ApiClientError ? error.message : "Failed to create project",
         color: "red",
       });
     },

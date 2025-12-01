@@ -1,48 +1,39 @@
-import { getAuth, isProjectOwner } from "@/lib/auth";
+import { withProjectOwner } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { forbidden, notFound, success, unauthorized, validationError } from "@/lib/response";
+import { notFound, success, validationError } from "@/lib/response";
 import { parseBody } from "@/lib/validation";
 import { RenameProjectSchema } from "@shared/schemas";
 
-export async function PUT(request: Request) {
-  const auth = await getAuth(request);
+export const PUT = withProjectOwner(
+  async ({ request, projectId }) => {
+    const parsed = await parseBody(request, RenameProjectSchema);
 
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
+    if (!parsed.success) {
+      return validationError(parsed.error);
+    }
 
-  const parsed = await parseBody(request, RenameProjectSchema);
+    const { name } = parsed.data;
 
-  if (!parsed.success) {
-    return validationError(parsed.error);
-  }
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    });
 
-  const { projectId, name } = parsed.data;
+    if (!project) {
+      return notFound("Project not found");
+    }
 
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { id: true },
-  });
+    const updatedProject = await prisma.project.update({
+      where: { id: projectId },
+      data: { name },
+      select: {
+        id: true,
+        name: true,
+        updatedAt: true,
+      },
+    });
 
-  if (!project) {
-    return notFound("Project not found");
-  }
-
-  const isOwner = await isProjectOwner(auth.userId, projectId);
-
-  if (!isOwner) {
-    return forbidden("Only project owners can rename projects");
-  }
-
-  const updatedProject = await prisma.project.update({
-    where: { id: projectId },
-    data: { name },
-    select: {
-      id: true,
-      name: true,
-      updatedAt: true,
-    },
-  });
-
-  return success(updatedProject);
-}
+    return success(updatedProject);
+  },
+  { projectIdSource: "body", projectIdField: "projectId" }
+);

@@ -1,16 +1,11 @@
-import { getAuth, canEditProject, isMemberOfProject } from "@/lib/auth";
+import { canEditProject, isMemberOfProject } from "@/lib/auth";
+import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { forbidden, notFound, success, unauthorized, validationError } from "@/lib/response";
+import { forbidden, notFound, success, validationError } from "@/lib/response";
 import { parseBody } from "@/lib/validation";
 import { GetCurrentThemeSchema, SetCurrentThemeSchema } from "@shared/schemas";
 
-export async function GET(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const GET = withAuth(async ({ request, auth }) => {
   const { searchParams } = new URL(request.url);
   const parseResult = GetCurrentThemeSchema.safeParse({
     projectId: searchParams.get("projectId"),
@@ -57,15 +52,9 @@ export async function GET(request: Request) {
     : null;
 
   return success(response);
-}
+});
 
-export async function POST(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const POST = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, SetCurrentThemeSchema);
 
   if (!parsed.success) {
@@ -102,4 +91,4 @@ export async function POST(request: Request) {
   });
 
   return success({ success: true });
-}
+});

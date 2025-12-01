@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { LogoText } from "./LogoText";
 import { useQueryAuthChecker } from "./useQueryAuthChecker";
 import { useQueryEasdySignIn } from "./useQueryEasySignIn";
+import { apiPost } from "../utils/api-client";
 
 export function AuthEasyLogin() {
   const [searchParams] = useSearchParams();
@@ -57,23 +58,9 @@ export function AuthEasyLogin() {
         return;
       }
 
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/auth/check/easysignin/use",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            username: user.username,
-          }),
-          credentials: "include",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to log in");
-      }
+      await apiPost("/auth/check/easysignin/use", {
+        username: user.username,
+      });
 
       await queryAuthChecker.refetch();
     },

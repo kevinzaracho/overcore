@@ -3,12 +3,18 @@ import { z, ZodError } from "zod";
 import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../lib/email";
 import { hashPassword } from "../../../lib/password";
 import prisma from "../../../lib/prisma";
+import { RATE_LIMITS, withRateLimit } from "../../../lib/rate-limit";
 import { error, serverError, success, validationError } from "../../../lib/response";
 import { to } from "../../../lib/to";
 import { SignUpSchema } from "@shared/schemas";
 import type { SignUpData } from "@shared/schemas";
+import { VERIFICATION_CODE_EXPIRY_MS, getExpirationDate } from "@shared/constants";
 
 export async function POST(request: Request) {
+  // Rate limiting: 3 sign-up attempts per hour per IP
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.SIGN_UP);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const [bodyErr, rawBody] = await to(request.json() as Promise<SignUpData>);
 
   if (bodyErr || !rawBody) {
@@ -80,9 +86,7 @@ export async function POST(request: Request) {
 
   const code = customAlphabet("0123456789", 6)();
 
-  const expiresAt = new Date();
-
-  expiresAt.setMinutes(new Date().getMinutes() + 10);
+  const expiresAt = getExpirationDate(VERIFICATION_CODE_EXPIRY_MS);
 
   const [registeredCodeErr, registeredCode] = await to(
     prisma.registeredCode.create({

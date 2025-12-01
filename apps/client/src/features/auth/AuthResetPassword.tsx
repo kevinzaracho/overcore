@@ -17,7 +17,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { LogoText } from "./LogoText";
-import { isApiError, getErrorMessage } from "../utils/api-errors";
+import { apiPost } from "../utils/api-client";
+import { getErrorMessage } from "../utils/api-errors";
 
 export function AuthResetPassword() {
   const [searchParams] = useSearchParams();
@@ -34,28 +35,10 @@ export function AuthResetPassword() {
 
       await new Promise((r) => setTimeout(r, 1000));
 
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/auth/reset-password",
-        {
-          body: JSON.stringify({
-            token: data.token,
-            password: data.password,
-          }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-          credentials: "include",
-        }
-      );
-
-      const json = await response.json();
-
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
-
-      return json;
+      return apiPost("/auth/reset-password", {
+        token: data.token,
+        password: data.password,
+      });
     },
     onSuccess: () => {
       setPasswordReset(true);

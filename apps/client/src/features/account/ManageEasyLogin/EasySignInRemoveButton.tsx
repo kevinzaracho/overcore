@@ -12,6 +12,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useQueryDevices } from "./useQueryDevices";
 import type { EasySignInSession } from "@shared/types";
 import { IconX } from "@tabler/icons-react";
+import { apiPost } from "../../utils/api-client";
 
 export function EasySignInRemoveButton({
   easySignIn,
@@ -22,21 +23,7 @@ export function EasySignInRemoveButton({
 
   const mutationDeleteEasySignIn = useMutation({
     mutationFn: async (easySignInId: string) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + `/auth/easysignin/delete`,
-        {
-          method: "POST",
-          body: JSON.stringify({ tokenId: easySignInId }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete easy sign-in session");
-      }
+      await apiPost("/auth/easysignin/delete", { tokenId: easySignInId });
 
       await queryDevices.refetch();
 

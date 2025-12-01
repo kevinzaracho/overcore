@@ -3,6 +3,7 @@ import { modals } from "@mantine/modals";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryAuthChecker } from "../auth/useQueryAuthChecker";
 import { useQuerySessionUser } from "../sidebar/useQuerySessionUser";
+import { apiPost } from "../utils/api-client";
 
 export function LogoutTitle() {
   const { queryAuthChecker } = useQueryAuthChecker();
@@ -12,11 +13,7 @@ export function LogoutTitle() {
   useQuery({
     queryKey: ["logout", querySessionUser.data],
     queryFn: async ({ signal }) => {
-      await fetch(import.meta.env.VITE_API_URL + "/auth/logout", {
-        method: "POST",
-        credentials: "include",
-        signal,
-      });
+      await apiPost("/auth/logout", undefined, { signal });
 
       await queryAuthChecker.refetch();
 

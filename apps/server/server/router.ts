@@ -4,6 +4,56 @@ import url from "url";
 
 const API_DIR = path.join(process.cwd(), "api");
 
+/**
+ * HTTP method handler function type
+ */
+export type RouteHandler = (
+  request: Request,
+  context: RouteContext
+) => Response | Promise<Response>;
+
+/**
+ * Context passed to route handlers
+ */
+export interface RouteContext {
+  params: Record<string, string>;
+}
+
+/**
+ * Route handlers object - maps HTTP methods to handler functions
+ */
+export interface RouteHandlers {
+  GET?: RouteHandler;
+  POST?: RouteHandler;
+  PUT?: RouteHandler;
+  PATCH?: RouteHandler;
+  DELETE?: RouteHandler;
+  OPTIONS?: RouteHandler;
+  HEAD?: RouteHandler;
+  [method: string]: RouteHandler | undefined;
+}
+
+/**
+ * Loaded route definition
+ */
+export interface Route {
+  /** The route pattern (e.g., "/api/projects/:projectId") */
+  route: string;
+  /** Handler functions for each HTTP method */
+  handlers: RouteHandlers;
+  /** Names of dynamic parameters in the route */
+  paramNames: string[];
+  /** Regex to match the route */
+  regex: RegExp;
+}
+
+/**
+ * Matched route with resolved parameters
+ */
+export interface MatchedRoute extends Route {
+  params: Record<string, string>;
+}
+
 function walk(dir: string): string[] {
   let result: string[] = [];
   for (const file of readdirSync(dir)) {
@@ -23,10 +73,10 @@ function fileToRoute(file: string): string {
   return "/api" + route;
 }
 
-export async function loadRoutes() {
+export async function loadRoutes(): Promise<Route[]> {
   const files = walk(API_DIR);
 
-  const routes = [];
+  const routes: Route[] = [];
   for (const file of files) {
     const mod = await import(url.pathToFileURL(file).href);
 
@@ -36,7 +86,7 @@ export async function loadRoutes() {
 
     routes.push({
       route,
-      handlers: mod,
+      handlers: mod as RouteHandlers,
       paramNames,
       regex,
     });
@@ -45,7 +95,7 @@ export async function loadRoutes() {
   return routes;
 }
 
-export function matchRoute(routes: any[], pathname: string) {
+export function matchRoute(routes: Route[], pathname: string): MatchedRoute | null {
   for (const r of routes) {
     const match = pathname.match(r.regex);
     if (!match) continue;

@@ -18,26 +18,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { Delete } from "../projects/Delete";
 import { Rename } from "../projects/Rename";
+import { apiGet } from "../utils/api-client";
 import type { ProjectListItem } from "@shared/types";
+import { formatRelativeDate } from "@shared/utils";
 
 export function ListProjects() {
   const queryList = useQuery({
     queryKey: ["projects/list"],
-    queryFn: async () => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/projects/list",
-        {
-          credentials: "include",
-        }
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-
-      const json = (await response.json()) as ProjectListItem[];
-
-      return json;
-    },
+    queryFn: () => apiGet<ProjectListItem[]>("/projects/list"),
   });
 
   return (
@@ -61,22 +49,6 @@ export function ListProjects() {
       ) : null}
     </Stack>
   );
-}
-
-function formatRelativeDate(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return date.toLocaleDateString();
 }
 
 function Project({ project }: { project: ProjectListItem }) {

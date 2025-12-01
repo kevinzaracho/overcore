@@ -1,42 +1,23 @@
-import { getAuth, isProjectOwner } from "@/lib/auth";
+import { withProjectOwner } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { error, forbidden, noContent, notFound, unauthorized, validationError } from "@/lib/response";
-import { parseBody } from "@/lib/validation";
-import { DeleteProjectSchema } from "@shared/schemas";
+import { noContent, notFound } from "@/lib/response";
 
-export async function DELETE(request: Request) {
-  const auth = await getAuth(request);
+export const DELETE = withProjectOwner(
+  async ({ projectId }) => {
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    });
 
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
+    if (!project) {
+      return notFound("Project not found");
+    }
 
-  const parsed = await parseBody(request, DeleteProjectSchema);
+    await prisma.project.delete({
+      where: { id: projectId },
+    });
 
-  if (!parsed.success) {
-    return validationError(parsed.error);
-  }
-
-  const { projectId } = parsed.data;
-
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { id: true },
-  });
-
-  if (!project) {
-    return notFound("Project not found");
-  }
-
-  const isOwner = await isProjectOwner(auth.userId, projectId);
-
-  if (!isOwner) {
-    return forbidden("Only project owners can delete projects");
-  }
-
-  await prisma.project.delete({
-    where: { id: projectId },
-  });
-
-  return noContent();
-}
+    return noContent();
+  },
+  { projectIdSource: "body", projectIdField: "projectId" }
+);

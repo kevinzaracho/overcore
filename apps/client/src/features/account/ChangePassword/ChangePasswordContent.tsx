@@ -13,6 +13,7 @@ import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { ChangePasswordSchema, type ChangePasswordData } from "@shared/schemas";
+import { apiPost, ApiClientError } from "../../utils/api-client";
 
 export function ChangePasswordContent() {
   const form = useForm<ChangePasswordData>({
@@ -27,22 +28,7 @@ export function ChangePasswordContent() {
 
   const mutation = useMutation({
     mutationFn: async (data: ChangePasswordData) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/auth/change-password",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(data),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to change password");
-      }
-
-      return response.json();
+      return apiPost("/auth/change-password", data);
     },
     onSuccess: () => {
       notifications.show({
@@ -54,7 +40,10 @@ export function ChangePasswordContent() {
       modals.close("change-password");
     },
     onError: (error: Error) => {
-      form.setErrors({ currentPassword: error.message });
+      const message = error instanceof ApiClientError 
+        ? error.message 
+        : "Failed to change password";
+      form.setErrors({ currentPassword: message });
     },
   });
 

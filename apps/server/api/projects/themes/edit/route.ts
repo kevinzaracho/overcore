@@ -1,12 +1,12 @@
-import { getAuth, isMemberOfProject, isProjectOwner } from "@/lib/auth";
-import { MantineThemeOverrideSchema, GetThemeSchema, UpdateThemeSchema, DeleteThemeSchema } from "@shared/schemas";
+import { isMemberOfProject, isProjectOwner } from "@/lib/auth";
+import { withAuth } from "@/lib/auth-middleware";
+import { GetThemeSchema, UpdateThemeSchema, DeleteThemeSchema } from "@shared/schemas";
 import prisma from "@/lib/prisma";
 import { 
   forbidden, 
   noContent, 
   notFound, 
   success, 
-  unauthorized, 
   validationError 
 } from "@/lib/response";
 import { parseBody } from "@/lib/validation";
@@ -23,13 +23,7 @@ function normalizeThemeJson(value: unknown) {
   return value;
 }
 
-export async function GET(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const GET = withAuth(async ({ request, auth }) => {
   const { searchParams } = new URL(request.url);
   const parseResult = GetThemeSchema.safeParse({
     themeId: searchParams.get("themeId"),
@@ -68,15 +62,9 @@ export async function GET(request: Request) {
     name: theme.name,
     json: normalizeThemeJson(theme.json),
   });
-}
+});
 
-export async function PUT(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const PUT = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, UpdateThemeSchema);
 
   if (!parsed.success) {
@@ -130,15 +118,9 @@ export async function PUT(request: Request) {
   });
 
   return success({ id: updatedTheme.id, name: updatedTheme.name });
-}
+});
 
-export async function DELETE(request: Request) {
-  const auth = await getAuth(request);
-
-  if (!auth.authenticated) {
-    return unauthorized();
-  }
-
+export const DELETE = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, DeleteThemeSchema);
 
   if (!parsed.success) {
@@ -176,4 +158,4 @@ export async function DELETE(request: Request) {
   });
 
   return noContent();
-}
+});

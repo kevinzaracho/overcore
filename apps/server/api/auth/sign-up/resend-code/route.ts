@@ -3,11 +3,17 @@ import { ZodError } from "zod";
 import z from "zod";
 import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../../lib/email";
 import prisma from "../../../../lib/prisma";
+import { RATE_LIMITS, withRateLimit } from "../../../../lib/rate-limit";
 import { to } from "../../../../lib/to";
 import { ResendCodeSchema } from "@shared/schemas";
 import type { ResendCodeData } from "@shared/schemas";
+import { VERIFICATION_CODE_EXPIRY_MS, getExpirationDate } from "@shared/constants";
 
 export async function POST(request: Request) {
+  // Rate limiting: 3 resend attempts per 15 minutes per IP
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.PASSWORD_RECOVERY);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const [bodyError, requestBody] = await to(request.json() as Promise<ResendCodeData>);
 
   if (bodyError || !requestBody) {
@@ -73,9 +79,7 @@ export async function POST(request: Request) {
 
   const verificationCode = customAlphabet("0123456789", 6)();
 
-  const expiresAt = new Date();
-
-  expiresAt.setMinutes(new Date().getMinutes() + 10);
+  const expiresAt = getExpirationDate(VERIFICATION_CODE_EXPIRY_MS);
 
   const [updateError, updatedRegisteredCode] = await to(
     prisma.registeredCode.update({

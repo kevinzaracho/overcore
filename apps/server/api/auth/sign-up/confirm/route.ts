@@ -1,6 +1,7 @@
 import { buildSessionCookie } from "@/lib/cookieConfig";
 import { ZodError } from "zod";
 import z from "zod";
+import { SESSION_DURATION_MS, getExpirationDate } from "@shared/constants";
 import prisma from "../../../../lib/prisma";
 import { to } from "../../../../lib/to";
 import { withCookieResponse } from "../../../../lib/withCookiesResponse";
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
 
   const sessionToken = crypto.randomUUID();
 
-  const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expires = getExpirationDate(SESSION_DURATION_MS);
 
   const userAgent = request.headers.get("user-agent") || null;
 

@@ -40,7 +40,9 @@ model Session {
   createdAt DateTime @default(now())
   expiresAt DateTime
 
-  @@index([userId, token])
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt]) // For cleanup queries
 }
 
 model EasySignIn {
@@ -52,7 +54,8 @@ model EasySignIn {
   createdAt DateTime @default(now())
   expiresAt DateTime
 
-  @@index([token, id])
+  @@index([token])
+  @@index([expiresAt]) // For cleanup queries
 }
 
 model RegisteredCode {
