@@ -13,6 +13,7 @@ import { Box, Alert } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
 import { mantineComponentsMap } from "./mantine-components";
+import { fillRequiredProps } from "./required-props";
 
 /**
  * Renderer options
@@ -72,8 +73,9 @@ export function renderPageNode(
     return renderUnknownComponent(node.type, node.id);
   }
 
-  // Process props
-  const processedProps: Record<string, unknown> = { ...node.props };
+  // Process props - first fill in any missing required props to prevent crashes
+  const propsWithRequired = fillRequiredProps(node.type, node.props ?? {}, node.id);
+  const processedProps: Record<string, unknown> = { ...propsWithRequired };
 
   // Process event handler strings
   if (processedProps.onClick && typeof processedProps.onClick === "string") {

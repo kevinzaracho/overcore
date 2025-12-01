@@ -1,7 +1,9 @@
 /**
  * Default Props for Mantine Components
  * 
- * Provides sensible default props when adding new components
+ * Provides sensible default props when adding new components.
+ * 
+ * IMPORTANT: Use camelCase for compound components (e.g., TabsList not Tabs.List)
  */
 
 export function getDefaultPropsForType(type: string): Record<string, unknown> {
@@ -19,7 +21,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { gap: "md" };
     case "Grid":
       return { gutter: "md" };
-    case "Grid.Col":
+    case "GridCol":
       return { span: 6 };
     case "SimpleGrid":
       return { cols: 2, spacing: "md" };
@@ -83,7 +85,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { children: "A wise quote", cite: "Author" };
     case "List":
       return {};
-    case "List.Item":
+    case "ListItem":
       return { children: "List item" };
 
     // Feedback
@@ -107,7 +109,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { radius: "xl", size: "md" };
     case "Card":
       return { padding: "md", withBorder: true };
-    case "Card.Section":
+    case "CardSection":
       return { inheritPadding: true };
     case "Image":
       return { src: "https://placehold.co/400x300", alt: "Image" };
@@ -117,39 +119,43 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { size: "lg", variant: "light" };
     case "Timeline":
       return { active: 1, bulletSize: 24 };
-    case "Timeline.Item":
+    case "TimelineItem":
       return { title: "Timeline Item" };
     case "Accordion":
       return { variant: "separated" };
-    case "Accordion.Item":
+    case "AccordionItem":
       return { value: "item-1" };
-    case "Accordion.Control":
+    case "AccordionControl":
       return { children: "Accordion Item" };
-    case "Accordion.Panel":
+    case "AccordionPanel":
       return { children: "Panel content" };
     case "Spoiler":
       return { maxHeight: 100, showLabel: "Show more", hideLabel: "Hide" };
     case "Table":
       return {};
-    case "Table.Thead":
+    case "TableThead":
       return {};
-    case "Table.Tbody":
+    case "TableTbody":
       return {};
-    case "Table.Tr":
+    case "TableTfoot":
       return {};
-    case "Table.Th":
+    case "TableTr":
+      return {};
+    case "TableTh":
       return { children: "Header" };
-    case "Table.Td":
+    case "TableTd":
       return { children: "Cell" };
+    case "TableCaption":
+      return { children: "Caption" };
 
     // Navigation
     case "Tabs":
       return { defaultValue: "tab-1" };
-    case "Tabs.List":
+    case "TabsList":
       return {};
-    case "Tabs.Tab":
+    case "TabsTab":
       return { value: "tab-1", children: "Tab" };
-    case "Tabs.Panel":
+    case "TabsPanel":
       return { value: "tab-1", children: "Panel content" };
     case "Breadcrumbs":
       return {};
@@ -157,8 +163,10 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { total: 10 };
     case "Stepper":
       return { active: 1 };
-    case "Stepper.Step":
+    case "StepperStep":
       return { label: "Step", description: "Description" };
+    case "StepperCompleted":
+      return { children: "Completed!" };
     case "NavLink":
       return { label: "Nav Link" };
 
@@ -169,29 +177,29 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
       return { title: "Drawer", opened: false };
     case "Popover":
       return {};
-    case "Popover.Target":
+    case "PopoverTarget":
       return {};
-    case "Popover.Dropdown":
+    case "PopoverDropdown":
       return { children: "Dropdown content" };
     case "Tooltip":
       return { label: "Tooltip" };
     case "HoverCard":
       return {};
-    case "HoverCard.Target":
+    case "HoverCardTarget":
       return {};
-    case "HoverCard.Dropdown":
+    case "HoverCardDropdown":
       return { children: "Hover card content" };
     case "Menu":
       return {};
-    case "Menu.Target":
+    case "MenuTarget":
       return {};
-    case "Menu.Dropdown":
+    case "MenuDropdown":
       return {};
-    case "Menu.Item":
+    case "MenuItem":
       return { children: "Menu Item" };
-    case "Menu.Label":
+    case "MenuLabel":
       return { children: "Label" };
-    case "Menu.Divider":
+    case "MenuDivider":
       return {};
 
     // Misc

@@ -2,13 +2,14 @@
  * Add Component Popup
  *
  * Popup for selecting a Mantine component to add to the page.
- * Shows categories with hover/click to reveal components in secondary popup.
+ * Shows categories with hover to reveal components in secondary panel.
  */
 
 import {
   ActionIcon,
   Box,
   Button,
+  Paper,
   Popover,
   ScrollArea,
   Stack,
@@ -18,7 +19,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconChevronRight, IconPlus, IconSearch } from "@tabler/icons-react";
-import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { componentCategories } from "./mantine-components";
 import { getComponentIcon, getCategoryIcon } from "./component-icons";
 
@@ -42,23 +43,32 @@ export function AddComponentPopup({
   const [opened, setOpened] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [categoryLocked, setCategoryLocked] = useState(false);
-  const categoryRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const secondaryPopupRef = useRef<HTMLDivElement | null>(null);
-  const [categoryPosition, setCategoryPosition] = useState<{
-    top: number;
-    left: number;
-    width: number;
-  } | null>(null);
 
-  // Reset state when popup closes
-  useEffect(() => {
-    if (!opened) {
+  const handleOpenChange = useCallback((isOpened: boolean) => {
+    setOpened(isOpened);
+    if (!isOpened) {
       setSearch("");
       setActiveCategory(null);
-      setCategoryLocked(false);
     }
-  }, [opened]);
+  }, []);
+
+  const handleSearchChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSearch(e.currentTarget.value);
+      setActiveCategory(null);
+    },
+    []
+  );
+
+  const handleSelect = useCallback(
+    (type: string) => {
+      onSelect(type);
+      setOpened(false);
+      setSearch("");
+      setActiveCategory(null);
+    },
+    [onSelect]
+  );
 
   // Filter categories based on search
   const filteredCategories = useMemo(() => {
@@ -70,12 +80,10 @@ export function AddComponentPopup({
     const result: Record<string, readonly string[]> = {};
 
     for (const [category, components] of Object.entries(componentCategories)) {
-      // Include category if name matches
       if (category.toLowerCase().includes(searchLower)) {
         result[category] = components;
         continue;
       }
-      // Or if any component matches
       const filtered = components.filter((comp) =>
         comp.toLowerCase().includes(searchLower)
       );
@@ -87,73 +95,48 @@ export function AddComponentPopup({
     return result;
   }, [search]);
 
-  const handleSelect = useCallback(
-    (type: string) => {
-      onSelect(type);
-      setOpened(false);
-    },
-    [onSelect]
-  );
+  // Get components for active category
+  const activeCategoryComponents = useMemo(() => {
+    if (!activeCategory) return [];
+    const categories = filteredCategories as Record<string, readonly string[]>;
+    const components = categories[activeCategory];
+    return components ? [...components] : [];
+  }, [activeCategory, filteredCategories]);
 
-  const handleCategoryHover = useCallback(
-    (category: string) => {
-      if (categoryLocked) return;
-      setActiveCategory(category);
-      const ref = categoryRefs.current[category];
-      if (ref) {
-        const rect = ref.getBoundingClientRect();
-        setCategoryPosition({
-          top: rect.top,
-          left: rect.right + 4,
-          width: 240,
-        });
-      }
-    },
-    [categoryLocked]
-  );
+  // Memoize category list
+  const categoryList = useMemo(() => {
+    const entries = Object.entries(filteredCategories);
 
-  const handleCategoryClick = useCallback(
-    (category: string, e: React.MouseEvent) => {
-      e.stopPropagation();
-      // Lock or unlock the category
-      if (categoryLocked && activeCategory === category) {
-        setCategoryLocked(false);
-        setActiveCategory(null);
-      } else {
-        setActiveCategory(category);
-        setCategoryLocked(true);
-        const ref = categoryRefs.current[category];
-        if (ref) {
-          const rect = ref.getBoundingClientRect();
-          setCategoryPosition({
-            top: rect.top,
-            left: rect.right + 4,
-            width: 240,
-          });
-        }
-      }
-    },
-    [categoryLocked, activeCategory]
-  );
+    if (entries.length === 0) {
+      return (
+        <Text size="sm" c="dimmed" ta="center" py="md">
+          No components found
+        </Text>
+      );
+    }
 
-  // Keep track if mouse is over secondary popup
-  const isOverSecondaryRef = useRef(false);
+    return entries.map(([category]) => (
+      <CategoryButton
+        key={category}
+        category={category}
+        isActive={activeCategory === category}
+        onHover={setActiveCategory}
+      />
+    ));
+  }, [filteredCategories, activeCategory]);
 
-  const handleCategoryLeave = useCallback(() => {
-    if (categoryLocked) return;
-    // Delay hiding to allow moving to the component popup
-    setTimeout(() => {
-      if (!categoryLocked && !isOverSecondaryRef.current) {
-        setActiveCategory(null);
-      }
-    }, 100);
-  }, [categoryLocked]);
+  // Memoize component list
+  const componentList = useMemo(() => {
+    return activeCategoryComponents.map((comp) => (
+      <ComponentButton key={comp} component={comp} onSelect={handleSelect} />
+    ));
+  }, [activeCategoryComponents, handleSelect]);
 
   const trigger =
     buttonVariant === "icon" ? (
       <Tooltip label={tooltipLabel} disabled={disabled}>
         <ActionIcon
-          size="md"
+          size="sm"
           variant="subtle"
           disabled={disabled}
           onClick={() => setOpened(!opened)}
@@ -174,18 +157,10 @@ export function AddComponentPopup({
       </Button>
     );
 
-  // Get components for active category (filtered if search is active)
-  const activeCategoryComponents = useMemo(() => {
-    if (!activeCategory) return [];
-    const categories = filteredCategories as Record<string, readonly string[]>;
-    const components = categories[activeCategory];
-    return components ? [...components] : [];
-  }, [activeCategory, filteredCategories]);
-
   return (
     <Popover
       opened={opened}
-      onChange={setOpened}
+      onChange={handleOpenChange}
       position="bottom-start"
       width={260}
       shadow="md"
@@ -204,119 +179,125 @@ export function AddComponentPopup({
             size="xs"
             leftSection={<IconSearch size="0.875rem" />}
             value={search}
-            onChange={(e) => {
-              setSearch(e.currentTarget.value);
-              // Reset category lock when searching
-              setCategoryLocked(false);
-              setActiveCategory(null);
-            }}
+            onChange={handleSearchChange}
             autoFocus
           />
         </Box>
 
         <ScrollArea.Autosize mah={400}>
           <Stack gap={2} p="xs">
-            {Object.entries(filteredCategories).map(([category]) => {
-              const CategoryIcon = getCategoryIcon(category);
-              const isActive = activeCategory === category;
-
-              return (
-                <Button
-                  key={category}
-                  ref={(el) => {
-                    categoryRefs.current[category] = el;
-                  }}
-                  variant="subtle"
-                  color={isActive ? "blue" : "gray"}
-                  size="xs"
-                  fullWidth
-                  justify="space-between"
-                  rightSection={
-                    <ThemeIcon size="xs" variant="transparent" color="gray">
-                      <IconChevronRight size="0.75rem" />
-                    </ThemeIcon>
-                  }
-                  leftSection={
-                    <ThemeIcon size="sm" variant="transparent" color="gray">
-                      <CategoryIcon size="0.75rem" />
-                    </ThemeIcon>
-                  }
-                  onMouseEnter={() => handleCategoryHover(category)}
-                  onMouseLeave={handleCategoryLeave}
-                  onClick={(e) => handleCategoryClick(category, e)}
-                >
-                  {category}
-                </Button>
-              );
-            })}
-
-            {Object.keys(filteredCategories).length === 0 && (
-              <Text size="sm" c="dimmed" ta="center" py="md">
-                No components found
-              </Text>
-            )}
+            {categoryList}
           </Stack>
         </ScrollArea.Autosize>
 
-        {/* Secondary popup for components - rendered inside the dropdown */}
-        {activeCategory && categoryPosition && (
-          <Box
-            ref={secondaryPopupRef}
-            onMouseEnter={() => {
-              isOverSecondaryRef.current = true;
-            }}
-            onMouseLeave={() => {
-              isOverSecondaryRef.current = false;
-              if (!categoryLocked) {
-                setActiveCategory(null);
-              }
-            }}
+        {/* Secondary panel for components */}
+        {activeCategory && activeCategoryComponents.length > 0 && (
+          <Paper
+            shadow="md"
+            p={0}
+            withBorder
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             style={{
-              position: "fixed",
-              top: Math.min(categoryPosition.top, window.innerHeight - 300),
-              left: categoryPosition.left,
-              width: categoryPosition.width,
-              backgroundColor: "var(--mantine-color-body)",
-              border: "1px solid var(--mantine-color-default-border)",
-              borderRadius: "var(--mantine-radius-md)",
-              boxShadow: "var(--mantine-shadow-md)",
-              zIndex: 1001,
-              maxHeight: 300,
-              overflow: "auto",
+              position: "absolute",
+              top: 0,
+              left: "100%",
+              marginLeft: 4,
+              width: 240,
             }}
           >
-            <Stack gap={2} p="xs">
-              {activeCategoryComponents.map((comp) => {
-                const CompIcon = getComponentIcon(comp);
-
-                return (
-                  <Button
-                    key={comp}
-                    variant="subtle"
-                    color="gray"
-                    size="xs"
-                    fullWidth
-                    justify="space-between"
-                    leftSection={
-                      <ThemeIcon size="sm" variant="transparent">
-                        <CompIcon size="0.75rem" />
-                      </ThemeIcon>
-                    }
-                    rightSection={
-                      <ThemeIcon size="xs" variant="transparent" color="blue">
-                        <IconPlus size="0.75rem" />
-                      </ThemeIcon>
-                    }
-                    onClick={() => handleSelect(comp)}
-                  >
-                    {comp}
-                  </Button>
-                );
-              })}
-            </Stack>
-          </Box>
+            <ScrollArea.Autosize mah={400}>
+              <Stack gap={2} p="xs">
+                {componentList}
+              </Stack>
+            </ScrollArea.Autosize>
+          </Paper>
         )}
       </Popover.Dropdown>
     </Popover>
   );
 }
+
+// Memoized category button
+interface CategoryButtonProps {
+  category: string;
+  isActive: boolean;
+  onHover: (category: string) => void;
+}
+
+const CategoryButton = React.memo(function CategoryButton({
+  category,
+  isActive,
+  onHover,
+}: CategoryButtonProps) {
+  const iconElement = useMemo(
+    () =>
+      React.createElement(getCategoryIcon(category), {
+        size: "0.75rem",
+      }),
+    [category]
+  );
+
+  return (
+    <Button
+      variant={isActive ? "light" : "subtle"}
+      size="xs"
+      fullWidth
+      justify="space-between"
+      rightSection={
+        <ThemeIcon size="xs" variant="transparent">
+          <IconChevronRight size="0.75rem" />
+        </ThemeIcon>
+      }
+      leftSection={
+        <ThemeIcon size="sm" variant="transparent">
+          {iconElement}
+        </ThemeIcon>
+      }
+      onMouseEnter={() => onHover(category)}
+    >
+      {category}
+    </Button>
+  );
+});
+
+// Memoized component button
+interface ComponentButtonProps {
+  component: string;
+  onSelect: (type: string) => void;
+}
+
+const ComponentButton = React.memo(function ComponentButton({
+  component,
+  onSelect,
+}: ComponentButtonProps) {
+  const iconElement = useMemo(
+    () =>
+      React.createElement(getComponentIcon(component), {
+        size: "0.75rem",
+      }),
+    [component]
+  );
+
+  return (
+    <Button
+      variant="subtle"
+      size="xs"
+      fullWidth
+      justify="space-between"
+      leftSection={
+        <ThemeIcon size="sm" variant="transparent">
+          {iconElement}
+        </ThemeIcon>
+      }
+      rightSection={
+        <ThemeIcon size="xs" variant="transparent">
+          <IconPlus size="0.75rem" />
+        </ThemeIcon>
+      }
+      onClick={() => onSelect(component)}
+    >
+      {component}
+    </Button>
+  );
+});

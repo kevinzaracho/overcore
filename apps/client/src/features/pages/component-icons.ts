@@ -2,6 +2,7 @@
  * Component Category Icons
  * 
  * Maps component categories and types to Tabler icons
+ * Uses camelCase for compound components (TabsList not Tabs.List)
  */
 
 import {
@@ -48,6 +49,7 @@ import {
   IconLayersIntersect,
   IconStepInto,
   IconLayoutList,
+  IconCircleOff,
   type Icon,
 } from "@tabler/icons-react";
 
@@ -57,12 +59,13 @@ export const categoryIcons: Record<string, Icon> = {
   Inputs: IconForms,
   Typography: IconTypography,
   Feedback: IconBell,
+  Overlays: IconLayersIntersect,
   DataDisplay: IconTable,
   Navigation: IconMenu2,
   Misc: IconSettings,
 };
 
-// Component-specific icons
+// Component-specific icons (using camelCase for compound components)
 export const componentIcons: Record<string, Icon> = {
   // Layout
   Box: IconBox,
@@ -71,7 +74,7 @@ export const componentIcons: Record<string, Icon> = {
   Stack: IconStack2,
   Group: IconLayoutColumns,
   Grid: IconLayoutGrid,
-  "Grid.Col": IconLayoutGrid,
+  GridCol: IconLayoutGrid,
   SimpleGrid: IconLayoutGrid,
   Center: IconSquare,
   Space: IconMinus,
@@ -88,7 +91,7 @@ export const componentIcons: Record<string, Icon> = {
   Checkbox: IconCheckbox,
   Switch: IconToggleLeft,
   Radio: IconPoint,
-  "Radio.Group": IconPoint,
+  RadioGroup: IconPoint,
   Select: IconListDetails,
   MultiSelect: IconListDetails,
   Slider: IconAdjustmentsAlt,
@@ -106,7 +109,7 @@ export const componentIcons: Record<string, Icon> = {
   Kbd: IconCode,
   Blockquote: IconQuote,
   List: IconListTree,
-  "List.Item": IconListTree,
+  ListItem: IconListTree,
 
   // Feedback
   Alert: IconAlertCircle,
@@ -117,60 +120,60 @@ export const componentIcons: Record<string, Icon> = {
   Skeleton: IconBox,
   Notification: IconBell,
 
-  // Data Display
-  Avatar: IconUser,
-  Card: IconNote,
-  "Card.Section": IconNote,
-  Image: IconPhoto,
-  BackgroundImage: IconPhoto,
-  ThemeIcon: IconPalette,
-  Timeline: IconStepInto,
-  "Timeline.Item": IconStepInto,
-  Accordion: IconListTree,
-  "Accordion.Item": IconListTree,
-  "Accordion.Control": IconListTree,
-  "Accordion.Panel": IconListTree,
-  Spoiler: IconArticle,
-  Table: IconTable,
-  "Table.Thead": IconTable,
-  "Table.Tbody": IconTable,
-  "Table.Tr": IconTable,
-  "Table.Th": IconTable,
-  "Table.Td": IconTable,
-
-  // Navigation
-  Tabs: IconLayoutSidebar,
-  "Tabs.List": IconLayoutSidebar,
-  "Tabs.Tab": IconLayoutSidebar,
-  "Tabs.Panel": IconLayoutSidebar,
-  Breadcrumbs: IconMenu2,
-  Pagination: IconDots,
-  Stepper: IconStepInto,
-  "Stepper.Step": IconStepInto,
-  NavLink: IconLink,
-
   // Overlays
   Modal: IconLayersIntersect,
   Drawer: IconLayoutSidebar,
   Popover: IconLayersIntersect,
-  "Popover.Target": IconLayersIntersect,
-  "Popover.Dropdown": IconLayersIntersect,
+  PopoverTarget: IconLayersIntersect,
+  PopoverDropdown: IconLayersIntersect,
   Tooltip: IconLayersIntersect,
   HoverCard: IconLayersIntersect,
-  "HoverCard.Target": IconLayersIntersect,
-  "HoverCard.Dropdown": IconLayersIntersect,
+  HoverCardTarget: IconLayersIntersect,
+  HoverCardDropdown: IconLayersIntersect,
   Menu: IconMenu2,
-  "Menu.Target": IconMenu2,
-  "Menu.Dropdown": IconMenu2,
-  "Menu.Item": IconMenu2,
-  "Menu.Label": IconMenu2,
-  "Menu.Divider": IconMenu2,
+  MenuTarget: IconMenu2,
+  MenuDropdown: IconMenu2,
+  MenuItem: IconMenu2,
+  MenuLabel: IconMenu2,
+  MenuDivider: IconMinus,
+
+  // Data Display
+  Avatar: IconUser,
+  Card: IconNote,
+  CardSection: IconNote,
+  Image: IconPhoto,
+  BackgroundImage: IconPhoto,
+  ThemeIcon: IconPalette,
+  Timeline: IconStepInto,
+  TimelineItem: IconStepInto,
+  Accordion: IconListTree,
+  AccordionItem: IconListTree,
+  AccordionControl: IconListTree,
+  AccordionPanel: IconListTree,
+  Spoiler: IconArticle,
+  Table: IconTable,
+  TableThead: IconTable,
+  TableTbody: IconTable,
+  TableTr: IconTable,
+  TableTh: IconTable,
+  TableTd: IconTable,
+
+  // Navigation
+  Tabs: IconLayoutSidebar,
+  TabsList: IconLayoutSidebar,
+  TabsTab: IconLayoutSidebar,
+  TabsPanel: IconLayoutSidebar,
+  Breadcrumbs: IconMenu2,
+  Pagination: IconDots,
+  Stepper: IconStepInto,
+  StepperStep: IconStepInto,
+  NavLink: IconLink,
 
   // Misc
   Paper: IconNote,
   ScrollArea: IconLayoutList,
   Collapse: IconLayersIntersect,
-  CloseButton: IconClick,
+  CloseButton: IconCircleOff,
   CopyButton: IconClick,
   Indicator: IconPoint,
   Pill: IconPill,
@@ -195,17 +198,17 @@ export function getCategoryIcon(category: string): Icon {
  */
 export function getComponentCategory(type: string): string {
   // Layout
-  if (["Box", "Container", "Flex", "Stack", "Group", "Grid", "Grid.Col", "SimpleGrid", "Center", "Space", "Divider", "AspectRatio"].includes(type)) {
+  if (["Box", "Container", "Flex", "Stack", "Group", "Grid", "GridCol", "SimpleGrid", "Center", "Space", "Divider", "AspectRatio"].includes(type)) {
     return "Layout";
   }
   
   // Inputs
-  if (["Button", "ActionIcon", "TextInput", "Textarea", "NumberInput", "PasswordInput", "Checkbox", "Switch", "Radio", "Radio.Group", "Select", "MultiSelect", "Slider", "RangeSlider", "FileInput", "ColorInput"].includes(type)) {
+  if (["Button", "ActionIcon", "TextInput", "Textarea", "NumberInput", "PasswordInput", "Checkbox", "Switch", "Radio", "RadioGroup", "Select", "MultiSelect", "Slider", "RangeSlider", "FileInput", "ColorInput"].includes(type)) {
     return "Inputs";
   }
   
   // Typography
-  if (["Title", "Text", "Anchor", "Highlight", "Mark", "Code", "Kbd", "Blockquote", "List", "List.Item"].includes(type)) {
+  if (["Title", "Text", "Anchor", "Highlight", "Mark", "Code", "Kbd", "Blockquote", "List", "ListItem"].includes(type)) {
     return "Typography";
   }
   
@@ -214,13 +217,18 @@ export function getComponentCategory(type: string): string {
     return "Feedback";
   }
   
+  // Overlays
+  if (["Modal", "Drawer", "Popover", "PopoverTarget", "PopoverDropdown", "Tooltip", "HoverCard", "HoverCardTarget", "HoverCardDropdown", "Menu", "MenuTarget", "MenuDropdown", "MenuItem", "MenuLabel", "MenuDivider"].includes(type)) {
+    return "Overlays";
+  }
+  
   // Data Display
-  if (["Avatar", "Card", "Card.Section", "Image", "BackgroundImage", "ThemeIcon", "Timeline", "Timeline.Item", "Accordion", "Accordion.Item", "Accordion.Control", "Accordion.Panel", "Spoiler", "Table", "Table.Thead", "Table.Tbody", "Table.Tr", "Table.Th", "Table.Td"].includes(type)) {
+  if (["Avatar", "Card", "CardSection", "Image", "BackgroundImage", "ThemeIcon", "Timeline", "TimelineItem", "Accordion", "AccordionItem", "AccordionControl", "AccordionPanel", "Spoiler", "Table", "TableThead", "TableTbody", "TableTr", "TableTh", "TableTd"].includes(type)) {
     return "DataDisplay";
   }
   
   // Navigation
-  if (["Tabs", "Tabs.List", "Tabs.Tab", "Tabs.Panel", "Breadcrumbs", "Pagination", "Stepper", "Stepper.Step", "NavLink"].includes(type)) {
+  if (["Tabs", "TabsList", "TabsTab", "TabsPanel", "Breadcrumbs", "Pagination", "Stepper", "StepperStep", "NavLink"].includes(type)) {
     return "Navigation";
   }
   

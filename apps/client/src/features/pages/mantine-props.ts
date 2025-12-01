@@ -221,7 +221,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "align", type: "select", label: "Align", category: "layout", options: alignOptions },
   ],
 
-  "Grid.Col": [
+  GridCol: [
     ...baseLayoutProps,
     ...baseStyleProps,
     { name: "span", type: "number", label: "Span", category: "layout", defaultValue: 1 },
@@ -571,7 +571,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "withBorder", type: "boolean", label: "With Border", category: "style", defaultValue: false },
   ],
 
-  "Card.Section": [
+  CardSection: [
     ...baseLayoutProps,
     { name: "inheritPadding", type: "boolean", label: "Inherit Padding", category: "layout", defaultValue: false },
     { name: "withBorder", type: "boolean", label: "With Border", category: "style", defaultValue: false },
@@ -678,17 +678,17 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "multiple", type: "boolean", label: "Multiple", category: "behavior", defaultValue: false },
   ],
 
-  "Accordion.Item": [
+  AccordionItem: [
     { name: "value", type: "string", label: "Value", category: "behavior" },
   ],
 
-  "Accordion.Control": [
+  AccordionControl: [
     ...baseLayoutProps,
     { name: "children", type: "children", label: "Text", category: "content" },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
   ],
 
-  "Accordion.Panel": [
+  AccordionPanel: [
     ...baseLayoutProps,
   ],
 
@@ -714,13 +714,13 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", defaultValue: true },
   ],
 
-  "Tabs.List": [
+  TabsList: [
     ...baseLayoutProps,
     { name: "grow", type: "boolean", label: "Grow", category: "layout", defaultValue: false },
     { name: "justify", type: "select", label: "Justify", category: "layout", options: justifyOptions },
   ],
 
-  "Tabs.Tab": [
+  TabsTab: [
     ...baseLayoutProps,
     { name: "children", type: "children", label: "Text", category: "content" },
     { name: "value", type: "string", label: "Value", category: "behavior" },
@@ -728,7 +728,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
   ],
 
-  "Tabs.Panel": [
+  TabsPanel: [
     ...baseLayoutProps,
     { name: "value", type: "string", label: "Value", category: "behavior" },
     { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", defaultValue: true },
@@ -746,7 +746,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "withPadding", type: "boolean", label: "With Padding", category: "layout", defaultValue: false },
   ],
 
-  "List.Item": [
+  ListItem: [
     ...baseLayoutProps,
     { name: "children", type: "children", label: "Text", category: "content" },
   ],
@@ -818,7 +818,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "allowNextStepsSelect", type: "boolean", label: "Allow Next Steps Select", category: "behavior", defaultValue: true },
   ],
 
-  "Stepper.Step": [
+  StepperStep: [
     ...baseLayoutProps,
     { name: "label", type: "string", label: "Label", category: "content" },
     { name: "description", type: "string", label: "Description", category: "content" },
@@ -826,6 +826,91 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "allowStepClick", type: "boolean", label: "Allow Step Click", category: "behavior", defaultValue: true },
     { name: "allowStepSelect", type: "boolean", label: "Allow Step Select", category: "behavior", defaultValue: true },
     { name: "color", type: "color", label: "Color", category: "style", options: colorOptions },
+  ],
+
+  // Overlay compound components
+  PopoverTarget: [
+    ...baseLayoutProps,
+  ],
+
+  PopoverDropdown: [
+    ...baseLayoutProps,
+  ],
+
+  HoverCardTarget: [
+    ...baseLayoutProps,
+  ],
+
+  HoverCardDropdown: [
+    ...baseLayoutProps,
+  ],
+
+  MenuTarget: [
+    ...baseLayoutProps,
+  ],
+
+  MenuDropdown: [
+    ...baseLayoutProps,
+  ],
+
+  MenuItem: [
+    ...baseLayoutProps,
+    { name: "children", type: "children", label: "Text", category: "content" },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false },
+  ],
+
+  MenuLabel: [
+    ...baseLayoutProps,
+    { name: "children", type: "children", label: "Text", category: "content" },
+  ],
+
+  MenuDivider: [
+    ...baseLayoutProps,
+  ],
+
+  // Data display compound components
+  TimelineItem: [
+    ...baseLayoutProps,
+    { name: "title", type: "string", label: "Title", category: "content" },
+    { name: "bullet", type: "string", label: "Bullet", category: "content" },
+    { name: "lineVariant", type: "select", label: "Line Variant", category: "style", options: [
+      { value: "solid", label: "Solid" },
+      { value: "dashed", label: "Dashed" },
+      { value: "dotted", label: "Dotted" },
+    ]},
+  ],
+
+  // Table compound components
+  TableThead: [
+    ...baseLayoutProps,
+  ],
+
+  TableTbody: [
+    ...baseLayoutProps,
+  ],
+
+  TableTr: [
+    ...baseLayoutProps,
+  ],
+
+  TableTh: [
+    ...baseLayoutProps,
+    { name: "children", type: "children", label: "Text", category: "content" },
+  ],
+
+  TableTd: [
+    ...baseLayoutProps,
+    { name: "children", type: "children", label: "Text", category: "content" },
+  ],
+
+  // Input compound components  
+  RadioGroup: [
+    ...baseLayoutProps,
+    { name: "label", type: "string", label: "Label", category: "content" },
+    { name: "description", type: "string", label: "Description", category: "content" },
+    { name: "error", type: "string", label: "Error", category: "content" },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions },
   ],
 };
 
