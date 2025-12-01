@@ -4,20 +4,13 @@ import type { LicensesResponse } from "@shared/types";
 export function useQueryFetchLicenses() {
   const queryFetchLicenses = useQuery<LicensesResponse>({
     queryKey: ["licenses"],
-    queryFn: async ({ signal }) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/legal/licenses",
-        { signal }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch licenses");
-      }
-
-      return response.json();
+    queryFn: async () => {
+      // Lazy load the licenses.json file bundled with the client
+      const licensesData = await import("../../generated/licenses.json");
+      return licensesData.default as LicensesResponse;
     },
     placeholderData: keepPreviousData,
-    staleTime: 1000 * 60 * 60, // 1 hour - licenses don't change often
+    staleTime: Infinity, // Licenses are bundled at build time, never change
   });
 
   return { queryFetchLicenses };
