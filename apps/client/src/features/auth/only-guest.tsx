@@ -15,7 +15,7 @@ export function OnlyGuest({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      {queryAuthChecker.data === false ? (
+      {queryAuthChecker.data === "unauthenticated" ? (
         children
       ) : (
         <Navigate replace to={"/"} />

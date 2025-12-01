@@ -35,7 +35,6 @@ import {
 import { useState, useCallback } from "react";
 import type { PageNode } from "@shared/schemas";
 import { usePageEditorContext } from "../editor/page/PageEditorContext";
-import { usePageEditorStore } from "./pageEditorStore";
 import { getComponentIcon } from "./component-icons";
 import { AddComponentPopup } from "./AddComponentPopup";
 import { getDefaultPropsForType } from "./default-props";

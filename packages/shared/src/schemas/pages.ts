@@ -20,17 +20,17 @@ export const PageNodeMetaSchema = z.object({
  * Page Node schema (recursive)
  * Represents a single component in the page tree
  */
-export type PageNode = {
+export interface PageNode {
   id: string;
   type: string;
-  props?: Record<string, unknown>;
-  children?: PageNode[];
+  props?: Record<string, unknown> | undefined;
+  children?: PageNode[] | undefined;
   meta?: {
-    locked?: boolean;
-    internal?: boolean;
-    label?: string;
-  };
-};
+    locked?: boolean | undefined;
+    internal?: boolean | undefined;
+    label?: string | undefined;
+  } | undefined;
+}
 
 export const PageNodeSchema: z.ZodType<PageNode> = z.lazy(() =>
   z.object({
