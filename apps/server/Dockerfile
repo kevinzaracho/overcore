@@ -48,7 +48,6 @@ RUN curl -L "https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VER
         -Dmodules=disabled \
         -Dintrospection=disabled \
         -Dexamples=false \
-        -Ddocumentation=false \
         -Dcgif=disabled \
         -Dfftw=disabled \
         -Dmagick=disabled \
