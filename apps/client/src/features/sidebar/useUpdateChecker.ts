@@ -54,7 +54,17 @@ export function useUpdateChecker() {
   });
 
   const serverBuildTime = queryVersion.data?.buildTime ?? 0;
-  const hasUpdate = serverBuildTime > CURRENT_BUILD_TIME && !dismissed;
+  const serverVersion = queryVersion.data?.version ?? null;
+  
+  // Only show update if:
+  // 1. Server build time is newer than current build time
+  // 2. Versions are actually different (not just a rebuild of same version)
+  // 3. User hasn't dismissed the notification
+  const hasUpdate = 
+    serverBuildTime > CURRENT_BUILD_TIME && 
+    serverVersion !== null &&
+    serverVersion !== CURRENT_VERSION &&
+    !dismissed;
 
   const dismissUpdate = useCallback(() => {
     setDismissed(true);

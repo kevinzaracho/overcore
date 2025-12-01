@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import { useUpdateChecker } from "./useUpdateChecker";
 
 /**
- * Indicador de actualización disponible.
+ * Update available indicator.
  * 
- * Aparece cuando hay una nueva versión de la aplicación desplegada.
- * El usuario puede hacer clic para recargar y obtener la nueva versión.
+ * Appears when a new version of the application has been deployed.
+ * The user can click to reload and get the new version.
  */
 export function UpdateIndicator() {
   const { hasUpdate, currentVersion, newVersion, applyUpdate } = useUpdateChecker();
@@ -16,9 +16,9 @@ export function UpdateIndicator() {
     return null;
   }
 
-  const tooltipLabel = newVersion
-    ? `Nueva versión: ${currentVersion} → ${newVersion}. ¡Click para actualizar!`
-    : "¡Nueva versión disponible! Click para actualizar.";
+  const tooltipLabel = newVersion && newVersion !== currentVersion
+    ? `New version: ${currentVersion} → ${newVersion}. Click to update!`
+    : "New version available! Click to update.";
 
   return (
     <Tooltip label={tooltipLabel} withArrow>
