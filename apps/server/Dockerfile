@@ -33,7 +33,9 @@ COPY apps/server/package.json ./apps/server/
 COPY apps/client/package.json ./apps/client/
 COPY packages/shared/package.json ./packages/shared/
 
-# Install ALL dependencies (including devDependencies for build)
+# Install ALL dependencies, forcing sharp to build from source
+# This is required for CPUs without SSE4.2 (v2 microarchitecture)
+ENV npm_config_sharp_build_from_source=true
 RUN npm ci --include=dev
 
 # Copy the rest of the source code
