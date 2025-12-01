@@ -89,7 +89,7 @@ RUN npx prisma generate
 FROM node:24-bookworm-slim AS production
 
 # Install runtime dependencies only (openssl for Prisma, curl for healthcheck)
-# libglib2.0-0 is required at runtime for libvips
+# These libs are required at runtime for libvips/sharp
 RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     ca-certificates \
@@ -98,12 +98,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libjpeg62-turbo \
     libpng16-16 \
     libwebp7 \
+    libwebpdemux2 \
+    libwebpmux3 \
     libtiff6 \
     libexpat1 \
     libgsf-1-114 \
     liborc-0.4-0 \
     libimagequant0 \
     libexif12 \
+    libheif1 \
+    libde265-0 \
+    libx265-199 \
+    libaom3 \
     && rm -rf /var/lib/apt/lists/*
 
 # Tell sharp to use system libvips at runtime
