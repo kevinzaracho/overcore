@@ -14,50 +14,14 @@
 # Stage 1: Builder - Install dependencies and build sharp from source
 # =============================================================================
 FROM node:24-bookworm AS builder
-ARG LIBVIPS_VERSION=8.17.3
 
-# Install build dependencies for sharp and libvips build (glib headers, codecs, tooling)
+# Install build dependencies for sharp (uses system libvips)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     make \
     g++ \
-    autoconf \
-    automake \
-    ninja-build \
-    meson \
-    xz-utils \
-    libtool \
-    libglib2.0-dev \
-    libexpat1-dev \
-    libjpeg-dev \
-    libpng-dev \
-    libwebp-dev \
-    libtiff-dev \
-    libgsf-1-dev \
-    libimagequant-dev \
-    liborc-0.4-dev \
     pkg-config \
-    && rm -rf /var/lib/apt/lists/*
-
-# Build libvips from source at the version required by sharp (>=8.17.3)
-RUN curl -L "https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/vips-${LIBVIPS_VERSION}.tar.xz" -o /tmp/vips.tar.xz \
-    && tar -xf /tmp/vips.tar.xz -C /tmp \
-    && cd /tmp/vips-${LIBVIPS_VERSION} \
-    && meson setup build --prefix=/usr/local --libdir=lib \
-        -Ddeprecated=false \
-        -Dmodules=disabled \
-        -Dintrospection=disabled \
-        -Dexamples=false \
-        -Dcgif=disabled \
-        -Dfftw=disabled \
-        -Dmagick=disabled \
-        -Dopenslide=disabled \
-        -Dopenexr=disabled \
-        -Dpoppler=disabled \
-    && ninja -C build \
-    && ninja -C build install \
-    && ldconfig \
-    && rm -rf /tmp/vips* \
+    libvips-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -73,7 +37,6 @@ RUN npm ci --include=dev
 
 # Force rebuild sharp to use system libvips instead of prebuilt binaries
 # This is required for CPUs without SSE4.2 (v2 microarchitecture)
-# The npm_config_* approach no longer works with npm 11+
 RUN npm rebuild sharp --build-from-source
 
 # Copy the rest of the source code
@@ -84,44 +47,22 @@ WORKDIR /app/apps/server
 RUN npx prisma generate
 
 # =============================================================================
-# Stage 2: Production - Minimal runtime image
+# Stage 2: Production - Use full bookworm with libvips runtime
 # =============================================================================
-FROM node:24-bookworm-slim AS production
+FROM node:24-bookworm AS production
 
-# Install runtime dependencies only (openssl for Prisma, curl for healthcheck)
-# These libs are required at runtime for libvips/sharp
+# Install runtime dependencies (libvips with all its deps, openssl for Prisma, curl for healthcheck)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     ca-certificates \
     curl \
-    libglib2.0-0 \
-    libjpeg62-turbo \
-    libpng16-16 \
-    libwebp7 \
-    libwebpdemux2 \
-    libwebpmux3 \
-    libtiff6 \
-    libexpat1 \
-    libgsf-1-114 \
-    liborc-0.4-0 \
-    libimagequant0 \
-    libexif12 \
-    libheif1 \
-    libde265-0 \
-    libx265-199 \
-    libaom3 \
+    libvips42 \
     && rm -rf /var/lib/apt/lists/*
 
 # Tell sharp to use system libvips at runtime
 ENV SHARP_FORCE_GLOBAL_LIBVIPS=1
 
 WORKDIR /app
-
-# Bring libvips built in the builder stage
-COPY --from=builder /usr/local /usr/local
-
-# Update shared library cache so libvips can be found at runtime
-RUN ldconfig
 
 # Copy node_modules from builder (includes compiled sharp)
 # Note: In npm workspaces, all deps are hoisted to root node_modules
