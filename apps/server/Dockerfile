@@ -59,8 +59,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Copy node_modules from builder (includes compiled sharp)
+# Note: In npm workspaces, all deps are hoisted to root node_modules
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules 2>/dev/null || true
 
 # Copy application code
 COPY --from=builder /app/apps/server ./apps/server
