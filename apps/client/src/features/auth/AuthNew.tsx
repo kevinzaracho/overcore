@@ -20,6 +20,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { LogoText } from "./LogoText";
+import { useAuthRedirect } from "./useAuthRedirect";
 
 export interface PrismaError {
   error?: {
@@ -35,6 +36,8 @@ export interface PrismaError {
 
 export function AuthNew() {
   const navigate = useNavigate();
+  const { getAuthPath, getRedirectParam } = useAuthRedirect();
+  const redirectParam = getRedirectParam();
 
   const mutationAuthNew = useMutation({
     mutationKey: ["auth", "new"],
@@ -59,10 +62,12 @@ export function AuthNew() {
 
       const json = await response.json();
 
+      const confirmPath = `/auth/new/confirm?email=${encodeURIComponent(data.email)}${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ""}`;
+
       if (
         json.error === "There's already a pending registration for this email"
       ) {
-        navigate(`/auth/new/confirm?email=${encodeURIComponent(data.email)}`);
+        navigate(confirmPath);
       }
 
       if (!response.ok) {
@@ -85,7 +90,7 @@ export function AuthNew() {
       }
 
       if (response.ok) {
-        navigate(`/auth/new/confirm?email=${encodeURIComponent(data.email)}`);
+        navigate(confirmPath);
       }
 
       return json;
@@ -204,7 +209,7 @@ export function AuthNew() {
                       c={mutationAuthNew.isPending ? "dimmed" : undefined}
                       size="sm"
                       component={Link}
-                      to={"/auth"}
+                      to={getAuthPath("/auth")}
                       onClick={(e) => {
                         if (mutationAuthNew.isPending) {
                           e.preventDefault();

@@ -79,3 +79,8 @@ export type ProjectUserMember = Prisma.ProjectUserMemberModel
  * 
  */
 export type Theme = Prisma.ThemeModel
+/**
+ * Model Page
+ * 
+ */
+export type Page = Prisma.PageModel

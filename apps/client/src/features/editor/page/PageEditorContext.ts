@@ -1,0 +1,39 @@
+import { createContext, useContext } from "react";
+import type { PageNode } from "@shared/schemas";
+
+export interface PageEditorContextValue {
+  // Page data
+  pageId: string;
+  pageName: string;
+  projectId: string;
+  
+  // Node tree (array of root-level nodes)
+  nodesJson: PageNode[];
+  
+  // Editor state
+  selectedNodeId: string | null;  // Currently being edited in inspector
+  outlinedNodeId: string | null;  // Currently showing outline on canvas
+  isDirty: boolean;
+  isSaving: boolean;
+  saveError: boolean;  // True if last save failed
+  
+  // Actions
+  selectNode: (nodeId: string | null) => void;
+  setOutlinedNode: (nodeId: string | null) => void;
+  updateNodeProps: (nodeId: string, props: Record<string, unknown>) => void;
+  updateNodeMeta: (nodeId: string, meta: Record<string, unknown>) => void;
+  addNode: (parentId: string | null, node: PageNode, index?: number) => void;
+  removeNode: (nodeId: string) => void;
+  moveNode: (nodeId: string, newParentId: string | null, index?: number) => void;
+  savePage: () => Promise<void>;
+}
+
+export const PageEditorContext = createContext<PageEditorContextValue | null>(null);
+
+export function usePageEditorContext() {
+  const context = useContext(PageEditorContext);
+  if (!context) {
+    throw new Error("usePageEditorContext must be used within a PageEditorProvider");
+  }
+  return context;
+}

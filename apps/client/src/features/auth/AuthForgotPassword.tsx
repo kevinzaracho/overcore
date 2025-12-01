@@ -17,12 +17,14 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { LogoText } from "./LogoText";
+import { useAuthRedirect } from "./useAuthRedirect";
 import { apiPost } from "../utils/api-client";
 import { getErrorMessage } from "../utils/api-errors";
 
 export function AuthForgotPassword() {
   const [emailSent, setEmailSent] = useState(false);
   const [sentToEmail, setSentToEmail] = useState("");
+  const { getAuthPath } = useAuthRedirect();
 
   const mutationForgotPassword = useMutation({
     mutationKey: ["auth", "forgot-password"],
@@ -69,7 +71,7 @@ export function AuthForgotPassword() {
           </Text>
 
           <Group justify="space-between">
-            <Anchor size="sm" component={Link} to={"/auth"}>
+            <Anchor size="sm" component={Link} to={getAuthPath("/auth")}>
               <Group gap={"xs"}>
                 <IconArrowLeft size={"1rem"} />
                 <Text inherit>Back to login</Text>
@@ -137,7 +139,7 @@ export function AuthForgotPassword() {
                     c={mutationForgotPassword.isPending ? "dimmed" : undefined}
                     size="sm"
                     component={Link}
-                    to={"/auth/login"}
+                    to={getAuthPath("/auth/login")}
                     onClick={(e) => {
                       if (mutationForgotPassword.isPending) {
                         e.preventDefault();

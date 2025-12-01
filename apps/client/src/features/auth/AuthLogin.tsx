@@ -16,13 +16,16 @@ import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconLock, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { LogoText } from "./LogoText";
 import { useQueryAuthChecker } from "./useQueryAuthChecker";
+import { useAuthRedirect } from "./useAuthRedirect";
 import { isApiError, getErrorMessage, isPasswordResetRequired } from "../utils/api-errors";
 
 export function AuthLogin() {
   const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);
+  const navigate = useNavigate();
+  const { getAuthPath, getRedirectUrl } = useAuthRedirect();
 
   const { queryAuthChecker } = useQueryAuthChecker();
 
@@ -80,6 +83,7 @@ export function AuthLogin() {
       }
 
       await queryAuthChecker.refetch();
+      navigate(getRedirectUrl());
 
       return json;
     },
@@ -179,7 +183,7 @@ export function AuthLogin() {
                         c={mutationAuthLogin.isPending ? "dimmed" : undefined}
                         size="sm"
                         component={Link}
-                        to={"/auth/forgot-password"}
+                        to={getAuthPath("/auth/forgot-password")}
                         onClick={(e) => {
                           if (mutationAuthLogin.isPending) {
                             e.preventDefault();
@@ -205,7 +209,7 @@ export function AuthLogin() {
                       c={mutationAuthLogin.isPending ? "dimmed" : undefined}
                       size="sm"
                       component={Link}
-                      to={"/auth"}
+                      to={getAuthPath("/auth")}
                       onClick={(e) => {
                         if (mutationAuthLogin.isPending) {
                           e.preventDefault();

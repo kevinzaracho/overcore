@@ -1,9 +1,13 @@
 import { Box, Center, Loader } from "@mantine/core";
 import { Suspense, lazy } from "react";
-import { Navigate, Outlet, Route, Routes } from "react-router";
+import { Outlet, Route, Routes } from "react-router";
 import { OnlyGuest } from "../auth/only-guest";
 import { OnlyLogged } from "../auth/only-logged";
 import { ProviderMantine } from "../mantine/provider";
+
+const NotFound = lazy(() =>
+  import("../core/NotFound").then((m) => ({ default: m.NotFound }))
+);
 
 // Lazy loaded components for code splitting
 const AuthLayout = lazy(() =>
@@ -52,6 +56,11 @@ const ProjectSidebar = lazy(() =>
 const ThemeEditorSidebar = lazy(() =>
   import("../editor/theme/ThemeEditorSidebar").then((m) => ({
     default: m.ThemeEditorSidebar,
+  }))
+);
+const PageEditorLayout = lazy(() =>
+  import("../editor/page/PageEditor").then((m) => ({
+    default: m.PageEditorLayout,
   }))
 );
 const AsideExamples = lazy(() =>
@@ -224,9 +233,25 @@ export function RoutesProvider() {
               </SuspenseWrapper>
             }
           />
+
+          <Route
+            path="page/:pageId"
+            element={
+              <SuspenseWrapper>
+                <PageEditorLayout />
+              </SuspenseWrapper>
+            }
+          />
         </Route>
 
-        <Route path="*" element={<Navigate to={"/"} replace />} />
+        <Route
+          path="*"
+          element={
+            <SuspenseWrapper>
+              <NotFound />
+            </SuspenseWrapper>
+          }
+        />
       </Route>
     </Routes>
   );

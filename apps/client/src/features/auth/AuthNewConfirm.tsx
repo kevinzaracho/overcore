@@ -15,9 +15,11 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { LogoText } from "./LogoText";
 import { useQueryAuthChecker } from "./useQueryAuthChecker";
+import { useAuthRedirect } from "./useAuthRedirect";
 
 export function AuthNewConfirm() {
   const [searchParams] = useSearchParams();
+  const { getRedirectUrl, getAuthPath } = useAuthRedirect();
 
   const { queryAuthChecker } = useQueryAuthChecker();
 
@@ -129,6 +131,7 @@ export function AuthNewConfirm() {
       }
 
       queryAuthChecker.refetch();
+      navigate(getRedirectUrl());
     },
   });
 
@@ -161,7 +164,7 @@ export function AuthNewConfirm() {
   };
 
   if (!searchParams.has("email")) {
-    navigate("/auth/new");
+    navigate(getAuthPath("/auth/new"));
   }
 
   return (

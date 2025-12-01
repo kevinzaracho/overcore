@@ -17,6 +17,7 @@ import { apiPost } from "../utils/api-client";
 
 export function AuthEasyLogin() {
   const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get("redirect");
 
   const { queryEasySignIn } = useQueryEasdySignIn();
 
@@ -46,9 +47,10 @@ export function AuthEasyLogin() {
 
   useEffect(() => {
     if (user === null) {
-      navigate("/auth");
+      const authUrl = redirectUrl ? `/auth?redirect=${encodeURIComponent(redirectUrl)}` : "/auth";
+      navigate(authUrl);
     }
-  }, [navigate, user]);
+  }, [navigate, user, redirectUrl]);
 
   useQuery({
     queryKey: ["easy-sign-in-login", user],
@@ -63,6 +65,9 @@ export function AuthEasyLogin() {
       });
 
       await queryAuthChecker.refetch();
+      
+      // Redirect to the original destination after successful login
+      navigate(redirectUrl ?? "/");
     },
   });
 

@@ -12,3 +12,6 @@ export * from "./projects";
 
 // Theme types
 export * from "./themes";
+
+// Page types
+export * from "./pages";

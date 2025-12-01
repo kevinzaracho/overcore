@@ -13,7 +13,11 @@ import { Link } from "react-router";
 import type { EasySignInUser } from "@shared/types";
 import { useQueryEasdySignIn } from "./useQueryEasySignIn";
 
-export function EasySignInOptions() {
+interface EasySignInOptionsProps {
+  redirectUrl?: string;
+}
+
+export function EasySignInOptions({ redirectUrl }: EasySignInOptionsProps) {
   const { queryEasySignIn } = useQueryEasdySignIn();
 
   if (queryEasySignIn.isPending) {
@@ -49,13 +53,20 @@ export function EasySignInOptions() {
       />
 
       {queryEasySignIn.data.users?.map((user) => {
-        return <ButtonUser user={user} key={user.username} />;
+        return <ButtonUser user={user} key={user.username} redirectUrl={redirectUrl} />;
       })}
     </Stack>
   );
 }
 
-function ButtonUser({ user }: { user: EasySignInUser }) {
+interface ButtonUserProps {
+  user: EasySignInUser;
+  redirectUrl?: string;
+}
+
+function ButtonUser({ user, redirectUrl }: ButtonUserProps) {
+  const continueUrl = `/auth/continue?username=${encodeURIComponent(user.username)}${redirectUrl ? `&redirect=${encodeURIComponent(redirectUrl)}` : ""}`;
+  
   return (
     <>
       <Button
@@ -64,7 +75,7 @@ function ButtonUser({ user }: { user: EasySignInUser }) {
         py={"xs"}
         ta={"initial"}
         component={Link}
-        to={"/auth/continue?username=" + encodeURIComponent(user.username)}
+        to={continueUrl}
         w={"100%"}
         styles={{
           inner: {

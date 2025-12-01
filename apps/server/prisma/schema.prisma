@@ -90,6 +90,7 @@ model Project {
   currentThemeId String?
 
   themes  Theme[]
+  pages   Page[]
   members ProjectUserMember[]
 
   createdAt DateTime @default(now())
@@ -126,6 +127,21 @@ model Theme {
   projectsWithCurrentTheme Project[] @relation("CurrentTheme")
 
   json Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Page {
+  id   String @id @default(cuid())
+  name String
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  nodesJson Json // Árbol completo de nodos PageNode
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

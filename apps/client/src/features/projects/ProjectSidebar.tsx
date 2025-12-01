@@ -17,7 +17,6 @@ import {
   IconArrowLeft,
   IconComponents,
   IconDotsVertical,
-  IconFiles,
 } from "@tabler/icons-react";
 import { Link, useParams } from "react-router";
 import { Delete } from "./Delete";
@@ -25,6 +24,7 @@ import { ProjectMembers } from "./ProjectMembers";
 import { useQueryProjectDetails } from "./queryProjectDetails";
 import { Rename } from "./Rename";
 import { Themes } from "./Themes";
+import { PagesSidebar } from "../pages/pages-sidebar";
 import { isOwner } from "@shared/roles";
 
 export function ProjectSidebar() {
@@ -97,6 +97,8 @@ export function ProjectSidebar() {
 
         <Themes />
 
+        <PagesSidebar />
+
         <Group gap={"xs"}>
           <ThemeIcon variant="transparent" size={"md"}>
             <IconComponents size={"1rem"} />
@@ -104,16 +106,6 @@ export function ProjectSidebar() {
 
           <Text size="sm" fw={"bold"}>
             Components
-          </Text>
-        </Group>
-
-        <Group gap={"xs"}>
-          <ThemeIcon variant="transparent" size={"md"}>
-            <IconFiles size={"1rem"} />
-          </ThemeIcon>
-
-          <Text size="sm" fw={"bold"}>
-            Pages
           </Text>
         </Group>
       </Stack>

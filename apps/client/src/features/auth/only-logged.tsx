@@ -1,11 +1,12 @@
 import { ReactNode } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { Fallback } from "../loader/fallback";
 import { ConnectionError } from "./ConnectionError";
 import { useQueryAuthChecker } from "./useQueryAuthChecker";
 
 export function OnlyLogged({ children }: { children?: ReactNode }) {
   const { queryAuthChecker } = useQueryAuthChecker();
+  const location = useLocation();
 
   if (queryAuthChecker.isPending) return <Fallback />;
 
@@ -13,13 +14,20 @@ export function OnlyLogged({ children }: { children?: ReactNode }) {
     return <ConnectionError />;
   }
 
-  return (
-    <>
-      {queryAuthChecker.data === true ? (
-        children
-      ) : (
-        <Navigate replace to={"/auth"} />
-      )}
-    </>
-  );
+  const authResult = queryAuthChecker.data;
+
+  // Network error - show connection error, don't redirect to auth
+  if (authResult === "network-error") {
+    return <ConnectionError />;
+  }
+
+  // Not authenticated - redirect to auth with current path as redirect param
+  if (authResult === "unauthenticated") {
+    const currentPath = location.pathname + location.search;
+    const redirectTo = currentPath !== "/" ? `/auth?redirect=${encodeURIComponent(currentPath)}` : "/auth";
+    return <Navigate replace to={redirectTo} />;
+  }
+
+  // Authenticated
+  return <>{children}</>;
 }

@@ -14,8 +14,11 @@ import { EasySignInOptions } from "./EasySignInOptions";
 import { LogoText } from "./LogoText";
 import { openLicensesModal } from "./openLicensesModal";
 import { TermsOrPrivacy } from "./TermsOrPrivacy";
+import { useAuthRedirect } from "./useAuthRedirect";
 
 export function AuthIndex() {
+  const { getAuthPath, getRedirectUrl } = useAuthRedirect();
+
   return (
     <Paper p={{ base: "md", md: "xl" }} shadow="xl" w={320}>
       <FocusTrap>
@@ -24,12 +27,12 @@ export function AuthIndex() {
 
           <Title>Welcome!</Title>
 
-          <EasySignInOptions />
+          <EasySignInOptions redirectUrl={getRedirectUrl()} />
 
           <Stack py={"md"}>
             <Button
               component={Link}
-              to={"/auth/new"}
+              to={getAuthPath("/auth/new")}
               variant="gradient"
               leftSection={<IconPlus size={"1.25rem"} />}
             >
@@ -38,7 +41,7 @@ export function AuthIndex() {
 
             <Button
               component={Link}
-              to={"/auth/login"}
+              to={getAuthPath("/auth/login")}
               variant="default"
               leftSection={<IconLogin2 size={"1.25rem"} />}
             >
