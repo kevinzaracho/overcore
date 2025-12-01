@@ -89,10 +89,20 @@ RUN npx prisma generate
 FROM node:24-bookworm-slim AS production
 
 # Install runtime dependencies only (openssl for Prisma, curl for healthcheck)
+# libglib2.0-0 is required at runtime for libvips
 RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     ca-certificates \
     curl \
+    libglib2.0-0 \
+    libjpeg62-turbo \
+    libpng16-16 \
+    libwebp7 \
+    libtiff6 \
+    libexpat1 \
+    libgsf-1-114 \
+    liborc-0.4-0 \
+    libimagequant0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Tell sharp to use system libvips at runtime
@@ -102,6 +112,9 @@ WORKDIR /app
 
 # Bring libvips built in the builder stage
 COPY --from=builder /usr/local /usr/local
+
+# Update shared library cache so libvips can be found at runtime
+RUN ldconfig
 
 # Copy node_modules from builder (includes compiled sharp)
 # Note: In npm workspaces, all deps are hoisted to root node_modules
