@@ -14,21 +14,38 @@
 # Stage 1: Builder - Install dependencies and build sharp from source
 # =============================================================================
 FROM node:24-bookworm AS builder
+ARG LIBVIPS_VERSION=8.17.3
 
-# Install build dependencies for sharp (libvips + glib headers for compilation)
-# libglib2.0-dev provides glib-object.h which is required by libvips
+# Install build dependencies for sharp and libvips build (glib headers, codecs, tooling)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     make \
     g++ \
-    libvips-dev \
+    autoconf \
+    automake \
+    libtool \
     libglib2.0-dev \
+    libexpat1-dev \
+    libjpeg-dev \
+    libpng-dev \
+    libwebp-dev \
+    libtiff-dev \
+    libgsf-1-dev \
+    libimagequant-dev \
+    liborc-0.4-dev \
     pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Ensure glib headers are in the compiler search path even if pkg-config flags are missing
-ENV CXXFLAGS="-I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include ${CXXFLAGS}"
-ENV CFLAGS="-I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include ${CFLAGS}"
+# Build libvips from source at the version required by sharp (>=8.17.3)
+RUN curl -L "https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/vips-${LIBVIPS_VERSION}.tar.xz" -o /tmp/vips.tar.xz \
+    && tar -xf /tmp/vips.tar.xz -C /tmp \
+    && cd /tmp/vips-${LIBVIPS_VERSION} \
+    && ./configure --prefix=/usr/local --without-fftw --without-magick --without-poppler --without-openslide --without-OpenEXR \
+    && make -j"$(nproc)" \
+    && make install \
+    && ldconfig \
+    && rm -rf /tmp/vips* \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -58,9 +75,8 @@ RUN npx prisma generate
 # =============================================================================
 FROM node:24-bookworm-slim AS production
 
-# Install runtime dependencies only (libvips for sharp, openssl for Prisma)
+# Install runtime dependencies only (openssl for Prisma, curl for healthcheck)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libvips42 \
     openssl \
     ca-certificates \
     curl \
@@ -70,6 +86,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV SHARP_FORCE_GLOBAL_LIBVIPS=1
 
 WORKDIR /app
+
+# Bring libvips built in the builder stage
+COPY --from=builder /usr/local /usr/local
 
 # Copy node_modules from builder (includes compiled sharp)
 # Note: In npm workspaces, all deps are hoisted to root node_modules
