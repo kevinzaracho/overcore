@@ -1,0 +1,45 @@
+#!/bin/sh
+#
+# Git pre-commit hook that automatically bumps the version
+# based on AI analysis of the changes.
+#
+# Install: cp scripts/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+# Get the list of staged files
+STAGED_FILES=$(git diff --cached --name-only)
+
+# Skip if no files staged
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+# Skip if only package.json changed (avoid loop)
+if [ "$STAGED_FILES" = "apps/client/package.json" ]; then
+  exit 0
+fi
+
+# Skip if this is a merge commit
+if [ -f .git/MERGE_HEAD ]; then
+  exit 0
+fi
+
+# Check if there are actual code changes (not just config/docs)
+CODE_CHANGES=$(echo "$STAGED_FILES" | grep -E '\.(ts|tsx|js|jsx)$' | grep -v 'package.*\.json' || true)
+
+if [ -z "$CODE_CHANGES" ]; then
+  echo "📝 No code changes detected, skipping version bump"
+  exit 0
+fi
+
+echo "🔄 Running automatic version bump..."
+
+# Run the bump script
+npx tsx scripts/bump-version.ts
+
+# If bump was successful, stage the updated package.json
+if [ $? -eq 0 ]; then
+  git add apps/client/package.json
+  echo "✅ Version bumped and staged"
+fi
+
+exit 0

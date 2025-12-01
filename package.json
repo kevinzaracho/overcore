@@ -15,7 +15,9 @@
     "dev:server": "turbo run dev --filter=@mantine-studio/server",
     "build:client": "turbo run build --filter=@mantine-studio/client",
     "build:server": "turbo run build --filter=@mantine-studio/server",
-    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
+    "prepare": "cp scripts/hooks/pre-commit .git/hooks/pre-commit 2>/dev/null && chmod +x .git/hooks/pre-commit || true",
+    "bump": "npx tsx scripts/bump-version.ts"
   },
   "devDependencies": {
     "node-gyp": "^11.2.0",
