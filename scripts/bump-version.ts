@@ -278,7 +278,7 @@ function compareVersions(a: string, b: string): number {
 /**
  * Bump the version in all package.json files
  */
-function bumpVersion(bumpType: BumpType): { oldVersion: string; newVersion: string } {
+function bumpVersion(bumpType: BumpType): { oldVersion: string; newVersion: string; count: number } {
   const oldVersion = getHighestVersion();
   
   const [major, minor, patch] = oldVersion.split(".").map(Number);
