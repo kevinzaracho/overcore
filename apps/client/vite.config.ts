@@ -1,9 +1,27 @@
 import "dotenv/config";
 import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react-swc";
-import { defineConfig } from "vite";
+import { defineConfig, Plugin } from "vite";
 import fs from "fs";
 import path from "path";
+import packageJson from "./package.json";
+
+// Plugin to generate version.json on build
+function versionPlugin(): Plugin {
+  return {
+    name: "version-plugin",
+    writeBundle() {
+      const versionInfo = {
+        version: packageJson.version,
+        buildTime: Date.now(),
+      };
+      fs.writeFileSync(
+        path.resolve(__dirname, "dist/version.json"),
+        JSON.stringify(versionInfo)
+      );
+    },
+  };
+}
 
 const DEV_HOST =
   process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "localhost";
@@ -28,7 +46,11 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [mdx(), react()],
+  plugins: [mdx(), react(), versionPlugin()],
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __BUILD_TIME__: JSON.stringify(Date.now()),
+  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../packages/shared/src"),

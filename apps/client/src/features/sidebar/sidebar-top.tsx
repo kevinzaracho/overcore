@@ -47,6 +47,7 @@ import { AboutModalContent } from "./about";
 import { RenderMainFavicon } from "./render-main-favicon";
 import { useQuerySessionUser } from "./useQuerySessionUser";
 import { OperationsIndicators } from "./OperationsIndicators";
+import { UpdateIndicator } from "./UpdateIndicator";
 
 export function SidebarTop() {
   return (
@@ -55,6 +56,8 @@ export function SidebarTop() {
 
       <Group gap={"xs"}>
         <OperationsIndicators />
+
+        <UpdateIndicator />
 
         <ButtonAccount />
       </Group>
