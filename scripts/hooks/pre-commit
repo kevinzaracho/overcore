@@ -14,20 +14,13 @@ if [ -z "$STAGED_FILES" ]; then
 fi
 
 # Skip if only package.json changed (avoid loop)
-if [ "$STAGED_FILES" = "apps/client/package.json" ]; then
+ONLY_PACKAGE_JSON=$(echo "$STAGED_FILES" | grep -v 'package.*\.json' | head -1)
+if [ -z "$ONLY_PACKAGE_JSON" ]; then
   exit 0
 fi
 
 # Skip if this is a merge commit
 if [ -f .git/MERGE_HEAD ]; then
-  exit 0
-fi
-
-# Check if there are actual code changes (not just config/docs)
-CODE_CHANGES=$(echo "$STAGED_FILES" | grep -E '\.(ts|tsx|js|jsx)$' | grep -v 'package.*\.json' || true)
-
-if [ -z "$CODE_CHANGES" ]; then
-  echo "📝 No code changes detected, skipping version bump"
   exit 0
 fi
 
