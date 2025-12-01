@@ -1,25 +1,26 @@
 /**
  * Page Editor Inspector (Aside)
  * 
- * Inspector panel for editing selected node properties:
- * - Header with component icon, name/label, and menu
- * - Props editor organized by category
- * - Add property button for available props
+ * Inspector panel for editing selected node properties.
+ * Redesigned to match the theme editor style with Paper components.
+ * 
+ * Structure:
+ * - Header: component icon, name/label, menu, add children button
+ * - Component-specific props: Main props from the component definition
+ * - Box props: Layout and style props inherited from Box
  */
 
 import {
   ActionIcon,
   Box,
   Button,
-  Divider,
+  Collapse,
   Group,
   Menu,
-  NumberInput,
+  Paper,
   Popover,
   ScrollArea,
-  Select,
   Stack,
-  Switch,
   Text,
   TextInput,
   ThemeIcon,
@@ -28,10 +29,13 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import {
+  IconChevronDown,
   IconDotsVertical,
+  IconLayoutGrid,
   IconPencil,
   IconPlus,
   IconSearch,
+  IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
@@ -41,15 +45,28 @@ import { getComponentIcon } from "../../pages/component-icons";
 import { AddComponentPopup } from "../../pages/AddComponentPopup";
 import { getDefaultPropsForType } from "../../pages/default-props";
 import {
-  getComponentPropsByCategory,
+  getComponentSpecificProps,
+  getBoxProps,
   getAvailableProps,
   type PropDefinition,
 } from "../../pages/mantine-props";
 import type { PageNode } from "@shared/schemas";
 
+// Import prop controls
+import {
+  BooleanPropControl,
+  ColorPropControl,
+  FontFamilyPropControl,
+  NumberPropControl,
+  NumberSelectPropControl,
+  SelectPropControl,
+  SizePropControl,
+  SpacingPropControl,
+  StringPropControl,
+} from "./controls";
+
 /**
  * Component Icon wrapper to avoid "component created during render" warning
- * Uses React.createElement to bypass the lint rule
  */
 function ComponentIcon({ type, size }: { type: string; size: string }) {
   const Icon = getComponentIcon(type);
@@ -57,9 +74,9 @@ function ComponentIcon({ type, size }: { type: string; size: string }) {
 }
 
 /**
- * Renders the appropriate input for a prop definition
+ * Renders the appropriate control for a prop definition
  */
-function PropInput({
+function PropControl({
   prop,
   value,
   onChange,
@@ -68,65 +85,112 @@ function PropInput({
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
+  const handleChange = (v: unknown) => {
+    onChange(v);
+  };
+
   switch (prop.type) {
-    case "string":
     case "children":
+    case "string":
       return (
-        <TextInput
+        <StringPropControl
           label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
           description={prop.description}
-          size="xs"
-          value={(value as string) ?? ""}
-          onChange={(e) => onChange(e.currentTarget.value)}
+          multiline={prop.name === "children"}
         />
       );
 
     case "number":
       return (
-        <NumberInput
+        <NumberPropControl
           label={prop.label}
+          value={value as number | undefined}
+          onChange={handleChange}
           description={prop.description}
-          size="xs"
-          value={(value as number) ?? prop.defaultValue ?? 0}
-          onChange={(v) => onChange(v)}
         />
       );
 
     case "boolean":
       return (
-        <Switch
+        <BooleanPropControl
           label={prop.label}
+          value={value as boolean | undefined}
+          onChange={handleChange}
           description={prop.description}
-          size="xs"
-          checked={(value as boolean) ?? prop.defaultValue ?? false}
-          onChange={(e) => onChange(e.currentTarget.checked)}
+        />
+      );
+
+    case "color":
+      return (
+        <ColorPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "size":
+      return (
+        <SizePropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "spacing":
+      return (
+        <SpacingPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "fontFamily":
+      return (
+        <FontFamilyPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
         />
       );
 
     case "select":
-    case "spacing":
-    case "size":
-    case "color":
       return (
-        <Select
+        <SelectPropControl
           label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
           description={prop.description}
-          size="xs"
-          value={(value as string) ?? ""}
-          onChange={(v) => onChange(v)}
-          data={prop.options ?? []}
-          clearable
+          options={prop.options ?? []}
+        />
+      );
+
+    case "numberSelect":
+      return (
+        <NumberSelectPropControl
+          label={prop.label}
+          value={value as number | undefined}
+          onChange={handleChange}
+          description={prop.description}
+          options={prop.numberOptions ?? []}
         />
       );
 
     default:
       return (
-        <TextInput
+        <StringPropControl
           label={prop.label}
-          description={prop.description}
-          size="xs"
           value={String(value ?? "")}
-          onChange={(e) => onChange(e.currentTarget.value)}
+          onChange={handleChange}
+          description={prop.description}
         />
       );
   }
@@ -191,6 +255,7 @@ function AddPropertyPopup({
           variant="light"
           leftSection={<IconPlus size="0.875rem" />}
           onClick={() => setOpened(!opened)}
+          fullWidth
         >
           Add Property
         </Button>
@@ -304,11 +369,11 @@ function NodeHeader({
   }, [node.meta?.label, node.id, onUpdateLabel]);
 
   return (
-    <Box p="md" style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
+    <Paper shadow="xs" p="md">
       <Group justify="space-between" wrap="nowrap">
         <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-          <ThemeIcon size="md" variant="light" color="gray">
-            <ComponentIcon type={node.type} size="0.875rem" />
+          <ThemeIcon size="lg" variant="light" color="gray">
+            <ComponentIcon type={node.type} size="1rem" />
           </ThemeIcon>
 
           <Box style={{ flex: 1, minWidth: 0 }}>
@@ -376,17 +441,87 @@ function NodeHeader({
           />
         </Group>
       </Group>
-    </Box>
+    </Paper>
   );
 }
 
 /**
- * Props editor organized by category
+ * Collapsible section for props
+ */
+function PropsSection({
+  title,
+  icon: Icon,
+  children,
+  defaultExpanded = true,
+}: {
+  title: string;
+  icon: React.ComponentType<{ size: string | number }>;
+  children: React.ReactNode;
+  defaultExpanded?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+
+  return (
+    <Paper shadow="xs">
+      <Stack gap={0}>
+        <Button
+          onClick={() => setExpanded(!expanded)}
+          px="xs"
+          w="100%"
+          variant="transparent"
+          color="dimmed"
+          c="bright"
+          fullWidth
+          display="block"
+          styles={{
+            inner: {
+              justifyContent: "unset",
+              width: "100%",
+              display: "block",
+            },
+          }}
+        >
+          <Group justify="space-between" w="100%">
+            <Group gap="xs">
+              <Icon size="1rem" />
+              <Text size="sm">{title}</Text>
+            </Group>
+
+            <ThemeIcon size="sm" variant="subtle" c="dimmed">
+              <IconChevronDown
+                size="1rem"
+                style={{
+                  transition: "rotate 200ms ease",
+                  rotate: expanded ? "180deg" : undefined,
+                }}
+              />
+            </ThemeIcon>
+          </Group>
+        </Button>
+
+        <Collapse in={expanded}>
+          <Stack p="xs" gap="sm">
+            {children}
+          </Stack>
+        </Collapse>
+      </Stack>
+    </Paper>
+  );
+}
+
+/**
+ * Props editor organized by component-specific and box props
  */
 function PropsEditor({ node }: { node: PageNode }) {
   const { updateNodeProps } = usePageEditorContext();
-  const propsByCategory = useMemo(
-    () => getComponentPropsByCategory(node.type),
+  
+  const componentSpecificProps = useMemo(
+    () => getComponentSpecificProps(node.type),
+    [node.type]
+  );
+
+  const boxProps = useMemo(
+    () => getBoxProps(node.type),
     [node.type]
   );
 
@@ -400,65 +535,58 @@ function PropsEditor({ node }: { node: PageNode }) {
   const handleAddProperty = useCallback(
     (propName: string) => {
       // Get the prop definition to set a reasonable default
-      const allProps = getComponentPropsByCategory(node.type);
-      let propDef: PropDefinition | undefined;
-      for (const props of Object.values(allProps)) {
-        propDef = props.find((p) => p.name === propName);
-        if (propDef) break;
-      }
+      const allProps = [...componentSpecificProps, ...boxProps];
+      const propDef = allProps.find((p) => p.name === propName);
 
       const defaultValue = propDef?.defaultValue ?? "";
       updateNodeProps(node.id, { [propName]: defaultValue });
     },
-    [updateNodeProps, node.id, node.type]
+    [updateNodeProps, node.id, componentSpecificProps, boxProps]
   );
 
   // Get current props that are set
   const currentProps = useMemo(() => node.props ?? {}, [node.props]);
 
   // Filter to only show props that are actually set
-  const setProps = useMemo(() => {
-    const result: Record<string, PropDefinition[]> = {};
-    
-    for (const [category, props] of Object.entries(propsByCategory)) {
-      const setInCategory = props.filter((p) => p.name in currentProps);
-      if (setInCategory.length > 0) {
-        result[category] = setInCategory;
-      }
-    }
-    
-    return result;
-  }, [propsByCategory, currentProps]);
+  const setComponentProps = useMemo(() => {
+    return componentSpecificProps.filter((p) => p.name in currentProps);
+  }, [componentSpecificProps, currentProps]);
 
-  const categoryLabels: Record<string, string> = {
-    content: "Content",
-    layout: "Layout",
-    style: "Style",
-    behavior: "Behavior",
-  };
+  const setBoxProps = useMemo(() => {
+    return boxProps.filter((p) => p.name in currentProps);
+  }, [boxProps, currentProps]);
 
   return (
-    <Stack gap="md" p="md">
-      {Object.entries(setProps).map(([category, props]) => (
-        <Box key={category}>
-          <Text size="xs" fw={600} c="dimmed" tt="uppercase" mb="xs">
-            {categoryLabels[category] ?? category}
-          </Text>
-          <Stack gap="xs">
-            {props.map((prop) => (
-              <PropInput
-                key={prop.name}
-                prop={prop}
-                value={currentProps[prop.name]}
-                onChange={(v) => handlePropChange(prop.name, v)}
-              />
-            ))}
-          </Stack>
-        </Box>
-      ))}
+    <Stack gap="md">
+      {/* Component-specific props */}
+      {setComponentProps.length > 0 && (
+        <PropsSection title="Component" icon={IconSettings} defaultExpanded={true}>
+          {setComponentProps.map((prop) => (
+            <PropControl
+              key={prop.name}
+              prop={prop}
+              value={currentProps[prop.name]}
+              onChange={(v) => handlePropChange(prop.name, v)}
+            />
+          ))}
+        </PropsSection>
+      )}
 
-      <Divider />
+      {/* Box/layout props */}
+      {setBoxProps.length > 0 && (
+        <PropsSection title="Layout & Style" icon={IconLayoutGrid} defaultExpanded={false}>
+          {setBoxProps.map((prop) => (
+            <PropControl
+              key={prop.name}
+              prop={prop}
+              value={currentProps[prop.name]}
+              onChange={(v) => handlePropChange(prop.name, v)}
+            />
+          ))}
+        </PropsSection>
+      )}
 
+      {/* Add property button */}
       <AddPropertyPopup
         componentType={node.type}
         currentProps={currentProps}
@@ -505,12 +633,12 @@ export function PageEditorInspector() {
 
   if (!selectedNode) {
     return (
-      <Box h="100%">
-        <Box p="md">
+      <Box h="100%" p="md">
+        <Paper shadow="xs" p="xl">
           <Text size="sm" c="dimmed" ta="center">
             Select a component to edit its properties
           </Text>
-        </Box>
+        </Paper>
       </Box>
     );
   }
@@ -518,13 +646,15 @@ export function PageEditorInspector() {
   return (
     <Box h="100%">
       <ScrollArea h="100%">
-        <NodeHeader
-          node={selectedNode}
-          onDelete={handleDelete}
-          onAddChild={handleAddChild}
-          onUpdateLabel={handleUpdateLabel}
-        />
-        <PropsEditor node={selectedNode} />
+        <Stack p="md" gap="md">
+          <NodeHeader
+            node={selectedNode}
+            onDelete={handleDelete}
+            onAddChild={handleAddChild}
+            onUpdateLabel={handleUpdateLabel}
+          />
+          <PropsEditor node={selectedNode} />
+        </Stack>
       </ScrollArea>
     </Box>
   );
