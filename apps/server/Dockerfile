@@ -23,6 +23,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
     autoconf \
     automake \
+    ninja-build \
+    meson \
+    xz-utils \
     libtool \
     libglib2.0-dev \
     libexpat1-dev \
@@ -40,9 +43,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN curl -L "https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/vips-${LIBVIPS_VERSION}.tar.xz" -o /tmp/vips.tar.xz \
     && tar -xf /tmp/vips.tar.xz -C /tmp \
     && cd /tmp/vips-${LIBVIPS_VERSION} \
-    && ./configure --prefix=/usr/local --without-fftw --without-magick --without-poppler --without-openslide --without-OpenEXR \
-    && make -j"$(nproc)" \
-    && make install \
+    && meson setup build --prefix=/usr/local --libdir=lib \
+        -Ddeprecated=false \
+        -Dmodules=disabled \
+        -Dintrospection=disabled \
+        -Dexamples=false \
+        -Ddocumentation=false \
+        -Dcgif=disabled \
+        -Dfftw=disabled \
+        -Dmagick=disabled \
+        -Dopenslide=disabled \
+        -Dopenexr=disabled \
+        -Dpoppler=disabled \
+    && ninja -C build \
+    && ninja -C build install \
     && ldconfig \
     && rm -rf /tmp/vips* \
     && rm -rf /var/lib/apt/lists/*
