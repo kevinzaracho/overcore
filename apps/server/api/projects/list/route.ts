@@ -1,42 +1,52 @@
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { success } from "@/lib/response";
+import { to } from "@/lib/to";
 
 export const GET = withAuth(async ({ auth }) => {
-  const projectsWithMembership = await prisma.project.findMany({
-    where: {
-      members: {
-        some: {
-          userId: auth.userId,
+  const [projectsErr, projectsWithMembership] = await to(
+    prisma.project.findMany({
+      where: {
+        members: {
+          some: {
+            userId: auth.userId,
+          },
         },
       },
-    },
-    select: {
-      id: true,
-      name: true,
-      updatedAt: true,
-      currentThemeId: true,
-      currentTheme: {
-        select: {
-          id: true,
-          name: true,
+      select: {
+        id: true,
+        name: true,
+        updatedAt: true,
+        currentThemeId: true,
+        currentTheme: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        members: {
+          where: {
+            userId: auth.userId,
+          },
+          select: {
+            role: true,
+          },
         },
       },
-      members: {
-        where: {
-          userId: auth.userId,
-        },
-        select: {
-          role: true,
-        },
+      orderBy: {
+        updatedAt: "desc",
       },
-    },
-    orderBy: {
-      updatedAt: "desc",
-    },
-  });
+    })
+  );
 
-  const projects = projectsWithMembership.map((project) => ({
+  if (projectsErr) {
+    console.error("[projects/list] Error fetching projects:", projectsErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch projects" },
+      { status: 500 }
+    );
+  }
+
+  const projects = (projectsWithMembership ?? []).map((project) => ({
     id: project.id,
     name: project.name,
     yourRole: project.members[0]?.role ?? "",
@@ -49,5 +59,5 @@ export const GET = withAuth(async ({ auth }) => {
       : null,
   }));
 
-  return success(projects);
+  return Response.json(projects, { status: 200 });
 });

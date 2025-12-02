@@ -1,7 +1,7 @@
 import { canEditProject, isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { forbidden, notFound, success, validationError } from "@/lib/response";
+import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 import { GetCurrentThemeSchema, SetCurrentThemeSchema } from "@shared/schemas";
 
@@ -12,33 +12,60 @@ export const GET = withAuth(async ({ request, auth }) => {
   });
 
   if (!parseResult.success) {
-    return validationError(parseResult.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parseResult.error },
+      { status: 400 }
+    );
   }
 
   const { projectId } = parseResult.data;
 
-  const isMember = await isMemberOfProject(auth.userId, projectId);
+  const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
-  if (!isMember) {
-    return notFound("Project not found");
+  if (memberErr) {
+    console.error("[themes/current GET] Error checking membership:", memberErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
   }
 
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      currentThemeId: true,
-      currentTheme: {
-        select: {
-          id: true,
-          name: true,
-          json: true,
+  if (!isMember) {
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
+  }
+
+  const [projectErr, project] = await to(
+    prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        currentThemeId: true,
+        currentTheme: {
+          select: {
+            id: true,
+            name: true,
+            json: true,
+          },
         },
       },
-    },
-  });
+    })
+  );
+
+  if (projectErr) {
+    console.error("[themes/current GET] Error fetching project:", projectErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch project" },
+      { status: 500 }
+    );
+  }
 
   if (!project) {
-    return notFound("Project not found");
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
   }
 
   const response = project.currentTheme
@@ -51,44 +78,81 @@ export const GET = withAuth(async ({ request, auth }) => {
       }
     : null;
 
-  return success(response);
+  return Response.json(response, { status: 200 });
 });
 
 export const POST = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, SetCurrentThemeSchema);
 
   if (!parsed.success) {
-    return validationError(parsed.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parsed.error },
+      { status: 400 }
+    );
   }
 
   const { projectId, themeId } = parsed.data;
 
   // Check if user can edit the project (owner or editor)
-  const canEdit = await canEditProject(auth.userId, projectId);
+  const [canEditErr, canEdit] = await to(canEditProject(auth.userId, projectId));
+
+  if (canEditErr) {
+    console.error("[themes/current POST] Error checking edit permission:", canEditErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
+  }
 
   if (!canEdit) {
-    return forbidden("You don't have permission to change the current theme");
+    return Response.json(
+      { error: true, message: "You don't have permission to change the current theme" },
+      { status: 403 }
+    );
   }
 
   // If themeId is provided, verify the theme belongs to this project
   if (themeId !== null) {
-    const theme = await prisma.theme.findFirst({
-      where: {
-        id: themeId,
-        projectId,
-      },
-    });
+    const [themeErr, theme] = await to(
+      prisma.theme.findFirst({
+        where: {
+          id: themeId,
+          projectId,
+        },
+      })
+    );
+
+    if (themeErr) {
+      console.error("[themes/current POST] Error fetching theme:", themeErr);
+      return Response.json(
+        { error: true, message: "Unable to verify theme" },
+        { status: 500 }
+      );
+    }
 
     if (!theme) {
-      return notFound("Theme not found in this project");
+      return Response.json(
+        { error: true, message: "Theme not found in this project" },
+        { status: 404 }
+      );
     }
   }
 
   // Update the project's current theme
-  await prisma.project.update({
-    where: { id: projectId },
-    data: { currentThemeId: themeId },
-  });
+  const [updateErr] = await to(
+    prisma.project.update({
+      where: { id: projectId },
+      data: { currentThemeId: themeId },
+    })
+  );
 
-  return success({ success: true });
+  if (updateErr) {
+    console.error("[themes/current POST] Error updating project:", updateErr);
+    return Response.json(
+      { error: true, message: "Unable to update current theme" },
+      { status: 500 }
+    );
+  }
+
+  return Response.json({ success: true }, { status: 200 });
 });

@@ -1,6 +1,6 @@
 import { withProjectOwner } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { notFound, success, validationError } from "@/lib/response";
+import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 import { RenameProjectSchema } from "@shared/schemas";
 
@@ -9,31 +9,57 @@ export const PUT = withProjectOwner(
     const parsed = await parseBody(request, RenameProjectSchema);
 
     if (!parsed.success) {
-      return validationError(parsed.error);
+      return Response.json(
+        { error: true, message: "Invalid request data", details: parsed.error },
+        { status: 400 }
+      );
     }
 
     const { name } = parsed.data;
 
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true },
-    });
+    const [projectErr, project] = await to(
+      prisma.project.findUnique({
+        where: { id: projectId },
+        select: { id: true },
+      })
+    );
 
-    if (!project) {
-      return notFound("Project not found");
+    if (projectErr) {
+      console.error("[projects/rename] Error fetching project:", projectErr);
+      return Response.json(
+        { error: true, message: "Unable to fetch project" },
+        { status: 500 }
+      );
     }
 
-    const updatedProject = await prisma.project.update({
-      where: { id: projectId },
-      data: { name },
-      select: {
-        id: true,
-        name: true,
-        updatedAt: true,
-      },
-    });
+    if (!project) {
+      return Response.json(
+        { error: true, message: "Project not found" },
+        { status: 404 }
+      );
+    }
 
-    return success(updatedProject);
+    const [updateErr, updatedProject] = await to(
+      prisma.project.update({
+        where: { id: projectId },
+        data: { name },
+        select: {
+          id: true,
+          name: true,
+          updatedAt: true,
+        },
+      })
+    );
+
+    if (updateErr || !updatedProject) {
+      console.error("[projects/rename] Error updating project:", updateErr);
+      return Response.json(
+        { error: true, message: "Unable to rename project" },
+        { status: 500 }
+      );
+    }
+
+    return Response.json(updatedProject, { status: 200 });
   },
   { projectIdSource: "body", projectIdField: "projectId" }
 );

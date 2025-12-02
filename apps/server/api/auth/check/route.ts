@@ -1,7 +1,6 @@
 import { buildSessionRemoval, COOKIE_NAMES } from "@/lib/cookieConfig";
-import { getAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { success, unauthorized } from "../../../lib/response";
+import { to } from "@/lib/to";
 import { parseCookies } from "../../../lib/parseCookies";
 import { withCookieResponse } from "../../../lib/withCookiesResponse";
 
@@ -10,40 +9,67 @@ export async function GET(request: Request) {
   const session = cookies.get(COOKIE_NAMES.session);
 
   if (!session) {
-    return unauthorized("No session");
+    return Response.json(
+      { error: true, message: "No session" },
+      { status: 401 }
+    );
   }
 
-  const dbSession = await prisma.session.findUnique({
-    where: { token: session.value },
-    select: { userId: true, expiresAt: true },
-  });
+  const [sessionErr, dbSession] = await to(
+    prisma.session.findUnique({
+      where: { token: session.value },
+      select: { userId: true, expiresAt: true },
+    })
+  );
+
+  if (sessionErr) {
+    console.error("[check] Error fetching session:", sessionErr);
+    return Response.json(
+      { error: true, message: "Unable to verify session" },
+      { status: 500 }
+    );
+  }
 
   if (!dbSession) {
-    return unauthorized("Invalid session");
+    return Response.json(
+      { error: true, message: "Invalid session" },
+      { status: 401 }
+    );
   }
 
   if (dbSession.expiresAt && dbSession.expiresAt.getTime() <= Date.now()) {
-    try {
-      await prisma.session.delete({ where: { token: session.value } });
-    } catch {
-      // ignore cleanup failures
-    }
+    // Clean up expired session
+    await to(prisma.session.delete({ where: { token: session.value } }));
 
-    const response = withCookieResponse({ error: true, message: "Session expired" }, { status: 401 });
-
+    const response = withCookieResponse(
+      { error: true, message: "Session expired" },
+      { status: 401 }
+    );
     response.cookies.delete(buildSessionRemoval());
-
     return response.finalize();
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: dbSession.userId },
-    select: { id: true },
-  });
+  const [userErr, user] = await to(
+    prisma.user.findUnique({
+      where: { id: dbSession.userId },
+      select: { id: true },
+    })
+  );
 
-  if (!user) {
-    return unauthorized("User not found");
+  if (userErr) {
+    console.error("[check] Error fetching user:", userErr);
+    return Response.json(
+      { error: true, message: "Unable to verify session" },
+      { status: 500 }
+    );
   }
 
-  return success({ success: true });
+  if (!user) {
+    return Response.json(
+      { error: true, message: "User not found" },
+      { status: 401 }
+    );
+  }
+
+  return Response.json({ success: true }, { status: 200 });
 }

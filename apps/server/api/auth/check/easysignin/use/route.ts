@@ -14,124 +14,114 @@ export async function POST(request: Request) {
   if (rateLimitResponse) return rateLimitResponse;
 
   const responseWithCookies = parseCookies(request);
-
   const cookieEasySignIn = responseWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
   if (!cookieEasySignIn) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
   }
 
-  const existingEasySignIn = await prisma.easySignIn.findUnique({
-    where: { token: cookieEasySignIn },
-    select: {
-      emails: true,
-      expiresAt: true,
-      ua: true,
-    },
-  });
-
-  if (!existingEasySignIn || existingEasySignIn.expiresAt < new Date()) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const users = await prisma.user.findMany({
-    where: { email: { in: existingEasySignIn.emails } },
-    select: {
-      avatarFilename: true,
-      email: true,
-      id: true,
-      username: true,
-    },
-  });
-
-  if (users.length === 0) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const [payloadError, body] = await to<EasySignInUseData>(
-    request.json() as Promise<EasySignInUseData>
-  );
-
-  if (payloadError || !body) {
-    return new Response(JSON.stringify({ error: true, message: "Invalid request payload" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const [validationError, parsedEasySignInBody] = await to(EasySignInUseSchema.parseAsync(body));
-
-  if (validationError || !parsedEasySignInBody) {
-    if (validationError instanceof ZodError) {
-      const errorParsed = treeifyError(validationError);
-      return new Response(
-        JSON.stringify({
-          error: true,
-          message: "Validation failed",
-          details: errorParsed,
-        }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    return new Response(
-      JSON.stringify({
-        error: true,
-        message: "Unable to validate credentials",
-      }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
-    );
-  }
-
-  const user = users.find((user) => user.username === parsedEasySignInBody.username);
-
-  if (!user) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const sessionToken = crypto.randomUUID();
-
-  const expires = getExpirationDate(SESSION_DURATION_MS);
-
-  const userAgent = request.headers.get("user-agent") || null;
-
-  const [sessionError, session] = await to(
-    prisma.session.create({
-      data: {
-        token: sessionToken,
-        userId: user.id,
-        expiresAt: expires,
-        userAgent,
-      },
+  const [tokenErr, existingEasySignIn] = await to(
+    prisma.easySignIn.findUnique({
+      where: { token: cookieEasySignIn },
       select: {
-        token: true,
+        emails: true,
+        expiresAt: true,
+        ua: true,
       },
     })
   );
 
-  if (sessionError || !session) {
-    return new Response(JSON.stringify({ error: true, message: "Unable to create session" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (tokenErr) {
+    console.error("[easysignin/use] Error fetching token:", tokenErr);
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
   }
 
-  // FIX: crear respuesta correctamente sin Response.json()
-  const response = withCookieResponse({ success: true });
+  if (!existingEasySignIn || existingEasySignIn.expiresAt < new Date()) {
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
 
-  response.cookies.set(buildSessionCookie(session.token, expires));
+  const [usersErr, users] = await to(
+    prisma.user.findMany({
+      where: { email: { in: existingEasySignIn.emails } },
+      select: {
+        avatarFilename: true,
+        email: true,
+        id: true,
+        username: true,
+      },
+    })
+  );
+
+  if (usersErr) {
+    console.error("[easysignin/use] Error fetching users:", usersErr);
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
+
+  if (!users || users.length === 0) {
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
+
+  const [payloadErr, body] = await to(request.json() as Promise<EasySignInUseData>);
+
+  if (payloadErr || !body) {
+    return Response.json(
+      { error: true, message: "Invalid request payload" },
+      { status: 400 }
+    );
+  }
+
+  const [validationErr, parsedBody] = await to(EasySignInUseSchema.parseAsync(body));
+
+  if (validationErr || !parsedBody) {
+    if (validationErr instanceof ZodError) {
+      return Response.json(
+        {
+          error: true,
+          message: "Validation failed",
+          details: treeifyError(validationErr),
+        },
+        { status: 400 }
+      );
+    }
+    return Response.json(
+      { error: true, message: "Unable to validate credentials" },
+      { status: 400 }
+    );
+  }
+
+  const user = users.find((u) => u.username === parsedBody.username);
+
+  if (!user) {
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
+
+  // Create session
+  const sessionToken = crypto.randomUUID();
+  const expiresAt = getExpirationDate(SESSION_DURATION_MS);
+  const userAgent = request.headers.get("user-agent") || null;
+
+  const [sessionErr, session] = await to(
+    prisma.session.create({
+      data: {
+        token: sessionToken,
+        userId: user.id,
+        expiresAt,
+        userAgent,
+      },
+      select: { token: true },
+    })
+  );
+
+  if (sessionErr || !session) {
+    console.error("[easysignin/use] Error creating session:", sessionErr);
+    return Response.json(
+      { error: true, message: "Unable to create session" },
+      { status: 500 }
+    );
+  }
+
+  const response = withCookieResponse({ success: true });
+  response.cookies.set(buildSessionCookie(session.token, expiresAt));
 
   return response.finalize();
 }

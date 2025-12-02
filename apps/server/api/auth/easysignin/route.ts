@@ -3,45 +3,70 @@ import { getAuth } from "@/lib/auth";
 import { UAParser } from "ua-parser-js";
 import { parseCookies } from "../../../lib/parseCookies";
 import prisma from "../../../lib/prisma";
-import { success, unauthorized, notFound } from "../../../lib/response";
+import { to } from "@/lib/to";
 
 export async function GET(request: Request) {
   const auth = await getAuth(request);
 
   if (!auth.authenticated) {
-    return unauthorized();
+    return Response.json(
+      { error: true, message: "Not authenticated" },
+      { status: 401 }
+    );
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: auth.userId },
-    select: { email: true },
-  });
+  const [userErr, user] = await to(
+    prisma.user.findUnique({
+      where: { id: auth.userId },
+      select: { email: true },
+    })
+  );
+
+  if (userErr) {
+    console.error("[easysignin] Error fetching user:", userErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch user data" },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
-    return notFound("User not found");
+    return Response.json(
+      { error: true, message: "User not found" },
+      { status: 404 }
+    );
   }
 
-  const easySignInTokens = await prisma.easySignIn.findMany({
-    where: {
-      emails: { has: user.email },
-      expiresAt: { gt: new Date() },
-    },
-    select: {
-      id: true,
-      emails: true,
-      createdAt: true,
-      expiresAt: true,
-      ua: true,
-      token: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const [tokensErr, easySignInTokens] = await to(
+    prisma.easySignIn.findMany({
+      where: {
+        emails: { has: user.email },
+        expiresAt: { gt: new Date() },
+      },
+      select: {
+        id: true,
+        emails: true,
+        createdAt: true,
+        expiresAt: true,
+        ua: true,
+        token: true,
+      },
+      orderBy: { createdAt: "desc" },
+    })
+  );
+
+  if (tokensErr) {
+    console.error("[easysignin] Error fetching tokens:", tokensErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch easy sign-in data" },
+      { status: 500 }
+    );
+  }
 
   const requestWithCookies = parseCookies(request);
-
   const cookieEasySignIn = requestWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
-  const toSend = easySignInTokens.map((token) => {
+  const toSend = (easySignInTokens ?? []).map((token) => {
     const ua = new UAParser(token.ua).getResult();
 
     return {
@@ -56,5 +81,5 @@ export async function GET(request: Request) {
     };
   });
 
-  return success(toSend);
+  return Response.json(toSend, { status: 200 });
 }

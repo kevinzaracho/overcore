@@ -1,37 +1,64 @@
 import { getAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { minioClient } from "../../../lib/minioClient";
-import { success, notFound, unauthorized } from "../../../lib/response";
+import { to } from "@/lib/to";
 
 export async function GET(request: Request) {
   const auth = await getAuth(request);
 
   if (!auth.authenticated) {
-    return unauthorized("User not found");
+    return Response.json(
+      { error: true, message: "Not authenticated" },
+      { status: 401 }
+    );
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: auth.userId },
-    select: {
-      email: true,
-      username: true,
-      avatarFilename: true,
-    },
-  });
+  const [userErr, user] = await to(
+    prisma.user.findUnique({
+      where: { id: auth.userId },
+      select: {
+        email: true,
+        username: true,
+        avatarFilename: true,
+      },
+    })
+  );
+
+  if (userErr) {
+    console.error("[session] Error fetching user:", userErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch user data" },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
-    return notFound("User not found");
+    return Response.json(
+      { error: true, message: "User not found" },
+      { status: 404 }
+    );
   }
 
   const expiresIn = 60 * 60 * 24 * 7; // 7 days
 
-  const avatarUrl = user.avatarFilename
-    ? await minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
-    : null;
+  let avatarUrl: string | null = null;
+  if (user.avatarFilename) {
+    const [avatarErr, url] = await to(
+      minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
+    );
+    if (avatarErr) {
+      console.error("[session] Error getting avatar URL:", avatarErr);
+    } else {
+      avatarUrl = url;
+    }
+  }
 
-  return success({
-    email: user.email,
-    username: user.username,
-    ...(avatarUrl ? { avatarUrl } : {}),
-  });
+  return Response.json(
+    {
+      email: user.email,
+      username: user.username,
+      ...(avatarUrl ? { avatarUrl } : {}),
+    },
+    { status: 200 }
+  );
 }

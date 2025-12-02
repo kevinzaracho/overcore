@@ -1,23 +1,46 @@
 import { withProjectOwner } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { noContent, notFound } from "@/lib/response";
+import { to } from "@/lib/to";
 
 export const DELETE = withProjectOwner(
   async ({ projectId }) => {
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true },
-    });
+    const [projectErr, project] = await to(
+      prisma.project.findUnique({
+        where: { id: projectId },
+        select: { id: true },
+      })
+    );
 
-    if (!project) {
-      return notFound("Project not found");
+    if (projectErr) {
+      console.error("[projects/delete] Error fetching project:", projectErr);
+      return Response.json(
+        { error: true, message: "Unable to fetch project" },
+        { status: 500 }
+      );
     }
 
-    await prisma.project.delete({
-      where: { id: projectId },
-    });
+    if (!project) {
+      return Response.json(
+        { error: true, message: "Project not found" },
+        { status: 404 }
+      );
+    }
 
-    return noContent();
+    const [deleteErr] = await to(
+      prisma.project.delete({
+        where: { id: projectId },
+      })
+    );
+
+    if (deleteErr) {
+      console.error("[projects/delete] Error deleting project:", deleteErr);
+      return Response.json(
+        { error: true, message: "Unable to delete project" },
+        { status: 500 }
+      );
+    }
+
+    return new Response(null, { status: 204 });
   },
   { projectIdSource: "body", projectIdField: "projectId" }
 );

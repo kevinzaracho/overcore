@@ -2,49 +2,54 @@ import { COOKIE_NAMES } from "@/lib/cookieConfig";
 import { minioClient } from "../../../../lib/minioClient";
 import { parseCookies } from "../../../../lib/parseCookies";
 import prisma from "../../../../lib/prisma";
+import { to } from "@/lib/to";
 
 export async function GET(request: Request) {
   const responseWithCookies = parseCookies(request);
-
   const cookieEasySignIn = responseWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
   if (!cookieEasySignIn) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
   }
 
-  const existingEasySignIn = await prisma.easySignIn.findUnique({
-    where: { token: cookieEasySignIn },
-    select: {
-      emails: true,
-      expiresAt: true,
-      ua: true,
-    },
-  });
+  const [tokenErr, existingEasySignIn] = await to(
+    prisma.easySignIn.findUnique({
+      where: { token: cookieEasySignIn },
+      select: {
+        emails: true,
+        expiresAt: true,
+        ua: true,
+      },
+    })
+  );
+
+  if (tokenErr) {
+    console.error("[check/easysignin] Error fetching token:", tokenErr);
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
 
   if (!existingEasySignIn || existingEasySignIn.expiresAt < new Date()) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
   }
 
-  const users = await prisma.user.findMany({
-    where: { email: { in: existingEasySignIn.emails } },
-    select: {
-      avatarFilename: true,
-      email: true,
-      username: true,
-    },
-  });
+  const [usersErr, users] = await to(
+    prisma.user.findMany({
+      where: { email: { in: existingEasySignIn.emails } },
+      select: {
+        avatarFilename: true,
+        email: true,
+        username: true,
+      },
+    })
+  );
 
-  if (users.length === 0) {
-    return new Response(JSON.stringify({ easySignInAvailable: false }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (usersErr) {
+    console.error("[check/easysignin] Error fetching users:", usersErr);
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
+  }
+
+  if (!users || users.length === 0) {
+    return Response.json({ easySignInAvailable: false }, { status: 200 });
   }
 
   const expiresIn = 60 * 60 * 24 * 7; // 7 days
@@ -54,7 +59,12 @@ export async function GET(request: Request) {
       let avatarUrl: string | undefined;
 
       if (user.avatarFilename) {
-        avatarUrl = await minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn);
+        const [avatarErr, url] = await to(
+          minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
+        );
+        if (!avatarErr && url) {
+          avatarUrl = url;
+        }
       }
 
       return {
@@ -64,10 +74,8 @@ export async function GET(request: Request) {
     })
   );
 
-  const toReturn = { easySignInAvailable: true, users: usersWithUA };
-
-  return new Response(JSON.stringify(toReturn), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return Response.json(
+    { easySignInAvailable: true, users: usersWithUA },
+    { status: 200 }
+  );
 }

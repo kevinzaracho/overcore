@@ -5,7 +5,6 @@ import z from "zod";
 import { parseCookies } from "../../../lib/parseCookies";
 import { verifyPassword } from "../../../lib/password";
 import prisma from "../../../lib/prisma";
-import { error, unauthorized, validationError as validationErr } from "../../../lib/response";
 import { to } from "../../../lib/to";
 import { withCookieResponse } from "../../../lib/withCookiesResponse";
 import { LoginSchema } from "@shared/schemas";
@@ -22,118 +21,128 @@ export async function POST(request: Request) {
   const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
-  const [payloadError, loginData] = await to<LoginData>(request.json() as Promise<LoginData>);
+  const [payloadError, loginData] = await to(request.json() as Promise<LoginData>);
 
   if (payloadError || !loginData) {
-    return new Response(JSON.stringify({ error: true, message: "Invalid request payload" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json(
+      { error: true, message: "Invalid request payload" },
+      { status: 400 }
+    );
   }
 
   const [validationError, parsedLoginData] = await to(LoginSchema.parseAsync(loginData));
 
   if (validationError || !parsedLoginData) {
     if (validationError instanceof ZodError) {
-      const errorParsed = z.treeifyError(validationError);
-      return new Response(
-        JSON.stringify({
+      return Response.json(
+        {
           error: true,
           message: "Validation failed",
-          details: errorParsed,
-        }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+          details: z.treeifyError(validationError),
+        },
+        { status: 400 }
       );
     }
-
-    return new Response(
-      JSON.stringify({
-        error: true,
-        message: "Unable to validate credentials",
-      }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
+    return Response.json(
+      { error: true, message: "Unable to validate credentials" },
+      { status: 400 }
     );
   }
 
-  // First find the user by email only
-  const user = await prisma.user.findFirst({
-    where: {
-      email: parsedLoginData.email,
-    },
-    select: {
-      id: true,
-      password: true,
-    },
-  });
+  // Find user by email
+  const [userErr, user] = await to(
+    prisma.user.findUnique({
+      where: { email: parsedLoginData.email },
+      select: { id: true, password: true },
+    })
+  );
+
+  if (userErr) {
+    console.error("[sign-in] Error fetching user:", userErr);
+    return Response.json(
+      { error: true, message: "Unable to process login" },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
-    return unauthorized("Invalid credentials");
+    return Response.json(
+      { error: true, message: "Invalid credentials" },
+      { status: 401 }
+    );
   }
 
-  // Verify password against hash
-  const passwordValid = await verifyPassword(parsedLoginData.password, user.password);
+  // Verify password
+  const [verifyErr, passwordValid] = await to(
+    verifyPassword(parsedLoginData.password, user.password)
+  );
+
+  if (verifyErr) {
+    console.error("[sign-in] Error verifying password:", verifyErr);
+    return Response.json(
+      { error: true, message: "Unable to process login" },
+      { status: 500 }
+    );
+  }
 
   if (!passwordValid) {
-    return unauthorized("Invalid credentials");
+    return Response.json(
+      { error: true, message: "Invalid credentials" },
+      { status: 401 }
+    );
   }
 
-  const [registeredCodeError, registeredCode] = await to(
+  // Check if user has pending verification
+  const [codeErr, registeredCode] = await to(
     prisma.registeredCode.findUnique({
       where: { email: parsedLoginData.email },
     })
   );
 
-  if (registeredCodeError) {
-    return new Response(
-      JSON.stringify({
-        error: true,
-        message: "Unable to check verification status",
-      }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+  if (codeErr) {
+    console.error("[sign-in] Error checking verification status:", codeErr);
+    return Response.json(
+      { error: true, message: "Unable to check verification status" },
+      { status: 500 }
     );
   }
 
   if (registeredCode) {
-    return new Response(
-      JSON.stringify({
-        error: true,
-        message: "Please verify your email before signing in",
-      }),
-      { status: 403, headers: { "Content-Type": "application/json" } }
+    return Response.json(
+      { error: true, message: "Please verify your email before signing in" },
+      { status: 403 }
     );
   }
 
+  // Create session
   const sessionToken = crypto.randomUUID();
-
-  const expires = getExpirationDate(SESSION_DURATION_MS);
-
+  const expiresAt = getExpirationDate(SESSION_DURATION_MS);
   const userAgent = request.headers.get("user-agent") || null;
 
-  const [sessionError, session] = await to(
+  const [sessionErr, session] = await to(
     prisma.session.create({
       data: {
         token: sessionToken,
         userId: user.id,
-        expiresAt: expires,
+        expiresAt,
         userAgent,
       },
-      select: {
-        token: true,
-      },
+      select: { token: true },
     })
   );
 
-  if (sessionError || !session) {
-    return new Response(JSON.stringify({ error: true, message: "Unable to create session" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (sessionErr || !session) {
+    console.error("[sign-in] Error creating session:", sessionErr);
+    return Response.json(
+      { error: true, message: "Unable to create session" },
+      { status: 500 }
+    );
   }
 
   const response = withCookieResponse({ success: true });
+  response.cookies.set(buildSessionCookie(session.token, expiresAt));
 
-  response.cookies.set(buildSessionCookie(session.token, expires));
-
+  // Handle easy sign-in
   if (parsedLoginData.easySignIn) {
     const expiresIn30Days = getExpirationDate(EASY_SIGNIN_DURATION_MS);
     const ua = request.headers.get("user-agent") || "unknown";
@@ -141,41 +150,58 @@ export async function POST(request: Request) {
     const requestWithCookies = parseCookies(request);
     const cookieEasySignIn = requestWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
-    let token = cookieEasySignIn ?? crypto.randomUUID();
+    const token = cookieEasySignIn ?? crypto.randomUUID();
 
-    let savedEasySignIn = cookieEasySignIn
-      ? await prisma.easySignIn.findUnique({
-          where: { token: cookieEasySignIn },
+    const [easySignInErr, savedEasySignIn] = cookieEasySignIn
+      ? await to(prisma.easySignIn.findUnique({ where: { token: cookieEasySignIn } }))
+      : [null, null];
+
+    if (easySignInErr) {
+      console.error("[sign-in] Error fetching easy sign-in:", easySignInErr);
+      // Continue without easy sign-in - non-critical
+    } else if (!savedEasySignIn) {
+      // Create new easy sign-in
+      const [createErr] = await to(
+        prisma.easySignIn.create({
+          data: {
+            emails: [parsedLoginData.email],
+            token,
+            ua,
+            expiresAt: expiresIn30Days,
+          },
         })
-      : null;
-
-    if (!savedEasySignIn) {
-      // Crear registro nuevo
-      await prisma.easySignIn.create({
-        data: {
-          emails: [parsedLoginData.email],
-          token,
-          ua,
-          expiresAt: expiresIn30Days,
-        },
-      });
+      );
+      if (createErr) {
+        console.error("[sign-in] Error creating easy sign-in:", createErr);
+      } else {
+        response.cookies.set(
+          buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)
+        );
+      }
     } else {
-      // Actualizar registro existente, sin cambiar el token
-      const updatedEmails = Array.from(new Set([...savedEasySignIn.emails, parsedLoginData.email]));
+      // Update existing easy sign-in
+      const updatedEmails = Array.from(
+        new Set([...savedEasySignIn.emails, parsedLoginData.email])
+      );
 
-      await prisma.easySignIn.update({
-        where: { token },
-        data: {
-          emails: updatedEmails,
-          ua,
-          expiresAt: expiresIn30Days,
-        },
-      });
+      const [updateErr] = await to(
+        prisma.easySignIn.update({
+          where: { token },
+          data: {
+            emails: updatedEmails,
+            ua,
+            expiresAt: expiresIn30Days,
+          },
+        })
+      );
+      if (updateErr) {
+        console.error("[sign-in] Error updating easy sign-in:", updateErr);
+      } else {
+        response.cookies.set(
+          buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)
+        );
+      }
     }
-
-    response.cookies.set(
-      buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)
-    );
   }
 
   // Reset rate limit on successful login

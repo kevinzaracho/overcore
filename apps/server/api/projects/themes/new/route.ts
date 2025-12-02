@@ -1,7 +1,7 @@
 import { withProjectOwner } from "@/lib/auth-middleware";
 import { NewThemeSchema } from "@shared/schemas";
 import prisma from "@/lib/prisma";
-import { notFound, success, validationError } from "@/lib/response";
+import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 import { DEFAULT_THEME } from "@mantine/core";
 
@@ -22,42 +22,79 @@ export const POST = withProjectOwner(
     const parsed = await parseBody(request, NewThemeSchema);
 
     if (!parsed.success) {
-      return validationError(parsed.error);
+      return Response.json(
+        { error: true, message: "Invalid request data", details: parsed.error },
+        { status: 400 }
+      );
     }
 
     const { name, json, setAsCurrentTheme } = parsed.data;
 
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true },
-    });
+    const [projectErr, project] = await to(
+      prisma.project.findUnique({
+        where: { id: projectId },
+        select: { id: true },
+      })
+    );
+
+    if (projectErr) {
+      console.error("[themes/new] Error fetching project:", projectErr);
+      return Response.json(
+        { error: true, message: "Unable to fetch project" },
+        { status: 500 }
+      );
+    }
 
     if (!project) {
-      return notFound("Project not found");
+      return Response.json(
+        { error: true, message: "Project not found" },
+        { status: 404 }
+      );
     }
 
     const themeJson = JSON.stringify(json ?? DEFAULT_THEME_SUPPORT);
 
-    const theme = await prisma.theme.create({
-      data: {
-        name,
-        projectId,
-        json: themeJson,
-      },
-      select: {
-        id: true,
-        name: true,
-      },
-    });
+    const [themeErr, theme] = await to(
+      prisma.theme.create({
+        data: {
+          name,
+          projectId,
+          json: themeJson,
+        },
+        select: {
+          id: true,
+          name: true,
+        },
+      })
+    );
 
-    // Si setAsCurrentTheme es true, actualizar el proyecto para usar este tema
-    // Siempre actualizamos updatedAt del proyecto
-    await prisma.project.update({
-      where: { id: projectId },
-      data: setAsCurrentTheme ? { currentThemeId: theme.id, updatedAt: new Date() } : { updatedAt: new Date() },
-    });
+    if (themeErr || !theme) {
+      console.error("[themes/new] Error creating theme:", themeErr);
+      return Response.json(
+        { error: true, message: "Unable to create theme" },
+        { status: 500 }
+      );
+    }
 
-    return success({ ...theme, isCurrentTheme: setAsCurrentTheme }, 201);
+    // Update project (set current theme if requested, always update updatedAt)
+    const [updateErr] = await to(
+      prisma.project.update({
+        where: { id: projectId },
+        data: setAsCurrentTheme
+          ? { currentThemeId: theme.id, updatedAt: new Date() }
+          : { updatedAt: new Date() },
+      })
+    );
+
+    if (updateErr) {
+      console.error("[themes/new] Error updating project:", updateErr);
+      // Theme was created, so we continue
+    }
+
+    return Response.json(
+      { ...theme, isCurrentTheme: setAsCurrentTheme },
+      { status: 201 }
+    );
   },
   { projectIdSource: "body", projectIdField: "projectId" }
 );

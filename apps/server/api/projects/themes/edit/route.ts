@@ -2,13 +2,7 @@ import { isMemberOfProject, isProjectOwner } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import { GetThemeSchema, UpdateThemeSchema, DeleteThemeSchema } from "@shared/schemas";
 import prisma from "@/lib/prisma";
-import { 
-  forbidden, 
-  noContent, 
-  notFound, 
-  success, 
-  validationError 
-} from "@/lib/response";
+import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 
 function normalizeThemeJson(value: unknown) {
@@ -30,65 +24,122 @@ export const GET = withAuth(async ({ request, auth }) => {
   });
 
   if (!parseResult.success) {
-    return validationError(parseResult.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parseResult.error },
+      { status: 400 }
+    );
   }
 
   const { themeId } = parseResult.data;
 
-  const theme = await prisma.theme.findUnique({
-    where: { id: themeId },
-    select: {
-      id: true,
-      name: true,
-      projectId: true,
-      json: true,
-      updatedAt: true,
-      createdAt: true,
-    },
-  });
+  const [themeErr, theme] = await to(
+    prisma.theme.findUnique({
+      where: { id: themeId },
+      select: {
+        id: true,
+        name: true,
+        projectId: true,
+        json: true,
+        updatedAt: true,
+        createdAt: true,
+      },
+    })
+  );
+
+  if (themeErr) {
+    console.error("[themes/edit GET] Error fetching theme:", themeErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch theme" },
+      { status: 500 }
+    );
+  }
 
   if (!theme) {
-    return notFound("Theme not found");
+    return Response.json(
+      { error: true, message: "Theme not found" },
+      { status: 404 }
+    );
   }
 
   // Check if user is member of the project
-  const isMember = await isMemberOfProject(auth.userId, theme.projectId);
+  const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, theme.projectId));
 
-  if (!isMember) {
-    return notFound("Theme not found");
+  if (memberErr) {
+    console.error("[themes/edit GET] Error checking membership:", memberErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
   }
 
-  return success({
-    name: theme.name,
-    json: normalizeThemeJson(theme.json),
-  });
+  if (!isMember) {
+    return Response.json(
+      { error: true, message: "Theme not found" },
+      { status: 404 }
+    );
+  }
+
+  return Response.json(
+    {
+      name: theme.name,
+      json: normalizeThemeJson(theme.json),
+    },
+    { status: 200 }
+  );
 });
 
 export const PUT = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, UpdateThemeSchema);
 
   if (!parsed.success) {
-    return validationError(parsed.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parsed.error },
+      { status: 400 }
+    );
   }
 
   const { themeId, name, json } = parsed.data;
 
-  const theme = await prisma.theme.findUnique({
-    where: { id: themeId },
-    select: {
-      id: true,
-      projectId: true,
-    },
-  });
+  const [themeErr, theme] = await to(
+    prisma.theme.findUnique({
+      where: { id: themeId },
+      select: {
+        id: true,
+        projectId: true,
+      },
+    })
+  );
 
-  if (!theme) {
-    return notFound("Theme not found");
+  if (themeErr) {
+    console.error("[themes/edit PUT] Error fetching theme:", themeErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch theme" },
+      { status: 500 }
+    );
   }
 
-  const isOwner = await isProjectOwner(auth.userId, theme.projectId);
+  if (!theme) {
+    return Response.json(
+      { error: true, message: "Theme not found" },
+      { status: 404 }
+    );
+  }
+
+  const [ownerErr, isOwner] = await to(isProjectOwner(auth.userId, theme.projectId));
+
+  if (ownerErr) {
+    console.error("[themes/edit PUT] Error checking ownership:", ownerErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
+  }
 
   if (!isOwner) {
-    return forbidden("Only project owners can update themes");
+    return Response.json(
+      { error: true, message: "Only project owners can update themes" },
+      { status: 403 }
+    );
   }
 
   const data: { name?: string; json?: string } = {};
@@ -101,61 +152,115 @@ export const PUT = withAuth(async ({ request, auth }) => {
     data.json = JSON.stringify(json);
   }
 
-  const updatedTheme = await prisma.theme.update({
-    where: { id: themeId },
-    data,
-    select: {
-      id: true,
-      name: true,
-      projectId: true,
-    },
-  });
+  const [updateErr, updatedTheme] = await to(
+    prisma.theme.update({
+      where: { id: themeId },
+      data,
+      select: {
+        id: true,
+        name: true,
+        projectId: true,
+      },
+    })
+  );
+
+  if (updateErr || !updatedTheme) {
+    console.error("[themes/edit PUT] Error updating theme:", updateErr);
+    return Response.json(
+      { error: true, message: "Unable to update theme" },
+      { status: 500 }
+    );
+  }
 
   // Touch the project to update its updatedAt
-  await prisma.project.update({
-    where: { id: updatedTheme.projectId },
-    data: { updatedAt: new Date() },
-  });
+  await to(
+    prisma.project.update({
+      where: { id: updatedTheme.projectId },
+      data: { updatedAt: new Date() },
+    })
+  );
 
-  return success({ id: updatedTheme.id, name: updatedTheme.name });
+  return Response.json(
+    { id: updatedTheme.id, name: updatedTheme.name },
+    { status: 200 }
+  );
 });
 
 export const DELETE = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, DeleteThemeSchema);
 
   if (!parsed.success) {
-    return validationError(parsed.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parsed.error },
+      { status: 400 }
+    );
   }
 
   const { themeId } = parsed.data;
 
-  const theme = await prisma.theme.findUnique({
-    where: { id: themeId },
-    select: {
-      id: true,
-      projectId: true,
-    },
-  });
+  const [themeErr, theme] = await to(
+    prisma.theme.findUnique({
+      where: { id: themeId },
+      select: {
+        id: true,
+        projectId: true,
+      },
+    })
+  );
+
+  if (themeErr) {
+    console.error("[themes/edit DELETE] Error fetching theme:", themeErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch theme" },
+      { status: 500 }
+    );
+  }
 
   if (!theme) {
-    return notFound("Theme not found");
+    return Response.json(
+      { error: true, message: "Theme not found" },
+      { status: 404 }
+    );
   }
 
-  const isOwner = await isProjectOwner(auth.userId, theme.projectId);
+  const [ownerErr, isOwner] = await to(isProjectOwner(auth.userId, theme.projectId));
+
+  if (ownerErr) {
+    console.error("[themes/edit DELETE] Error checking ownership:", ownerErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
+  }
 
   if (!isOwner) {
-    return forbidden("Only project owners can delete themes");
+    return Response.json(
+      { error: true, message: "Only project owners can delete themes" },
+      { status: 403 }
+    );
   }
 
-  await prisma.theme.delete({
-    where: { id: themeId },
-  });
+  const [deleteErr] = await to(
+    prisma.theme.delete({
+      where: { id: themeId },
+    })
+  );
+
+  if (deleteErr) {
+    console.error("[themes/edit DELETE] Error deleting theme:", deleteErr);
+    return Response.json(
+      { error: true, message: "Unable to delete theme" },
+      { status: 500 }
+    );
+  }
 
   // Touch the project to update its updatedAt
-  await prisma.project.update({
-    where: { id: theme.projectId },
-    data: { updatedAt: new Date() },
-  });
+  await to(
+    prisma.project.update({
+      where: { id: theme.projectId },
+      data: { updatedAt: new Date() },
+    })
+  );
 
-  return noContent();
+  return new Response(null, { status: 204 });
 });

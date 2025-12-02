@@ -1,7 +1,7 @@
 import { isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
-import { notFound, success, validationError } from "@/lib/response";
+import { to } from "@/lib/to";
 import { ListProjectThemesSchema } from "@shared/schemas";
 
 export const GET = withAuth(async ({ request, auth }) => {
@@ -11,35 +11,62 @@ export const GET = withAuth(async ({ request, auth }) => {
   });
 
   if (!parseResult.success) {
-    return validationError(parseResult.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parseResult.error },
+      { status: 400 }
+    );
   }
 
   const { projectId } = parseResult.data;
 
-  const isMember = await isMemberOfProject(auth.userId, projectId);
+  const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
-  if (!isMember) {
-    return notFound("Project not found");
+  if (memberErr) {
+    console.error("[themes/list] Error checking membership:", memberErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
   }
 
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      themes: {
-        select: {
-          id: true,
-          name: true,
-          updatedAt: true,
-        },
-        orderBy: {
-          updatedAt: "desc",
+  if (!isMember) {
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
+  }
+
+  const [projectErr, project] = await to(
+    prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        themes: {
+          select: {
+            id: true,
+            name: true,
+            updatedAt: true,
+          },
+          orderBy: {
+            updatedAt: "desc",
+          },
         },
       },
-    },
-  });
+    })
+  );
+
+  if (projectErr) {
+    console.error("[themes/list] Error fetching themes:", projectErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch themes" },
+      { status: 500 }
+    );
+  }
 
   if (!project) {
-    return notFound("Project not found");
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
   }
 
   const themes = project.themes.map((theme) => ({
@@ -48,5 +75,5 @@ export const GET = withAuth(async ({ request, auth }) => {
     updatedAt: theme.updatedAt.toISOString(),
   }));
 
-  return success(themes);
+  return Response.json(themes, { status: 200 });
 });

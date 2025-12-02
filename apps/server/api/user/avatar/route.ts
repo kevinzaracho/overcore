@@ -3,59 +3,130 @@ import { Jimp } from "jimp";
 import { nanoid } from "nanoid";
 import { minioClient } from "../../../lib/minioClient";
 import prisma from "../../../lib/prisma";
-import { error, notFound, success, unauthorized } from "../../../lib/response";
+import { to } from "@/lib/to";
 
 export async function POST(request: Request) {
   const auth = await getAuth(request);
 
   if (!auth.authenticated) {
-    return unauthorized();
+    return Response.json(
+      { error: true, message: "Not authenticated" },
+      { status: 401 }
+    );
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: auth.userId },
-    select: { id: true, avatarFilename: true },
-  });
+  const [userErr, user] = await to(
+    prisma.user.findUnique({
+      where: { id: auth.userId },
+      select: { id: true, avatarFilename: true },
+    })
+  );
+
+  if (userErr) {
+    console.error("[avatar] Error fetching user:", userErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch user data" },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
-    return notFound("User not found");
+    return Response.json(
+      { error: true, message: "User not found" },
+      { status: 404 }
+    );
   }
 
-  const formData = await request.formData();
+  const [formDataErr, formData] = await to(request.formData());
+
+  if (formDataErr || !formData) {
+    return Response.json(
+      { error: true, message: "Invalid form data" },
+      { status: 400 }
+    );
+  }
 
   const avatar = formData.get("avatar");
 
   if (!(avatar instanceof Blob)) {
-    return error("Invalid avatar file", 400);
+    return Response.json(
+      { error: true, message: "Invalid avatar file" },
+      { status: 400 }
+    );
   }
 
-  const avatarBuffer = Buffer.from(await avatar.arrayBuffer());
+  const [bufferErr, avatarBuffer] = await to(
+    avatar.arrayBuffer().then((ab) => Buffer.from(ab))
+  );
 
-  if (avatarBuffer.length === 0) {
-    return error("Empty avatar file", 400);
+  if (bufferErr || !avatarBuffer || avatarBuffer.length === 0) {
+    return Response.json(
+      { error: true, message: "Empty or invalid avatar file" },
+      { status: 400 }
+    );
   }
 
   // Process image with Jimp (pure JS, no native dependencies)
-  const image = await Jimp.read(avatarBuffer);
-  image.cover({ w: 300, h: 300 });
-  const processedAvatar = await image.getBuffer("image/png");
+  const [processErr, processedAvatar] = await to(
+    (async () => {
+      const image = await Jimp.read(avatarBuffer);
+      image.cover({ w: 300, h: 300 });
+      return image.getBuffer("image/png");
+    })()
+  );
 
-  const fileName = nanoid() + ".png";
-
-  const bucket = "avatar";
-
-  await minioClient.putObject(bucket, fileName, processedAvatar, processedAvatar.length, {
-    ContentType: "image/png",
-  });
-
-  if (user.avatarFilename) {
-    await minioClient.removeObject(bucket, user.avatarFilename);
+  if (processErr || !processedAvatar) {
+    console.error("[avatar] Error processing image:", processErr);
+    return Response.json(
+      { error: true, message: "Unable to process image" },
+      { status: 500 }
+    );
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { avatarFilename: fileName },
-  });
+  const fileName = nanoid() + ".png";
+  const bucket = "avatar";
 
-  return success({ message: "Avatar received" });
+  const [uploadErr] = await to(
+    minioClient.putObject(bucket, fileName, processedAvatar, processedAvatar.length, {
+      ContentType: "image/png",
+    })
+  );
+
+  if (uploadErr) {
+    console.error("[avatar] Error uploading to storage:", uploadErr);
+    return Response.json(
+      { error: true, message: "Unable to upload avatar" },
+      { status: 500 }
+    );
+  }
+
+  // Delete old avatar if exists
+  if (user.avatarFilename) {
+    const [deleteErr] = await to(minioClient.removeObject(bucket, user.avatarFilename));
+    if (deleteErr) {
+      console.error("[avatar] Error deleting old avatar:", deleteErr);
+      // Continue - non-critical
+    }
+  }
+
+  // Update user with new avatar filename
+  const [updateErr] = await to(
+    prisma.user.update({
+      where: { id: user.id },
+      data: { avatarFilename: fileName },
+    })
+  );
+
+  if (updateErr) {
+    console.error("[avatar] Error updating user:", updateErr);
+    return Response.json(
+      { error: true, message: "Unable to save avatar" },
+      { status: 500 }
+    );
+  }
+
+  return Response.json(
+    { success: true, message: "Avatar updated" },
+    { status: 200 }
+  );
 }

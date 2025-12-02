@@ -2,7 +2,6 @@ import { ZodError } from "zod";
 import z from "zod";
 import { getAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { success, unauthorized, badRequest, notFound } from "@/lib/response";
 import { to } from "@/lib/to";
 import { RevokeSessionSchema } from "@shared/schemas";
 import type { RevokeSessionData } from "@shared/schemas";
@@ -11,58 +10,96 @@ export async function POST(request: Request) {
   const auth = await getAuth(request);
 
   if (!auth.authenticated) {
-    return unauthorized();
+    return Response.json(
+      { error: true, message: "Not authenticated" },
+      { status: 401 }
+    );
   }
 
-  const [payloadError, body] = await to<RevokeSessionData>(
-    request.json() as Promise<RevokeSessionData>
-  );
+  const [payloadErr, body] = await to(request.json() as Promise<RevokeSessionData>);
 
-  if (payloadError || !body) {
-    return badRequest("Invalid request payload");
+  if (payloadErr || !body) {
+    return Response.json(
+      { error: true, message: "Invalid request payload" },
+      { status: 400 }
+    );
   }
 
-  const [validationError, parsedData] = await to(RevokeSessionSchema.parseAsync(body));
+  const [validationErr, parsedData] = await to(RevokeSessionSchema.parseAsync(body));
 
-  if (validationError || !parsedData) {
-    if (validationError instanceof ZodError) {
-      const errorParsed = z.treeifyError(validationError);
-      return new Response(
-        JSON.stringify({
+  if (validationErr || !parsedData) {
+    if (validationErr instanceof ZodError) {
+      return Response.json(
+        {
           error: true,
           message: "Validation failed",
-          details: errorParsed,
-        }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+          details: z.treeifyError(validationErr),
+        },
+        { status: 400 }
       );
     }
-    return badRequest("Unable to validate request");
+    return Response.json(
+      { error: true, message: "Unable to validate request" },
+      { status: 400 }
+    );
   }
 
   // Find the session
-  const session = await prisma.session.findUnique({
-    where: { id: parsedData.sessionId },
-    select: { id: true, userId: true, token: true },
-  });
+  const [sessionErr, session] = await to(
+    prisma.session.findUnique({
+      where: { id: parsedData.sessionId },
+      select: { id: true, userId: true, token: true },
+    })
+  );
+
+  if (sessionErr) {
+    console.error("[revoke] Error fetching session:", sessionErr);
+    return Response.json(
+      { error: true, message: "Unable to find session" },
+      { status: 500 }
+    );
+  }
 
   if (!session) {
-    return notFound("Session not found");
+    return Response.json(
+      { error: true, message: "Session not found" },
+      { status: 404 }
+    );
   }
 
   // Check that the session belongs to the current user
   if (session.userId !== auth.userId) {
-    return unauthorized("You can only revoke your own sessions");
+    return Response.json(
+      { error: true, message: "You can only revoke your own sessions" },
+      { status: 401 }
+    );
   }
 
   // Prevent revoking current session
   if (session.token === auth.sessionToken) {
-    return badRequest("Cannot revoke current session. Use logout instead.");
+    return Response.json(
+      { error: true, message: "Cannot revoke current session. Use logout instead." },
+      { status: 400 }
+    );
   }
 
   // Delete the session
-  await prisma.session.delete({
-    where: { id: parsedData.sessionId },
-  });
+  const [deleteErr] = await to(
+    prisma.session.delete({
+      where: { id: parsedData.sessionId },
+    })
+  );
 
-  return success({ message: "Session revoked successfully" });
+  if (deleteErr) {
+    console.error("[revoke] Error deleting session:", deleteErr);
+    return Response.json(
+      { error: true, message: "Unable to revoke session" },
+      { status: 500 }
+    );
+  }
+
+  return Response.json(
+    { success: true, message: "Session revoked successfully" },
+    { status: 200 }
+  );
 }

@@ -2,7 +2,7 @@ import { isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import { minioClient } from "@/lib/minioClient";
 import prisma from "@/lib/prisma";
-import { notFound, success, validationError } from "@/lib/response";
+import { to } from "@/lib/to";
 import { ViewProjectSchema } from "@shared/schemas";
 
 const AVATAR_BUCKET = "avatar";
@@ -15,47 +15,74 @@ export const GET = withAuth(async ({ request, auth }) => {
   });
 
   if (!parseResult.success) {
-    return validationError(parseResult.error);
+    return Response.json(
+      { error: true, message: "Invalid request data", details: parseResult.error },
+      { status: 400 }
+    );
   }
 
   const { projectId } = parseResult.data;
 
   // Check membership first
-  const isMember = await isMemberOfProject(auth.userId, projectId);
+  const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
-  if (!isMember) {
-    return notFound("Project not found");
+  if (memberErr) {
+    console.error("[projects/details] Error checking membership:", memberErr);
+    return Response.json(
+      { error: true, message: "Unable to verify access" },
+      { status: 500 }
+    );
   }
 
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      id: true,
-      name: true,
-      currentThemeId: true,
-      currentTheme: {
-        select: {
-          id: true,
-          name: true,
+  if (!isMember) {
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
+  }
+
+  const [projectErr, project] = await to(
+    prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        id: true,
+        name: true,
+        currentThemeId: true,
+        currentTheme: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
-      },
-      members: {
-        select: {
-          role: true,
-          userId: true,
-          user: {
-            select: {
-              username: true,
-              avatarFilename: true,
+        members: {
+          select: {
+            role: true,
+            userId: true,
+            user: {
+              select: {
+                username: true,
+                avatarFilename: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    })
+  );
+
+  if (projectErr) {
+    console.error("[projects/details] Error fetching project:", projectErr);
+    return Response.json(
+      { error: true, message: "Unable to fetch project" },
+      { status: 500 }
+    );
+  }
 
   if (!project) {
-    return notFound("Project not found");
+    return Response.json(
+      { error: true, message: "Project not found" },
+      { status: 404 }
+    );
   }
 
   const yourMembership = project.members.find((member) => member.userId === auth.userId);
@@ -64,9 +91,16 @@ export const GET = withAuth(async ({ request, auth }) => {
       .filter((member) => member.userId !== auth.userId)
       .map(async (member) => {
         const avatarFilename = member.user.avatarFilename;
-        const avatarUrl = avatarFilename
-          ? await minioClient.presignedGetObject(AVATAR_BUCKET, avatarFilename, AVATAR_EXPIRES_IN_SECONDS)
-          : null;
+        let avatarUrl: string | null = null;
+
+        if (avatarFilename) {
+          const [avatarErr, url] = await to(
+            minioClient.presignedGetObject(AVATAR_BUCKET, avatarFilename, AVATAR_EXPIRES_IN_SECONDS)
+          );
+          if (!avatarErr && url) {
+            avatarUrl = url;
+          }
+        }
 
         return {
           username: member.user.username,
@@ -89,5 +123,5 @@ export const GET = withAuth(async ({ request, auth }) => {
       : null,
   };
 
-  return success(response);
+  return Response.json(response, { status: 200 });
 });
