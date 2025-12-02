@@ -17,7 +17,7 @@ export function useMutationCreatePage() {
     }: {
       projectId: string;
       name: string;
-      nodesJson?: PageNode;
+      nodesJson?: PageNode[];
     }) => {
       return apiPost<CreatePageResponse>("/pages/new", {
         projectId,

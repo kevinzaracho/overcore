@@ -12,6 +12,7 @@ export function PageCreate({ projectId }: PageCreateProps) {
     modals.open({
       modalId: "create-page",
       title: "Create Page",
+      size: "lg",
       children: <PageCreateContent projectId={projectId} />,
     });
   };
