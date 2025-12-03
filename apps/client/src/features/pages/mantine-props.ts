@@ -114,12 +114,12 @@ const alignOptions = [
 ];
 
 // Text align options
-const textAlignOptions = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-  { value: "justify", label: "Justify" },
-];
+// const textAlignOptions = [
+//   { value: "left", label: "Left" },
+//   { value: "center", label: "Center" },
+//   { value: "right", label: "Right" },
+//   { value: "justify", label: "Justify" },
+// ];
 
 // Responsive/visibility props (BoxProps)
 const responsiveProps: PropDefinition[] = [

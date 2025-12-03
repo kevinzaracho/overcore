@@ -66,7 +66,7 @@ export const POST = withProjectEditor(
       })
     );
 
-    if (txErr) {
+    if (txErr || !result) {
       console.error("[pages/new] Transaction error:", txErr);
       return Response.json(
         { error: true, message: "Unable to create page" },
