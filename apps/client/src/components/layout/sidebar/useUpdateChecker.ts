@@ -10,8 +10,8 @@ interface VersionInfo {
 const CURRENT_VERSION = __APP_VERSION__;
 const CURRENT_BUILD_TIME = Number(__BUILD_TIME__);
 
-// Check every 2 minutes
-const VERSION_CHECK_INTERVAL_MS = 2 * 60 * 1000;
+// Check every 1 minute
+const VERSION_CHECK_INTERVAL_MS = 1 * 60 * 1000;
 
 /**
  * Hook that checks if there's a new version of the app available.
@@ -47,8 +47,8 @@ export function useUpdateChecker() {
     },
     refetchInterval: VERSION_CHECK_INTERVAL_MS,
     refetchIntervalInBackground: true,
-    // Don't refetch on window focus to avoid spamming
-    refetchOnWindowFocus: false,
+    // Refetch on window focus to detect updates quickly
+    refetchOnWindowFocus: true,
     // Start checking after a short delay
     staleTime: VERSION_CHECK_INTERVAL_MS,
   });
