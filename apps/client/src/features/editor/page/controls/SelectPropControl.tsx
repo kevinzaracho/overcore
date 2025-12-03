@@ -12,8 +12,8 @@ import {
   Text,
 } from "@mantine/core";
 
-interface SelectPropControlProps {
-  label: string;
+export interface SelectPropControlProps {
+  label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -31,10 +31,26 @@ export function SelectPropControl({
   placeholder = "Select...",
   clearable = true,
 }: SelectPropControlProps) {
+  // If no label, render just the select
+  if (!label && !description) {
+    return (
+      <Select
+        size="xs"
+        value={value ?? null}
+        onChange={(v) => onChange(v ?? undefined)}
+        data={options}
+        placeholder={placeholder}
+        clearable={clearable}
+        w="100%"
+        comboboxProps={{ withinPortal: true }}
+      />
+    );
+  }
+
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
       <Box style={{ minWidth: 0, flex: 1 }}>
-        <Text size="sm">{label}</Text>
+        {label && <Text size="sm">{label}</Text>}
         {description && (
           <Text size="xs" c="dimmed" lineClamp={1}>
             {description}

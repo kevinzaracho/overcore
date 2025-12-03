@@ -10,7 +10,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
   switch (type) {
     // Layout
     case "Box":
-      return { p: "md" };
+      return {};
     case "Container":
       return { size: "md" };
     case "Flex":

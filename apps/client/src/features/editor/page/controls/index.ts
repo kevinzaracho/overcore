@@ -4,17 +4,17 @@
  * Export all prop controls for use in the PageEditorInspector.
  */
 
-export { BooleanPropControl } from "./BooleanPropControl";
-export { ColorPropControl } from "./ColorPropControl";
-export { FontFamilyPropControl } from "./FontFamilyPropControl";
+export { BooleanPropControl, type BooleanPropControlProps } from "./BooleanPropControl";
+export { ColorPropControl, type ColorPropControlProps } from "./ColorPropControl";
+export { FontFamilyPropControl, type FontFamilyPropControlProps } from "./FontFamilyPropControl";
 export { IconPropControl } from "./IconPropControl";
 export { IconSizePropControl } from "./IconSizePropControl";
-export { NumberPropControl } from "./NumberPropControl";
+export { NumberPropControl, type NumberPropControlProps } from "./NumberPropControl";
 export { NumberSelectPropControl } from "./NumberSelectPropControl";
-export { SelectPropControl } from "./SelectPropControl";
-export { SizePropControl } from "./SizePropControl";
+export { SelectPropControl, type SelectPropControlProps } from "./SelectPropControl";
+export { SizePropControl, type SizePropControlProps } from "./SizePropControl";
 export { SlotPropControl } from "./SlotPropControl";
-export { SpacingPropControl } from "./SpacingPropControl";
-export { StringPropControl } from "./StringPropControl";
+export { SpacingPropControl, type SpacingPropControlProps } from "./SpacingPropControl";
+export { StringPropControl, type StringPropControlProps } from "./StringPropControl";
 
 export type { SlotValue } from "./SlotPropControl";

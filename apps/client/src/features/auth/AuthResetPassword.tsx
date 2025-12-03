@@ -16,9 +16,9 @@ import { IconArrowLeft, IconCheck, IconLock } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { LogoText } from "./LogoText";
-import { apiPost } from "../utils/api-client";
-import { getErrorMessage } from "../utils/api-errors";
+import { LogoText } from "./components/LogoText";
+import { apiPost } from "@lib/api/api-client";
+import { getErrorMessage } from "@lib/api/api-errors";
 
 export function AuthResetPassword() {
   const [searchParams] = useSearchParams();

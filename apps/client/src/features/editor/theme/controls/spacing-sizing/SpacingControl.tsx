@@ -10,7 +10,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 const SPACING_KEYS = ["xs", "sm", "md", "lg", "xl"] as const;

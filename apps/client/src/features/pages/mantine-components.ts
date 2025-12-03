@@ -97,7 +97,7 @@ import {
 import type { ElementType } from "react";
 
 // Import custom components
-import { TablerIcon } from "./TablerIcon";
+import { TablerIcon } from "./components/TablerIcon";
 
 /**
  * Map of component type strings to Mantine components

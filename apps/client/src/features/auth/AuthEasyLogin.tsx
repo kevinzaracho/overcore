@@ -10,10 +10,10 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { LogoText } from "./LogoText";
-import { useQueryAuthChecker } from "./useQueryAuthChecker";
-import { useQueryEasdySignIn } from "./useQueryEasySignIn";
-import { apiPost } from "../utils/api-client";
+import { LogoText } from "./components/LogoText";
+import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
+import { useQueryEasdySignIn } from "./hooks/useQueryEasySignIn";
+import { apiPost } from "@lib/api/api-client";
 
 export function AuthEasyLogin() {
   const [searchParams] = useSearchParams();

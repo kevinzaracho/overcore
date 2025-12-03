@@ -19,8 +19,8 @@ import {
 } from "@mantine/core";
 import { useState } from "react";
 
-interface ColorPropControlProps {
-  label: string;
+export interface ColorPropControlProps {
+  label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -65,21 +65,23 @@ export function ColorPropControl({
 
   return (
     <Group justify="space-between">
-      <Box>
-        <Text size="sm">{label}</Text>
-        {description && (
-          <Text size="xs" c="dimmed">
-            {description}
-          </Text>
-        )}
-      </Box>
+      {(label || description) && (
+        <Box>
+          {label && <Text size="sm">{label}</Text>}
+          {description && (
+            <Text size="xs" c="dimmed">
+              {description}
+            </Text>
+          )}
+        </Box>
+      )}
 
       <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
         <Popover.Target>
           <ActionIcon
             variant={displayColor ? "transparent" : "default"}
             size="lg"
-            aria-label={`Select ${label.toLowerCase()}`}
+            aria-label={`Select ${(label ?? 'color').toLowerCase()}`}
             onClick={() => setPopoverOpened((o) => !o)}
           >
             {displayColor ? (

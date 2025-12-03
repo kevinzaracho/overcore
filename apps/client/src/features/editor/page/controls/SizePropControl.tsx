@@ -12,8 +12,8 @@ import {
   Text,
 } from "@mantine/core";
 
-interface SizePropControlProps {
-  label: string;
+export interface SizePropControlProps {
+  label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -35,10 +35,22 @@ export function SizePropControl({
     ? [{ value: "", label: "–" }, ...options.map(o => ({ value: o, label: o }))]
     : options.map(o => ({ value: o, label: o }));
 
+  // If no label, render just the control
+  if (!label && !description) {
+    return (
+      <SegmentedControl
+        size="xs"
+        value={value ?? ""}
+        onChange={(v) => onChange(v || undefined)}
+        data={data}
+      />
+    );
+  }
+
   return (
     <Group justify="space-between" wrap="nowrap">
       <Box style={{ minWidth: 0 }}>
-        <Text size="sm">{label}</Text>
+        {label && <Text size="sm">{label}</Text>}
         {description && (
           <Text size="xs" c="dimmed" lineClamp={1}>
             {description}

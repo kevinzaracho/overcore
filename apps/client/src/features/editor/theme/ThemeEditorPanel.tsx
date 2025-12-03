@@ -23,7 +23,7 @@ import {
 import { ComponentType } from "react";
 
 import { ThemeSection } from "./types";
-import { useThemeEditorContext } from "./useThemeEditorContext";
+import { useThemeEditorContext } from "./hooks/useThemeEditorContext";
 
 // Colors
 import { AutoContrastControl } from "./controls/colors/AutoContrastControl";

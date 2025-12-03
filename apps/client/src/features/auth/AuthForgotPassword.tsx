@@ -16,10 +16,10 @@ import { IconArrowLeft, IconCheck, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
-import { LogoText } from "./LogoText";
-import { useAuthRedirect } from "./useAuthRedirect";
-import { apiPost } from "../utils/api-client";
-import { getErrorMessage } from "../utils/api-errors";
+import { LogoText } from "./components/LogoText";
+import { useAuthRedirect } from "./hooks/useAuthRedirect";
+import { apiPost } from "@lib/api/api-client";
+import { getErrorMessage } from "@lib/api/api-errors";
 
 export function AuthForgotPassword() {
   const [emailSent, setEmailSent] = useState(false);

@@ -53,6 +53,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@": path.resolve(__dirname, "src"),
+      "@lib": path.resolve(__dirname, "src/lib"),
+      "@hooks": path.resolve(__dirname, "src/hooks"),
+      "@components": path.resolve(__dirname, "src/components"),
+      "@features": path.resolve(__dirname, "src/features"),
+      "@providers": path.resolve(__dirname, "src/providers"),
       "@shared": path.resolve(__dirname, "../../packages/shared/src"),
     },
   },

@@ -11,8 +11,8 @@ import {
   Textarea,
 } from "@mantine/core";
 
-interface StringPropControlProps {
-  label: string;
+export interface StringPropControlProps {
+  label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -31,7 +31,7 @@ export function StringPropControl({
   if (multiline) {
     return (
       <Box>
-        <Text size="sm" mb={4}>{label}</Text>
+        {label && <Text size="sm" mb={4}>{label}</Text>}
         {description && (
           <Text size="xs" c="dimmed" mb={4}>
             {description}
@@ -52,7 +52,7 @@ export function StringPropControl({
 
   return (
     <Box>
-      <Text size="sm" mb={4}>{label}</Text>
+      {label && <Text size="sm" mb={4}>{label}</Text>}
       {description && (
         <Text size="xs" c="dimmed" mb={4}>
           {description}

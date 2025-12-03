@@ -16,8 +16,8 @@ import {
 } from "@mantine/core";
 import { useState } from "react";
 
-interface SpacingPropControlProps {
-  label: string;
+export interface SpacingPropControlProps {
+  label?: string;
   value: string | number | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -50,14 +50,16 @@ export function SpacingPropControl({
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
-      <Box style={{ minWidth: 0, flex: 1 }}>
-        <Text size="sm">{label}</Text>
-        {description && (
-          <Text size="xs" c="dimmed" lineClamp={1}>
-            {description}
-          </Text>
-        )}
-      </Box>
+      {(label || description) && (
+        <Box style={{ minWidth: 0, flex: 1 }}>
+          {label && <Text size="sm">{label}</Text>}
+          {description && (
+            <Text size="xs" c="dimmed" lineClamp={1}>
+              {description}
+            </Text>
+          )}
+        </Box>
+      )}
 
       <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
         <Popover.Target>

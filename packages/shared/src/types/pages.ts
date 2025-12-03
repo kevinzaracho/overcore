@@ -1,4 +1,4 @@
-import type { PageNode } from "../schemas/pages";
+import type { PageNode, PageSettings } from "../schemas/pages";
 
 /**
  * Page summary (used in lists)
@@ -17,6 +17,7 @@ export interface PageDetailsResponse {
   id: string;
   name: string;
   nodesJson: PageNode[] | PageNode;
+  settings?: PageSettings | null;
   updatedAt: string;
 }
 

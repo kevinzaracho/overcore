@@ -2,7 +2,7 @@ import { Button, Group, Popover, SegmentedControl, Stack, Text } from "@mantine/
 import { notifications } from "@mantine/notifications";
 
 import { useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 const TEXT_WRAP_OPTIONS = [

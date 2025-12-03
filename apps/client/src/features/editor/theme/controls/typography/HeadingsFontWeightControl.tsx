@@ -2,7 +2,7 @@ import { Button, Group, NumberInput, Popover, Stack, Text } from "@mantine/core"
 import { notifications } from "@mantine/notifications";
 
 import { useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function HeadingsFontWeightControl() {

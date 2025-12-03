@@ -15,7 +15,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
     );
   }
 
-  const { pageId, name, nodesJson } = parsed.data;
+  const { pageId, name, nodesJson, settings } = parsed.data;
 
   // Get the page and its project
   const [pageErr, page] = await to(
@@ -30,37 +30,23 @@ export const PUT = withAuth(async ({ request, auth }) => {
 
   if (pageErr) {
     console.error("[pages/update] Error fetching page:", pageErr);
-    return Response.json(
-      { error: true, message: "Unable to update page" },
-      { status: 500 }
-    );
+    return Response.json({ error: true, message: "Unable to update page" }, { status: 500 });
   }
 
   if (!page) {
-    return Response.json(
-      { error: true, message: "Page not found" },
-      { status: 404 }
-    );
+    return Response.json({ error: true, message: "Page not found" }, { status: 404 });
   }
 
   // Check if user can edit this project
-  const [canEditErr, canEdit] = await to(
-    canEditProject(auth.userId, page.projectId)
-  );
+  const [canEditErr, canEdit] = await to(canEditProject(auth.userId, page.projectId));
 
   if (canEditErr) {
     console.error("[pages/update] Error checking permissions:", canEditErr);
-    return Response.json(
-      { error: true, message: "Unable to verify permissions" },
-      { status: 500 }
-    );
+    return Response.json({ error: true, message: "Unable to verify permissions" }, { status: 500 });
   }
 
   if (!canEdit) {
-    return Response.json(
-      { error: true, message: "Cannot edit this page" },
-      { status: 403 }
-    );
+    return Response.json({ error: true, message: "Cannot edit this page" }, { status: 403 });
   }
 
   // Build update data - use Prisma.JsonValue for nodesJson
@@ -75,6 +61,10 @@ export const PUT = withAuth(async ({ request, auth }) => {
 
   if (nodesJson !== undefined) {
     updateData.nodesJson = nodesJson;
+  }
+
+  if (settings !== undefined) {
+    updateData.settings = settings;
   }
 
   // Update page and project timestamp in a transaction
@@ -99,17 +89,17 @@ export const PUT = withAuth(async ({ request, auth }) => {
     })
   );
 
-  if (txErr) {
+  if (txErr || !updatedPage) {
     console.error("[pages/update] Transaction error:", txErr);
-    return Response.json(
-      { error: true, message: "Unable to update page" },
-      { status: 500 }
-    );
+    return Response.json({ error: true, message: "Unable to update page" }, { status: 500 });
   }
 
-  return Response.json({
-    id: updatedPage.id,
-    name: updatedPage.name,
-    updatedAt: updatedPage.updatedAt.toISOString(),
-  }, { status: 200 });
+  return Response.json(
+    {
+      id: updatedPage.id,
+      name: updatedPage.name,
+      updatedAt: updatedPage.updatedAt.toISOString(),
+    },
+    { status: 200 }
+  );
 });

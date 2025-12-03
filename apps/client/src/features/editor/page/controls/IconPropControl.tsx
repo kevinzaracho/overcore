@@ -25,7 +25,7 @@ import {
   getTablerIcon,
   popularIcons,
   defaultIconName,
-} from "../../../pages/tabler-icons";
+} from "@features/pages/tabler-icons";
 
 interface IconPropControlProps {
   label: string;

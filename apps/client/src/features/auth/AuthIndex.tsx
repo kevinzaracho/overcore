@@ -10,11 +10,11 @@ import {
 import { modals } from "@mantine/modals";
 import { IconLogin2, IconPlus } from "@tabler/icons-react";
 import { Link } from "react-router";
-import { EasySignInOptions } from "./EasySignInOptions";
-import { LogoText } from "./LogoText";
+import { EasySignInOptions } from "./components/EasySignInOptions";
+import { LogoText } from "./components/LogoText";
 import { openLicensesModal } from "./openLicensesModal";
 import { TermsOrPrivacy } from "./TermsOrPrivacy";
-import { useAuthRedirect } from "./useAuthRedirect";
+import { useAuthRedirect } from "./hooks/useAuthRedirect";
 
 export function AuthIndex() {
   const { getAuthPath, getRedirectUrl } = useAuthRedirect();

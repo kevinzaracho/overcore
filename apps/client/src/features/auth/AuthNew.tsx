@@ -19,8 +19,8 @@ import {
 } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
-import { LogoText } from "./LogoText";
-import { useAuthRedirect } from "./useAuthRedirect";
+import { LogoText } from "./components/LogoText";
+import { useAuthRedirect } from "./hooks/useAuthRedirect";
 
 export interface PrismaError {
   error?: {

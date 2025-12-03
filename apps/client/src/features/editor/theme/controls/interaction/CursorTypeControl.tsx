@@ -2,7 +2,7 @@ import { Box, Button, Group, Popover, SegmentedControl, Stack, Text } from "@man
 import { notifications } from "@mantine/notifications";
 import { IconHandFinger, IconPointer } from "@tabler/icons-react";
 import { useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 const CURSOR_TYPE_OPTIONS = [

@@ -19,13 +19,13 @@ import {
   IconPinned,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
-import { useQueryProjectDetails } from "../../projects/queryProjectDetails";
-import { ThemeRename } from "../../projects/ThemeRename";
-import { ThemeDelete } from "../../projects/ThemeDelete";
-import { useMutationSetCurrentTheme } from "../../projects/useCurrentTheme";
+import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
+import { ThemeRename } from "@features/projects/components/ThemeRename";
+import { ThemeDelete } from "@features/projects/components/ThemeDelete";
+import { useMutationSetCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { isOwner, canEdit } from "@shared/roles";
 import { ExpandCollapse } from "./components/ExpandCollapse";
-import { useThemeEditorContext } from "./ThemeEditorContext";
+import { useThemeEditorContext } from "./hooks/useThemeEditorContext";
 import type { ThemeSection } from "./types";
 
 interface ThemeEditorHeaderProps {

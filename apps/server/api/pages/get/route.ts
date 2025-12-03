@@ -26,6 +26,7 @@ export const GET = withAuth(async ({ request, auth }) => {
         id: true,
         name: true,
         nodesJson: true,
+        settings: true,
         updatedAt: true,
         projectId: true,
       },
@@ -71,6 +72,7 @@ export const GET = withAuth(async ({ request, auth }) => {
     id: page.id,
     name: page.name,
     nodesJson: page.nodesJson,
+    settings: page.settings,
     updatedAt: page.updatedAt.toISOString(),
   }, { status: 200 });
 });

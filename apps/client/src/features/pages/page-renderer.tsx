@@ -1,9 +1,9 @@
 /**
  * Page Renderer
- * 
+ *
  * Renders a PageNode tree to React components.
  * Uses Mantine components based on the node type.
- * 
+ *
  * This is the unified renderer for both Pages and Examples.
  */
 
@@ -14,7 +14,7 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
-import { TablerIcon } from "./TablerIcon";
+import { TablerIcon } from "./components/TablerIcon";
 
 /**
  * Slot value interface - represents an icon configuration in a slot
@@ -80,9 +80,10 @@ export interface PageRendererOptions {
 /**
  * Render an unknown component fallback (inline to avoid Fast Refresh warning)
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- _nodeId is unused
 function renderUnknownComponent(type: string, _nodeId: string): ReactNode {
   return createElement(
-    Alert, 
+    Alert,
     {
       color: "red",
       title: "Unknown Component",
@@ -99,8 +100,8 @@ export function renderPageNode(
   node: PageNode,
   options: PageRendererOptions = {}
 ): ReactNode {
-  const { 
-    customComponents = {}, 
+  const {
+    customComponents = {},
     eventHandlers = {},
     onNodeClick,
     onNodeOutline,
@@ -109,14 +110,19 @@ export function renderPageNode(
   } = options;
 
   // Get the component from custom components or Mantine map
-  const Component = customComponents[node.type] ?? mantineComponentsMap[node.type];
-  
+  const Component =
+    customComponents[node.type] ?? mantineComponentsMap[node.type];
+
   if (!Component) {
     return renderUnknownComponent(node.type, node.id);
   }
 
   // Process props - first fill in any missing required props to prevent crashes
-  const propsWithRequired = fillRequiredProps(node.type, node.props ?? {}, node.id);
+  const propsWithRequired = fillRequiredProps(
+    node.type,
+    node.props ?? {},
+    node.id
+  );
   const processedProps: Record<string, unknown> = { ...propsWithRequired };
 
   // Process slot props (leftSection, rightSection, children for ActionIcon, icon for Alert, etc.)
@@ -131,23 +137,29 @@ export function renderPageNode(
   // Process event handler strings
   if (processedProps.onClick && typeof processedProps.onClick === "string") {
     const handlerName = processedProps.onClick;
-    processedProps.onClick = eventHandlers[handlerName] ?? (() => {
-      console.warn(`Event handler "${handlerName}" not found`);
-    });
+    processedProps.onClick =
+      eventHandlers[handlerName] ??
+      (() => {
+        console.warn(`Event handler "${handlerName}" not found`);
+      });
   }
 
   if (processedProps.onChange && typeof processedProps.onChange === "string") {
     const handlerName = processedProps.onChange;
-    processedProps.onChange = eventHandlers[handlerName] ?? (() => {
-      console.warn(`Event handler "${handlerName}" not found`);
-    });
+    processedProps.onChange =
+      eventHandlers[handlerName] ??
+      (() => {
+        console.warn(`Event handler "${handlerName}" not found`);
+      });
   }
 
   if (processedProps.onSubmit && typeof processedProps.onSubmit === "string") {
     const handlerName = processedProps.onSubmit;
-    processedProps.onSubmit = eventHandlers[handlerName] ?? (() => {
-      console.warn(`Event handler "${handlerName}" not found`);
-    });
+    processedProps.onSubmit =
+      eventHandlers[handlerName] ??
+      (() => {
+        console.warn(`Event handler "${handlerName}" not found`);
+      });
   }
 
   // Render children recursively
@@ -161,11 +173,11 @@ export function renderPageNode(
   if (editorMode) {
     processedProps["data-node-id"] = node.id;
     processedProps["data-node-type"] = node.type;
-    
+
     // Add outline styling (from RadioIndicator toggle or canvas click)
     if (outlinedNodeId === node.id) {
       processedProps.style = {
-        ...(processedProps.style as object ?? {}),
+        ...((processedProps.style as object) ?? {}),
         outline: "2px solid var(--mantine-color-blue-5)",
         outlineOffset: "2px",
       };
@@ -173,7 +185,9 @@ export function renderPageNode(
 
     // Add click handler for selection and outline
     if (onNodeClick || onNodeOutline) {
-      const originalOnClick = processedProps.onClick as (() => void) | undefined;
+      const originalOnClick = processedProps.onClick as
+        | (() => void)
+        | undefined;
       processedProps.onClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         if (onNodeClick) {
@@ -205,9 +219,7 @@ export function renderPage(
   return (
     <Box data-page-root>
       {nodes.map((node) => (
-        <Fragment key={node.id}>
-          {renderPageNode(node, options)}
-        </Fragment>
+        <Fragment key={node.id}>{renderPageNode(node, options)}</Fragment>
       ))}
     </Box>
   );
@@ -233,8 +245,14 @@ export function convertElementNodeToPageNode(node: {
     type: node.component,
     props: node.props,
     children: children
-      .filter((child): child is { component: string; props?: Record<string, unknown>; children?: unknown } => 
-        typeof child === "object" && child !== null && "component" in child
+      .filter(
+        (
+          child
+        ): child is {
+          component: string;
+          props?: Record<string, unknown>;
+          children?: unknown;
+        } => typeof child === "object" && child !== null && "component" in child
       )
       .map(convertElementNodeToPageNode),
   };

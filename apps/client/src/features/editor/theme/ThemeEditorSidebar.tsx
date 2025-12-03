@@ -4,9 +4,9 @@ import { useParams } from "react-router";
 import { ModalEditJSON } from "./components/ModalEditJSON";
 import { ThemeEditorHeader } from "./ThemeEditorHeader";
 import { ThemeEditorPanel } from "./ThemeEditorPanel";
-import { ThemeEditorProvider } from "./ThemeEditorProvider";
+import { ThemeEditorProvider } from "./context/ThemeEditorProvider";
 import { ThemeEditorSkeleton } from "./ThemeEditorSkeleton";
-import { useThemeEditorState } from "./useThemeEditorState";
+import { useThemeEditorState } from "./hooks/useThemeEditorState";
 
 export function ThemeEditorSidebar() {
   const { projectId, themeId } = useParams<{

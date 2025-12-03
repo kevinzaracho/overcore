@@ -16,11 +16,11 @@ import {
 } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
 import { useState } from "react";
-import { FontSearch } from "../../../fonts/font-search";
-import { useFontsourceById } from "../../../fonts/use-fontsource-by-id";
+import { FontSearch } from "@hooks/fonts/font-search";
+import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
-interface FontFamilyPropControlProps {
-  label: string;
+export interface FontFamilyPropControlProps {
+  label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
@@ -60,9 +60,11 @@ export function FontFamilyPropControl({
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
-      <Text size="sm" style={{ minWidth: 0 }}>
-        {label}
-      </Text>
+      {label && (
+        <Text size="sm" style={{ minWidth: 0 }}>
+          {label}
+        </Text>
+      )}
 
       <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
         <Popover.Target>

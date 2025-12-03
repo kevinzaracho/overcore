@@ -7,6 +7,18 @@ import { ProjectIdSchema } from "./projects";
 export const PageIdSchema = z.string().cuid();
 
 /**
+ * Page Settings schema
+ * Canvas settings, editor preferences, etc.
+ */
+export const PageSettingsSchema = z.object({
+  canvas: z.object({
+    backgroundColor: z.string().optional(),
+  }).optional(),
+}).optional();
+
+export type PageSettings = z.infer<typeof PageSettingsSchema>;
+
+/**
  * Page Node Meta schema
  * Optional metadata for nodes in the editor
  */
@@ -79,8 +91,9 @@ export const UpdatePageSchema = z
     pageId: PageIdSchema,
     name: z.string().min(1).max(100).optional(),
     nodesJson: z.array(PageNodeSchema).optional(),
+    settings: PageSettingsSchema,
   })
-  .refine((payload) => payload.name !== undefined || payload.nodesJson !== undefined, {
+  .refine((payload) => payload.name !== undefined || payload.nodesJson !== undefined || payload.settings !== undefined, {
     message: "No fields to update",
     path: ["nodesJson"],
   });

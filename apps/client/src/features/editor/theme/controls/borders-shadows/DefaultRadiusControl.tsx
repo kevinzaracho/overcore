@@ -2,7 +2,7 @@ import { Box, Button, Group, MantineRadius, Popover, SegmentedControl, Stack, Te
 import { notifications } from "@mantine/notifications";
 
 import { useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 const RADIUS_OPTIONS = ["xs", "sm", "md", "lg", "xl"] as MantineRadius[];

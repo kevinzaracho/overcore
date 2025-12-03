@@ -23,7 +23,7 @@ interface DropIndicatorProps {
 /**
  * Line indicator for before/after positions
  */
-function LineIndicator({ isValid, depth = 0 }: { isValid: boolean; depth?: number }) {
+function LineIndicator({ isValid }: { isValid: boolean }) {
   return (
     <motion.div
       initial={{ scaleX: 0, opacity: 0 }}
@@ -35,8 +35,8 @@ function LineIndicator({ isValid, depth = 0 }: { isValid: boolean; depth?: numbe
       }}
       style={{
         position: "absolute",
-        left: `${depth * 16 + 8}px`,
-        right: "8px",
+        left: "0",
+        right: "0",
         height: "2px",
         backgroundColor: isValid 
           ? "var(--mantine-color-blue-5)" 
@@ -96,7 +96,7 @@ function InsideIndicator({ isValid }: { isValid: boolean }) {
   );
 }
 
-export function DropIndicator({ visible, position, isValid, depth = 0 }: DropIndicatorProps) {
+export function DropIndicator({ visible, position, isValid }: DropIndicatorProps) {
   return (
     <AnimatePresence>
       {visible && position === "before" && (
@@ -104,13 +104,14 @@ export function DropIndicator({ visible, position, isValid, depth = 0 }: DropInd
           key="indicator-before"
           style={{
             position: "absolute",
-            top: 0,
+            top: "-6px",
             left: 0,
             right: 0,
             height: 0,
+            zIndex: 10,
           }}
         >
-          <LineIndicator isValid={isValid} depth={depth} />
+          <LineIndicator isValid={isValid} />
         </Box>
       )}
 
@@ -119,13 +120,14 @@ export function DropIndicator({ visible, position, isValid, depth = 0 }: DropInd
           key="indicator-after"
           style={{
             position: "absolute",
-            bottom: 0,
+            bottom: "-6px",
             left: 0,
             right: 0,
             height: 0,
+            zIndex: 10,
           }}
         >
-          <LineIndicator isValid={isValid} depth={depth} />
+          <LineIndicator isValid={isValid} />
         </Box>
       )}
 

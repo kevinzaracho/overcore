@@ -17,10 +17,10 @@ import { IconArrowLeft, IconLock, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { LogoText } from "./LogoText";
-import { useQueryAuthChecker } from "./useQueryAuthChecker";
-import { useAuthRedirect } from "./useAuthRedirect";
-import { isApiError, getErrorMessage, isPasswordResetRequired } from "../utils/api-errors";
+import { LogoText } from "./components/LogoText";
+import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
+import { useAuthRedirect } from "./hooks/useAuthRedirect";
+import { isApiError, getErrorMessage, isPasswordResetRequired } from "@lib/api/api-errors";
 
 export function AuthLogin() {
   const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);

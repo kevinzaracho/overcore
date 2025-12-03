@@ -1,22 +1,34 @@
-import { Box, Center, Loader, Stack, Text } from "@mantine/core";
+import { Box, Center, Group, Paper, Skeleton, Stack, Text, useComputedColorScheme } from "@mantine/core";
 import { useParams } from "react-router";
 import { useEffect, useCallback } from "react";
-import { PageEditorProvider } from "./PageEditorProvider";
-import { PageEditorCanvas } from "./PageEditorCanvas";
-import { PageEditorSidebar } from "./PageEditorSidebar";
-import { PageEditorInspector } from "./PageEditorInspector";
-import { useQueryPageDetails } from "../../pages/queryPageDetails";
-import { usePageEditorStore } from "../../pages/pageEditorStore";
-import { Shell } from "../../shell/Shell";
+import { PageEditorProvider } from "./context/PageEditorProvider";
+import { PageEditorCanvas } from "./components/PageEditorCanvas";
+import { PageEditorSidebar } from "./components/PageEditorSidebar";
+import { PageEditorInspector } from "./components/PageEditorInspector";
+import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
+import { Shell } from "@components/layout/shell/Shell";
 
 function PageEditorLoading() {
+  const scheme = useComputedColorScheme();
+  
   return (
-    <Center h="100vh">
-      <Stack align="center" gap="md">
-        <Loader size="lg" />
-        <Text c="dimmed">Loading page...</Text>
-      </Stack>
-    </Center>
+    <Box p="md" bg={scheme === "dark" ? "dark.7" : "gray.0"} h="100%">
+      <Center h="100%">
+        <Paper p="xl" radius="md" w="80%" maw={800} shadow="sm">
+          <Stack gap="md">
+            <Skeleton height={40} width="60%" radius="sm" />
+            <Skeleton height={20} width="80%" radius="sm" />
+            <Skeleton height={20} width="70%" radius="sm" />
+            <Skeleton height={100} radius="md" mt="md" />
+            <Group>
+              <Skeleton height={36} width={100} radius="sm" />
+              <Skeleton height={36} width={100} radius="sm" />
+            </Group>
+          </Stack>
+        </Paper>
+      </Center>
+    </Box>
   );
 }
 
@@ -120,5 +132,5 @@ function PageEditorLayoutContent() {
   );
 }
 
-export { PageEditorSidebar } from "./PageEditorSidebar";
-export { PageEditorInspector } from "./PageEditorInspector";
+export { PageEditorSidebar } from "./components/PageEditorSidebar";
+export { PageEditorInspector } from "./components/PageEditorInspector";

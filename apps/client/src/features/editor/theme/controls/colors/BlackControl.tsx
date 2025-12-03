@@ -1,7 +1,7 @@
 import { ActionIcon, ColorSwatch, Group, Popover, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { DEFAULT_THEME } from "@mantine/core";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
 

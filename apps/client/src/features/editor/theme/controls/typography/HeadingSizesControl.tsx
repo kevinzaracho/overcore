@@ -12,7 +12,7 @@ import { notifications } from "@mantine/notifications";
 
 import { useCallback, useEffect, useState } from "react";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 
 type HeadingKey = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 

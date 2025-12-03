@@ -12,8 +12,8 @@ import {
 import { IconArrowRight, IconExternalLink } from "@tabler/icons-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { LogoButton } from "../sidebar/sidebar-top";
-import { useQueryFetchTermsOrPrivacy } from "./useQueryFetchTermsOrPrivacy";
+import { LogoButton } from "@components/layout/sidebar/sidebar-top";
+import { useQueryFetchTermsOrPrivacy } from "./hooks/useQueryFetchTermsOrPrivacy";
 
 export function TermsOrPrivacy({
   toLoad = "terms",

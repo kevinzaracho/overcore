@@ -141,7 +141,8 @@ model Page {
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId String
 
-  nodesJson Json // Árbol completo de nodos PageNode
+  nodesJson Json  // Árbol completo de nodos PageNode
+  settings  Json? // Canvas settings (backgroundColor, etc.)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

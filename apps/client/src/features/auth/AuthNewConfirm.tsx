@@ -13,9 +13,9 @@ import { IconClipboard } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { LogoText } from "./LogoText";
-import { useQueryAuthChecker } from "./useQueryAuthChecker";
-import { useAuthRedirect } from "./useAuthRedirect";
+import { LogoText } from "./components/LogoText";
+import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
+import { useAuthRedirect } from "./hooks/useAuthRedirect";
 
 export function AuthNewConfirm() {
   const [searchParams] = useSearchParams();

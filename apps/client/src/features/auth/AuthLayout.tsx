@@ -6,7 +6,7 @@ import {
   useComputedColorScheme,
 } from "@mantine/core";
 import { Outlet } from "react-router";
-import { AuthBackground } from "./AuthBackground";
+import { AuthBackground } from "./components/AuthBackground";
 
 export function AuthLayout() {
   const scheme = useComputedColorScheme("dark", {

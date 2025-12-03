@@ -24,7 +24,7 @@ import {
   tablerIconNames,
   getTablerIcon,
   popularIcons,
-} from "../../../pages/tabler-icons";
+} from "@features/pages/tabler-icons";
 
 // Slot value interface - represents an icon configuration
 export interface SlotValue {

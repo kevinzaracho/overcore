@@ -2,10 +2,10 @@ import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text }
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
-import { useThemeEditorContext } from "../../useThemeEditorContext";
+import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-import { FontSearch } from "../../../../fonts/font-search";
-import { useFontsourceById } from "../../../../fonts/use-fontsource-by-id";
+import { FontSearch } from "@hooks/fonts/font-search";
+import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function FontFamilyControl() {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
