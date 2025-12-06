@@ -1,6 +1,6 @@
 /**
  * String Prop Control
- * 
+ *
  * A text input for string props like children, label, etc.
  * Uses a Button with Popover pattern for compact display.
  */
@@ -15,7 +15,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export interface StringPropControlProps {
   label?: string;
@@ -49,11 +49,25 @@ export function StringPropControl({
     setPopoverOpened(false);
   };
 
+  const handleClear = () => {
+    setLocalValue("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
+  const hasChanges = useMemo(() => {
+    return localValue !== (value ?? "");
+  }, [localValue, value]);
+
   // For multiline (children prop), keep the textarea approach
   if (multiline) {
     return (
       <Box>
-        {label && <Text size="sm" mb={4}>{label}</Text>}
+        {label && (
+          <Text size="sm" mb={4}>
+            {label}
+          </Text>
+        )}
         {description && (
           <Text size="xs" c="dimmed" mb={4}>
             {description}
@@ -73,12 +87,20 @@ export function StringPropControl({
   }
 
   // Truncate display value if too long
-  const displayValue = value 
-    ? (value.length > 15 ? `${value.slice(0, 15)}…` : value)
+  const displayValue = value
+    ? value.length > 15
+      ? `${value.slice(0, 15)}…`
+      : value
     : "–";
 
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={250}>
+    <Popover
+      withArrow
+      opened={popoverOpened}
+      onChange={handleOpenChange}
+      width={250}
+      position="left"
+    >
       <Popover.Target>
         <Button
           size="xs"
@@ -98,14 +120,14 @@ export function StringPropControl({
             placeholder={placeholder}
             autoFocus
           />
-          <Button
-            size="xs"
-            onClick={handleApply}
-            disabled={localValue === (value ?? "")}
-            fullWidth
-          >
-            Apply
-          </Button>
+          <Group justify="space-between">
+            <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+              Clear
+            </Button>
+            <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
+              Apply
+            </Button>
+          </Group>
         </Stack>
       </Popover.Dropdown>
     </Popover>

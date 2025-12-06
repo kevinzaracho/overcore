@@ -91,23 +91,22 @@ export function FontFamilyPropControl({
               onChange={setLocalFont}
             />
             <Divider />
-            <Group gap="xs">
+            <Group grow>
               <Button
                 size="xs"
-                variant="subtle"
+                onClick={handleApply}
+                disabled={!hasChanges}
+              >
+                Apply
+              </Button>
+              <Button
+                size="xs"
+                variant="default"
                 leftSection={<IconRefresh size="0.875rem" />}
                 onClick={handleClear}
                 disabled={!value}
               >
                 Clear
-              </Button>
-              <Button
-                size="xs"
-                onClick={handleApply}
-                disabled={!hasChanges}
-                style={{ marginLeft: "auto" }}
-              >
-                Apply
               </Button>
             </Group>
           </Stack>

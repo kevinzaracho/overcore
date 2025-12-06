@@ -62,7 +62,11 @@ export function ModalChangeAvatarContent() {
         color: "green",
       });
 
-      querySessionUser.refetch();
+      await querySessionUser.refetch();
+    },
+    onSuccess: () => {
+      // Reset preview after successful upload and refetch
+      resetPreview();
     },
     onError: (error) => {
       const message = error instanceof ApiClientError 
@@ -82,12 +86,6 @@ export function ModalChangeAvatarContent() {
   const isBusy =
     mutationUploadAvatar.isPending || querySessionUser.isRefetching;
   const avatarSrc = previewUrl ?? querySessionUser.data?.avatarUrl ?? undefined;
-
-  useEffect(() => {
-    if (!isBusy && previewUrl) {
-      resetPreview();
-    }
-  }, [isBusy, previewUrl, resetPreview]);
 
   return (
     <>

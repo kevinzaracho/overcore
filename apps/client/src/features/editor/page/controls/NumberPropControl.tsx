@@ -51,6 +51,12 @@ export function NumberPropControl({
     setPopoverOpened(false);
   };
 
+  const handleClear = () => {
+    setLocalValue("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
   const displayValue = value !== undefined ? String(value) : "–";
 
   const popoverContent = (
@@ -77,14 +83,23 @@ export function NumberPropControl({
             allowDecimal={false}
             autoFocus
           />
-          <Button
-            size="xs"
-            onClick={handleApply}
-            disabled={localValue === (value ?? "")}
-            fullWidth
-          >
-            Apply
-          </Button>
+          <Group grow>
+            <Button
+              size="xs"
+              onClick={handleApply}
+              disabled={localValue === (value ?? "")}
+            >
+              Apply
+            </Button>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={handleClear}
+              disabled={value === undefined}
+            >
+              Clear
+            </Button>
+          </Group>
         </Stack>
       </Popover.Dropdown>
     </Popover>

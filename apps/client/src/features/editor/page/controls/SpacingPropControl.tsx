@@ -1,20 +1,20 @@
 /**
  * Spacing Prop Control
- * 
+ *
  * A control for spacing props (p, m, gap, etc.) using theme spacing values.
+ * Supports: xs, sm, md, lg, xl, negative values (-xs, -md, etc.), auto, 0, and custom values
  */
 
 import {
-  ActionIcon,
   Box,
   Button,
   Group,
   Popover,
-  SegmentedControl,
   Stack,
   Text,
+  TextInput,
 } from "@mantine/core";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export interface SpacingPropControlProps {
   label?: string;
@@ -23,7 +23,8 @@ export interface SpacingPropControlProps {
   description?: string;
 }
 
-const SPACING_OPTIONS = ["0", "xs", "sm", "md", "lg", "xl"];
+// Theme spacing values
+const THEME_SPACING = ["xs", "sm", "md", "lg", "xl"] as const;
 
 export function SpacingPropControl({
   label,
@@ -33,11 +34,14 @@ export function SpacingPropControl({
 }: SpacingPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string>("");
+  const [customInput, setCustomInput] = useState<string>("");
 
   const handleOpenChange = (opened: boolean) => {
     setPopoverOpened(opened);
     if (opened) {
-      setLocalValue(String(value ?? ""));
+      const strValue = value !== undefined ? String(value) : "";
+      setLocalValue(strValue);
+      setCustomInput(strValue);
     }
   };
 
@@ -46,7 +50,33 @@ export function SpacingPropControl({
     setPopoverOpened(false);
   };
 
+  const handleClear = () => {
+    setLocalValue("");
+    setCustomInput("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
+  const handlePresetClick = (preset: string) => {
+    setLocalValue(preset);
+    setCustomInput(preset);
+  };
+
+  const handleCustomChange = (val: string) => {
+    setCustomInput(val);
+    setLocalValue(val);
+  };
+
   const displayValue = value !== undefined ? String(value) : "–";
+
+  // Check if there are changes
+  const hasChanges = useMemo(() => {
+    const currentValue = value !== undefined ? String(value) : "";
+    return localValue !== currentValue;
+  }, [value, localValue]);
+
+  // Check which value is selected
+  const isSelected = (val: string) => localValue === val;
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
@@ -61,39 +91,112 @@ export function SpacingPropControl({
         </Box>
       )}
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover
+        withArrow
+        opened={popoverOpened}
+        onChange={handleOpenChange}
+        position="left"
+      >
         <Popover.Target>
-          <ActionIcon
+          <Button
             variant="default"
-            size="md"
+            size="xs"
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            <Text size="xs" fw={500}>
-              {displayValue}
-            </Text>
-          </ActionIcon>
+            <Text size="xs">{displayValue}</Text>
+          </Button>
         </Popover.Target>
 
         <Popover.Dropdown>
           <Stack gap="sm">
-            <SegmentedControl
-              size="xs"
-              value={localValue}
-              onChange={setLocalValue}
-              data={[
-                { value: "", label: "–" },
-                ...SPACING_OPTIONS.map(o => ({ value: o, label: o }))
-              ]}
-            />
+            {/* Theme spacing values */}
+            <Box>
+              <Text size="xs" c="dimmed" mb="xs">
+                Theme Spacing
+              </Text>
+              <Group gap="xs" grow>
+                {THEME_SPACING.map((size) => (
+                  <Button
+                    key={size}
+                    size="xs"
+                    variant={isSelected(size) ? "filled" : "default"}
+                    onClick={() => handlePresetClick(size)}
+                  >
+                    {size}
+                  </Button>
+                ))}
+              </Group>
+            </Box>
 
-            <Button
-              size="xs"
-              onClick={handleApply}
-              disabled={localValue === String(value ?? "")}
-              fullWidth
-            >
-              Apply
-            </Button>
+            {/* Negative values */}
+            <Box>
+              <Text size="xs" c="dimmed" mb="xs">
+                Negative
+              </Text>
+              <Group gap="xs">
+                {THEME_SPACING.map((size) => (
+                  <Button
+                    key={`-${size}`}
+                    size="xs"
+                    variant={isSelected(`-${size}`) ? "filled" : "default"}
+                    onClick={() => handlePresetClick(`-${size}`)}
+                  >
+                    -{size}
+                  </Button>
+                ))}
+              </Group>
+            </Box>
+
+            {/* Special values */}
+            <Box>
+              <Text size="xs" c="dimmed" mb="xs">
+                Special
+              </Text>
+              <Group gap="xs">
+                <Button
+                  size="xs"
+                  variant={isSelected("0") ? "filled" : "default"}
+                  onClick={() => handlePresetClick("0")}
+                >
+                  0
+                </Button>
+                <Button
+                  size="xs"
+                  variant={isSelected("auto") ? "filled" : "default"}
+                  onClick={() => handlePresetClick("auto")}
+                >
+                  auto
+                </Button>
+              </Group>
+            </Box>
+
+            {/* Custom input */}
+            <Box>
+              <Text size="xs" c="dimmed" mb="xs">
+                Custom Value
+              </Text>
+              <TextInput
+                size="xs"
+                placeholder="e.g. 10px, 2rem, 50%"
+                value={customInput}
+                onChange={(e) => handleCustomChange(e.currentTarget.value)}
+              />
+            </Box>
+
+            {/* Action buttons */}
+            <Group justify="space-between">
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                onClick={handleClear}
+              >
+                Clear
+              </Button>
+              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
+                Apply
+              </Button>
+            </Group>
           </Stack>
         </Popover.Dropdown>
       </Popover>

@@ -14,6 +14,7 @@ export type PropType =
   | "color"
   | "spacing"
   | "size"
+  | "sizing"
   | "children"
   | "fontFamily"
   | "icon"
@@ -158,12 +159,12 @@ const baseLayoutProps: PropDefinition[] = [
   { name: "bd", type: "border", label: "Border", cssProperty: "border", category: "layout" },
   { name: "bdrs", type: "spacing", label: "Border Radius", cssProperty: "border-radius", category: "layout", options: spacingOptions },
   // Sizing (w, miw, maw, h, mih, mah)
-  { name: "w", type: "string", label: "Width", cssProperty: "width", category: "layout" },
-  { name: "miw", type: "string", label: "Min Width", cssProperty: "min-width", category: "layout" },
-  { name: "maw", type: "string", label: "Max Width", cssProperty: "max-width", category: "layout" },
-  { name: "h", type: "string", label: "Height", cssProperty: "height", category: "layout" },
-  { name: "mih", type: "string", label: "Min Height", cssProperty: "min-height", category: "layout" },
-  { name: "mah", type: "string", label: "Max Height", cssProperty: "max-height", category: "layout" },
+  { name: "w", type: "sizing", label: "Width", cssProperty: "width", category: "layout" },
+  { name: "miw", type: "sizing", label: "Min Width", cssProperty: "min-width", category: "layout" },
+  { name: "maw", type: "sizing", label: "Max Width", cssProperty: "max-width", category: "layout" },
+  { name: "h", type: "sizing", label: "Height", cssProperty: "height", category: "layout" },
+  { name: "mih", type: "sizing", label: "Min Height", cssProperty: "min-height", category: "layout" },
+  { name: "mah", type: "sizing", label: "Max Height", cssProperty: "max-height", category: "layout" },
   // Position (pos, top, left, bottom, right, inset)
   { name: "pos", type: "select", label: "Position", cssProperty: "position", category: "layout", options: [
     { value: "static", label: "Static" },

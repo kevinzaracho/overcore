@@ -57,14 +57,15 @@ import {
   BorderPropControl,
   ColorPropControl,
   FontFamilyPropControl,
-  IconPropControl,
+  IconPropControlLazy,
   IconSizePropControl,
   NumberPropControl,
   NumberSelectPropControl,
   OpacityPropControl,
   SelectPropControl,
   SizePropControl,
-  SlotPropControl,
+  SizingPropControl,
+  SlotPropControlLazy,
   SpacingPropControl,
   StringPropControl,
   type SlotValue,
@@ -178,6 +179,14 @@ function PropControlInner({
     case "size":
       return (
         <SizePropControl
+          value={value as string | undefined}
+          onChange={handleChange}
+        />
+      );
+
+    case "sizing":
+      return (
+        <SizingPropControl
           value={value as string | undefined}
           onChange={handleChange}
         />
@@ -308,6 +317,16 @@ function PropControl({
         />
       );
 
+    case "sizing":
+      return (
+        <SizingPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
     case "spacing":
       return (
         <SpacingPropControl
@@ -352,7 +371,7 @@ function PropControl({
 
     case "icon":
       return (
-        <IconPropControl
+        <IconPropControlLazy
           label={prop.label}
           value={value as string | undefined}
           onChange={handleChange}
@@ -373,7 +392,7 @@ function PropControl({
 
     case "slot":
       return (
-        <SlotPropControl
+        <SlotPropControlLazy
           label={prop.label}
           value={value as SlotValue | undefined}
           onChange={handleChange}

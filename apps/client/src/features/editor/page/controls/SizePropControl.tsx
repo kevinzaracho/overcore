@@ -1,7 +1,8 @@
 /**
  * Size Prop Control
- * 
- * A control for size/radius/spacing props (xs, sm, md, lg, xl).
+ *
+ * A control for size/radius props (xs, sm, md, lg, xl).
+ * Includes preset theme values and custom input.
  * Uses a Button with Popover pattern for compact display.
  */
 
@@ -10,11 +11,11 @@ import {
   Button,
   Group,
   Popover,
-  SegmentedControl,
   Stack,
   Text,
+  TextInput,
 } from "@mantine/core";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export interface SizePropControlProps {
   label?: string;
@@ -37,11 +38,14 @@ export function SizePropControl({
 }: SizePropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string>("");
+  const [customInput, setCustomInput] = useState<string>("");
 
   const handleOpenChange = (opened: boolean) => {
     setPopoverOpened(opened);
     if (opened) {
-      setLocalValue(value ?? "");
+      const strValue = value ?? "";
+      setLocalValue(strValue);
+      setCustomInput(strValue);
     }
   };
 
@@ -50,14 +54,33 @@ export function SizePropControl({
     setPopoverOpened(false);
   };
 
+  const handleClear = () => {
+    setLocalValue("");
+    setCustomInput("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
+  const handlePresetClick = (preset: string) => {
+    setLocalValue(preset);
+    setCustomInput(preset);
+  };
+
+  const handleCustomChange = (val: string) => {
+    setCustomInput(val);
+    setLocalValue(val);
+  };
+
+  const hasChanges = useMemo(() => {
+    return localValue !== (value ?? "");
+  }, [localValue, value]);
+
+  const isSelected = (val: string) => localValue === val;
+
   const displayValue = value ?? "–";
 
-  const data = allowClear 
-    ? [{ value: "", label: "–" }, ...options.map(o => ({ value: o, label: o }))]
-    : options.map(o => ({ value: o, label: o }));
-
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left">
       <Popover.Target>
         <Button
           size="xs"
@@ -69,21 +92,55 @@ export function SizePropControl({
       </Popover.Target>
 
       <Popover.Dropdown>
-        <Stack gap="sm">
-          <SegmentedControl
-            size="xs"
-            value={localValue}
-            onChange={setLocalValue}
-            data={data}
-          />
-          <Button
-            size="xs"
-            onClick={handleApply}
-            disabled={localValue === (value ?? "")}
-            fullWidth
-          >
-            Apply
-          </Button>
+        <Stack gap="sm" w={260}>
+          {/* Theme sizes */}
+          <Box>
+            <Text size="xs" c="dimmed" mb="xs">
+              Theme Sizes
+            </Text>
+            <Group gap="xs" grow>
+              {options.map((size) => (
+                <Button
+                  key={size}
+                  size="xs"
+                  variant={isSelected(size) ? "filled" : "default"}
+                  onClick={() => handlePresetClick(size)}
+                >
+                  {size}
+                </Button>
+              ))}
+            </Group>
+          </Box>
+
+          {/* Custom input */}
+          <Box>
+            <Text size="xs" c="dimmed" mb="xs">
+              Custom Value
+            </Text>
+            <TextInput
+              size="xs"
+              placeholder="e.g. 10px, 2rem, 50%"
+              value={customInput}
+              onChange={(e) => handleCustomChange(e.currentTarget.value)}
+            />
+          </Box>
+
+          {/* Action buttons */}
+          <Group justify="space-between">
+            {allowClear && (
+              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+                Clear
+              </Button>
+            )}
+            <Button
+              size="xs"
+              onClick={handleApply}
+              disabled={!hasChanges}
+              ml={allowClear ? undefined : "auto"}
+            >
+              Apply
+            </Button>
+          </Group>
         </Stack>
       </Popover.Dropdown>
     </Popover>

@@ -1,11 +1,11 @@
 /**
- * Drag and Drop Context
+ * Drag and Drop Provider
  * 
  * Provides global state for drag and drop operations in the component tree.
  * Uses React context for sharing state between NodeTreeItem components.
  */
 
-import { createContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import { useState, useCallback, useMemo, type ReactNode } from "react";
 import type { PageNode } from "@shared/schemas";
 import { notifications } from "@mantine/notifications";
 import { IconAlertCircle } from "@tabler/icons-react";
@@ -15,52 +15,18 @@ import {
   findNodeById,
   calculateDropPosition,
   getDropTargetInfo,
-  type DropPosition,
   type MoveValidation,
 } from "./drag-drop-utils";
 import { noChildren } from "./component-nesting-rules";
+import {
+  DragDropContext,
+  type DragDropState,
+  type DragDropContextValue,
+} from "./drag-drop-context-value";
 
-/**
- * Drag and drop state
- */
-export interface DragDropState {
-  /** ID of the node currently being dragged */
-  draggingNodeId: string | null;
-  /** ID of the current drop target node */
-  dropTargetId: string | null;
-  /** Position relative to drop target */
-  dropPosition: DropPosition | null;
-  /** Whether the current drop is valid */
-  isValidDrop: boolean;
-  /** Error message if drop is invalid */
-  errorMessage: string | null;
-}
-
-/**
- * Drag and drop context value
- */
-export interface DragDropContextValue extends DragDropState {
-  /** Start dragging a node */
-  startDrag: (nodeId: string) => void;
-  /** Update drop target during drag */
-  updateDropTarget: (
-    targetNodeId: string | null,
-    mouseY: number,
-    targetRect: DOMRect | null
-  ) => void;
-  /** Execute the drop operation */
-  executeDrop: () => void;
-  /** Cancel dragging */
-  cancelDrag: () => void;
-  /** Check if a specific node is the drag source */
-  isDragSource: (nodeId: string) => boolean;
-  /** Check if a specific node is a valid drop target */
-  isDropTarget: (nodeId: string) => boolean;
-  /** Check if a specific node shows invalid state */
-  isInvalidTarget: (nodeId: string) => boolean;
-}
-
-export const DragDropContext = createContext<DragDropContextValue | null>(null);
+// Re-export types and context for backwards compatibility
+export { DragDropContext };
+export type { DragDropState, DragDropContextValue } from "./drag-drop-context-value";
 
 interface DragDropProviderProps {
   children: ReactNode;

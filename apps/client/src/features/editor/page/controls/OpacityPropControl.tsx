@@ -103,23 +103,21 @@ export function OpacityPropControl({
             allowDecimal
             decimalSeparator="."
           />
-          <Group gap="xs">
-            <Button
-              size="xs"
-              variant="subtle"
-              onClick={handleClear}
-              disabled={value === undefined}
-              style={{ flex: 1 }}
-            >
-              Clear
-            </Button>
+          <Group grow>
             <Button
               size="xs"
               onClick={handleApply}
               disabled={localValue === (value ?? 1)}
-              style={{ flex: 1 }}
             >
               Apply
+            </Button>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={handleClear}
+              disabled={value === undefined}
+            >
+              Clear
             </Button>
           </Group>
         </Stack>

@@ -1,6 +1,6 @@
 /**
  * Select Prop Control
- * 
+ *
  * A dropdown select for props with predefined options.
  * Uses a Button with Popover pattern for compact display.
  */
@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export interface SelectPropControlProps {
   label?: string;
@@ -49,18 +49,23 @@ export function SelectPropControl({
     setPopoverOpened(false);
   };
 
+  const handleClear = () => {
+    setLocalValue("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
+  const hasChanges = useMemo(() => {
+    return localValue !== (value ?? "");
+  }, [localValue, value]);
+
   // Find the label for the current value
-  const currentLabel = value 
-    ? options.find(o => o.value === value)?.label ?? value
+  const currentLabel = value
+    ? options.find((o) => o.value === value)?.label ?? value
     : "–";
 
-  // Build data for SegmentedControl
-  const segmentData = clearable 
-    ? [{ value: "", label: "–" }, ...options]
-    : options;
-
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left">
       <Popover.Target>
         <Button
           size="xs"
@@ -77,17 +82,24 @@ export function SelectPropControl({
             size="xs"
             value={localValue}
             onChange={setLocalValue}
-            data={segmentData}
+            data={options}
             fullWidth
           />
-          <Button
-            size="xs"
-            onClick={handleApply}
-            disabled={localValue === (value ?? "")}
-            fullWidth
-          >
-            Apply
-          </Button>
+          <Group justify="space-between">
+            {clearable && (
+              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+                Clear
+              </Button>
+            )}
+            <Button
+              size="xs"
+              onClick={handleApply}
+              disabled={!hasChanges}
+              ml={clearable ? undefined : "auto"}
+            >
+              Apply
+            </Button>
+          </Group>
         </Stack>
       </Popover.Dropdown>
     </Popover>

@@ -15,8 +15,12 @@ export { NumberSelectPropControl } from "./NumberSelectPropControl";
 export { OpacityPropControl, type OpacityPropControlProps } from "./OpacityPropControl";
 export { SelectPropControl, type SelectPropControlProps } from "./SelectPropControl";
 export { SizePropControl, type SizePropControlProps } from "./SizePropControl";
+export { SizingPropControl, type SizingPropControlProps } from "./SizingPropControl";
 export { SlotPropControl } from "./SlotPropControl";
 export { SpacingPropControl, type SpacingPropControlProps } from "./SpacingPropControl";
 export { StringPropControl, type StringPropControlProps } from "./StringPropControl";
+
+// Lazy-loaded controls for code-splitting (use these to reduce bundle size)
+export { IconPropControlLazy, SlotPropControlLazy } from "./LazyIconControls";
 
 export type { SlotValue } from "./SlotPropControl";

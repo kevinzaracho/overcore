@@ -51,6 +51,30 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(packageJson.version),
     __BUILD_TIME__: JSON.stringify(Date.now()),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Separate Tabler icons into their own chunk (they are ~2MB)
+          "tabler-icons": ["@tabler/icons-react"],
+          // Separate Mantine core components
+          "mantine-core": ["@mantine/core", "@mantine/hooks"],
+          // Separate Mantine extensions
+          "mantine-ext": [
+            "@mantine/modals",
+            "@mantine/notifications",
+            "@mantine/dropzone",
+            "@mantine/form",
+            "@mantine/code-highlight",
+          ],
+          // Separate React Query
+          "react-query": ["@tanstack/react-query"],
+          // Separate virtualization
+          "virtual": ["@tanstack/react-virtual"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
