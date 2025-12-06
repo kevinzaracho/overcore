@@ -19,6 +19,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import fuzzysort from "fuzzysort";
 import { useMemo, useRef, useState } from "react";
 import type { PackageLicense } from "@shared/types";
 import { useQueryFetchLicenses } from "../hooks/useQueryFetchLicenses";
@@ -219,12 +220,14 @@ export function LicensesContent() {
   const filteredPackages = useMemo(() => {
     const pkgList = packages ?? [];
     if (!search.trim()) return pkgList;
-    const searchLower = search.toLowerCase();
-    return pkgList.filter(
-      (pkg) =>
-        pkg.name.toLowerCase().includes(searchLower) ||
-        pkg.license.toString().toLowerCase().includes(searchLower)
-    );
+    
+    // Use fuzzysort for fuzzy search across name and license
+    return fuzzysort
+      .go(search, pkgList, {
+        keys: ["name", (obj) => obj.license.toString()],
+        threshold: 0.3,
+      })
+      .map((result) => result.obj);
   }, [packages, search]);
 
   if (queryFetchLicenses.isPending) {

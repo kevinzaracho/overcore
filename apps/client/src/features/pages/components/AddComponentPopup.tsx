@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconSearch } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
+import fuzzysort from "fuzzysort";
 import { componentCategories } from "../mantine-components";
 import { getComponentIcon, getCategoryIcon } from "../component-icons";
 
@@ -73,25 +74,29 @@ export function AddComponentPopup({
     [onSelect]
   );
 
-  // Filter categories based on search
+  // Filter categories based on search using fuzzysort
   const filteredCategories = useMemo(() => {
     if (!search.trim()) {
       return componentCategories;
     }
 
-    const searchLower = search.toLowerCase();
     const result: Record<string, readonly string[]> = {};
 
     for (const [category, components] of Object.entries(componentCategories)) {
-      if (category.toLowerCase().includes(searchLower)) {
+      // Check if category matches using fuzzysort
+      const categoryMatch = fuzzysort.single(search, category);
+      if (categoryMatch && categoryMatch.score > 0.3) {
         result[category] = components;
         continue;
       }
-      const filtered = components.filter((comp) =>
-        comp.toLowerCase().includes(searchLower)
-      );
-      if (filtered.length > 0) {
-        result[category] = filtered;
+
+      // Filter components using fuzzysort
+      const componentResults = fuzzysort.go(search, [...components], {
+        threshold: 0.3,
+      });
+      
+      if (componentResults.length > 0) {
+        result[category] = componentResults.map((r) => r.target);
       }
     }
 

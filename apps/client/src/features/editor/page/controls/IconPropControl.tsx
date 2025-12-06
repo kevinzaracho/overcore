@@ -20,6 +20,7 @@ import {
 import { IconLayoutGrid, IconList, IconSearch, IconSquare, IconSquareFilled } from "@tabler/icons-react";
 import { useState, useMemo, useCallback, createElement } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import fuzzysort from "fuzzysort";
 import {
   tablerIconNames,
   getTablerIcon,
@@ -75,28 +76,30 @@ export function IconPropControl({
 
   // Filter icons based on search and style
   const filteredIcons = useMemo(() => {
-    let icons: string[];
-    
-    if (!search.trim()) {
-      // Show popular icons first, then all others
-      icons = [...popularIcons, ...tablerIconNames.filter((name: string) => !popularIcons.includes(name))];
-    } else {
-      const searchLower = search.toLowerCase();
-      icons = tablerIconNames.filter((name: string) => {
-        // Remove "Icon" prefix for search
-        const displayName = name.replace(/^Icon/, "");
-        return displayName.toLowerCase().includes(searchLower);
-      });
-    }
-
-    // Filter by icon style (filled vs outline)
+    // First apply style filter
+    let styleFilteredIcons: string[];
     if (iconStyle === "filled") {
-      icons = icons.filter((name: string) => name.endsWith("Filled"));
+      styleFilteredIcons = tablerIconNames.filter((name: string) => name.endsWith("Filled"));
     } else if (iconStyle === "outline") {
-      icons = icons.filter((name: string) => !name.endsWith("Filled"));
+      styleFilteredIcons = tablerIconNames.filter((name: string) => !name.endsWith("Filled"));
+    } else {
+      styleFilteredIcons = [...tablerIconNames];
     }
 
-    return icons;
+    if (!search.trim()) {
+      // Show popular icons first (filtered by style), then all others
+      const popularFiltered = popularIcons.filter((name: string) => styleFilteredIcons.includes(name));
+      const otherFiltered = styleFilteredIcons.filter((name: string) => !popularIcons.includes(name));
+      return [...popularFiltered, ...otherFiltered];
+    }
+
+    // Use fuzzysort for fuzzy search
+    return fuzzysort
+      .go(search, styleFilteredIcons, {
+        threshold: 0.3,
+        limit: 500,
+      })
+      .map((result) => result.target);
   }, [search, iconStyle]);
 
   // For grid view, group icons into rows with fixed column count
