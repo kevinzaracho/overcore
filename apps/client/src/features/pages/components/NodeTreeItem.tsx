@@ -368,23 +368,22 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
               <Group gap="xs" wrap="nowrap">
                 {/* Chevron for expand/collapse */}
                 {hasChildren ? (
-                  <Box
-                    component={motion.div}
-                    onClick={handleToggle}
-                    animate={{ rotate: isExpanded ? 0 : -90 }}
-                    transition={{ duration: 0.2 }}
-                    style={{
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "1rem",
-                      height: "1rem",
-                      color: "var(--mantine-color-gray-6)",
-                    }}
-                  >
-                    <IconChevronDown size="0.75rem" />
-                  </Box>
+                  <ActionIcon component="button" onClick={handleToggle}>
+                    <Box
+                      component={motion.div}
+                      animate={{ rotate: isExpanded ? 0 : -90 }}
+                      transition={{ duration: 0.2 }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "1rem",
+                        height: "1rem",
+                      }}
+                    >
+                      <IconChevronDown size="0.75rem" />
+                    </Box>
+                  </ActionIcon>
                 ) : (
                   <Box w="1rem" />
                 )}

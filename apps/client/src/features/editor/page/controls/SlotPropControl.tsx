@@ -17,7 +17,7 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { IconLayoutGrid, IconList, IconSearch, IconX } from "@tabler/icons-react";
+import { IconLayoutGrid, IconList, IconSearch, IconSquare, IconSquareFilled, IconX } from "@tabler/icons-react";
 import { useState, useMemo, useCallback, createElement } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -62,6 +62,7 @@ export function SlotPropControl({
   const [opened, setOpened] = useState(false);
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [iconStyle, setIconStyle] = useState<"all" | "outline" | "filled">("all");
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
 
   const currentIconName = value?.props?.icon || null;
@@ -90,20 +91,31 @@ export function SlotPropControl({
     setSearch("");
   }, [onChange]);
 
-  // Filter icons based on search
+  // Filter icons based on search and style
   const filteredIcons = useMemo(() => {
+    let icons: string[];
+    
     if (!search.trim()) {
       // Show popular icons first, then all others
-      return [...popularIcons, ...tablerIconNames.filter((name: string) => !popularIcons.includes(name))];
+      icons = [...popularIcons, ...tablerIconNames.filter((name: string) => !popularIcons.includes(name))];
+    } else {
+      const searchLower = search.toLowerCase();
+      icons = tablerIconNames.filter((name: string) => {
+        // Remove "Icon" prefix for search
+        const displayName = name.replace(/^Icon/, "");
+        return displayName.toLowerCase().includes(searchLower);
+      });
     }
 
-    const searchLower = search.toLowerCase();
-    return tablerIconNames.filter((name: string) => {
-      // Remove "Icon" prefix for search
-      const displayName = name.replace(/^Icon/, "");
-      return displayName.toLowerCase().includes(searchLower);
-    });
-  }, [search]);
+    // Filter by icon style (filled vs outline)
+    if (iconStyle === "filled") {
+      icons = icons.filter((name: string) => name.endsWith("Filled"));
+    } else if (iconStyle === "outline") {
+      icons = icons.filter((name: string) => !name.endsWith("Filled"));
+    }
+
+    return icons;
+  }, [search, iconStyle]);
 
   // For grid view, group icons into rows with fixed column count
   const gridRows = useMemo(() => {
@@ -178,14 +190,33 @@ export function SlotPropControl({
                 }}
               >
                 <Group gap="xs" mb="xs">
-                  <TextInput
-                    placeholder="Search icons..."
+                  <SegmentedControl
                     size="xs"
-                    leftSection={<IconSearch size="0.875rem" />}
-                    value={search}
-                    onChange={(e) => setSearch(e.currentTarget.value)}
+                    value={iconStyle}
+                    onChange={(v) => setIconStyle(v as "all" | "outline" | "filled")}
                     style={{ flex: 1 }}
-                    autoFocus
+                    data={[
+                      {
+                        value: "all",
+                        label: "All",
+                      },
+                      {
+                        value: "outline",
+                        label: (
+                          <Tooltip label="Outline icons">
+                            <IconSquare size="0.875rem" />
+                          </Tooltip>
+                        ),
+                      },
+                      {
+                        value: "filled",
+                        label: (
+                          <Tooltip label="Filled icons">
+                            <IconSquareFilled size="0.875rem" />
+                          </Tooltip>
+                        ),
+                      },
+                    ]}
                   />
                   <SegmentedControl
                     size="xs"
@@ -209,6 +240,17 @@ export function SlotPropControl({
                         ),
                       },
                     ]}
+                  />
+                </Group>
+                <Group gap="xs" mb="xs">
+                  <TextInput
+                    placeholder="Search icons..."
+                    size="xs"
+                    leftSection={<IconSearch size="0.875rem" />}
+                    value={search}
+                    onChange={(e) => setSearch(e.currentTarget.value)}
+                    style={{ flex: 1 }}
+                    autoFocus
                   />
                 </Group>
                 <Text size="xs" c="dimmed">
