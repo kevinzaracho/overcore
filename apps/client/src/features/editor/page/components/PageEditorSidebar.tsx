@@ -1,6 +1,6 @@
 /**
  * Page Editor Sidebar
- * 
+ *
  * Sidebar for the page editor with:
  * - Header: back button, project name + page name, expand/collapse, menu
  * - Node tree with infinite nesting
@@ -39,7 +39,10 @@ import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetai
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { createNodeWithDefaults } from "@features/pages/default-props";
-import { useMutationDeletePage, useMutationRenamePage } from "@features/pages/api/mutationsPages";
+import {
+  useMutationDeletePage,
+  useMutationRenamePage,
+} from "@features/pages/api/mutationsPages";
 
 export function PageEditorSidebar() {
   const navigate = useNavigate();
@@ -62,10 +65,13 @@ export function PageEditorSidebar() {
     savePage();
   };
 
-  const handleAddRootComponent = useCallback((type: string) => {
-    const newNode = createNodeWithDefaults(type);
-    addNode(null, newNode);
-  }, [addNode]);
+  const handleAddRootComponent = useCallback(
+    (type: string) => {
+      const newNode = createNodeWithDefaults(type);
+      addNode(null, newNode);
+    },
+    [addNode]
+  );
 
   const handleRename = () => {
     let newName = pageName;
@@ -84,7 +90,10 @@ export function PageEditorSidebar() {
             data-autofocus
           />
           <Group justify="flex-end">
-            <Button variant="default" onClick={() => modals.close("rename-page")}>
+            <Button
+              variant="default"
+              onClick={() => modals.close("rename-page")}
+            >
               Cancel
             </Button>
             <Button
@@ -104,7 +113,10 @@ export function PageEditorSidebar() {
                   } catch (error) {
                     notifications.show({
                       title: "Error",
-                      message: error instanceof Error ? error.message : "Failed to rename page",
+                      message:
+                        error instanceof Error
+                          ? error.message
+                          : "Failed to rename page",
                       color: "red",
                     });
                   }
@@ -125,7 +137,8 @@ export function PageEditorSidebar() {
       title: "Delete Page",
       children: (
         <Text size="sm">
-          Are you sure you want to delete "{pageName}"? This action cannot be undone.
+          Are you sure you want to delete "{pageName}"? This action cannot be
+          undone.
         </Text>
       ),
       labels: { confirm: "Delete", cancel: "Cancel" },
@@ -142,7 +155,8 @@ export function PageEditorSidebar() {
         } catch (error) {
           notifications.show({
             title: "Error",
-            message: error instanceof Error ? error.message : "Failed to delete page",
+            message:
+              error instanceof Error ? error.message : "Failed to delete page",
             color: "red",
           });
         }
@@ -213,7 +227,15 @@ export function PageEditorSidebar() {
             <Tooltip label={isDirty ? "Save changes" : "All changes saved"}>
               <Indicator
                 size={10}
-                color={saveError ? "red" : isSaving ? "yellow" : isDirty ? "yellow" : "green"}
+                color={
+                  saveError
+                    ? "red"
+                    : isSaving
+                      ? "yellow"
+                      : isDirty
+                        ? "yellow"
+                        : "green"
+                }
                 processing={isSaving}
                 disabled={!isDirty && !isSaving && !saveError}
               >
@@ -268,10 +290,11 @@ export function PageEditorSidebar() {
         w="100%"
         h="100%"
         overscrollBehavior="contain"
-        /* type="auto" */
+        type="hover"
         offsetScrollbars
+        /* scrollHideDelay={500} */
       >
-        <Box p="md" style={{ minWidth: "max-content" }}>
+        <Box style={{ minWidth: "max-content" }}>
           <PageNodeTree showAddButton={false} />
         </Box>
       </ScrollArea>
