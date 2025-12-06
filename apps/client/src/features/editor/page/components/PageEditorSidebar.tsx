@@ -294,7 +294,7 @@ export function PageEditorSidebar() {
         offsetScrollbars
         /* scrollHideDelay={500} */
       >
-        <Box style={{ minWidth: "max-content" }}>
+        <Box p={"md"} style={{ minWidth: "max-content" }}>
           <PageNodeTree showAddButton={false} />
         </Box>
       </ScrollArea>

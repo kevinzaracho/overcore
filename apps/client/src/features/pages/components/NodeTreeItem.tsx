@@ -8,15 +8,7 @@
  * - Nesting depth lines
  */
 
-import {
-  useState,
-  useCallback,
-  useRef,
-  useMemo,
-  createElement,
-  type DragEvent,
-} from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
 import {
   ActionIcon,
   Box,
@@ -32,18 +24,26 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
+import type { PageNode } from "@shared/schemas";
 import {
   IconChevronDown,
   IconDotsVertical,
   IconPencil,
   IconTrash,
 } from "@tabler/icons-react";
-import type { PageNode } from "@shared/schemas";
-import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  createElement,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
 import { getComponentIcon } from "../component-icons";
-import { AddComponentPopup } from "./AddComponentPopup";
 import { createNodeWithDefaults } from "../default-props";
-import { useDragDropOptional, DropIndicator, noChildren } from "../dnd";
+import { DropIndicator, noChildren, useDragDropOptional } from "../dnd";
+import { AddComponentPopup } from "./AddComponentPopup";
 
 // Animation variants
 const childrenVariants = {
@@ -347,6 +347,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
             onClick={handleClick}
             component={Group}
             gap="xl"
+            w={16 * 20}
             wrap="nowrap"
             style={{
               padding: "var(--mantine-spacing-xs)",
@@ -483,7 +484,8 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                 style={{
                   marginLeft: "12px",
                   paddingLeft: "12px",
-                  borderLeft: "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
+                  borderLeft:
+                    "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
                 }}
               >
                 <Stack gap="xs" mt="xs">
