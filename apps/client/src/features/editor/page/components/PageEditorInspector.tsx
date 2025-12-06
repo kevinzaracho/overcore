@@ -56,12 +56,15 @@ import {
   BooleanPropControl,
   BorderPropControl,
   ColorPropControl,
+  FlexPropControl,
   FontFamilyPropControl,
+  FontSizePropControl,
   IconPropControlLazy,
   IconSizePropControl,
   NumberPropControl,
   NumberSelectPropControl,
   OpacityPropControl,
+  PositionPropControl,
   SelectPropControl,
   SizePropControl,
   SizingPropControl,
@@ -187,6 +190,30 @@ function PropControlInner({
     case "sizing":
       return (
         <SizingPropControl
+          value={value as string | undefined}
+          onChange={handleChange}
+        />
+      );
+
+    case "position":
+      return (
+        <PositionPropControl
+          value={value as string | undefined}
+          onChange={handleChange}
+        />
+      );
+
+    case "fontSize":
+      return (
+        <FontSizePropControl
+          value={value as string | undefined}
+          onChange={handleChange}
+        />
+      );
+
+    case "flex":
+      return (
+        <FlexPropControl
           value={value as string | undefined}
           onChange={handleChange}
         />
@@ -320,6 +347,36 @@ function PropControl({
     case "sizing":
       return (
         <SizingPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "position":
+      return (
+        <PositionPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "fontSize":
+      return (
+        <FontSizePropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "flex":
+      return (
+        <FlexPropControl
           label={prop.label}
           value={value as string | undefined}
           onChange={handleChange}

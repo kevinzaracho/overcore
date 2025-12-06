@@ -15,6 +15,9 @@ export type PropType =
   | "spacing"
   | "size"
   | "sizing"
+  | "position"
+  | "fontSize"
+  | "flex"
   | "children"
   | "fontFamily"
   | "icon"
@@ -173,11 +176,11 @@ const baseLayoutProps: PropDefinition[] = [
     { value: "fixed", label: "Fixed" },
     { value: "sticky", label: "Sticky" },
   ]},
-  { name: "top", type: "string", label: "Top", cssProperty: "top", category: "layout" },
-  { name: "left", type: "string", label: "Left", cssProperty: "left", category: "layout" },
-  { name: "bottom", type: "string", label: "Bottom", cssProperty: "bottom", category: "layout" },
-  { name: "right", type: "string", label: "Right", cssProperty: "right", category: "layout" },
-  { name: "inset", type: "string", label: "Inset", cssProperty: "inset", category: "layout" },
+  { name: "top", type: "position", label: "Top", cssProperty: "top", category: "layout" },
+  { name: "left", type: "position", label: "Left", cssProperty: "left", category: "layout" },
+  { name: "bottom", type: "position", label: "Bottom", cssProperty: "bottom", category: "layout" },
+  { name: "right", type: "position", label: "Right", cssProperty: "right", category: "layout" },
+  { name: "inset", type: "position", label: "Inset", cssProperty: "inset", category: "layout" },
   // Display & Flex (display, flex)
   { name: "display", type: "select", label: "Display", cssProperty: "display", category: "layout", options: [
     { value: "block", label: "Block" },
@@ -188,7 +191,7 @@ const baseLayoutProps: PropDefinition[] = [
     { value: "grid", label: "Grid" },
     { value: "none", label: "None" },
   ]},
-  { name: "flex", type: "string", label: "Flex", cssProperty: "flex", category: "layout" },
+  { name: "flex", type: "flex", label: "Flex", cssProperty: "flex", category: "layout" },
 ];
 
 const baseStyleProps: PropDefinition[] = [
@@ -198,7 +201,7 @@ const baseStyleProps: PropDefinition[] = [
   { name: "opacity", type: "opacity", label: "Opacity", cssProperty: "opacity", category: "style" },
   // Typography (ff, fz, fw, lts, ta, lh, fs, tt, td)
   { name: "ff", type: "fontFamily", label: "Font Family", cssProperty: "font-family", category: "style" },
-  { name: "fz", type: "size", label: "Font Size", cssProperty: "font-size", category: "style", options: sizeOptions },
+  { name: "fz", type: "fontSize", label: "Font Size", cssProperty: "font-size", category: "style" },
   { name: "fw", type: "select", label: "Font Weight", cssProperty: "font-weight", category: "style", options: [
     { value: "400", label: "Normal (400)" },
     { value: "500", label: "Medium (500)" },

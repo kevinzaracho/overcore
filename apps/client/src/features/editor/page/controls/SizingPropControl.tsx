@@ -111,13 +111,13 @@ export function SizingPropControl({
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Stack gap="sm" w={280}>
+          <Stack gap="sm">
             {/* Theme spacing values */}
             <Box>
               <Text size="xs" c="dimmed" mb="xs">
                 Theme Spacing
               </Text>
-              <Group gap="xs" grow>
+              <Group gap="xs">
                 {THEME_SPACING.map((size) => (
                   <Button
                     key={size}
@@ -136,18 +136,32 @@ export function SizingPropControl({
               <Text size="xs" c="dimmed" mb="xs">
                 CSS Keywords
               </Text>
-              <Group gap="xs" grow>
-                {CSS_KEYWORDS.map((keyword) => (
-                  <Button
-                    key={keyword}
-                    size="xs"
-                    variant={isSelected(keyword) ? "filled" : "default"}
-                    onClick={() => handlePresetClick(keyword)}
-                  >
-                    {keyword}
-                  </Button>
-                ))}
-              </Group>
+              <Stack gap="xs">
+                <Group gap="xs" grow>
+                  {CSS_KEYWORDS.slice(0, 2).map((keyword) => (
+                    <Button
+                      key={keyword}
+                      size="xs"
+                      variant={isSelected(keyword) ? "filled" : "default"}
+                      onClick={() => handlePresetClick(keyword)}
+                    >
+                      {keyword}
+                    </Button>
+                  ))}
+                </Group>
+                <Group gap="xs" grow>
+                  {CSS_KEYWORDS.slice(2).map((keyword) => (
+                    <Button
+                      key={keyword}
+                      size="xs"
+                      variant={isSelected(keyword) ? "filled" : "default"}
+                      onClick={() => handlePresetClick(keyword)}
+                    >
+                      {keyword}
+                    </Button>
+                  ))}
+                </Group>
+              </Stack>
             </Box>
 
             {/* Percentages */}
