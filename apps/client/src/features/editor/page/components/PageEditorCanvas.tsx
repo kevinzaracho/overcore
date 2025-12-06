@@ -33,13 +33,26 @@ export function PageEditorCanvas() {
     if (bg === "body") {
       return "var(--mantine-color-body)";
     }
-    // Check if it's a theme color
+    
     const colors = theme.colors ?? DEFAULT_THEME.colors;
     const primaryShade = typeof theme.primaryShade === "number" ? theme.primaryShade : 6;
+    
+    // Check if it's a theme color with shade (e.g., "dark.9", "blue.5")
+    const dotMatch = bg.match(/^([a-zA-Z]+)\.(\d)$/);
+    if (dotMatch) {
+      const [, baseColor, shadeStr] = dotMatch;
+      const shade = parseInt(shadeStr, 10);
+      if (colors[baseColor] && shade >= 0 && shade <= 9) {
+        return colors[baseColor][shade];
+      }
+    }
+    
+    // Check if it's just a theme color name (uses primary shade)
     if (colors[bg]) {
       return colors[bg][primaryShade];
     }
-    // Return as-is (could be a CSS color)
+    
+    // Return as-is (could be a CSS color like hex, rgb, etc.)
     return bg;
   };
 

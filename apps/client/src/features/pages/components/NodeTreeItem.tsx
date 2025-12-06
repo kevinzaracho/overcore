@@ -368,7 +368,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
               <Group gap="xs" wrap="nowrap">
                 {/* Chevron for expand/collapse */}
                 {hasChildren ? (
-                  <ActionIcon component="button" onClick={handleToggle}>
+                  <ActionIcon
+                    component="button"
+                    onClick={handleToggle}
+                    variant="subtle"
+                    size={"md"}
+                  >
                     <Box
                       component={motion.div}
                       animate={{ rotate: isExpanded ? 0 : -90 }}
@@ -381,7 +386,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                         height: "1rem",
                       }}
                     >
-                      <IconChevronDown size="0.75rem" />
+                      <IconChevronDown size="1rem" />
                     </Box>
                   </ActionIcon>
                 ) : (
@@ -418,11 +423,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
               {/* Outline indicator - toggle on click */}
               <Tooltip label={isOutlined ? "Remove outline" : "Show outline"}>
                 <Box
+                  mr={"xs"}
                   data-outline-toggle
                   onClick={handleOutlineToggle}
                   style={{ cursor: "pointer", lineHeight: 0 }}
                 >
-                  <RadioIndicator checked={isOutlined} size="xs" color="blue" />
+                  <RadioIndicator checked={isOutlined} size="sm" color="blue" />
                 </Box>
               </Tooltip>
 

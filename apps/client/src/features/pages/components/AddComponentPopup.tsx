@@ -145,7 +145,7 @@ export function AddComponentPopup({
     buttonVariant === "icon" ? (
       <Tooltip label={tooltipLabel} disabled={disabled}>
         <ActionIcon
-          size="sm"
+          size="md"
           variant="subtle"
           disabled={disabled}
           onClick={() => setOpened(!opened)}
