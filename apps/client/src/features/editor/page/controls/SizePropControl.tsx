@@ -2,15 +2,19 @@
  * Size Prop Control
  * 
  * A control for size/radius/spacing props (xs, sm, md, lg, xl).
- * Shows a segmented control or button group for selection.
+ * Uses a Button with Popover pattern for compact display.
  */
 
 import {
   Box,
+  Button,
   Group,
+  Popover,
   SegmentedControl,
+  Stack,
   Text,
 } from "@mantine/core";
+import { useState } from "react";
 
 export interface SizePropControlProps {
   label?: string;
@@ -31,20 +35,63 @@ export function SizePropControl({
   options = DEFAULT_SIZE_OPTIONS,
   allowClear = true,
 }: SizePropControlProps) {
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localValue, setLocalValue] = useState<string>("");
+
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value ?? "");
+    }
+  };
+
+  const handleApply = () => {
+    onChange(localValue || undefined);
+    setPopoverOpened(false);
+  };
+
+  const displayValue = value ?? "–";
+
   const data = allowClear 
     ? [{ value: "", label: "–" }, ...options.map(o => ({ value: o, label: o }))]
     : options.map(o => ({ value: o, label: o }));
 
-  // If no label, render just the control
+  const popoverContent = (
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover.Target>
+        <Button
+          size="xs"
+          variant="default"
+          onClick={() => setPopoverOpened((o) => !o)}
+        >
+          {displayValue}
+        </Button>
+      </Popover.Target>
+
+      <Popover.Dropdown>
+        <Stack gap="sm">
+          <SegmentedControl
+            size="xs"
+            value={localValue}
+            onChange={setLocalValue}
+            data={data}
+          />
+          <Button
+            size="xs"
+            onClick={handleApply}
+            disabled={localValue === (value ?? "")}
+            fullWidth
+          >
+            Apply
+          </Button>
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+
+  // If no label, render just the popover button
   if (!label && !description) {
-    return (
-      <SegmentedControl
-        size="xs"
-        value={value ?? ""}
-        onChange={(v) => onChange(v || undefined)}
-        data={data}
-      />
-    );
+    return popoverContent;
   }
 
   return (
@@ -57,13 +104,7 @@ export function SizePropControl({
           </Text>
         )}
       </Box>
-
-      <SegmentedControl
-        size="xs"
-        value={value ?? ""}
-        onChange={(v) => onChange(v || undefined)}
-        data={data}
-      />
+      {popoverContent}
     </Group>
   );
 }

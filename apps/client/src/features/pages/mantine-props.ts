@@ -19,7 +19,9 @@ export type PropType =
   | "icon"
   | "iconSize"
   | "slot"
-  | "breakpoint";
+  | "breakpoint"
+  | "opacity"
+  | "border";
 
 export interface PropDefinition {
   name: string;
@@ -130,35 +132,39 @@ const responsiveProps: PropDefinition[] = [
 ];
 
 // Common base props (Box props) available to most components - Layout
+// Ordered according to Mantine documentation: https://mantine.dev/styles/style-props/
 const baseLayoutProps: PropDefinition[] = [
-  // Margin
+  // Margin (m, mt, mb, ml, mr, ms, me, mx, my)
   { name: "m", type: "spacing", label: "Margin", cssProperty: "margin", category: "layout", options: spacingOptions },
-  { name: "my", type: "spacing", label: "Margin Y", cssProperty: "margin-block", category: "layout", options: spacingOptions },
-  { name: "mx", type: "spacing", label: "Margin X", cssProperty: "margin-inline", category: "layout", options: spacingOptions },
   { name: "mt", type: "spacing", label: "Margin Top", cssProperty: "margin-top", category: "layout", options: spacingOptions },
   { name: "mb", type: "spacing", label: "Margin Bottom", cssProperty: "margin-bottom", category: "layout", options: spacingOptions },
-  { name: "ms", type: "spacing", label: "Margin Start", cssProperty: "margin-inline-start", category: "layout", options: spacingOptions },
-  { name: "me", type: "spacing", label: "Margin End", cssProperty: "margin-inline-end", category: "layout", options: spacingOptions },
   { name: "ml", type: "spacing", label: "Margin Left", cssProperty: "margin-left", category: "layout", options: spacingOptions },
   { name: "mr", type: "spacing", label: "Margin Right", cssProperty: "margin-right", category: "layout", options: spacingOptions },
-  // Padding
+  { name: "ms", type: "spacing", label: "Margin Start", cssProperty: "margin-inline-start", category: "layout", options: spacingOptions },
+  { name: "me", type: "spacing", label: "Margin End", cssProperty: "margin-inline-end", category: "layout", options: spacingOptions },
+  { name: "mx", type: "spacing", label: "Margin X", cssProperty: "margin-inline", category: "layout", options: spacingOptions },
+  { name: "my", type: "spacing", label: "Margin Y", cssProperty: "margin-block", category: "layout", options: spacingOptions },
+  // Padding (p, pt, pb, pl, pr, ps, pe, px, py)
   { name: "p", type: "spacing", label: "Padding", cssProperty: "padding", category: "layout", options: spacingOptions },
-  { name: "py", type: "spacing", label: "Padding Y", cssProperty: "padding-block", category: "layout", options: spacingOptions },
-  { name: "px", type: "spacing", label: "Padding X", cssProperty: "padding-inline", category: "layout", options: spacingOptions },
   { name: "pt", type: "spacing", label: "Padding Top", cssProperty: "padding-top", category: "layout", options: spacingOptions },
   { name: "pb", type: "spacing", label: "Padding Bottom", cssProperty: "padding-bottom", category: "layout", options: spacingOptions },
-  { name: "ps", type: "spacing", label: "Padding Start", cssProperty: "padding-inline-start", category: "layout", options: spacingOptions },
-  { name: "pe", type: "spacing", label: "Padding End", cssProperty: "padding-inline-end", category: "layout", options: spacingOptions },
   { name: "pl", type: "spacing", label: "Padding Left", cssProperty: "padding-left", category: "layout", options: spacingOptions },
   { name: "pr", type: "spacing", label: "Padding Right", cssProperty: "padding-right", category: "layout", options: spacingOptions },
-  // Sizing
+  { name: "ps", type: "spacing", label: "Padding Start", cssProperty: "padding-inline-start", category: "layout", options: spacingOptions },
+  { name: "pe", type: "spacing", label: "Padding End", cssProperty: "padding-inline-end", category: "layout", options: spacingOptions },
+  { name: "px", type: "spacing", label: "Padding X", cssProperty: "padding-inline", category: "layout", options: spacingOptions },
+  { name: "py", type: "spacing", label: "Padding Y", cssProperty: "padding-block", category: "layout", options: spacingOptions },
+  // Border (bd, bdrs)
+  { name: "bd", type: "border", label: "Border", cssProperty: "border", category: "layout" },
+  { name: "bdrs", type: "spacing", label: "Border Radius", cssProperty: "border-radius", category: "layout", options: spacingOptions },
+  // Sizing (w, miw, maw, h, mih, mah)
   { name: "w", type: "string", label: "Width", cssProperty: "width", category: "layout" },
   { name: "miw", type: "string", label: "Min Width", cssProperty: "min-width", category: "layout" },
   { name: "maw", type: "string", label: "Max Width", cssProperty: "max-width", category: "layout" },
   { name: "h", type: "string", label: "Height", cssProperty: "height", category: "layout" },
   { name: "mih", type: "string", label: "Min Height", cssProperty: "min-height", category: "layout" },
   { name: "mah", type: "string", label: "Max Height", cssProperty: "max-height", category: "layout" },
-  // Position
+  // Position (pos, top, left, bottom, right, inset)
   { name: "pos", type: "select", label: "Position", cssProperty: "position", category: "layout", options: [
     { value: "static", label: "Static" },
     { value: "relative", label: "Relative" },
@@ -171,7 +177,7 @@ const baseLayoutProps: PropDefinition[] = [
   { name: "bottom", type: "string", label: "Bottom", cssProperty: "bottom", category: "layout" },
   { name: "right", type: "string", label: "Right", cssProperty: "right", category: "layout" },
   { name: "inset", type: "string", label: "Inset", cssProperty: "inset", category: "layout" },
-  // Display & Flex
+  // Display & Flex (display, flex)
   { name: "display", type: "select", label: "Display", cssProperty: "display", category: "layout", options: [
     { value: "block", label: "Block" },
     { value: "inline", label: "Inline" },
@@ -185,14 +191,11 @@ const baseLayoutProps: PropDefinition[] = [
 ];
 
 const baseStyleProps: PropDefinition[] = [
-  // Colors
+  // Colors (bg, c, opacity)
   { name: "bg", type: "color", label: "Background", cssProperty: "background", category: "style", options: colorOptions },
   { name: "c", type: "color", label: "Color", cssProperty: "color", category: "style", options: colorOptions },
-  { name: "opacity", type: "number", label: "Opacity", cssProperty: "opacity", category: "style" },
-  // Border
-  { name: "bd", type: "string", label: "Border", cssProperty: "border", category: "style" },
-  { name: "bdrs", type: "spacing", label: "Border Radius", cssProperty: "border-radius", category: "style", options: spacingOptions },
-  // Typography
+  { name: "opacity", type: "opacity", label: "Opacity", cssProperty: "opacity", category: "style" },
+  // Typography (ff, fz, fw, lts, ta, lh, fs, tt, td)
   { name: "ff", type: "fontFamily", label: "Font Family", cssProperty: "font-family", category: "style" },
   { name: "fz", type: "size", label: "Font Size", cssProperty: "font-size", category: "style", options: sizeOptions },
   { name: "fw", type: "select", label: "Font Weight", cssProperty: "font-weight", category: "style", options: [

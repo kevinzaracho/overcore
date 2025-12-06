@@ -2,14 +2,20 @@
  * String Prop Control
  * 
  * A text input for string props like children, label, etc.
+ * Uses a Button with Popover pattern for compact display.
  */
 
 import {
   Box,
+  Button,
+  Group,
+  Popover,
+  Stack,
   Text,
   TextInput,
   Textarea,
 } from "@mantine/core";
+import { useState } from "react";
 
 export interface StringPropControlProps {
   label?: string;
@@ -28,6 +34,22 @@ export function StringPropControl({
   placeholder,
   multiline = false,
 }: StringPropControlProps) {
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localValue, setLocalValue] = useState<string>("");
+
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value ?? "");
+    }
+  };
+
+  const handleApply = () => {
+    onChange(localValue || undefined);
+    setPopoverOpened(false);
+  };
+
+  // For multiline (children prop), keep the textarea approach
   if (multiline) {
     return (
       <Box>
@@ -50,20 +72,61 @@ export function StringPropControl({
     );
   }
 
+  // Truncate display value if too long
+  const displayValue = value 
+    ? (value.length > 15 ? `${value.slice(0, 15)}…` : value)
+    : "–";
+
+  const popoverContent = (
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={250}>
+      <Popover.Target>
+        <Button
+          size="xs"
+          variant="default"
+          onClick={() => setPopoverOpened((o) => !o)}
+        >
+          {displayValue}
+        </Button>
+      </Popover.Target>
+
+      <Popover.Dropdown>
+        <Stack gap="sm">
+          <TextInput
+            size="xs"
+            value={localValue}
+            onChange={(e) => setLocalValue(e.currentTarget.value)}
+            placeholder={placeholder}
+            autoFocus
+          />
+          <Button
+            size="xs"
+            onClick={handleApply}
+            disabled={localValue === (value ?? "")}
+            fullWidth
+          >
+            Apply
+          </Button>
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+
+  // If no label, render just the popover button
+  if (!label && !description) {
+    return popoverContent;
+  }
+
   return (
-    <Box>
-      {label && <Text size="sm" mb={4}>{label}</Text>}
-      {description && (
-        <Text size="xs" c="dimmed" mb={4}>
-          {description}
-        </Text>
-      )}
-      <TextInput
-        size="xs"
-        value={value ?? ""}
-        onChange={(e) => onChange(e.currentTarget.value || undefined)}
-        placeholder={placeholder}
-      />
-    </Box>
+    <Group justify="space-between" wrap="nowrap">
+      <Box style={{ minWidth: 0 }}>
+        {label && <Text size="sm">{label}</Text>}
+        {description && (
+          <Text size="xs" c="dimmed" lineClamp={1}>
+            {description}
+          </Text>
+        )}
+      </Box>
+      {popoverContent}
+    </Group>
   );
 }

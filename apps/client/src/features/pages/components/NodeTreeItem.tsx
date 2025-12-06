@@ -22,12 +22,14 @@ import {
   TextInput,
   ThemeIcon,
   Tooltip,
+  useMantineColorScheme,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import type { PageNode } from "@shared/schemas";
 import {
   IconChevronDown,
   IconDotsVertical,
+  IconEyeOff,
   IconPencil,
   IconTrash,
 } from "@tabler/icons-react";
@@ -118,6 +120,29 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
     () => createElement(getComponentIcon(node.type), { size: "0.75rem" }),
     [node.type]
   );
+
+  // Get current color scheme
+  const { colorScheme } = useMantineColorScheme();
+  const isDarkMode = colorScheme === "dark";
+
+  // Check if node has visibility props that hide it in current context
+  const visibilityInfo = useMemo(() => {
+    const props = node.props || {};
+    const reasons: string[] = [];
+
+    // Only show if it would be hidden in current mode
+    if (props.lightHidden && !isDarkMode) reasons.push("Hidden in light mode");
+    if (props.darkHidden && isDarkMode) reasons.push("Hidden in dark mode");
+
+    // Breakpoint visibility always shows (we can't detect current breakpoint easily)
+    if (props.hiddenFrom) reasons.push(`Hidden from ${props.hiddenFrom}`);
+    if (props.visibleFrom) reasons.push(`Visible from ${props.visibleFrom}`);
+
+    return {
+      hasVisibilityProps: reasons.length > 0,
+      tooltipLabel: reasons.join("\n"),
+    };
+  }, [node.props, isDarkMode]);
 
   // Drag state
   const isDragging = isDragSource(node.id);
@@ -420,6 +445,23 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
             {/* Controls */}
             <Group gap={4} wrap="nowrap">
+              {/* Visibility indicator - show when node has visibility props */}
+              {visibilityInfo.hasVisibilityProps && (
+                <Tooltip
+                  multiline
+                  label={visibilityInfo.tooltipLabel}
+                  styles={{
+                    tooltip: {
+                      whiteSpace: "pre-wrap",
+                    },
+                  }}
+                >
+                  <ThemeIcon size="md" variant="subtle" color="yellow">
+                    <IconEyeOff size="0.875rem" />
+                  </ThemeIcon>
+                </Tooltip>
+              )}
+
               {/* Outline indicator - toggle on click */}
               <Tooltip label={isOutlined ? "Remove outline" : "Show outline"}>
                 <Box

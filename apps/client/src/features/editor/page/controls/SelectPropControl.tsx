@@ -2,15 +2,19 @@
  * Select Prop Control
  * 
  * A dropdown select for props with predefined options.
- * Used for variant, position, orientation, etc.
+ * Uses a Button with Popover pattern for compact display.
  */
 
 import {
   Box,
+  Button,
   Group,
-  Select,
+  Popover,
+  SegmentedControl,
+  Stack,
   Text,
 } from "@mantine/core";
+import { useState } from "react";
 
 export interface SelectPropControlProps {
   label?: string;
@@ -28,28 +32,75 @@ export function SelectPropControl({
   onChange,
   description,
   options,
-  placeholder = "Select...",
   clearable = true,
 }: SelectPropControlProps) {
-  // If no label, render just the select
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localValue, setLocalValue] = useState<string>("");
+
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value ?? "");
+    }
+  };
+
+  const handleApply = () => {
+    onChange(localValue || undefined);
+    setPopoverOpened(false);
+  };
+
+  // Find the label for the current value
+  const currentLabel = value 
+    ? options.find(o => o.value === value)?.label ?? value
+    : "–";
+
+  // Build data for SegmentedControl
+  const segmentData = clearable 
+    ? [{ value: "", label: "–" }, ...options]
+    : options;
+
+  const popoverContent = (
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover.Target>
+        <Button
+          size="xs"
+          variant="default"
+          onClick={() => setPopoverOpened((o) => !o)}
+        >
+          {currentLabel}
+        </Button>
+      </Popover.Target>
+
+      <Popover.Dropdown>
+        <Stack gap="sm">
+          <SegmentedControl
+            size="xs"
+            value={localValue}
+            onChange={setLocalValue}
+            data={segmentData}
+            fullWidth
+          />
+          <Button
+            size="xs"
+            onClick={handleApply}
+            disabled={localValue === (value ?? "")}
+            fullWidth
+          >
+            Apply
+          </Button>
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+
+  // If no label, render just the popover button
   if (!label && !description) {
-    return (
-      <Select
-        size="xs"
-        value={value ?? null}
-        onChange={(v) => onChange(v ?? undefined)}
-        data={options}
-        placeholder={placeholder}
-        clearable={clearable}
-        w="100%"
-        comboboxProps={{ withinPortal: true }}
-      />
-    );
+    return popoverContent;
   }
 
   return (
-    <Group justify="space-between" wrap="nowrap" gap="md">
-      <Box style={{ minWidth: 0, flex: 1 }}>
+    <Group justify="space-between" wrap="nowrap">
+      <Box style={{ minWidth: 0 }}>
         {label && <Text size="sm">{label}</Text>}
         {description && (
           <Text size="xs" c="dimmed" lineClamp={1}>
@@ -57,17 +108,7 @@ export function SelectPropControl({
           </Text>
         )}
       </Box>
-
-      <Select
-        size="xs"
-        value={value ?? null}
-        onChange={(v) => onChange(v ?? undefined)}
-        data={options}
-        placeholder={placeholder}
-        clearable={clearable}
-        w={120}
-        comboboxProps={{ withinPortal: true }}
-      />
+      {popoverContent}
     </Group>
   );
 }

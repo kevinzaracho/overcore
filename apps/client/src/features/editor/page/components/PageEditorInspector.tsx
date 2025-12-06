@@ -30,7 +30,6 @@ import {
   IconChevronDown,
   IconDevices,
   IconDotsVertical,
-  IconLayoutGrid,
   IconPalette,
   IconPencil,
   IconPhoto,
@@ -55,12 +54,14 @@ import type { PageNode } from "@shared/schemas";
 // Import prop controls
 import {
   BooleanPropControl,
+  BorderPropControl,
   ColorPropControl,
   FontFamilyPropControl,
   IconPropControl,
   IconSizePropControl,
   NumberPropControl,
   NumberSelectPropControl,
+  OpacityPropControl,
   SelectPropControl,
   SizePropControl,
   SlotPropControl,
@@ -79,7 +80,7 @@ function ComponentIcon({ type, size }: { type: string; size: string }) {
 
 /**
  * Style Prop Control - displays prop with its CSS property mapping
- * Layout: Prop name (bold) | CSS Property (dimmed) | Control
+ * Layout: Label on left, control on right (space-between)
  */
 function StylePropControl({
   prop,
@@ -91,9 +92,9 @@ function StylePropControl({
   onChange: (value: unknown) => void;
 }) {
   return (
-    <Group gap="xs" align="flex-start" wrap="nowrap">
-      <Stack gap={2} style={{ flex: "0 0 auto", minWidth: 80 }}>
-        <Text size="sm" fw={600}>
+    <Group justify="space-between" wrap="nowrap">
+      <Stack gap={0} style={{ flex: "0 0 auto", minWidth: 0 }}>
+        <Text size="sm" fw={500}>
           {prop.name}
         </Text>
         {prop.cssProperty && (
@@ -102,9 +103,7 @@ function StylePropControl({
           </Text>
         )}
       </Stack>
-      <Box style={{ flex: 1 }}>
-        <PropControlInner prop={prop} value={value} onChange={onChange} />
-      </Box>
+      <PropControlInner prop={prop} value={value} onChange={onChange} />
     </Group>
   );
 }
@@ -144,6 +143,14 @@ function PropControlInner({
         />
       );
 
+    case "opacity":
+      return (
+        <OpacityPropControl
+          value={value as number | undefined}
+          onChange={handleChange}
+        />
+      );
+
     case "boolean":
       return (
         <BooleanPropControl
@@ -155,6 +162,14 @@ function PropControlInner({
     case "color":
       return (
         <ColorPropControl
+          value={value as string | undefined}
+          onChange={handleChange}
+        />
+      );
+
+    case "border":
+      return (
+        <BorderPropControl
           value={value as string | undefined}
           onChange={handleChange}
         />
@@ -243,6 +258,16 @@ function PropControl({
         />
       );
 
+    case "opacity":
+      return (
+        <OpacityPropControl
+          label={prop.label}
+          value={value as number | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
     case "boolean":
       return (
         <BooleanPropControl
@@ -256,6 +281,16 @@ function PropControl({
     case "color":
       return (
         <ColorPropControl
+          label={prop.label}
+          value={value as string | undefined}
+          onChange={handleChange}
+          description={prop.description}
+        />
+      );
+
+    case "border":
+      return (
+        <BorderPropControl
           label={prop.label}
           value={value as string | undefined}
           onChange={handleChange}
@@ -636,10 +671,10 @@ function PropsEditor({ node }: { node: PageNode }) {
         </PropsSection>
       )}
 
-      {/* Style Props */}
-      {styleProps.length > 0 && (
+      {/* Style Props (includes layout props) */}
+      {(styleProps.length > 0 || layoutProps.length > 0) && (
         <PropsSection title="Style Props" icon={IconPalette} defaultExpanded={true}>
-          {styleProps.map((prop) => (
+          {layoutProps.map((prop) => (
             <StylePropControl
               key={prop.name}
               prop={prop}
@@ -647,13 +682,7 @@ function PropsEditor({ node }: { node: PageNode }) {
               onChange={(v) => handlePropChange(prop.name, v)}
             />
           ))}
-        </PropsSection>
-      )}
-
-      {/* Layout Props */}
-      {layoutProps.length > 0 && (
-        <PropsSection title="Layout Props" icon={IconLayoutGrid} defaultExpanded={true}>
-          {layoutProps.map((prop) => (
+          {styleProps.map((prop) => (
             <StylePropControl
               key={prop.name}
               prop={prop}

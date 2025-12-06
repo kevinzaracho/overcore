@@ -5,12 +5,14 @@
  */
 
 export { BooleanPropControl, type BooleanPropControlProps } from "./BooleanPropControl";
+export { BorderPropControl, type BorderPropControlProps } from "./BorderPropControl";
 export { ColorPropControl, type ColorPropControlProps } from "./ColorPropControl";
 export { FontFamilyPropControl, type FontFamilyPropControlProps } from "./FontFamilyPropControl";
 export { IconPropControl } from "./IconPropControl";
 export { IconSizePropControl } from "./IconSizePropControl";
 export { NumberPropControl, type NumberPropControlProps } from "./NumberPropControl";
 export { NumberSelectPropControl } from "./NumberSelectPropControl";
+export { OpacityPropControl, type OpacityPropControlProps } from "./OpacityPropControl";
 export { SelectPropControl, type SelectPropControlProps } from "./SelectPropControl";
 export { SizePropControl, type SizePropControlProps } from "./SizePropControl";
 export { SlotPropControl } from "./SlotPropControl";
