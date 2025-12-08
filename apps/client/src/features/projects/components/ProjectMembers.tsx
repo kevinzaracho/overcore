@@ -1,10 +1,12 @@
 import { Group, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconUsers } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { MembersInvite } from "./MembersInvite";
 import { ProjectMembersList } from "./ProjectMembersList";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 
 export function ProjectMembers() {
+  const { t } = useTranslation("projects");
   const { queryProjectDetails } = useQueryProjectDetails();
 
   return (
@@ -16,7 +18,7 @@ export function ProjectMembers() {
           </ThemeIcon>
 
           <Text size="sm" fw={"bold"}>
-            Members
+            {t("members")}
           </Text>
         </Group>
 

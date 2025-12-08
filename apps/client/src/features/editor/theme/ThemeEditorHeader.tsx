@@ -19,6 +19,7 @@ import {
   IconPinned,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { ThemeRename } from "@features/projects/components/ThemeRename";
 import { ThemeDelete } from "@features/projects/components/ThemeDelete";
@@ -43,13 +44,14 @@ export function ThemeEditorHeader({
   onExpandAll,
   onCollapseAll,
 }: ThemeEditorHeaderProps) {
+  const { t } = useTranslation("editor");
   const { queryThemeEditor, openJsonModal } = useThemeEditorContext();
   const { queryProjectDetails } = useQueryProjectDetails();
   const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
 
   return (
     <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
-      <Tooltip label="Back to project">
+      <Tooltip label={t("backToProject")}>
         <ActionIcon
           component={Link}
           to={`/project/${projectId}`}
@@ -63,7 +65,7 @@ export function ThemeEditorHeader({
       <Box>
         <Skeleton w="fit-content" visible={queryProjectDetails.isPending}>
           <Tooltip
-            label={queryProjectDetails.data?.name || "Untitled Project"}
+            label={queryProjectDetails.data?.name || t("untitledProject")}
             openDelay={500}
             disabled={!queryProjectDetails.data}
           >
@@ -76,14 +78,14 @@ export function ThemeEditorHeader({
               }}
               order={6}
             >
-              {queryProjectDetails.data?.name || "Untitled Project"}
+              {queryProjectDetails.data?.name || t("untitledProject")}
             </Title>
           </Tooltip>
         </Skeleton>
 
         <Skeleton mt={-8} w="fit-content" visible={queryThemeEditor.isPending}>
           <Tooltip
-            label={queryThemeEditor.data?.name || "Untitled Theme"}
+            label={queryThemeEditor.data?.name || t("untitledTheme")}
             openDelay={500}
             disabled={!queryThemeEditor.data}
           >
@@ -95,7 +97,7 @@ export function ThemeEditorHeader({
               }}
               order={3}
             >
-              {queryThemeEditor.data?.name || "Untitled Theme"}
+              {queryThemeEditor.data?.name || t("untitledTheme")}
             </Title>
           </Tooltip>
         </Skeleton>
@@ -151,10 +153,11 @@ function ThemeEditorMenu({
   onSetAsActive,
   isSettingActive,
 }: ThemeEditorMenuProps) {
+  const { t } = useTranslation("editor");
   return (
     <Menu>
       <MenuTarget>
-        <Tooltip label="More options">
+        <Tooltip label={t("moreOptions")}>
           <ActionIcon size="md" variant="subtle">
             <IconDotsVertical size="1rem" />
           </ActionIcon>
@@ -178,7 +181,7 @@ function ThemeEditorMenu({
         <MenuDivider />
 
         <MenuItem leftSection={<IconCode size="1rem" />} onClick={onEditJson}>
-          Edit as JSON
+          {t("editAsJson")}
         </MenuItem>
 
         <MenuItem
@@ -186,7 +189,7 @@ function ThemeEditorMenu({
           disabled={!canEdit(yourRole) || isActiveTheme || isSettingActive}
           onClick={onSetAsActive}
         >
-          {isActiveTheme ? "Active theme" : "Set as active"}
+          {isActiveTheme ? t("activeTheme") : t("setAsActive")}
         </MenuItem>
       </MenuDropdown>
     </Menu>

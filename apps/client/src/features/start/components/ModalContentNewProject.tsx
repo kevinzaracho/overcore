@@ -2,11 +2,13 @@ import { Button, Group, Stack, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { apiPost, ApiClientError } from "@lib/api/api-client";
 import type { CreateProjectResponse } from "@shared/types";
 
 export function ModalContentNewProject() {
+  const { t } = useTranslation("start");
   const navigate = useNavigate();
 
   const mutationProjectNew = useMutation({
@@ -25,8 +27,8 @@ export function ModalContentNewProject() {
       modals.close("new-project");
 
       notifications.show({
-        title: "Success",
-        message: `Project "${data.name}" created successfully`,
+        title: t("successTitle"),
+        message: t("projectCreatedSuccess", { name: data.name }),
         color: "green",
       });
 
@@ -42,8 +44,8 @@ export function ModalContentNewProject() {
       });
 
       notifications.show({
-        title: "Error",
-        message: error instanceof ApiClientError ? error.message : "Failed to create project",
+        title: t("errorTitle"),
+        message: error instanceof ApiClientError ? error.message : t("failedToCreateProject"),
         color: "red",
       });
     },
@@ -70,8 +72,8 @@ export function ModalContentNewProject() {
           disabled={mutationProjectNew.isPending}
           name="name"
           data-autofocus
-          label="Name"
-          placeholder="Enter project name"
+          label={t("name")}
+          placeholder={t("enterProjectName")}
           required
           withAsterisk
         />
@@ -82,7 +84,7 @@ export function ModalContentNewProject() {
             disabled={mutationProjectNew.isPending}
             loading={mutationProjectNew.isPending}
           >
-            Create
+            {t("create")}
           </Button>
         </Group>
       </Stack>

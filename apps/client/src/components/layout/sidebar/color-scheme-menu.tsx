@@ -17,9 +17,11 @@ import {
   IconSunHigh,
 } from "@tabler/icons-react";
 import { RefObject, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useModeAnimation } from "./use-shortcut-darkmode";
 
 export function ColorSchemeMenu() {
+  const { t } = useTranslation("common");
   const computedColorScheme = useComputedColorScheme(undefined, {
     getInitialValueInEffect: false,
   });
@@ -49,7 +51,7 @@ export function ColorSchemeMenu() {
     <>
       <Menu opened={menuOpened} onChange={setMenuOpened} withArrow>
         <MenuTarget>
-          <Tooltip label="Global scheme" disabled={menuOpened}>
+          <Tooltip label={t("colorScheme")} disabled={menuOpened}>
             <ActionIcon
               variant="subtle"
               color="default"
@@ -69,7 +71,7 @@ export function ColorSchemeMenu() {
         <MenuDropdown
           ref={menuOpened ? (ref as RefObject<HTMLDivElement>) : null}
         >
-          <MenuLabel>Global scheme</MenuLabel>
+          <MenuLabel>{t("colorScheme")}</MenuLabel>
 
           <MenuItem
             closeMenuOnClick={false}
@@ -84,7 +86,7 @@ export function ColorSchemeMenu() {
               />
             }
           >
-            System
+            {t("system")}
           </MenuItem>
 
           <MenuItem
@@ -100,7 +102,7 @@ export function ColorSchemeMenu() {
               />
             }
           >
-            Light
+            {t("light")}
           </MenuItem>
 
           <MenuItem
@@ -116,7 +118,7 @@ export function ColorSchemeMenu() {
               />
             }
           >
-            Dark
+            {t("dark")}
           </MenuItem>
         </MenuDropdown>
       </Menu>

@@ -9,6 +9,7 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useQueryDevices } from "./useQueryDevices";
 import type { EasySignInSession } from "@shared/types";
 import { IconX } from "@tabler/icons-react";
@@ -19,6 +20,7 @@ export function EasySignInRemoveButton({
 }: {
   easySignIn: EasySignInSession;
 }) {
+  const { t } = useTranslation("account");
   const { queryDevices } = useQueryDevices();
 
   const mutationDeleteEasySignIn = useMutation({
@@ -59,14 +61,14 @@ export function EasySignInRemoveButton({
           size="xs"
           leftSection={<IconX size={"0.8rem"} strokeWidth={3} />}
         >
-          Revoke access
+          {t("revokeAccess")}
         </Button>
       </PopoverTarget>
 
       <PopoverDropdown>
         <Stack gap={"xs"} maw={320 / 1.5}>
           <Text size="sm">
-            Are you sure you want to remove this Easy Sign-In session?
+            {t("removeConfirmMessage")}
           </Text>
 
           <Group justify="end">
@@ -77,7 +79,7 @@ export function EasySignInRemoveButton({
               disabled={mutationDeleteEasySignIn.isPending}
               loading={mutationDeleteEasySignIn.isPending}
             >
-              Remove
+              {t("remove")}
             </Button>
           </Group>
         </Stack>

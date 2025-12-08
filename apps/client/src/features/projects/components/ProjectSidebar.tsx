@@ -19,6 +19,7 @@ import {
   IconDotsVertical,
 } from "@tabler/icons-react";
 import { Link, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Delete } from "./Delete";
 import { ProjectMembers } from "./ProjectMembers";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
@@ -28,6 +29,7 @@ import { PagesSidebar } from "@features/pages/components/pages-sidebar";
 import { isOwner } from "@shared/roles";
 
 export function ProjectSidebar() {
+  const { t } = useTranslation("projects");
   const { projectId } = useParams();
 
   const { queryProjectDetails } = useQueryProjectDetails();
@@ -39,7 +41,7 @@ export function ProjectSidebar() {
           display={"grid"}
           style={{ gridTemplateColumns: "auto 1fr auto" }}
         >
-          <Tooltip label="Back to projects">
+          <Tooltip label={t("backToProjects")}>
             <ActionIcon component={Link} to={"/"} size="md" variant="subtle">
               <IconArrowLeft size={"1rem"} />
             </ActionIcon>
@@ -47,7 +49,7 @@ export function ProjectSidebar() {
 
           <Skeleton w={"fit-content"} visible={queryProjectDetails.isPending}>
             <Tooltip
-              label={queryProjectDetails.data?.name || "Untitled Project"}
+              label={queryProjectDetails.data?.name || t("untitledProject")}
               openDelay={500}
               disabled={!queryProjectDetails.data}
             >
@@ -59,7 +61,7 @@ export function ProjectSidebar() {
                 }}
                 order={3}
               >
-                {queryProjectDetails.data?.name || "Untitled Project"}
+                {queryProjectDetails.data?.name || t("untitledProject")}
               </Title>
             </Tooltip>
           </Skeleton>
@@ -70,7 +72,7 @@ export function ProjectSidebar() {
             {isOwner(queryProjectDetails.data?.yourRole) ? (
               <Menu>
                 <MenuTarget>
-                  <Tooltip label="More options">
+                  <Tooltip label={t("moreOptions")}>
                     <ActionIcon size="md" variant="subtle">
                       <IconDotsVertical size={"1rem"} />
                     </ActionIcon>
@@ -105,7 +107,7 @@ export function ProjectSidebar() {
           </ThemeIcon>
 
           <Text size="sm" fw={"bold"}>
-            Components
+            {t("components")}
           </Text>
         </Group>
       </Stack>

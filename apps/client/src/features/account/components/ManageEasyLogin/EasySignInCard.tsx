@@ -11,6 +11,7 @@ import {
 import { IconDeviceDesktop } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { EasySignInRemoveButton } from "./EasySignInRemoveButton";
 import type { EasySignInSession } from "@shared/types";
 
@@ -21,6 +22,7 @@ export function EasySignInCard({
 }: {
   easySignIn: EasySignInSession;
 }) {
+  const { t } = useTranslation("account");
   const browserIcon = useUaImage("browser", easySignIn.browser);
   const osIcon = useUaImage("os", easySignIn.os);
 
@@ -35,13 +37,11 @@ export function EasySignInCard({
 
   const emailsSharedLabel = useMemo(() => {
     if (!easySignIn.shareWithEmailsCount) {
-      return "Only you";
+      return t("onlyYou");
     }
 
-    const suffix =
-      easySignIn.shareWithEmailsCount === 1 ? "account" : "accounts";
-    return `${easySignIn.shareWithEmailsCount} ${suffix}`;
-  }, [easySignIn.shareWithEmailsCount]);
+    return t("members", { count: easySignIn.shareWithEmailsCount });
+  }, [easySignIn.shareWithEmailsCount, t]);
 
   return (
     <Paper withBorder p={"md"}>
@@ -74,7 +74,7 @@ export function EasySignInCard({
 
               {easySignIn.thisDevice ? (
                 <Badge size="xs" variant="filled">
-                  This device
+                  {t("thisDevice")}
                 </Badge>
               ) : null}
             </Stack>
@@ -87,7 +87,7 @@ export function EasySignInCard({
           <Group gap={"md"} align="flex-start" wrap="wrap">
             <Stack gap={0}>
               <Text size="xs" fw={500} c="dimmed">
-                Created
+                {t("created")}
               </Text>
 
               <Tooltip label={easySignIn.createdAt} openDelay={500}>
@@ -99,7 +99,7 @@ export function EasySignInCard({
 
             <Stack gap={0}>
               <Text size="xs" fw={500} c="dimmed">
-                Expires
+                {t("expires")}
               </Text>
 
               <Tooltip label={easySignIn.expiresAt} openDelay={500}>

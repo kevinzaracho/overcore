@@ -7,6 +7,7 @@ import {
 } from "@mantine/core";
 import { Outlet } from "react-router";
 import { AuthBackground } from "./components/AuthBackground";
+import { LanguageSelector } from "@components/common/LanguageSelector";
 
 export function AuthLayout() {
   const scheme = useComputedColorScheme("dark", {
@@ -24,6 +25,16 @@ export function AuthLayout() {
       }}
     >
       <AuthBackground />
+
+      {/* Language selector in top right corner */}
+      <Box
+        pos="absolute"
+        top="1rem"
+        right="1rem"
+        style={{ zIndex: 100 }}
+      >
+        <LanguageSelector />
+      </Box>
 
       <Box
         display={"grid"}

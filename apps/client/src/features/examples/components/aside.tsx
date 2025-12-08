@@ -7,29 +7,32 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import classes from "./aside.module.css";
 
 export function AsideExamples() {
+  const { t } = useTranslation("common");
+
   return (
     <ScrollArea w={"100%"} h={"100%"}>
       <Stack gap={0}>
         <Stack p={"md"}>
           <Group>
-            <Title order={2}>Example components</Title>
+            <Title order={2}>{t("exampleComponents")}</Title>
           </Group>
 
           <Text c="dimmed">
-            Explore the components to preview the theme across variants.
+            {t("exampleComponentsDescription")}
           </Text>
 
-          <Text c="dimmed">All styles follow the global theme.</Text>
+          <Text c="dimmed">{t("exampleComponentsGlobalTheme")}</Text>
         </Stack>
 
         <Divider />
 
         <Stack p={"md"}>
           <Text size={"sm"} fw={"bold"}>
-            Table of contents
+            {t("tableOfContents")}
           </Text>
 
           <TableOfContents

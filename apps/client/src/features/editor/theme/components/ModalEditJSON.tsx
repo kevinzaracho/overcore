@@ -14,6 +14,7 @@ import { Editor } from "@monaco-editor/react";
 import { IconCode } from "@tabler/icons-react";
 import { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { MantineThemeOverride } from "@shared/schemas";
 
 interface ModalEditJSONProps {
@@ -34,6 +35,7 @@ export function ModalEditJSON({
   themeData,
   mutationUpdateTheme,
 }: ModalEditJSONProps) {
+  const { t } = useTranslation("editor");
   const [isSaving, setIsSaving] = useState(false);
 
   return (
@@ -46,7 +48,7 @@ export function ModalEditJSON({
       title={
         <Group gap="xs">
           <IconCode size="1.25rem" />
-          Edit Theme JSON
+          {t("editJsonTitle")}
         </Group>
       }
       size="xl"
@@ -83,6 +85,7 @@ function ModalEditJSONContent({
   setIsSaving: (value: boolean) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("editor");
   const scheme = useComputedColorScheme(undefined, {
     getInitialValueInEffect: false,
   });
@@ -105,23 +108,23 @@ function ModalEditJSONContent({
       await mutationUpdateTheme.mutateAsync({ json: parsed });
 
       notifications.show({
-        title: "Theme updated",
-        message: "Your theme JSON has been saved successfully.",
+        title: t("themeUpdated"),
+        message: t("themeUpdatedMessage"),
         color: "green",
       });
 
       onClose();
     } catch (error) {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message:
-          error instanceof Error ? error.message : "Failed to save theme",
+          error instanceof Error ? error.message : t("themeUpdateFailed"),
         color: "red",
       });
     } finally {
       setIsSaving(false);
     }
-  }, [editorValue, mutationUpdateTheme, setIsSaving, onClose]);
+  }, [editorValue, mutationUpdateTheme, setIsSaving, onClose, t]);
 
   const handleEditorChange = useCallback((value: string | undefined) => {
     setEditorValue(value ?? "");
@@ -139,11 +142,8 @@ function ModalEditJSONContent({
 
   return (
     <Stack>
-      <Alert color="blue" title="JSON Editor">
-        Edit your theme directly as JSON. Make sure the JSON is valid before
-        saving. Note that some properties like <strong>activeClassName</strong>,{" "}
-        <strong>focusClassName</strong>, <strong>other</strong>, and{" "}
-        <strong>components</strong> are not supported.
+      <Alert color="blue" title={t("jsonEditor")}>
+        {t("editJsonDescription")}
       </Alert>
 
       <Box
@@ -181,14 +181,14 @@ function ModalEditJSONContent({
 
       <Group justify="flex-end">
         <Button variant="default" onClick={onClose} disabled={isSaving}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           onClick={handleSave}
           loading={isSaving}
           disabled={hasError || !editorValue || isSaving}
         >
-          Save Changes
+          {t("saveChanges")}
         </Button>
       </Group>
     </Stack>

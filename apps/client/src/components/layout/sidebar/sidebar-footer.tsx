@@ -6,6 +6,7 @@ import {
   IconSquare,
   IconSquareOff,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import useOutline from "@components/outline/outline";
 import { ColorSchemeMenu } from "./color-scheme-menu";
 
@@ -28,10 +29,11 @@ export function SidebarFooter({
 }
 
 function OutlineToggler() {
+  const { t } = useTranslation("common");
   const { outline, setOutline } = useOutline();
 
   return (
-    <Tooltip label="Global outline">
+    <Tooltip label={t("globalOutline")}>
       <ActionIcon
         variant="subtle"
         color="default"
@@ -58,11 +60,12 @@ function formatSize(value: number, dpr = getDevicePixelRatio()): string {
 }
 
 function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
+  const { t } = useTranslation("common");
   const dpr = getDevicePixelRatio();
 
   return (
     <Group gap={"xs"}>
-      <Tooltip label="Width">
+      <Tooltip label={t("width")}>
         <Badge
           radius={"xs"}
           leftSection={<IconArrowsHorizontal size={12} />}
@@ -73,7 +76,7 @@ function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
         </Badge>
       </Tooltip>
 
-      <Tooltip label="Height">
+      <Tooltip label={t("height")}>
         <Badge
           radius={"xs"}
           leftSection={<IconArrowsVertical size={12} />}
@@ -84,7 +87,7 @@ function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
         </Badge>
       </Tooltip>
 
-      <Tooltip label="Device pixel ratio">
+      <Tooltip label={t("devicePixelRatio")}>
         <Badge
           radius={"xs"}
           leftSection={<IconGridDots size={12} />}

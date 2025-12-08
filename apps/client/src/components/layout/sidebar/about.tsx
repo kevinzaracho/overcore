@@ -6,11 +6,13 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import packageInfo from "../../../../package.json";
 import { localFonts } from "@hooks/fonts/local-fonts";
 import { RenderMainFavicon } from "./render-main-favicon";
 
 export function AboutModalContent() {
+  const { t } = useTranslation("sidebar");
   const theme = useMantineTheme();
 
   const scheme = useComputedColorScheme();
@@ -51,7 +53,7 @@ export function AboutModalContent() {
           </Box>
 
           <Stack align="center" gap={"sm"}>
-            <Title ff={localFonts.dosis.fontFamily}>Mantine Studio</Title>
+            <Title ff={localFonts.dosis.fontFamily}>{t("mantineStudio")}</Title>
 
             {/* <Badge variant="light" size="xs">
               Demo
@@ -66,11 +68,11 @@ export function AboutModalContent() {
             }}
           >
             <Stack w={"100%"} align="end" gap={"0.5rem"}>
-              <Text size="xs">Mantine Studio</Text>
+              <Text size="xs">{t("mantineStudio")}</Text>
 
-              <Text size="xs">Mantine</Text>
+              <Text size="xs">{t("mantine")}</Text>
 
-              <Text size="xs">Tabler Icons</Text>
+              <Text size="xs">{t("tablerIcons")}</Text>
             </Stack>
 
             <Stack w={"100%"} align="start" gap={"0.5rem"}>

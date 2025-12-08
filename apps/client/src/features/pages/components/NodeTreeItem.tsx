@@ -42,6 +42,7 @@ import {
   useState,
   type DragEvent,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { getComponentIcon } from "../component-icons";
 import { createNodeWithDefaults } from "../default-props";
 import { DropIndicator, noChildren, useDragDropOptional } from "../dnd";
@@ -79,6 +80,7 @@ interface NodeTreeItemProps {
 }
 
 export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
+  const { t } = useTranslation("pages");
   const {
     selectedNodeId,
     outlinedNodeId,
@@ -179,20 +181,19 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
   const handleDelete = useCallback(() => {
     modals.openConfirmModal({
-      title: "Delete Component",
+      title: t("deleteComponent"),
       children: (
         <Text size="sm">
-          Are you sure you want to delete "{node.meta?.label || node.type}"?
-          This will also delete all its children.
+          {t("deleteComponentConfirm", { name: node.meta?.label || node.type })}
         </Text>
       ),
-      labels: { confirm: "Delete", cancel: "Cancel" },
+      labels: { confirm: t("delete"), cancel: t("cancel") },
       confirmProps: { color: "red" },
       onConfirm: () => {
         removeNode(node.id);
       },
     });
-  }, [removeNode, node.id, node.meta?.label, node.type]);
+  }, [removeNode, node.id, node.meta?.label, node.type, t]);
 
   const handleOpenRename = useCallback(
     (e: React.MouseEvent) => {
@@ -203,12 +204,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
       modals.open({
         modalId: `rename-node-${node.id}`,
-        title: "Rename Component",
+        title: t("renameComponent"),
         children: (
           <Stack gap="md">
             <TextInput
-              label="Label"
-              placeholder="Enter label..."
+              label={t("label")}
+              placeholder={t("enterLabel")}
               defaultValue={currentLabel}
               onChange={(e) => {
                 currentLabel = e.currentTarget.value;
@@ -227,7 +228,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                 variant="default"
                 onClick={() => modals.close(`rename-node-${node.id}`)}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button
                 onClick={() => {
@@ -236,14 +237,14 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                   modals.close(`rename-node-${node.id}`);
                 }}
               >
-                Set
+                {t("set")}
               </Button>
             </Group>
           </Stack>
         ),
       });
     },
-    [node.meta?.label, node.id, updateNodeMeta]
+    [node.meta?.label, node.id, updateNodeMeta, t]
   );
 
   const handleOutlineToggle = useCallback(
@@ -463,7 +464,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
               )}
 
               {/* Outline indicator - toggle on click */}
-              <Tooltip label={isOutlined ? "Remove outline" : "Show outline"}>
+              <Tooltip label={isOutlined ? t("removeOutline") : t("showOutline")}>
                 <Box
                   mr={"xs"}
                   data-outline-toggle
@@ -492,7 +493,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                     leftSection={<IconPencil size="0.875rem" />}
                     onClick={handleOpenRename}
                   >
-                    Rename
+                    {t("rename")}
                   </Menu.Item>
 
                   <Menu.Item
@@ -500,7 +501,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                     leftSection={<IconTrash size="0.875rem" />}
                     onClick={handleDelete}
                   >
-                    Delete
+                    {t("delete")}
                   </Menu.Item>
                 </Menu.Dropdown>
               </Menu>
@@ -509,7 +510,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
               {canNodeHaveChildren && (
                 <AddComponentPopup
                   onSelect={handleAddChild}
-                  tooltipLabel="Add child"
+                  tooltipLabel={t("addChild")}
                 />
               )}
             </Group>

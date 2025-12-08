@@ -1,26 +1,27 @@
 import { Alert, Button, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { ListProjects } from "./ListProjects";
 import { openModalNewProject } from "./openModalNewProject";
 
 export function StartSidebar() {
+  const { t } = useTranslation("start");
+
   return (
     <ScrollArea w={"100%"} h={"100%"}>
       <Stack p="md" gap="md">
-        <Title order={2}>Welcome!</Title>
+        <Title order={2}>{t("welcomeTitle")}</Title>
 
         <Text size="lg">
-          Create a new project to start building, or continue working on one you
-          already have.
+          {t("welcomeDescription")}
         </Text>
 
         <Text size="lg">
-          You can also access projects where you're a member.
+          {t("accessMemberProjects")}
         </Text>
 
         <Alert>
-          A project groups your themes, components, and pages in one place. Use
-          multiple projects to organize different ideas or clients.
+          {t("projectTip")}
         </Alert>
 
         <Button
@@ -28,7 +29,7 @@ export function StartSidebar() {
           fullWidth
           leftSection={<IconPlus size={"1rem"} />}
         >
-          Create Project
+          {t("createProject")}
         </Button>
 
         <ListProjects />

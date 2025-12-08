@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 import { useQueryThemes } from "../api/queryThemes";
 import { ThemeDelete } from "./ThemeDelete";
@@ -22,23 +23,8 @@ import { ThemeRename } from "./ThemeRename";
 import { useMutationSetCurrentTheme } from "../hooks/useCurrentTheme";
 import { canEdit, isOwner } from "@shared/roles";
 
-function formatRelativeDate(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  
-  return date.toLocaleDateString();
-}
-
 export function ThemesList({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("projects");
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryProjectDetails } = useQueryProjectDetails();
   const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
@@ -47,6 +33,22 @@ export function ThemesList({ projectId }: { projectId: string }) {
   const userRole = queryProjectDetails.data?.yourRole;
   const userCanEdit = canEdit(userRole);
   const userIsOwner = isOwner(userRole);
+
+  const formatRelativeDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMins < 1) return t("timeAgo.justNow");
+    if (diffMins < 60) return t("timeAgo.minutesAgo", { count: diffMins });
+    if (diffHours < 24) return t("timeAgo.hoursAgo", { count: diffHours });
+    if (diffDays < 7) return t("timeAgo.daysAgo", { count: diffDays });
+    
+    return date.toLocaleDateString();
+  };
 
   if (queryThemes.isPending) {
     return (
@@ -62,8 +64,8 @@ export function ThemesList({ projectId }: { projectId: string }) {
 
   if (queryThemes.isError) {
     return (
-      <Alert title="Error" color="red" variant="filled">
-        Unable to load themes. Please try again later.
+      <Alert title={t("error")} color="red" variant="filled">
+        {t("themesLoadError")}
       </Alert>
     );
   }
@@ -73,8 +75,7 @@ export function ThemesList({ projectId }: { projectId: string }) {
   if (themes.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        No themes yet. Create your first theme to start customizing your
-        project.
+        {t("noThemesYet")}
       </Text>
     );
   }
@@ -97,7 +98,7 @@ export function ThemesList({ projectId }: { projectId: string }) {
               <Stack gap="0.25rem">
                 <Text fw={500}>{theme.name}</Text>
                 <Text size="xs" c="dimmed">
-                  Updated {formatRelativeDate(theme.updatedAt)}
+                  {t("updated", { time: formatRelativeDate(theme.updatedAt) })}
                 </Text>
               </Stack>
 
@@ -105,7 +106,7 @@ export function ThemesList({ projectId }: { projectId: string }) {
                 {userIsOwner ? (
                   <Menu>
                     <MenuTarget>
-                      <Tooltip label="More options">
+                      <Tooltip label={t("moreOptions")}>
                         <ActionIcon variant="subtle">
                           <IconDotsVertical size={"1rem"} />
                         </ActionIcon>
@@ -132,10 +133,10 @@ export function ThemesList({ projectId }: { projectId: string }) {
                 <Tooltip 
                   label={
                     !userCanEdit 
-                      ? "You don't have permission to change the active theme" 
+                      ? t("noPermissionChangeActiveTheme") 
                       : isActive 
-                        ? "Active theme" 
-                        : "Set as active"
+                        ? t("activeTheme") 
+                        : t("setAsActive")
                   }
                 >
                   <span>
@@ -153,7 +154,7 @@ export function ThemesList({ projectId }: { projectId: string }) {
                   component={Link}
                   to={`editor/theme/${theme.id}`}
                 >
-                  Edit
+                  {t("edit")}
                 </Button>
               </Group>
             </Group>

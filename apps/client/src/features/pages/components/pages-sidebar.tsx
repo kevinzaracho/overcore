@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { IconDotsVertical, IconFile } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryPages } from "../api/queryPages";
 import { PageCreate } from "./PageCreate";
@@ -40,6 +41,7 @@ function formatRelativeDate(dateString: string): string {
 }
 
 export function PagesSidebar() {
+  const { t } = useTranslation("pages");
   const { queryProjectDetails } = useQueryProjectDetails();
   const projectId = queryProjectDetails.data?.projectId ?? "";
 
@@ -57,7 +59,7 @@ export function PagesSidebar() {
           </ThemeIcon>
 
           <Text size="sm" fw="bold">
-            Pages
+            {t("pages")}
           </Text>
         </Group>
 
@@ -76,6 +78,7 @@ export function PagesSidebar() {
 }
 
 function PagesList({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("pages");
   const { queryPages } = useQueryPages({ projectId });
   const { queryProjectDetails } = useQueryProjectDetails();
 
@@ -96,8 +99,8 @@ function PagesList({ projectId }: { projectId: string }) {
 
   if (queryPages.isError) {
     return (
-      <Alert title="Error" color="red" variant="filled">
-        Unable to load pages. Please try again later.
+      <Alert title={t("error")} color="red" variant="filled">
+        {t("pagesLoadError")}
       </Alert>
     );
   }
@@ -107,7 +110,7 @@ function PagesList({ projectId }: { projectId: string }) {
   if (pages.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        No pages yet. Create your first page to start building.
+        {t("noPagesYet")}
       </Text>
     );
   }
@@ -120,7 +123,7 @@ function PagesList({ projectId }: { projectId: string }) {
             <Stack gap="0.25rem">
               <Text fw={500}>{page.name}</Text>
               <Text size="xs" c="dimmed">
-                Updated {formatRelativeDate(page.updatedAt)}
+                {t("updated", { time: formatRelativeDate(page.updatedAt) })}
               </Text>
             </Stack>
 
@@ -128,7 +131,7 @@ function PagesList({ projectId }: { projectId: string }) {
               {userCanEdit ? (
                 <Menu>
                   <MenuTarget>
-                    <Tooltip label="More options">
+                    <Tooltip label={t("moreOptions")}>
                       <ActionIcon variant="subtle">
                         <IconDotsVertical size="1rem" />
                       </ActionIcon>
@@ -156,7 +159,7 @@ function PagesList({ projectId }: { projectId: string }) {
                 component={Link}
                 to={`page/${page.id}`}
               >
-                Open
+                {t("open")}
               </Button>
             </Group>
           </Group>

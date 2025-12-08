@@ -9,6 +9,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import { IconAlertCircle, IconClipboard, IconAlertTriangle } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useCallback } from "react";
@@ -43,6 +44,7 @@ interface ResendCodeResponse {
 }
 
 export function AuthNewConfirm() {
+  const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
   const { getRedirectUrl, getAuthPath } = useAuthRedirect();
   const email = searchParams.get("email");
@@ -64,26 +66,26 @@ export function AuthNewConfirm() {
         { credentials: "include" }
       );
       
-      return response.json();
+      const data = await response.json() as VerificationStatusResponse;
+      
+      // Set cooldown when we get cooldownMs from server
+      if (data.cooldownMs && data.cooldownMs > 0) {
+        setCooldownSeconds(Math.ceil(data.cooldownMs / 1000));
+      }
+      
+      return data;
     },
     enabled: !!email,
-    refetchInterval: cooldownSeconds > 0 ? false : 30000, // Refetch every 30s unless in cooldown
+    refetchInterval: cooldownSeconds > 0 ? false : 30000,
   });
 
-  // Handle cooldown timer
-  useEffect(() => {
-    if (verificationStatusQuery.data?.cooldownMs && verificationStatusQuery.data.cooldownMs > 0) {
-      setCooldownSeconds(Math.ceil(verificationStatusQuery.data.cooldownMs / 1000));
-    }
-  }, [verificationStatusQuery.data?.cooldownMs]);
-
+  // Countdown timer effect
   useEffect(() => {
     if (cooldownSeconds <= 0) return;
 
     const timer = setInterval(() => {
       setCooldownSeconds((prev) => {
         if (prev <= 1) {
-          // Refetch status when cooldown ends
           void verificationStatusQuery.refetch();
           return 0;
         }
@@ -92,7 +94,8 @@ export function AuthNewConfirm() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [cooldownSeconds, verificationStatusQuery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cooldownSeconds > 0]);
 
   const formatCooldown = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -123,36 +126,36 @@ export function AuthNewConfirm() {
         
         notifications.show({
           color: "green",
-          title: "Code resent",
-          message: data.message ?? "A new confirmation code has been sent to your email.",
+          title: t("codeResent"),
+          message: data.message ?? t("checkYourEmail"),
         });
       } else if (data.code === "COOLDOWN_ACTIVE" && data.remainingMs) {
         setCooldownSeconds(Math.ceil(data.remainingMs / 1000));
         notifications.show({
           color: "yellow",
-          title: "Please wait",
+          title: t("pleaseWait"),
           message: data.message,
         });
       } else if (data.code === "RESEND_BLOCKED" || data.code === "EMAIL_FAILED_MAX_ATTEMPTS") {
         void verificationStatusQuery.refetch();
         notifications.show({
           color: "red",
-          title: "Cannot resend code",
+          title: t("cannotResendCode"),
           message: data.message,
         });
       } else {
         notifications.show({
           color: "red",
-          title: "Failed to resend code",
-          message: data.message ?? "There was an error resending the confirmation code.",
+          title: t("failedToResendCode"),
+          message: data.message ?? t("errorResendingCode"),
         });
       }
     },
     onError: () => {
       notifications.show({
         color: "red",
-        title: "Error",
-        message: "Failed to resend verification code. Please try again.",
+        title: t("error"),
+        message: t("failedToResendVerificationCode"),
       });
     },
   });
@@ -190,9 +193,9 @@ export function AuthNewConfirm() {
         notifications.show({
           color: "red",
           id: "error-confirm-code",
-          title: "Failed to confirm code",
+          title: t("failedToConfirmCode"),
           message:
-            json.message ?? "The code you entered is incorrect or has expired.",
+            json.message ?? t("invalidCode"),
         });
 
         throw new Error("Failed to confirm code");
@@ -223,8 +226,8 @@ export function AuthNewConfirm() {
       notifications.show({
         color: "red",
         id: "error-paste",
-        title: "Failed to read clipboard",
-        message: "Could not access clipboard to paste the code.",
+        title: t("failedToReadClipboard"),
+        message: t("clipboardAccessError"),
       });
     }
   };
@@ -263,33 +266,31 @@ export function AuthNewConfirm() {
           <Stack>
             <LogoText />
 
-            <Title order={2}>Confirm your email</Title>
+            <Title order={2}>{t("confirmYourEmail")}</Title>
 
             {isBlocked ? (
               <Alert
                 icon={<IconAlertCircle size="1rem" />}
-                title="Verification blocked"
+                title={t("verificationBlocked")}
                 color="red"
               >
-                Maximum verification attempts reached. Please contact support or
-                create a new account with a different email address.
+                {t("verificationBlockedMessage")}
               </Alert>
             ) : status?.emailFailed ? (
               <Alert
                 icon={<IconAlertTriangle size="1rem" />}
-                title="Email delivery failed"
+                title={t("emailDeliveryFailed")}
                 color="yellow"
               >
-                The verification email could not be delivered. Please click
-                &quot;Resend code&quot; to try again.
+                {t("emailDeliveryFailedMessage")}
                 {remainingAttempts > 0 && (
                   <Text size="sm" mt="xs">
-                    You have {remainingAttempts} attempt{remainingAttempts !== 1 ? "s" : ""} remaining.
+                    {t("remainingAttempts", { count: remainingAttempts })}
                   </Text>
                 )}
               </Alert>
             ) : (
-              <Text c={"dimmed"}>We have sent a code to your email address.</Text>
+              <Text c={"dimmed"}>{t("verifyEmailDescription")}</Text>
             )}
 
             {!isBlocked && (
@@ -317,8 +318,8 @@ export function AuthNewConfirm() {
                     }}
                   >
                     {cooldownSeconds > 0
-                      ? `Resend in ${formatCooldown(cooldownSeconds)}`
-                      : "Resend code"}
+                      ? t("resendIn", { time: formatCooldown(cooldownSeconds) })
+                      : t("resendCode")}
                   </Button>
                   <Button
                     disabled={isLoading}
@@ -329,13 +330,13 @@ export function AuthNewConfirm() {
                       void handlePasteButton();
                     }}
                   >
-                    Paste
+                    {t("paste")}
                   </Button>
                 </Group>
 
                 {remainingAttempts > 0 && remainingAttempts < 3 && !isBlocked && (
                   <Text size="xs" c="dimmed" ta="center">
-                    {remainingAttempts} resend attempt{remainingAttempts !== 1 ? "s" : ""} remaining
+                    {t("resendAttemptsRemaining", { count: remainingAttempts })}
                   </Text>
                 )}
 
@@ -344,7 +345,7 @@ export function AuthNewConfirm() {
                   disabled={isLoading || isBlocked}
                   loading={isLoading}
                 >
-                  Confirm code
+                  {t("confirmCode")}
                 </Button>
               </>
             )}

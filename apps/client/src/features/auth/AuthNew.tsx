@@ -11,6 +11,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import {
   IconArrowLeft,
   IconLock,
@@ -35,6 +36,7 @@ export interface PrismaError {
 }
 
 export function AuthNew() {
+  const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const { getAuthPath, getRedirectParam } = useAuthRedirect();
   const redirectParam = getRedirectParam();
@@ -110,9 +112,9 @@ export function AuthNew() {
         <Stack>
           <LogoText />
 
-          <Title order={2}>Create your account</Title>
+          <Title order={2}>{t("createYourAccount")}</Title>
 
-          <Text c={"dimmed"}>Enter your credentials below</Text>
+          <Text c={"dimmed"}>{t("enterCredentials")}</Text>
 
           <form
             onSubmit={(e) => {
@@ -143,7 +145,7 @@ export function AuthNew() {
                     name="username"
                     disabled={mutationAuthNew.isPending}
                     autoFocus
-                    placeholder="Username"
+                    placeholder={t("usernamePlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconUser size={"1rem"} />}
                     withAsterisk
@@ -167,7 +169,7 @@ export function AuthNew() {
                     }}
                     name="email"
                     disabled={mutationAuthNew.isPending}
-                    placeholder="Email"
+                    placeholder={t("emailPlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconMail size={"1rem"} />}
                     type="email"
@@ -192,7 +194,7 @@ export function AuthNew() {
                     }}
                     name="password"
                     disabled={mutationAuthNew.isPending}
-                    placeholder="Password"
+                    placeholder={t("passwordPlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconLock size={"1rem"} />}
                     type="password"
@@ -226,7 +228,7 @@ export function AuthNew() {
                       <Group gap={"xs"}>
                         <IconArrowLeft size={"1rem"} />
 
-                        <Text inherit>Go back</Text>
+                        <Text inherit>{t("goBack")}</Text>
                       </Group>
                     </Anchor>
 
@@ -235,7 +237,7 @@ export function AuthNew() {
                       disabled={mutationAuthNew.isPending}
                       type="submit"
                     >
-                      Create account
+                      {t("createAccount")}
                     </Button>
                   </Group>
                 </Stack>

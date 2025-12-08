@@ -1,9 +1,10 @@
 import { modals } from "@mantine/modals";
+import i18n from "i18next";
 import { ModalChangeAvatarContent } from "./ModalChangeAvatarContent";
 
 export function openModalChangeAvatar() {
   modals.open({
-    title: "Change Avatar",
+    title: i18n.t("changeAvatarTitle", { ns: "account" }),
     size: "md",
     children: <ModalChangeAvatarContent />,
   });

@@ -22,9 +22,11 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import {
+  IconCheck,
   IconDevices,
   IconDotsVertical,
   IconInfoCircle,
+  IconLanguage,
   IconLicense,
   IconLock,
   IconLogin2,
@@ -35,6 +37,7 @@ import {
   IconUserX,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { openChangePassword } from "@features/account/components/ChangePassword/openChangePassword";
 import { openManageEasyLogin } from "@features/account/components/ManageEasyLogin/openManageEasyLogin";
 import { openModalChangeAvatar } from "@features/account/components/ModalChangeAvatar";
@@ -43,6 +46,13 @@ import { LogoText } from "@features/auth/components/LogoText";
 import { openLicensesModal } from "@features/auth/openLicensesModal";
 import { TermsOrPrivacy } from "@features/auth/TermsOrPrivacy";
 import { localFonts } from "@hooks/fonts/local-fonts";
+import {
+  supportedLanguages,
+  languageNames,
+  changeLanguage,
+  getCurrentLanguage,
+  type SupportedLanguage,
+} from "@lib/i18n";
 import { AboutModalContent } from "./about";
 import { RenderMainFavicon } from "./render-main-favicon";
 import { useQuerySessionUser } from "./useQuerySessionUser";
@@ -66,8 +76,10 @@ export function SidebarTop() {
 }
 
 export function LogoButton() {
+  const { t } = useTranslation("sidebar");
+
   return (
-    <Tooltip label="Go to Start Page" openDelay={500}>
+    <Tooltip label={t("goToStartPage")} openDelay={500}>
       <Button
         component={Link}
         to={"/"}
@@ -101,6 +113,14 @@ export function LogoButton() {
 
 function ButtonAccount() {
   const { querySessionUser } = useQuerySessionUser();
+  const { t } = useTranslation(["sidebar", "auth", "common"]);
+  const currentLanguage = getCurrentLanguage();
+  const isAuthenticated = !!querySessionUser.data?.username;
+
+  const handleLanguageChange = (lng: SupportedLanguage) => {
+    // Save to server if user is authenticated
+    changeLanguage(lng, isAuthenticated);
+  };
 
   return (
     <Menu>
@@ -133,14 +153,14 @@ function ButtonAccount() {
 
       <MenuDropdown>
         {!querySessionUser.data?.username ? (
-          <MenuLabel>Account</MenuLabel>
+          <MenuLabel>{t("sidebar:account")}</MenuLabel>
         ) : (
           <MenuLabel>{querySessionUser.data.username}</MenuLabel>
         )}
 
         {querySessionUser.isPending ? (
           <MenuItem disabled leftSection={<Loader size={"1rem"} />}>
-            Wait a moment
+            {t("common:waitMoment")}
           </MenuItem>
         ) : querySessionUser.data?.username ? (
           <>
@@ -150,7 +170,7 @@ function ButtonAccount() {
               }}
               leftSection={<IconPhotoCircle size={"1rem"} />}
             >
-              Change Avatar
+              {t("sidebar:changeAvatar")}
             </MenuItem>
 
             <MenuItem
@@ -160,13 +180,13 @@ function ButtonAccount() {
               color="red"
               leftSection={<IconLogout size={"1rem"} />}
             >
-              Logout
+              {t("auth:logout")}
             </MenuItem>
 
             <MenuSub>
               <MenuSubTarget>
                 <MenuSubItem leftSection={<IconDotsVertical size={"1rem"} />}>
-                  More
+                  {t("sidebar:more")}
                 </MenuSubItem>
               </MenuSubTarget>
 
@@ -177,7 +197,7 @@ function ButtonAccount() {
                   }}
                   leftSection={<IconDevices size={"1rem"} />}
                 >
-                  Devices
+                  {t("sidebar:devices")}
                 </MenuItem>
 
                 <MenuItem
@@ -186,22 +206,22 @@ function ButtonAccount() {
                   }}
                   leftSection={<IconLock size={"1rem"} />}
                 >
-                  Change Password
+                  {t("sidebar:changePassword")}
                 </MenuItem>
 
                 <MenuItem color="red" leftSection={<IconTrash size={"1rem"} />}>
-                  Delete Account
+                  {t("sidebar:deleteAccount")}
                 </MenuItem>
               </MenuSubDropdown>
             </MenuSub>
           </>
         ) : (
-          <MenuItem leftSection={<IconLogin2 size={"1rem"} />}>Login</MenuItem>
+          <MenuItem leftSection={<IconLogin2 size={"1rem"} />}>{t("auth:login")}</MenuItem>
         )}
 
         <MenuDivider />
 
-        <MenuLabel>Other</MenuLabel>
+        <MenuLabel>{t("sidebar:other")}</MenuLabel>
 
         <MenuItemAbout />
 
@@ -218,7 +238,7 @@ function ButtonAccount() {
             });
           }}
         >
-          Terms of Service
+          {t("auth:termsOfService")}
         </MenuItem>
 
         <MenuItem
@@ -234,14 +254,41 @@ function ButtonAccount() {
             });
           }}
         >
-          Privacy Policy
+          {t("auth:privacyPolicy")}
         </MenuItem>
+
+        {/* Language selector submenu - before licenses */}
+        <MenuSub>
+          <MenuSubTarget>
+            <MenuSubItem leftSection={<IconLanguage size={"1rem"} />}>
+              {t("common:language")}
+            </MenuSubItem>
+          </MenuSubTarget>
+
+          <MenuSubDropdown>
+            {supportedLanguages.map((lng) => (
+              <MenuItem
+                key={lng}
+                onClick={() => handleLanguageChange(lng)}
+                leftSection={
+                  currentLanguage === lng ? (
+                    <IconCheck size="1rem" />
+                  ) : (
+                    <span style={{ width: "1rem" }} />
+                  )
+                }
+              >
+                {languageNames[lng]}
+              </MenuItem>
+            ))}
+          </MenuSubDropdown>
+        </MenuSub>
 
         <MenuItem
           leftSection={<IconLicense size={"1rem"} />}
           onClick={openLicensesModal}
         >
-          Open Source Licenses
+          {t("auth:openSourceLicenses")}
         </MenuItem>
       </MenuDropdown>
     </Menu>
@@ -249,6 +296,8 @@ function ButtonAccount() {
 }
 
 function MenuItemAbout() {
+  const { t } = useTranslation("sidebar");
+
   function openModalAbout() {
     modals.open({
       modalId: "about-modal",
@@ -271,7 +320,7 @@ function MenuItemAbout() {
       onClick={openModalAbout}
       leftSection={<IconInfoCircle size={"1rem"} />}
     >
-      About
+      {t("about")}
     </MenuItem>
   );
 }

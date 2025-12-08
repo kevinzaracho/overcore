@@ -34,6 +34,7 @@ import {
 } from "@tabler/icons-react";
 import { useCallback } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
@@ -45,6 +46,7 @@ import {
 } from "@features/pages/api/mutationsPages";
 
 export function PageEditorSidebar() {
+  const { t } = useTranslation("editor");
   const navigate = useNavigate();
   const {
     pageId,
@@ -78,11 +80,11 @@ export function PageEditorSidebar() {
 
     modals.open({
       modalId: "rename-page",
-      title: "Rename Page",
+      title: t("renamePage"),
       children: (
         <Stack>
           <TextInput
-            label="Page Name"
+            label={t("pageName")}
             defaultValue={pageName}
             onChange={(e) => {
               newName = e.currentTarget.value;
@@ -94,7 +96,7 @@ export function PageEditorSidebar() {
               variant="default"
               onClick={() => modals.close("rename-page")}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               onClick={async () => {
@@ -106,17 +108,17 @@ export function PageEditorSidebar() {
                       projectId,
                     });
                     notifications.show({
-                      title: "Page renamed",
-                      message: `Page renamed to "${newName.trim()}"`,
+                      title: t("pageRenamed"),
+                      message: t("pageRenamedMessage", { name: newName.trim() }),
                       color: "green",
                     });
                   } catch (error) {
                     notifications.show({
-                      title: "Error",
+                      title: t("error"),
                       message:
                         error instanceof Error
                           ? error.message
-                          : "Failed to rename page",
+                          : t("pageRenameFailed"),
                       color: "red",
                     });
                   }
@@ -124,7 +126,7 @@ export function PageEditorSidebar() {
                 modals.close("rename-page");
               }}
             >
-              Rename
+              {t("rename")}
             </Button>
           </Group>
         </Stack>
@@ -134,29 +136,28 @@ export function PageEditorSidebar() {
 
   const handleDelete = () => {
     modals.openConfirmModal({
-      title: "Delete Page",
+      title: t("deletePage"),
       children: (
         <Text size="sm">
-          Are you sure you want to delete "{pageName}"? This action cannot be
-          undone.
+          {t("deletePageConfirm", { name: pageName })}
         </Text>
       ),
-      labels: { confirm: "Delete", cancel: "Cancel" },
+      labels: { confirm: t("delete"), cancel: t("cancel") },
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
           await deletePageMutation.mutateAsync({ pageId, projectId });
           notifications.show({
-            title: "Page deleted",
-            message: `Page "${pageName}" was deleted`,
+            title: t("pageDeleted"),
+            message: t("pageDeletedMessage", { name: pageName }),
             color: "green",
           });
           navigate(`/project/${projectId}`);
         } catch (error) {
           notifications.show({
-            title: "Error",
+            title: t("error"),
             message:
-              error instanceof Error ? error.message : "Failed to delete page",
+              error instanceof Error ? error.message : t("pageDeletionFailed"),
             color: "red",
           });
         }
@@ -174,7 +175,7 @@ export function PageEditorSidebar() {
       <Box p="md">
         <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
           {/* Back button */}
-          <Tooltip label="Back to project">
+          <Tooltip label={t("backToProject")}>
             <ActionIcon
               component={Link}
               to={`/project/${projectId}`}
@@ -189,7 +190,7 @@ export function PageEditorSidebar() {
           <Box>
             <Skeleton w="fit-content" visible={queryProjectDetails.isPending}>
               <Tooltip
-                label={queryProjectDetails.data?.name || "Untitled Project"}
+                label={queryProjectDetails.data?.name || t("untitledProject")}
                 openDelay={500}
                 disabled={!queryProjectDetails.data}
               >
@@ -202,12 +203,12 @@ export function PageEditorSidebar() {
                   }}
                   order={6}
                 >
-                  {queryProjectDetails.data?.name || "Untitled Project"}
+                  {queryProjectDetails.data?.name || t("untitledProject")}
                 </Title>
               </Tooltip>
             </Skeleton>
 
-            <Tooltip label={pageName || "Untitled Page"} openDelay={500}>
+            <Tooltip label={pageName || t("untitledPage")} openDelay={500}>
               <Title
                 style={{
                   textOverflow: "ellipsis",
@@ -216,7 +217,7 @@ export function PageEditorSidebar() {
                 }}
                 order={3}
               >
-                {pageName || "Untitled Page"}
+                {pageName || t("untitledPage")}
               </Title>
             </Tooltip>
           </Box>
@@ -224,7 +225,7 @@ export function PageEditorSidebar() {
           {/* Actions */}
           <Group gap="xs">
             {/* Save button with indicator */}
-            <Tooltip label={isDirty ? "Save changes" : "All changes saved"}>
+            <Tooltip label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}>
               <Indicator
                 size={10}
                 color={
@@ -254,7 +255,7 @@ export function PageEditorSidebar() {
             {/* Menu */}
             <Menu position="bottom-end">
               <Menu.Target>
-                <Tooltip label="More options">
+                <Tooltip label={t("moreOptions")}>
                   <ActionIcon size="md" variant="subtle">
                     <IconDotsVertical size="1rem" />
                   </ActionIcon>
@@ -266,7 +267,7 @@ export function PageEditorSidebar() {
                   leftSection={<IconPencil size="0.875rem" />}
                   onClick={handleRename}
                 >
-                  Rename
+                  {t("rename")}
                 </Menu.Item>
 
                 <Menu.Item
@@ -274,7 +275,7 @@ export function PageEditorSidebar() {
                   leftSection={<IconTrash size="0.875rem" />}
                   onClick={handleDelete}
                 >
-                  Delete
+                  {t("delete")}
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
@@ -307,7 +308,7 @@ export function PageEditorSidebar() {
         <AddComponentPopup
           onSelect={handleAddRootComponent}
           buttonVariant="button"
-          buttonLabel="Add Component"
+          buttonLabel={t("addComponent")}
           fullWidth
         />
       </Box>

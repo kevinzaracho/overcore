@@ -2,9 +2,11 @@ import { ActionIcon, Box, Group, Text, Textarea } from "@mantine/core";
 import { IconArrowUp, IconSparkles } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { estimateReadingTimeMs } from "@lib/utils/estimateReadingTimeMs";
 
 export function BottomAITextarea() {
+  const { t } = useTranslation("start");
   const [text, setText] = useState("");
 
   return (
@@ -53,7 +55,7 @@ export function BottomAITextarea() {
             <IconSparkles size={"1rem"} />
 
             <Text size="sm" c={"inherit"}>
-              Powered by AI
+              {t("poweredByAI")}
             </Text>
           </Group>
 
@@ -70,18 +72,21 @@ export function BottomAITextarea() {
   );
 }
 
-const aiPlaceholdersRaw = [
-  "Create a dashboard showing monthly revenue, active users, and a recent activity table.",
-  "Build a settings panel with sections for profile information, billing, and API keys.",
-  "Generate a responsive landing page with a hero, a features grid, and a testimonials section.",
-  "Create a user management page with a searchable table and an invite-user modal.",
-  "Design an onboarding flow with a welcome step, a form step, and a confirmation screen.",
+const aiPlaceholderKeys = [
+  "aiPlaceholder1",
+  "aiPlaceholder2",
+  "aiPlaceholder3",
+  "aiPlaceholder4",
+  "aiPlaceholder5",
 ];
 
-const aiPlaceholders = aiPlaceholdersRaw.sort(() => Math.random() - 0.5);
+const shuffledKeys = aiPlaceholderKeys.sort(() => Math.random() - 0.5);
 
 function Placeholder() {
+  const { t } = useTranslation("start");
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  const aiPlaceholders = shuffledKeys.map((key) => t(key));
 
   const getNextIndexAndMsTimeout = useCallback(() => {
     const nextIndex = (currentIndex + 1) % aiPlaceholders.length;
@@ -93,7 +98,7 @@ function Placeholder() {
     return setInterval(() => {
       setCurrentIndex((index) => (index + 1) % aiPlaceholders.length);
     }, estimatedMs);
-  }, [currentIndex]);
+  }, [currentIndex, aiPlaceholders]);
 
   useEffect(() => {
     const timer = getNextIndexAndMsTimeout();

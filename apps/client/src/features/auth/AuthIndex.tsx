@@ -7,6 +7,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { modals } from "@mantine/modals";
 import { IconLogin2, IconPlus } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -17,6 +18,7 @@ import { TermsOrPrivacy } from "./TermsOrPrivacy";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
 
 export function AuthIndex() {
+  const { t } = useTranslation("auth");
   const { getAuthPath, getRedirectUrl } = useAuthRedirect();
 
   return (
@@ -25,7 +27,7 @@ export function AuthIndex() {
         <Stack gap={"lg"}>
           <LogoText />
 
-          <Title>Welcome!</Title>
+          <Title>{t("welcome")}</Title>
 
           <EasySignInOptions redirectUrl={getRedirectUrl()} />
 
@@ -36,7 +38,7 @@ export function AuthIndex() {
               variant="gradient"
               leftSection={<IconPlus size={"1.25rem"} />}
             >
-              Create new account
+              {t("createNewAccount")}
             </Button>
 
             <Button
@@ -45,12 +47,12 @@ export function AuthIndex() {
               variant="default"
               leftSection={<IconLogin2 size={"1.25rem"} />}
             >
-              I already have an account
+              {t("alreadyHaveAccount")}
             </Button>
           </Stack>
 
           <Text size="xs" c="dimmed" ta={"center"}>
-            By continuing, you agree to our <br />{" "}
+            {t("byAgreeing")} <br />{" "}
             <Anchor
               component="button"
               type="button"
@@ -65,9 +67,9 @@ export function AuthIndex() {
                 });
               }}
             >
-              Terms of Service
+              {t("termsOfService")}
             </Anchor>{" "}
-            and{" "}
+            {t("and")}{" "}
             <Anchor
               component="button"
               type="button"
@@ -82,7 +84,7 @@ export function AuthIndex() {
                 });
               }}
             >
-              Privacy Policy
+              {t("privacyPolicy")}
             </Anchor>
             .
           </Text>
@@ -95,7 +97,7 @@ export function AuthIndex() {
                 openLicensesModal();
               }}
             >
-              Open Source Licenses
+              {t("openSourceLicenses")}
             </Anchor>
           </Text>
         </Stack>

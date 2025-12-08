@@ -1,6 +1,5 @@
 import {
   Alert,
-  Anchor,
   Box,
   Button,
   DEFAULT_THEME,
@@ -22,6 +21,7 @@ import { IconArrowLeft, IconCheck, IconPalette, IconCode, IconX } from "@tabler/
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { MantineThemeOverrideSchema } from "@shared/schemas";
 import type { CreateThemeResponse } from "@shared/types";
@@ -29,48 +29,8 @@ import { CustomTheme } from "./CustomTheme";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
 import classes from "./ThemeCreateContent.module.css";
 
-const radioButtons = [
-  {
-    name: "Default Theme",
-    value: "DEFAULT_THEME",
-    icon: IconPalette,
-    description: (
-      <>
-        Start with Mantine's{" "}
-        <Anchor
-          inherit
-          inline
-          href="https://mantine.dev/theming/theme-object/#default-theme"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          default theme
-        </Anchor>
-        . Recommended for most projects.
-      </>
-    ),
-  },
-  {
-    name: "Custom JSON",
-    value: "CUSTOM_JSON",
-    icon: IconCode,
-    description: (
-      <>
-        Import an existing{" "}
-        <Anchor
-          inherit
-          inline
-          href="https://mantine.dev/theming/theme-object/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          MantineTheme
-        </Anchor>{" "}
-        configuration.
-      </>
-    ),
-  },
-] as const;
+// Theme type values for the radio buttons
+type ThemeTypeValue = "DEFAULT_THEME" | "CUSTOM_JSON";
 
 const {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -92,8 +52,8 @@ const NewThemeSchema = z.object({
 });
 
 export function ThemeCreateContent({ projectId }: { projectId: string }) {
-  const [value, setValue] =
-    useState<(typeof radioButtons)[number]["value"]>("DEFAULT_THEME");
+  const { t } = useTranslation("projects");
+  const [value, setValue] = useState<ThemeTypeValue>("DEFAULT_THEME");
 
   const [editorValue, setEditorValue] = useState(() =>
     JSON.stringify(DEFAULT_THEME_SUPPORT, null, 2)
@@ -134,7 +94,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     onMutate() {
       modals.updateModal({
         modalId: "create-theme",
-        title: "Create Theme",
+        title: t("createTheme"),
         size: "xl",
         scrollAreaComponent: ScrollAreaAutosize,
         closeOnCancel: false,
@@ -148,14 +108,14 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       console.error("Error creating theme:", error);
       
       notifications.show({
-        title: "Error creating theme",
+        title: t("themeCreationFailed"),
         message: getErrorMessage(error),
         color: "red",
       });
 
       modals.updateModal({
         modalId: "create-theme",
-        title: "Create Theme",
+        title: t("createTheme"),
         size: "xl",
         scrollAreaComponent: ScrollAreaAutosize,
         closeOnCancel: true,
@@ -169,24 +129,23 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       modals.close("create-theme");
 
       modals.openConfirmModal({
-        title: "Theme created",
+        title: t("themeCreated"),
         children: (
           <Stack>
             <Alert
               icon={<IconCheck size={"1rem"} />}
-              title="Success"
+              title={t("success")}
               color="green"
             >
-              Theme <strong>{name}</strong> has been created successfully.
+              {t("themeCreatedMessage", { name })}
             </Alert>
 
             <Text>
-              You can now open the theme in the editor to customize colors,
-              fonts, and other design properties.
+              {t("customizeLater")}
             </Text>
           </Stack>
         ),
-        labels: { cancel: "Back to project", confirm: "Open in Editor" },
+        labels: { cancel: t("backToProject"), confirm: t("openInEditor") },
         cancelProps: { variant: "default" },
         onConfirm: () => {
           navigate(`/project/${projectId}/editor/theme/${id}`);
@@ -214,7 +173,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
 
       modals.updateModal({
         modalId: "create-theme",
-        title: "Create Theme",
+        title: t("createTheme"),
         size: "xl",
         scrollAreaComponent: ScrollAreaAutosize,
         closeOnCancel: true,
@@ -226,7 +185,22 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     },
   });
 
-  const cards = radioButtons.map((item) => (
+  const radioButtonsTranslated = [
+    {
+      name: t("defaultTheme"),
+      value: "DEFAULT_THEME",
+      icon: IconPalette,
+      description: t("defaultThemeDescription"),
+    },
+    {
+      name: t("customJsonName"),
+      value: "CUSTOM_JSON",
+      icon: IconCode,
+      description: t("importThemeDescription"),
+    },
+  ] as const;
+
+  const cards = radioButtonsTranslated.map((item) => (
     <Radio.Card
       className={classes.root}
       radius="md"
@@ -281,10 +255,10 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             <Group justify="space-between" wrap="nowrap">
               <Stack gap={4}>
                 <Text size="xs" c="dimmed" tt="uppercase" fw={500}>
-                  Creating theme
+                  {t("creatingTheme")}
                 </Text>
                 <Text fw={600} size="lg" lh={1.2}>
-                  {themeName || "Untitled"}
+                  {themeName || t("untitled")}
                 </Text>
               </Stack>
 
@@ -298,7 +272,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
                   {setAsCurrentTheme ? <IconCheck size="0.875rem" /> : <IconX size="0.875rem" />}
                 </ThemeIcon>
                 <Text size="sm" c={setAsCurrentTheme ? undefined : "dimmed"}>
-                  {setAsCurrentTheme ? "Will be project theme" : "Won't be project theme"}
+                  {setAsCurrentTheme ? t("willBeProjectTheme") : t("wontBeProjectTheme")}
                 </Text>
               </Group>
             </Group>
@@ -319,14 +293,14 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
               onClick={() => setStep("config")}
               disabled={mutationCreateTheme.isPending}
             >
-              Back
+              {t("back")}
             </Button>
             <Button
               disabled={mutationCreateTheme.isPending}
               loading={mutationCreateTheme.isPending}
               type="submit"
             >
-              Create Theme
+              {t("createTheme")}
             </Button>
           </Group>
         </Stack>
@@ -357,8 +331,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
         <Stack gap="xs">
           <TextInput
             name="name"
-            label="Theme name"
-            placeholder="e.g. Light Mode, Dark Corporate, Brand Theme..."
+            label={t("themeName")}
+            placeholder={t("enterThemeName")}
             data-autofocus
             disabled={mutationCreateTheme.isPending}
             value={themeName}
@@ -367,8 +341,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
           />
 
           <Switch
-            label="Set as project theme"
-            description="Use this theme immediately after creation"
+            label={t("setAsProjectTheme")}
+            description={t("setAsActiveDescription")}
             checked={setAsCurrentTheme}
             onChange={(event) => setSetAsCurrentTheme(event.currentTarget.checked)}
             disabled={mutationCreateTheme.isPending}
@@ -383,8 +357,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
           onChange={(val) => {
             setValue(val as typeof value);
           }}
-          label="Base theme"
-          description="Choose a starting point for your theme"
+          label={t("baseTheme")}
+          description={t("baseThemeDescription")}
         >
           <Stack mt="xs" gap="xs">
             {cards}
@@ -394,14 +368,14 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
         {/* Actions */}
         <Group justify="end">
           <Text size="xs" c="dimmed">
-            You can customize the theme after creation
+            {t("customizeLater")}
           </Text>
           <Button
             disabled={mutationCreateTheme.isPending || !themeName.trim()}
             loading={mutationCreateTheme.isPending}
             type="submit"
           >
-            {value === "CUSTOM_JSON" ? "Next" : "Create Theme"}
+            {value === "CUSTOM_JSON" ? t("next") : t("createTheme")}
           </Button>
         </Group>
       </Stack>

@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
 
 const MODAL_ID = "delete-theme-modal";
@@ -19,10 +20,12 @@ export function ThemeDelete({
   projectId: string;
   isActiveTheme?: boolean;
 }) {
+  const { t } = useTranslation("projects");
+
   const openModal = () => {
     modals.open({
       modalId: MODAL_ID,
-      title: "Delete Theme",
+      title: t("deleteTheme"),
       size: "md",
       children: (
         <DeleteThemeContent
@@ -41,7 +44,7 @@ export function ThemeDelete({
       color="red"
       leftSection={<IconTrash size="1rem" />}
     >
-      Delete
+      {t("delete")}
     </MenuItem>
   );
 }
@@ -57,6 +60,7 @@ function DeleteThemeContent({
   projectId: string;
   isActiveTheme?: boolean;
 }) {
+  const { t } = useTranslation("projects");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -85,7 +89,7 @@ function DeleteThemeContent({
     },
     onError: (error) => {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message: getErrorMessage(error),
         color: "red",
       });
@@ -94,8 +98,8 @@ function DeleteThemeContent({
       modals.close(MODAL_ID);
 
       notifications.show({
-        title: "Theme deleted",
-        message: `The theme "${themeName}" has been deleted.`,
+        title: t("themeDeleted"),
+        message: t("themeDeletedMessage", { name: themeName }),
         color: "green",
       });
 
@@ -115,21 +119,16 @@ function DeleteThemeContent({
           color="yellow"
           variant="light"
           icon={<IconAlertTriangle size="1rem" />}
-          title="This is the active theme"
+          title={t("thisIsActiveTheme")}
         >
           <Text size="sm">
-            Deleting this theme will leave your project without an active theme.
-            You'll need to set another theme as active after deletion.
+            {t("deletingActiveThemeWarning")}
           </Text>
         </Alert>
       ) : null}
 
       <Text size="sm">
-        Are you sure you want to delete the theme{" "}
-        <Text span fw={700}>
-          {themeName}
-        </Text>
-        ? This action cannot be undone.
+        {t("areYouSureDeleteTheme", { name: themeName })}
       </Text>
 
       <Group justify="end" mt="md">
@@ -138,14 +137,14 @@ function DeleteThemeContent({
           onClick={() => modals.close(MODAL_ID)}
           disabled={mutationDeleteTheme.isPending}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           color="red"
           loading={mutationDeleteTheme.isPending}
           onClick={() => mutationDeleteTheme.mutate()}
         >
-          Delete theme
+          {t("deleteThemeButton")}
         </Button>
       </Group>
     </Stack>

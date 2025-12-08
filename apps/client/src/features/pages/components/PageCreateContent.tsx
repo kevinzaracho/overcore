@@ -24,6 +24,7 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useMutationCreatePage } from "../api/mutationsPages";
 import { pageTemplates, type PageTemplate } from "../templates";
 
@@ -46,11 +47,11 @@ const categoryColors: Record<PageTemplate["category"], string> = {
   utility: "gray",
 };
 
-// Category labels
-const categoryLabels: Record<PageTemplate["category"], string> = {
-  marketing: "Marketing",
-  forms: "Forms",
-  utility: "Utility",
+// Category labels (translation keys)
+const categoryLabelKeys: Record<PageTemplate["category"], string> = {
+  marketing: "marketing",
+  forms: "forms",
+  utility: "utility",
 };
 
 function TemplateCard({
@@ -62,6 +63,7 @@ function TemplateCard({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useTranslation("pages");
   const IconComponent = templateIcons[template.icon] || IconFile;
 
   return (
@@ -110,7 +112,7 @@ function TemplateCard({
             variant="light"
             color={categoryColors[template.category]}
           >
-            {categoryLabels[template.category]}
+            {t(categoryLabelKeys[template.category])}
           </Badge>
         </Stack>
       </Card>
@@ -119,6 +121,7 @@ function TemplateCard({
 }
 
 export function PageCreateContent({ projectId }: PageCreateContentProps) {
+  const { t } = useTranslation("pages");
   const navigate = useNavigate();
   const createPageMutation = useMutationCreatePage();
   const [selectedTemplate, setSelectedTemplate] = useState<string>("blank");
@@ -129,7 +132,7 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
     },
     validate: {
       name: (value) =>
-        value.trim().length === 0 ? "Page name is required" : null,
+        value.trim().length === 0 ? t("pageNameEmpty") : null,
     },
   });
 
@@ -147,8 +150,8 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
       });
 
       notifications.show({
-        title: "Page created",
-        message: `Page "${values.name}" was created successfully`,
+        title: t("pageCreated"),
+        message: t("pageCreatedMessage", { name: values.name }),
         color: "green",
       });
 
@@ -158,9 +161,9 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
       navigate(`/project/${projectId}/page/${result.id}`);
     } catch (error) {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message:
-          error instanceof Error ? error.message : "Failed to create page",
+          error instanceof Error ? error.message : t("pageDeletionFailed"),
         color: "red",
       });
     }
@@ -171,8 +174,8 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
       <Stack gap="lg">
         {/* Page Name Input */}
         <TextInput
-          label="Page name"
-          placeholder="Enter page name"
+          label={t("pageName")}
+          placeholder={t("enterPageName")}
           data-autofocus
           withAsterisk
           {...form.getInputProps("name")}
@@ -181,7 +184,7 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
         {/* Template Selection */}
         <Box>
           <Text size="sm" fw={500} mb="xs">
-            Choose a template
+            {t("chooseTemplate")}
           </Text>
           <SimpleGrid cols={2} spacing="sm">
             {pageTemplates.map((template) => (
@@ -198,10 +201,10 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
         {/* Action Buttons */}
         <Group justify="flex-end" mt="md">
           <Button variant="subtle" onClick={() => modals.close("create-page")}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button type="submit" loading={createPageMutation.isPending}>
-            Create Page
+            {t("createPage")}
           </Button>
         </Group>
       </Stack>

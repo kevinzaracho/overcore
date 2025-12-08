@@ -13,6 +13,7 @@
 import { useCallback, type DragEvent } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { Box, Stack, Text } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
 import { AddComponentPopup } from "./AddComponentPopup";
 import { createNodeWithDefaults } from "../default-props";
@@ -71,6 +72,7 @@ function RootDropZone() {
  * Inner tree component (needs DragDropProvider context)
  */
 function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }) {
+  const { t } = useTranslation("pages");
   const { nodesJson, selectNode, addNode } = usePageEditorContext();
   const { cancelDrag } = useDragDrop();
 
@@ -92,13 +94,13 @@ function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }
     return (
       <Stack gap="md" p="md" align="center">
         <Text size="sm" c="dimmed" ta="center">
-          No components yet
+          {t("noComponentsYet")}
         </Text>
         {showAddButton && (
           <AddComponentPopup
             onSelect={handleAddRootComponent}
             buttonVariant="button"
-            buttonLabel="Add Component"
+            buttonLabel={t("addComponent")}
             fullWidth
           />
         )}
@@ -143,7 +145,7 @@ function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }
           <AddComponentPopup
             onSelect={handleAddRootComponent}
             buttonVariant="button"
-            buttonLabel="Add Component"
+            buttonLabel={t("addComponent")}
             fullWidth
           />
         </Box>

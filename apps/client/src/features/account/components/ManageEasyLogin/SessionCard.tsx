@@ -16,6 +16,7 @@ import { IconDeviceDesktop, IconX } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ActiveSession } from "@shared/types";
 import { useQueryDevices } from "./useQueryDevices";
 import { apiPost } from "@lib/api";
@@ -23,6 +24,7 @@ import { apiPost } from "@lib/api";
 const UA_IMAGE_BASE_URL = "https://uaparser.dev/images";
 
 export function SessionCard({ session }: { session: ActiveSession }) {
+  const { t } = useTranslation("account");
   const browserIcon = useUaImage("browser", session.browser);
   const osIcon = useUaImage("os", session.os);
 
@@ -60,7 +62,7 @@ export function SessionCard({ session }: { session: ActiveSession }) {
 
               {session.thisDevice ? (
                 <Badge size="xs" variant="filled" color="green">
-                  Current session
+                  {t("currentSession")}
                 </Badge>
               ) : null}
             </Stack>
@@ -73,7 +75,7 @@ export function SessionCard({ session }: { session: ActiveSession }) {
           <Group gap={"md"} align="flex-start" wrap="wrap">
             <Stack gap={0}>
               <Text size="xs" fw={500} c="dimmed">
-                Signed in
+                {t("signedIn")}
               </Text>
 
               <Tooltip label={session.createdAt} openDelay={500}>
@@ -85,7 +87,7 @@ export function SessionCard({ session }: { session: ActiveSession }) {
 
             <Stack gap={0}>
               <Text size="xs" fw={500} c="dimmed">
-                Expires
+                {t("expires")}
               </Text>
 
               <Tooltip label={session.expiresAt} openDelay={500}>
@@ -104,6 +106,7 @@ export function SessionCard({ session }: { session: ActiveSession }) {
 }
 
 function SessionRevokeButton({ session }: { session: ActiveSession }) {
+  const { t } = useTranslation("account");
   const { queryDevices } = useQueryDevices();
 
   const mutationRevokeSession = useMutation({
@@ -123,14 +126,14 @@ function SessionRevokeButton({ session }: { session: ActiveSession }) {
           leftSection={<IconX size={14} />}
           loading={mutationRevokeSession.isPending}
         >
-          Revoke
+          {t("revoke")}
         </Button>
       </PopoverTarget>
 
       <PopoverDropdown>
         <Stack gap="xs">
           <Text size="sm">
-            Are you sure you want to revoke this session?
+            {t("revokeConfirmMessage")}
           </Text>
 
           <Group justify="flex-end" gap="xs">
@@ -141,7 +144,7 @@ function SessionRevokeButton({ session }: { session: ActiveSession }) {
               onClick={() => mutationRevokeSession.mutate(session.id)}
               loading={mutationRevokeSession.isPending}
             >
-              Revoke
+              {t("revoke")}
             </Button>
           </Group>
         </Stack>

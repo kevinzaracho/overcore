@@ -12,9 +12,11 @@ import {
   IconHome,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink as NL } from "react-router";
 
 export function MenuNavigation() {
+  const { t } = useTranslation("sidebar");
   const [opened, setOpened] = useState(false);
 
   return (
@@ -28,7 +30,7 @@ export function MenuNavigation() {
             leftSection={<IconHome size={"1rem"} />}
             rightSection={<IconChevronDown size={"1rem"} />}
           >
-            Theme
+            {t("theme")}
           </Button>
         </PopoverTarget>
 
@@ -37,7 +39,7 @@ export function MenuNavigation() {
             <NavLink
               component={NL}
               variant="light"
-              label="Start"
+              label={t("start")}
               leftSection={<IconHome size={"1rem"} />}
               to={"/"}
             />
@@ -45,7 +47,7 @@ export function MenuNavigation() {
             <NavLink
               component={NL}
               variant="light"
-              label="Themes"
+              label={t("themes")}
               leftSection={<IconColorSwatch size={"1rem"} />}
               to={"/themes"}
             />

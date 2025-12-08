@@ -17,6 +17,7 @@ import { IconArrowLeft, IconLock, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
@@ -40,6 +41,7 @@ export function AuthLogin() {
   const navigate = useNavigate();
   const { getAuthPath, getRedirectUrl, getRedirectParam } = useAuthRedirect();
   const redirectParam = getRedirectParam();
+  const { t } = useTranslation("auth");
 
   const { queryAuthChecker } = useQueryAuthChecker();
 
@@ -78,12 +80,12 @@ export function AuthLogin() {
           notifications.show({
             id: "auth-login-password-reset",
             color: "yellow",
-            title: "Password reset required",
+            title: t("passwordResetRequired"),
             message: (
               <>
-                Your password was reset for security reasons.{" "}
+                {t("passwordResetForSecurity")}{" "}
                 <Anchor component={Link} to="/auth/forgot-password" inherit>
-                  Click here to reset your password.
+                  {t("clickHereToReset")}
                 </Anchor>
               </>
             ),
@@ -94,7 +96,7 @@ export function AuthLogin() {
           notifications.show({
             id: "auth-login-error-general",
             color: "red",
-            title: "Login error",
+            title: t("loginError"),
             message: errorMessage,
             autoClose: 5000,
           });
@@ -117,9 +119,9 @@ export function AuthLogin() {
           <LogoText />
 
           <Stack gap={"xs"}>
-            <Title order={2}>Welcome back</Title>
+            <Title order={2}>{t("welcomeBack")}</Title>
 
-            <Text c={"dimmed"}>Enter your credentials below</Text>
+            <Text c={"dimmed"}>{t("enterCredentials")}</Text>
           </Stack>
 
           <form
@@ -153,7 +155,7 @@ export function AuthLogin() {
                         name="email"
                         disabled={mutationAuthLogin.isPending}
                         autoFocus
-                        placeholder="Email"
+                        placeholder={t("email")}
                         leftSectionPointerEvents="none"
                         leftSection={<IconMail size={"1rem"} />}
                         type="email"
@@ -178,7 +180,7 @@ export function AuthLogin() {
                         }}
                         name="password"
                         disabled={mutationAuthLogin.isPending}
-                        placeholder="Password"
+                        placeholder={t("password")}
                         leftSectionPointerEvents="none"
                         leftSection={<IconLock size={"1rem"} />}
                         type="password"
@@ -211,11 +213,11 @@ export function AuthLogin() {
                           }
                         }}
                       >
-                        Forgot password?
+                        {t("forgotPassword")}
                       </Anchor>
 
                       <Switch
-                        label="Remember me"
+                        label={t("rememberMe")}
                         labelPosition="left"
                         checked={saveAsEasySignIn}
                         onChange={(event) =>
@@ -240,7 +242,7 @@ export function AuthLogin() {
                       <Group gap={"xs"}>
                         <IconArrowLeft size={"1rem"} />
 
-                        <Text inherit>Go back</Text>
+                        <Text inherit>{t("goBack")}</Text>
                       </Group>
                     </Anchor>
 
@@ -249,7 +251,7 @@ export function AuthLogin() {
                       disabled={mutationAuthLogin.isPending}
                       type="submit"
                     >
-                      Login
+                      {t("login")}
                     </Button>
                   </Group>
                 </Stack>

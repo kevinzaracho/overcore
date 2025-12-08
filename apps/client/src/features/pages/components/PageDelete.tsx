@@ -2,6 +2,7 @@ import { Alert, Button, Group, MenuItem, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { useMutationDeletePage } from "../api/mutationsPages";
 
 const MODAL_ID = "delete-page-modal";
@@ -15,10 +16,12 @@ export function PageDelete({
   pageName: string;
   projectId: string;
 }) {
+  const { t } = useTranslation("pages");
+
   const openModal = () => {
     modals.open({
       modalId: MODAL_ID,
-      title: "Delete Page",
+      title: t("deletePage"),
       size: "md",
       children: (
         <DeletePageContent
@@ -36,7 +39,7 @@ export function PageDelete({
       color="red"
       leftSection={<IconTrash size="1rem" />}
     >
-      Delete
+      {t("delete")}
     </MenuItem>
   );
 }
@@ -50,6 +53,7 @@ function DeletePageContent({
   pageName: string;
   projectId: string;
 }) {
+  const { t } = useTranslation("pages");
   const deletePageMutation = useMutationDeletePage();
 
   const handleDelete = async () => {
@@ -60,17 +64,17 @@ function DeletePageContent({
       });
 
       notifications.show({
-        title: "Page deleted",
-        message: `The page "${pageName}" has been deleted.`,
+        title: t("pageDeleted"),
+        message: t("pageDeletedMessage", { name: pageName }),
         color: "green",
       });
 
       modals.close(MODAL_ID);
     } catch (error) {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message:
-          error instanceof Error ? error.message : "Failed to delete page",
+          error instanceof Error ? error.message : t("pageDeletionFailed"),
         color: "red",
       });
     }
@@ -84,21 +88,20 @@ function DeletePageContent({
         icon={<IconAlertTriangle size="1rem" />}
       >
         <Text size="sm">
-          Are you sure you want to delete the page "{pageName}"? This action
-          cannot be undone.
+          {t("deletePageConfirm", { name: pageName })}
         </Text>
       </Alert>
 
       <Group justify="flex-end">
         <Button variant="subtle" onClick={() => modals.close(MODAL_ID)}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           color="red"
           loading={deletePageMutation.isPending}
           onClick={handleDelete}
         >
-          Delete Page
+          {t("deletePage")}
         </Button>
       </Group>
     </Stack>

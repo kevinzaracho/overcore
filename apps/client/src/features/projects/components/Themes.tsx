@@ -1,5 +1,6 @@
 import { Group, Loader, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconColorSwatch } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 import { useQueryThemes } from "../api/queryThemes";
 import { ThemeCreate } from "./ThemeCreate";
@@ -7,6 +8,7 @@ import { ThemesList } from "./ThemesList";
 import { isOwner } from "@shared/roles";
 
 export function Themes() {
+  const { t } = useTranslation("projects");
   const { queryProjectDetails } = useQueryProjectDetails();
 
   const { queryThemes } = useQueryThemes({
@@ -22,7 +24,7 @@ export function Themes() {
           </ThemeIcon>
 
           <Text size="sm" fw={"bold"}>
-            Themes
+            {t("themes")}
           </Text>
         </Group>
 

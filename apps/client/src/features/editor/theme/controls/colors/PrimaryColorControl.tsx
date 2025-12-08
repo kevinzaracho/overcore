@@ -13,10 +13,12 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function PrimaryColorControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const scheme = useComputedColorScheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
@@ -42,8 +44,8 @@ export function PrimaryColorControl() {
       updateTheme({ primaryColor: localColor });
     } catch (error) {
       notifications.show({
-        title: "Failed to update primary color",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdatePrimaryColor"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -67,10 +69,10 @@ export function PrimaryColorControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Primary Color"
+        label={t("primaryColor")}
         info={
           <Text size="sm">
-            The primary color used for buttons, links, and other interactive elements.
+            {t("primaryColorInfo")}
           </Text>
         }
       />
@@ -81,7 +83,7 @@ export function PrimaryColorControl() {
             variant="transparent"
             size="lg"
             disabled={isWorking}
-            aria-label="Select primary color"
+            aria-label={t("selectPrimaryColor")}
             onClick={() => setPopoverOpened((o) => !o)}
           >
             <ColorSwatch
@@ -130,7 +132,7 @@ export function PrimaryColorControl() {
               onClick={handleApply}
               disabled={isWorking || !localColor || localColor === primaryColor}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

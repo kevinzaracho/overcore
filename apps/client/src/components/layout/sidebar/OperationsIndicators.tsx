@@ -2,6 +2,7 @@ import { Group, ThemeIcon, Tooltip } from "@mantine/core";
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { motion, Transition } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 const flowKeyframes = {
   down: { y: ["-60%", "0%", "60%"], opacity: [0, 1, 0] },
@@ -32,6 +33,7 @@ const ARROW_SIZE = "0.6rem";
 type FlowDirection = keyof typeof flowKeyframes;
 
 export function OperationsIndicators() {
+  const { t } = useTranslation("common");
   const activeQueries = useIsFetching();
   const activeMutations = useIsMutating();
 
@@ -42,7 +44,7 @@ export function OperationsIndicators() {
           color="green"
           direction="down"
           count={activeQueries}
-          label="Pending queries"
+          label={t("pendingQueries")}
         />
       ) : null}
 
@@ -51,7 +53,7 @@ export function OperationsIndicators() {
           color="red"
           direction="up"
           count={activeMutations}
-          label="Pending mutations"
+          label={t("pendingMutations")}
         />
       ) : null}
     </Group>

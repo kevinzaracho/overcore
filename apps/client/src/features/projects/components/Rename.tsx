@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { IconPencil } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
 
 const modalId = "rename-project-modal";
@@ -15,10 +16,12 @@ export function Rename({
   projectId: string;
   currentName?: string;
 }) {
+  const { t } = useTranslation("projects");
+
   const openModal = () => {
     modals.open({
       modalId,
-      title: "Rename Project",
+      title: t("renameProject"),
       children: (
         <ModalRenameProjectContent
           projectId={projectId}
@@ -30,7 +33,7 @@ export function Rename({
 
   return (
     <MenuItem leftSection={<IconPencil size={"1rem"} />} onClick={openModal}>
-      Rename
+      {t("rename")}
     </MenuItem>
   );
 }
@@ -42,6 +45,7 @@ function ModalRenameProjectContent({
   projectId: string;
   currentName?: string;
 }) {
+  const { t } = useTranslation("projects");
   const queryClient = useQueryClient();
 
   const mutationRenameProject = useMutation({
@@ -85,7 +89,7 @@ function ModalRenameProjectContent({
       });
 
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message: getErrorMessage(error),
         color: "red",
       });
@@ -108,8 +112,8 @@ function ModalRenameProjectContent({
 
     if (typeof formName !== "string") {
       notifications.show({
-        title: "Error",
-        message: "Please provide a valid project name.",
+        title: t("error"),
+        message: t("pleaseProvideValidProjectName"),
         color: "red",
       });
       return;
@@ -119,8 +123,8 @@ function ModalRenameProjectContent({
 
     if (!trimmedName) {
       notifications.show({
-        title: "Invalid name",
-        message: "Project name cannot be empty.",
+        title: t("invalidName"),
+        message: t("projectNameEmpty"),
         color: "red",
       });
       return;
@@ -139,8 +143,8 @@ function ModalRenameProjectContent({
       <Stack>
         <TextInput
           name="project-name"
-          label="New name"
-          placeholder="Enter project name"
+          label={t("newName")}
+          placeholder={t("enterProjectName")}
           defaultValue={currentName ?? ""}
           autoComplete="off"
           data-autofocus
@@ -154,7 +158,7 @@ function ModalRenameProjectContent({
             onClick={() => modals.close(modalId)}
             disabled={mutationRenameProject.isPending}
           >
-            Cancel
+            {t("cancel")}
           </Button>
 
           <Button
@@ -162,7 +166,7 @@ function ModalRenameProjectContent({
             loading={mutationRenameProject.isPending}
             disabled={mutationRenameProject.isPending}
           >
-            Rename
+            {t("rename")}
           </Button>
         </Group>
       </Stack>

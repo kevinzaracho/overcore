@@ -1,10 +1,12 @@
 import { Divider, Group, Paper, Skeleton, Stack, Text } from "@mantine/core";
 import { IconDeviceDesktop, IconDeviceMobile, IconKey } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { EasySignInCard } from "./EasySignInCard";
 import { SessionCard } from "./SessionCard";
 import { useQueryDevices } from "./useQueryDevices";
 
 export function ManageEasyLogin() {
+  const { t } = useTranslation("account");
   const { queryDevices } = useQueryDevices();
 
   if (queryDevices.isPending) {
@@ -41,7 +43,7 @@ export function ManageEasyLogin() {
     return (
       <Paper withBorder p="md" radius="md">
         <Text c="red.6" fw={600}>
-          We couldn't load your devices, please try again.
+          {t("devicesLoadError")}
         </Text>
       </Paper>
     );
@@ -56,10 +58,10 @@ export function ManageEasyLogin() {
         <Stack gap="xs" align="center">
           <IconDeviceDesktop size={28} stroke={1.4} />
 
-          <Text fw={600}>No devices found</Text>
+          <Text fw={600}>{t("noDevicesFound")}</Text>
 
           <Text size="sm" ta="center">
-            Your active sessions and trusted devices will appear here.
+            {t("noDevicesFoundMessage")}
           </Text>
         </Stack>
       </Paper>
@@ -74,7 +76,7 @@ export function ManageEasyLogin() {
           label={
             <Group gap="xs">
               <IconDeviceMobile size={16} />
-              <Text size="sm" fw={500}>Active Sessions</Text>
+              <Text size="sm" fw={500}>{t("activeSessions")}</Text>
             </Group>
           }
           labelPosition="left"
@@ -83,7 +85,7 @@ export function ManageEasyLogin() {
         {sessions.length === 0 ? (
           <Paper withBorder p="md" radius="md">
             <Text size="sm" c="dimmed" ta="center">
-              No active sessions
+              {t("noActiveSessions")}
             </Text>
           </Paper>
         ) : (
@@ -101,20 +103,20 @@ export function ManageEasyLogin() {
           label={
             <Group gap="xs">
               <IconKey size={16} />
-              <Text size="sm" fw={500}>Trusted Devices</Text>
+              <Text size="sm" fw={500}>{t("trustedDevices")}</Text>
             </Group>
           }
           labelPosition="left"
         />
 
         <Text size="xs" c="dimmed">
-          Devices where you signed in with "Remember me" enabled. You can quickly sign in on these devices.
+          {t("trustedDevicesDescription")}
         </Text>
 
         {easySignIns.length === 0 ? (
           <Paper withBorder p="md" radius="md">
             <Text size="sm" c="dimmed" ta="center">
-              No trusted devices. Sign in with "Remember me" to add one.
+              {t("noTrustedDevices")}
             </Text>
           </Paper>
         ) : (

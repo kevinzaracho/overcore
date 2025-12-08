@@ -1,6 +1,7 @@
 import { ActionIcon, ColorSwatch, Group, Popover, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { DEFAULT_THEME } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
@@ -43,6 +44,7 @@ function compressHex(input: string): string {
 }
 
 export function WhiteControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const currentValue = themeData?.white ?? DEFAULT_THEME.white;
@@ -53,8 +55,8 @@ export function WhiteControl() {
       updateTheme({ white: compressedValue });
     } catch (error) {
       notifications.show({
-        title: "Failed to update white color",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateWhiteColor"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -63,8 +65,8 @@ export function WhiteControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="White"
-        info={<Text size="sm">The base white color used throughout the theme.</Text>}
+        label={t("white")}
+        info={<Text size="sm">{t("whiteInfo")}</Text>}
       />
 
       <Popover withArrow>
@@ -73,7 +75,7 @@ export function WhiteControl() {
             variant="transparent"
             size="lg"
             disabled={isWorking}
-            aria-label="Select white color"
+            aria-label={t("selectWhiteColor")}
           >
             <ColorSwatch
               size="1.5rem"

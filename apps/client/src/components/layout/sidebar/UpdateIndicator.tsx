@@ -1,6 +1,7 @@
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useUpdateChecker } from "./useUpdateChecker";
 
 /**
@@ -10,6 +11,7 @@ import { useUpdateChecker } from "./useUpdateChecker";
  * The user can click to reload and get the new version.
  */
 export function UpdateIndicator() {
+  const { t } = useTranslation("sidebar");
   const { hasUpdate, currentVersion, newVersion, applyUpdate } = useUpdateChecker();
 
   if (!hasUpdate) {
@@ -17,8 +19,8 @@ export function UpdateIndicator() {
   }
 
   const tooltipLabel = newVersion && newVersion !== currentVersion
-    ? `New version: ${currentVersion} → ${newVersion}. Click to update!`
-    : "New version available! Click to update.";
+    ? t("updateAvailableMessage", { current: currentVersion, new: newVersion })
+    : t("updateAvailableSimple");
 
   return (
     <Tooltip label={tooltipLabel} withArrow>

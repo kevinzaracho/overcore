@@ -1,6 +1,7 @@
 import { ActionIcon, ColorSwatch, Group, Popover, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { DEFAULT_THEME } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
@@ -40,6 +41,7 @@ function compressHex(input: string): string {
 }
 
 export function BlackControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const currentValue = themeData?.black ?? DEFAULT_THEME.black;
@@ -50,8 +52,8 @@ export function BlackControl() {
       updateTheme({ black: compressedValue });
     } catch (error) {
       notifications.show({
-        title: "Failed to update black color",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateBlackColor"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -60,8 +62,8 @@ export function BlackControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Black"
-        info={<Text size="sm">The base black color used throughout the theme.</Text>}
+        label={t("black")}
+        info={<Text size="sm">{t("blackInfo")}</Text>}
       />
 
       <Popover withArrow>
@@ -70,7 +72,7 @@ export function BlackControl() {
             variant="transparent"
             size="lg"
             disabled={isWorking}
-            aria-label="Select black color"
+            aria-label={t("selectBlackColor")}
           >
             <ColorSwatch
               size="1.5rem"

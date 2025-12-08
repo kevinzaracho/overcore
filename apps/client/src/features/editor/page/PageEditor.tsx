@@ -1,6 +1,7 @@
 import { Box, Center, Group, Paper, Skeleton, Stack, Text, useComputedColorScheme } from "@mantine/core";
 import { useParams } from "react-router";
 import { useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { PageEditorProvider } from "./context/PageEditorProvider";
 import { PageEditorCanvas } from "./components/PageEditorCanvas";
 import { PageEditorSidebar } from "./components/PageEditorSidebar";
@@ -33,11 +34,12 @@ function PageEditorLoading() {
 }
 
 function PageEditorError({ message }: { message: string }) {
+  const { t } = useTranslation("editor");
   return (
     <Center h="100vh">
       <Stack align="center" gap="md">
         <Text c="red" fw="bold">
-          Error loading page
+          {t("errorLoadingPage")}
         </Text>
         <Text c="dimmed">{message}</Text>
       </Stack>
@@ -46,6 +48,7 @@ function PageEditorError({ message }: { message: string }) {
 }
 
 function PageEditorContent() {
+  const { t } = useTranslation("editor");
   const { pageId } = useParams<{ pageId: string }>();
   const { queryPageDetails } = useQueryPageDetails({ pageId: pageId ?? null });
 
@@ -59,7 +62,7 @@ function PageEditorContent() {
         message={
           queryPageDetails.error instanceof Error
             ? queryPageDetails.error.message
-            : "Unknown error"
+            : t("unknownError")
         }
       />
     );

@@ -37,6 +37,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { getComponentIcon } from "@features/pages/component-icons";
@@ -494,6 +495,7 @@ function NodeHeader({
   onAddChild: (type: string) => void;
   onUpdateLabel: (label: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   const [menuOpened, setMenuOpened] = useState(false);
 
   const handleOpenRename = useCallback(() => {
@@ -503,12 +505,12 @@ function NodeHeader({
     
     modals.open({
       modalId: `rename-node-inspector-${node.id}`,
-      title: "Rename Component",
+      title: t("renameComponent"),
       children: (
         <Stack gap="md">
           <TextInput
-            label="Label"
-            placeholder="Enter label..."
+            label={t("label")}
+            placeholder={t("enterLabel")}
             defaultValue={currentLabel}
             onChange={(e) => { currentLabel = e.currentTarget.value; }}
             onKeyDown={(e) => {
@@ -521,19 +523,19 @@ function NodeHeader({
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={() => modals.close(`rename-node-inspector-${node.id}`)}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button onClick={() => {
               onUpdateLabel(currentLabel.trim());
               modals.close(`rename-node-inspector-${node.id}`);
             }}>
-              Set
+              {t("set")}
             </Button>
           </Group>
         </Stack>
       ),
     });
-  }, [node.meta?.label, node.id, onUpdateLabel]);
+  }, [node.meta?.label, node.id, onUpdateLabel, t]);
 
   return (
     <Paper shadow="xs" p="md">
@@ -565,7 +567,7 @@ function NodeHeader({
           {/* Menu */}
           <Menu position="bottom-end" withinPortal opened={menuOpened} onChange={setMenuOpened}>
             <Menu.Target>
-              <Tooltip label="Options">
+              <Tooltip label={t("options")}>
                 <ActionIcon size="md" variant="subtle">
                   <IconDotsVertical size="1rem" />
                 </ActionIcon>
@@ -577,7 +579,7 @@ function NodeHeader({
                 leftSection={<IconPencil size="0.875rem" />}
                 onClick={handleOpenRename}
               >
-                Rename
+                {t("rename")}
               </Menu.Item>
 
               <Menu.Item
@@ -585,26 +587,26 @@ function NodeHeader({
                 leftSection={<IconTrash size="0.875rem" />}
                 onClick={() => {
                   modals.openConfirmModal({
-                    title: "Delete Component",
+                    title: t("deleteComponent"),
                     children: (
                       <Text size="sm">
-                        Are you sure you want to delete "{node.meta?.label || node.type}"? This will also delete all its children.
+                        {t("deleteComponentConfirm", { name: node.meta?.label || node.type })}
                       </Text>
                     ),
-                    labels: { confirm: "Delete", cancel: "Cancel" },
+                    labels: { confirm: t("delete"), cancel: t("cancel") },
                     confirmProps: { color: "red" },
                     onConfirm: onDelete,
                   });
                 }}
               >
-                Delete
+                {t("delete")}
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
 
           <AddComponentPopup
             onSelect={onAddChild}
-            tooltipLabel="Add child component"
+            tooltipLabel={t("addChildComponent")}
             submenuPosition="left"
           />
         </Group>
@@ -685,6 +687,7 @@ function PropsSection({
  * - Layout Props (margin, padding, sizing, etc.)
  */
 function PropsEditor({ node }: { node: PageNode }) {
+  const { t } = useTranslation("editor");
   const { updateNodeProps } = usePageEditorContext();
   
   const componentSpecificProps = useMemo(
@@ -721,7 +724,7 @@ function PropsEditor({ node }: { node: PageNode }) {
     <Stack gap="md">
       {/* Component-specific props */}
       {componentSpecificProps.length > 0 && (
-        <PropsSection title="Component" icon={IconSettings} defaultExpanded={true}>
+        <PropsSection title={t("component")} icon={IconSettings} defaultExpanded={true}>
           {componentSpecificProps.map((prop) => (
             <PropControl
               key={prop.name}
@@ -735,7 +738,7 @@ function PropsEditor({ node }: { node: PageNode }) {
 
       {/* Responsive props */}
       {responsiveProps.length > 0 && (
-        <PropsSection title="Responsive" icon={IconDevices} defaultExpanded={true}>
+        <PropsSection title={t("responsive")} icon={IconDevices} defaultExpanded={true}>
           {responsiveProps.map((prop) => (
             <PropControl
               key={prop.name}
@@ -749,7 +752,7 @@ function PropsEditor({ node }: { node: PageNode }) {
 
       {/* Style Props (includes layout props) */}
       {(styleProps.length > 0 || layoutProps.length > 0) && (
-        <PropsSection title="Style Props" icon={IconPalette} defaultExpanded={true}>
+        <PropsSection title={t("styleProps")} icon={IconPalette} defaultExpanded={true}>
           {layoutProps.map((prop) => (
             <StylePropControl
               key={prop.name}
@@ -777,6 +780,7 @@ function PropsEditor({ node }: { node: PageNode }) {
  * Shown when no node is selected
  */
 function CanvasSettings() {
+  const { t } = useTranslation("editor");
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const updateCanvasSettings = usePageEditorStore((s) => s.updateCanvasSettings);
 
@@ -785,12 +789,12 @@ function CanvasSettings() {
   }, [updateCanvasSettings]);
 
   return (
-    <PropsSection title="Canvas" icon={IconPhoto} defaultExpanded={true}>
+    <PropsSection title={t("canvas")} icon={IconPhoto} defaultExpanded={true}>
       <ColorPropControl
-        label="Background"
+        label={t("background")}
         value={canvasSettings.backgroundColor === "body" ? undefined : canvasSettings.backgroundColor}
         onChange={handleBackgroundChange}
-        description="Canvas background color"
+        description={t("canvasBackgroundColor")}
       />
     </PropsSection>
   );
@@ -800,6 +804,7 @@ function CanvasSettings() {
  * Main Inspector Component
  */
 export function PageEditorInspector() {
+  const { t } = useTranslation("editor");
   const { selectedNodeId, addNode, removeNode, updateNodeMeta, selectNode } = usePageEditorContext();
   const getNodeById = usePageEditorStore((s) => s.getNodeById);
   
@@ -834,7 +839,7 @@ export function PageEditorInspector() {
             {/* Message */}
             <Paper shadow="xs" p="xl">
               <Text size="sm" c="dimmed" ta="center">
-                Select a component to edit its properties
+                {t("selectComponentToEdit")}
               </Text>
             </Paper>
 

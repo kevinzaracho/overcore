@@ -1,25 +1,27 @@
 import { Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
+import i18n from "i18next";
 import { LogoutTitle } from "./LogoutTitle";
 
 export function openModalLogout() {
+  const t = (key: string) => i18n.t(key, { ns: "account" });
+  
   modals.openConfirmModal({
     modalId: "logout-confirmation",
-    title: "Ready to sign out?",
+    title: t("readyToSignOut"),
     size: "md",
     withCloseButton: false,
     children: (
       <>
         <Text size="sm">
-          Your work is safely stored in the cloud, so you can pick up where you
-          left off after logging back in.
+          {t("signOutMessage")}
         </Text>
         <Text size="xs" c="dimmed" mt="xs">
-          You can sign back in anytime with your credentials.
+          {t("signOutSubMessage")}
         </Text>
       </>
     ),
-    labels: { confirm: "Log out", cancel: "Stay signed in" },
+    labels: { confirm: t("logOut"), cancel: t("staySignedIn") },
     confirmProps: { color: "red", fw: 600 },
     cancelProps: { variant: "subtle" },
     closeOnConfirm: false,
@@ -27,7 +29,7 @@ export function openModalLogout() {
       modals.updateModal({
         modalId: "logout-confirmation",
         title: <LogoutTitle />,
-        children: <Text size="sm">Please wait a moment.</Text>,
+        children: <Text size="sm">{t("pleaseWait")}</Text>,
         labels: { confirm: null, cancel: null },
         closeOnConfirm: false,
         withCloseButton: false,

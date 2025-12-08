@@ -1123,6 +1123,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   avatarFilename: 'avatarFilename',
+  locale: 'locale',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

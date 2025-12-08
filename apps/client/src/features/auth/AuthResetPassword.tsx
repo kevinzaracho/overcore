@@ -11,6 +11,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconCheck, IconLock } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ import { apiPost } from "@lib/api/api-client";
 import { getErrorMessage } from "@lib/api/api-errors";
 
 export function AuthResetPassword() {
+  const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   
@@ -28,9 +30,9 @@ export function AuthResetPassword() {
 
   const mutationResetPassword = useMutation({
     mutationKey: ["auth", "reset-password"],
-    mutationFn: async (data: { token: string; password: string; confirmPassword: string }) => {
+    mutationFn: async (data: { token: string; password: string; confirmPassword: string; t: (key: string) => string }) => {
       if (data.password !== data.confirmPassword) {
-        throw new Error("Passwords do not match");
+        throw new Error(data.t("passwordsDoNotMatch"));
       }
 
       await new Promise((r) => setTimeout(r, 1000));
@@ -60,15 +62,14 @@ export function AuthResetPassword() {
         <Stack gap={"lg"}>
           <LogoText />
 
-          <Alert color="red" title="Invalid link">
-            This password reset link is invalid or has expired. Please request a
-            new one.
+          <Alert color="red" title={t("invalidLink")}>
+            {t("invalidLinkMessage")}
           </Alert>
 
           <Anchor size="sm" component={Link} to={"/auth/forgot-password"}>
             <Group gap={"xs"}>
               <IconArrowLeft size={"1rem"} />
-              <Text inherit>Request new link</Text>
+              <Text inherit>{t("requestNewLink")}</Text>
             </Group>
           </Anchor>
         </Stack>
@@ -84,17 +85,16 @@ export function AuthResetPassword() {
 
           <Alert
             icon={<IconCheck size="1rem" />}
-            title="Password reset successful"
+            title={t("passwordResetSuccess")}
             color="green"
           >
-            Your password has been reset successfully. You can now log in with
-            your new password.
+            {t("passwordResetSuccessMessage")}
           </Alert>
 
           <Anchor size="sm" component={Link} to={"/auth/login"}>
             <Group gap={"xs"}>
               <IconArrowLeft size={"1rem"} />
-              <Text inherit>Go to login</Text>
+              <Text inherit>{t("goToLogin")}</Text>
             </Group>
           </Anchor>
         </Stack>
@@ -108,9 +108,9 @@ export function AuthResetPassword() {
         <LogoText />
 
         <Stack gap={"xs"}>
-          <Title order={2}>Reset password</Title>
+          <Title order={2}>{t("resetPassword")}</Title>
 
-          <Text c={"dimmed"}>Enter your new password below.</Text>
+          <Text c={"dimmed"}>{t("setNewPasswordDescription")}</Text>
         </Stack>
 
         <form
@@ -129,6 +129,7 @@ export function AuthResetPassword() {
               token: token!,
               password,
               confirmPassword,
+              t,
             });
           }}
         >
@@ -140,7 +141,7 @@ export function AuthResetPassword() {
                     name="password"
                     disabled={mutationResetPassword.isPending}
                     autoFocus
-                    placeholder="New password"
+                    placeholder={t("newPasswordPlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconLock size={"1rem"} />}
                     withAsterisk
@@ -149,7 +150,7 @@ export function AuthResetPassword() {
                   <PasswordInput
                     name="confirmPassword"
                     disabled={mutationResetPassword.isPending}
-                    placeholder="Confirm new password"
+                    placeholder={t("confirmPasswordPlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconLock size={"1rem"} />}
                     withAsterisk
@@ -170,7 +171,7 @@ export function AuthResetPassword() {
                   >
                     <Group gap={"xs"}>
                       <IconArrowLeft size={"1rem"} />
-                      <Text inherit>Back to login</Text>
+                      <Text inherit>{t("backToLogin")}</Text>
                     </Group>
                   </Anchor>
 
@@ -179,7 +180,7 @@ export function AuthResetPassword() {
                     disabled={mutationResetPassword.isPending}
                     type="submit"
                   >
-                    Reset password
+                    {t("resetPassword")}
                   </Button>
                 </Group>
               </Stack>

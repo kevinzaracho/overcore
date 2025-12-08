@@ -11,6 +11,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconCheck, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
@@ -22,6 +23,7 @@ import { apiPost } from "@lib/api/api-client";
 import { getErrorMessage } from "@lib/api/api-errors";
 
 export function AuthForgotPassword() {
+  const { t } = useTranslation("auth");
   const [emailSent, setEmailSent] = useState(false);
   const [sentToEmail, setSentToEmail] = useState("");
   const { getAuthPath } = useAuthRedirect();
@@ -56,7 +58,7 @@ export function AuthForgotPassword() {
 
           <Alert
             icon={<IconCheck size="1rem" />}
-            title="Check your email"
+            title={t("resetEmailSent")}
             color="green"
           >
             We sent a password reset link to{" "}
@@ -67,14 +69,14 @@ export function AuthForgotPassword() {
           </Alert>
 
           <Text size="sm" c="dimmed">
-            Didn't receive the email? Check your spam folder or try again.
+            {t("didntReceiveEmail")}
           </Text>
 
           <Group justify="space-between">
             <Anchor size="sm" component={Link} to={getAuthPath("/auth")}>
               <Group gap={"xs"}>
                 <IconArrowLeft size={"1rem"} />
-                <Text inherit>Back to login</Text>
+                <Text inherit>{t("backToLogin")}</Text>
               </Group>
             </Anchor>
 
@@ -85,7 +87,7 @@ export function AuthForgotPassword() {
                 setSentToEmail("");
               }}
             >
-              Try again
+              {t("tryAgain")}
             </Button>
           </Group>
         </Stack>
@@ -99,10 +101,10 @@ export function AuthForgotPassword() {
         <LogoText />
 
         <Stack gap={"xs"}>
-          <Title order={2}>Forgot password?</Title>
+          <Title order={2}>{t("forgotPassword")}</Title>
 
           <Text c={"dimmed"}>
-            Enter your email and we'll send you a link to reset your password.
+            {t("resetPasswordDescription")}
           </Text>
         </Stack>
 
@@ -127,7 +129,7 @@ export function AuthForgotPassword() {
                   name="email"
                   disabled={mutationForgotPassword.isPending}
                   autoFocus
-                  placeholder="Email"
+                  placeholder={t("emailPlaceholder")}
                   leftSectionPointerEvents="none"
                   leftSection={<IconMail size={"1rem"} />}
                   type="email"
@@ -148,7 +150,7 @@ export function AuthForgotPassword() {
                   >
                     <Group gap={"xs"}>
                       <IconArrowLeft size={"1rem"} />
-                      <Text inherit>Back to login</Text>
+                      <Text inherit>{t("backToLogin")}</Text>
                     </Group>
                   </Anchor>
 
@@ -157,7 +159,7 @@ export function AuthForgotPassword() {
                     disabled={mutationForgotPassword.isPending}
                     type="submit"
                   >
-                    Send reset link
+                    {t("sendResetLink")}
                   </Button>
                 </Group>
               </Stack>

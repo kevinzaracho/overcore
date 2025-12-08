@@ -21,6 +21,7 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ThemeSection } from "./types";
 import { useThemeEditorContext } from "./hooks/useThemeEditorContext";
@@ -66,14 +67,14 @@ import { FocusRingControl } from "./controls/interaction/FocusRingControl";
 import { FontSmoothingControl } from "./controls/other-settings/FontSmoothingControl";
 
 interface ThemeSectionConfig {
-  title: string;
+  titleKey: string;
   icon: ComponentType<IconProps>;
   controls: ComponentType[];
 }
 
 const THEME_SECTIONS: Record<ThemeSection, ThemeSectionConfig> = {
   colors: {
-    title: "Colors",
+    titleKey: "colors",
     icon: IconPalette,
     controls: [
       WhiteControl,
@@ -87,7 +88,7 @@ const THEME_SECTIONS: Record<ThemeSection, ThemeSectionConfig> = {
     ],
   },
   typography: {
-    title: "Typography",
+    titleKey: "typography",
     icon: IconLetterCase,
     controls: [
       FontFamilyControl,
@@ -99,7 +100,7 @@ const THEME_SECTIONS: Record<ThemeSection, ThemeSectionConfig> = {
     ],
   },
   "spacing-sizing": {
-    title: "Spacing & Sizing",
+    titleKey: "spacingSizing",
     icon: IconRulerMeasure,
     controls: [
       ScaleControl,
@@ -109,28 +110,29 @@ const THEME_SECTIONS: Record<ThemeSection, ThemeSectionConfig> = {
     ],
   },
   "borders-shadows": {
-    title: "Borders & Shadows",
+    titleKey: "bordersShadows",
     icon: IconInnerShadowBottomRight,
     controls: [RadiusControl, DefaultRadiusControl, ShadowsControl],
   },
   "breakpoints-responsiveness": {
-    title: "Breakpoints & Responsiveness",
+    titleKey: "breakpointsResponsiveness",
     icon: IconDevices,
     controls: [BreakpointsControl, RespectReducedMotionControl],
   },
   interaction: {
-    title: "Interaction",
+    titleKey: "interaction",
     icon: IconHandClick,
     controls: [FocusRingControl, CursorTypeControl],
   },
   "other-settings": {
-    title: "Other Settings",
+    titleKey: "otherSettings",
     icon: IconSettings,
     controls: [FontSmoothingControl],
   },
 };
 
 export function ThemeEditorPanel() {
+  const { t } = useTranslation("editor");
   const { toggleSection, isExpanded } = useThemeEditorContext();
 
   const iconSize: IconProps["size"] = "1rem";
@@ -165,7 +167,7 @@ export function ThemeEditorPanel() {
                   <Group justify="space-between" w="100%">
                     <Group>
                       <Icon size={iconSize} />
-                      <Text>{section.title}</Text>
+                      <Text>{t(section.titleKey)}</Text>
                     </Group>
 
                     <ThemeIcon size="sm" variant="subtle" c="dimmed">

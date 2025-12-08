@@ -3,6 +3,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconPencil } from "@tabler/icons-react";
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useMutationUpdatePage } from "../api/mutationsPages";
 
 const modalId = "rename-page-modal";
@@ -16,10 +17,12 @@ export function PageRename({
   currentName: string;
   projectId: string;
 }) {
+  const { t } = useTranslation("pages");
+
   const openModal = () => {
     modals.open({
       modalId,
-      title: "Rename Page",
+      title: t("renamePage"),
       children: (
         <ModalRenamePageContent
           pageId={pageId}
@@ -32,7 +35,7 @@ export function PageRename({
 
   return (
     <MenuItem leftSection={<IconPencil size="1rem" />} onClick={openModal}>
-      Rename
+      {t("rename")}
     </MenuItem>
   );
 }
@@ -46,6 +49,7 @@ function ModalRenamePageContent({
   currentName: string;
   projectId: string;
 }) {
+  const { t } = useTranslation("pages");
   const [name, setName] = useState(currentName);
   const updatePageMutation = useMutationUpdatePage();
 
@@ -54,8 +58,8 @@ function ModalRenamePageContent({
 
     if (!name.trim()) {
       notifications.show({
-        title: "Error",
-        message: "Page name cannot be empty",
+        title: t("error"),
+        message: t("pageNameEmpty"),
         color: "red",
       });
       return;
@@ -69,17 +73,17 @@ function ModalRenamePageContent({
       });
 
       notifications.show({
-        title: "Page renamed",
-        message: `Page renamed to "${name.trim()}"`,
+        title: t("pageRenamed"),
+        message: t("pageRenamedMessage", { name: name.trim() }),
         color: "green",
       });
 
       modals.close(modalId);
     } catch (error) {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message:
-          error instanceof Error ? error.message : "Failed to rename page",
+          error instanceof Error ? error.message : t("pageRenameFailed"),
         color: "red",
       });
     }
@@ -89,8 +93,8 @@ function ModalRenamePageContent({
     <form onSubmit={handleSubmit}>
       <Stack>
         <TextInput
-          label="Page name"
-          placeholder="Enter page name"
+          label={t("pageName")}
+          placeholder={t("enterPageName")}
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
           data-autofocus
@@ -99,10 +103,10 @@ function ModalRenamePageContent({
 
         <Group justify="flex-end">
           <Button variant="subtle" onClick={() => modals.close(modalId)}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button type="submit" loading={updatePageMutation.isPending}>
-            Rename
+            {t("rename")}
           </Button>
         </Group>
       </Stack>

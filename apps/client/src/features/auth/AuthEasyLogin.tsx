@@ -8,6 +8,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { LogoText } from "./components/LogoText";
@@ -16,6 +17,7 @@ import { useQueryEasdySignIn } from "./hooks/useQueryEasySignIn";
 import { apiPost } from "@lib/api/api-client";
 
 export function AuthEasyLogin() {
+  const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get("redirect");
 
@@ -78,7 +80,7 @@ export function AuthEasyLogin() {
           <Stack gap={"lg"}>
             <LogoText />
 
-            <Title order={2}>Welcome back</Title>
+            <Title order={2}>{t("welcomeBack")}</Title>
 
             {user ? (
               <>

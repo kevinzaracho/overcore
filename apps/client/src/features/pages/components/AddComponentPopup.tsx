@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconSearch } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import fuzzysort from "fuzzysort";
 import { componentCategories } from "../mantine-components";
 import { getComponentIcon, getCategoryIcon } from "../component-icons";
@@ -39,14 +40,18 @@ export function AddComponentPopup({
   onSelect,
   disabled = false,
   buttonVariant = "icon",
-  buttonLabel = "Add Component",
-  tooltipLabel = "Add component",
+  buttonLabel,
+  tooltipLabel,
   fullWidth = false,
   submenuPosition = "right",
 }: AddComponentPopupProps) {
+  const { t } = useTranslation("pages");
   const [opened, setOpened] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  const effectiveButtonLabel = buttonLabel ?? t("addComponent");
+  const effectiveTooltipLabel = tooltipLabel ?? t("addComponent");
 
   const handleOpenChange = useCallback((isOpened: boolean) => {
     setOpened(isOpened);
@@ -118,7 +123,7 @@ export function AddComponentPopup({
     if (entries.length === 0) {
       return (
         <Text size="sm" c="dimmed" ta="center" py="md">
-          No components found
+          {t("noComponentsFound")}
         </Text>
       );
     }
@@ -132,7 +137,7 @@ export function AddComponentPopup({
         submenuPosition={submenuPosition}
       />
     ));
-  }, [filteredCategories, activeCategory, submenuPosition]);
+  }, [filteredCategories, activeCategory, submenuPosition, t]);
 
   // Memoize component list
   const componentList = useMemo(() => {
@@ -143,7 +148,7 @@ export function AddComponentPopup({
 
   const trigger =
     buttonVariant === "icon" ? (
-      <Tooltip label={tooltipLabel} disabled={disabled}>
+      <Tooltip label={effectiveTooltipLabel} disabled={disabled}>
         <ActionIcon
           size="md"
           variant="subtle"
@@ -162,7 +167,7 @@ export function AddComponentPopup({
         onClick={() => setOpened(!opened)}
         fullWidth={fullWidth}
       >
-        {buttonLabel}
+        {effectiveButtonLabel}
       </Button>
     );
 
@@ -184,7 +189,7 @@ export function AddComponentPopup({
           }}
         >
           <TextInput
-            placeholder="Search components..."
+            placeholder={t("searchComponents")}
             size="xs"
             leftSection={<IconSearch size="0.875rem" />}
             value={search}

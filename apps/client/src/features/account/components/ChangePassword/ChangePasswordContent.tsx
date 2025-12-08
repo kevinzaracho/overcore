@@ -12,10 +12,13 @@ import { notifications } from "@mantine/notifications";
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { zod4Resolver } from "mantine-form-zod-resolver";
+import { useTranslation } from "react-i18next";
 import { ChangePasswordSchema, type ChangePasswordData } from "@shared/schemas";
 import { apiPost, ApiClientError } from "@lib/api";
 
 export function ChangePasswordContent() {
+  const { t } = useTranslation("account");
+  
   const form = useForm<ChangePasswordData>({
     mode: "uncontrolled",
     initialValues: {
@@ -32,8 +35,8 @@ export function ChangePasswordContent() {
     },
     onSuccess: () => {
       notifications.show({
-        title: "Password changed",
-        message: "Your password has been updated successfully.",
+        title: t("passwordChanged"),
+        message: t("passwordChangedMessage"),
         color: "green",
         icon: <IconCheck size={16} />,
       });
@@ -42,7 +45,7 @@ export function ChangePasswordContent() {
     onError: (error: Error) => {
       const message = error instanceof ApiClientError 
         ? error.message 
-        : "Failed to change password";
+        : t("passwordChangeFailed");
       form.setErrors({ currentPassword: message });
     },
   });
@@ -55,8 +58,8 @@ export function ChangePasswordContent() {
     <form onSubmit={handleSubmit}>
       <Stack gap="md">
         <PasswordInput
-          label="Current Password"
-          placeholder="Enter your current password"
+          label={t("currentPassword")}
+          placeholder={t("currentPasswordPlaceholder")}
           required
           withAsterisk
           key={form.key("currentPassword")}
@@ -64,9 +67,9 @@ export function ChangePasswordContent() {
         />
 
         <PasswordInput
-          label="New Password"
-          placeholder="Enter your new password"
-          description="At least 6 characters with uppercase, lowercase, number, and special character"
+          label={t("newPassword")}
+          placeholder={t("newPasswordPlaceholder")}
+          description={t("atLeastSixChars")}
           required
           withAsterisk
           key={form.key("newPassword")}
@@ -74,8 +77,8 @@ export function ChangePasswordContent() {
         />
 
         <Switch
-          label="Sign out from all other devices"
-          description="This will revoke all other active sessions"
+          label={t("signOutFromOtherDevices")}
+          description={t("signOutFromOtherDevicesDescription")}
           key={form.key("revokeOtherSessions")}
           {...form.getInputProps("revokeOtherSessions", { type: "checkbox" })}
         />
@@ -91,7 +94,7 @@ export function ChangePasswordContent() {
         )}
 
         <Button type="submit" loading={mutation.isPending} fullWidth>
-          Change Password
+          {t("changePassword")}
         </Button>
       </Stack>
     </form>

@@ -17,10 +17,12 @@ import { notifications } from "@mantine/notifications";
 import { IconUpload, IconUserX, IconX } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuerySessionUser } from "@components/layout/sidebar/useQuerySessionUser";
 import { apiUpload, ApiClientError } from "@lib/api/api-client";
 
 export function ModalChangeAvatarContent() {
+  const { t } = useTranslation("account");
   const { querySessionUser } = useQuerySessionUser();
 
   const openRef = useRef<() => void>(null);
@@ -57,8 +59,8 @@ export function ModalChangeAvatarContent() {
       await apiUpload("/user/avatar", formData);
 
       notifications.show({
-        title: "Success",
-        message: "Avatar uploaded successfully",
+        title: t("success"),
+        message: t("avatarUpdated"),
         color: "green",
       });
 
@@ -74,7 +76,7 @@ export function ModalChangeAvatarContent() {
         : "Failed to upload avatar";
       
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message,
         color: "red",
       });
@@ -131,7 +133,7 @@ export function ModalChangeAvatarContent() {
 
                 notifications.show({
                   id: "change-avatar-upload-error",
-                  title: "Upload Error",
+                  title: t("uploadError"),
                   message: rejectionMessage,
                   color: "red",
                 });
@@ -146,8 +148,8 @@ export function ModalChangeAvatarContent() {
                   </PopoverTarget>
 
                   <PopoverDropdown>
-                    <Alert title="Ready!" color="green">
-                      Release the mouse button to upload
+                    <Alert title={t("ready")} color="green">
+                      {t("releaseToUpload")}
                     </Alert>
                   </PopoverDropdown>
                 </Popover>
@@ -161,8 +163,8 @@ export function ModalChangeAvatarContent() {
                   </PopoverTarget>
 
                   <PopoverDropdown>
-                    <Alert title="Oops" color="red">
-                      That file is not allowed
+                    <Alert title={t("oops")} color="red">
+                      {t("fileNotAllowed")}
                     </Alert>
                   </PopoverDropdown>
                 </Popover>
@@ -188,9 +190,9 @@ export function ModalChangeAvatarContent() {
         </Center>
 
         <Stack gap={4} ta="center">
-          <Text fw={500}>Drag & drop an image</Text>
+          <Text fw={500}>{t("dragImageHere")}</Text>
           <Text size="sm" c="dimmed">
-            {`Supports PNG, JPG, GIF or WebP up to ${maxSizeLabel} MB.`}
+            {t("supportsFormats", { size: maxSizeLabel })}
           </Text>
         </Stack>
 
@@ -200,7 +202,7 @@ export function ModalChangeAvatarContent() {
             disabled={isBusy}
             onClick={() => openRef.current?.()}
           >
-            Open file picker
+            {t("openFilePicker")}
           </Button>
         </Group>
       </Stack>

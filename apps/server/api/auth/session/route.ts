@@ -20,6 +20,7 @@ export async function GET(request: Request) {
         email: true,
         username: true,
         avatarFilename: true,
+        locale: true,
       },
     })
   );
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
     {
       email: user.email,
       username: user.username,
+      locale: user.locale,
       ...(avatarUrl ? { avatarUrl } : {}),
     },
     { status: 200 }

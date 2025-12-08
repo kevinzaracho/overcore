@@ -1,6 +1,7 @@
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconCopyMinus, IconCopyPlus } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { ThemeSection } from "../types";
 
 interface ExpandCollapseProps {
@@ -16,6 +17,7 @@ export function ExpandCollapse({
   onCollapseAll,
   disabled,
 }: ExpandCollapseProps) {
+  const { t } = useTranslation("editor");
   const showCollapseAll = useMemo(() => {
     return expandedSections.length !== 0;
   }, [expandedSections]);
@@ -29,7 +31,7 @@ export function ExpandCollapse({
   };
 
   return (
-    <Tooltip label={showCollapseAll ? "Collapse all" : "Expand all"}>
+    <Tooltip label={showCollapseAll ? t("collapseAll") : t("expandAll")}>
       <ActionIcon
         disabled={disabled}
         onClick={handleToggle}

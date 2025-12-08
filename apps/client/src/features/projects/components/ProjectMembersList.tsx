@@ -1,7 +1,9 @@
 import { Avatar, Group, Skeleton, Text } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 
 export function ProjectMembersList() {
+  const { t } = useTranslation("projects");
   const { queryProjectDetails } = useQueryProjectDetails();
 
   if (queryProjectDetails.isPending) {
@@ -19,8 +21,7 @@ export function ProjectMembersList() {
   if (members.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        You're working solo for now, but you can invite your team whenever
-        you're ready.
+        {t("workingSolo")}
       </Text>
     );
   }

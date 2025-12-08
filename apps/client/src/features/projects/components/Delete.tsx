@@ -14,6 +14,7 @@ import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
 
 const MODAL_ID = "delete-project-modal";
@@ -25,10 +26,12 @@ export function Delete({
   projectId: string;
   projectName?: string;
 }) {
+  const { t } = useTranslation("projects");
+
   const openModal = () => {
     modals.open({
       modalId: MODAL_ID,
-      title: "Delete Project",
+      title: t("deleteProject"),
       size: "md",
       children: (
         <DeleteProjectStep1
@@ -45,7 +48,7 @@ export function Delete({
       color="red"
       leftSection={<IconTrash size="1rem" />}
     >
-      Delete
+      {t("delete")}
     </MenuItem>
   );
 }
@@ -57,6 +60,8 @@ function DeleteProjectStep1({
   projectId: string;
   projectName: string;
 }) {
+  const { t } = useTranslation("projects");
+
   const goToStep2 = () => {
     modals.updateModal({
       modalId: MODAL_ID,
@@ -72,39 +77,34 @@ function DeleteProjectStep1({
         color="red"
         variant="light"
         icon={<IconAlertTriangle size="1rem" />}
-        title="This action is irreversible"
+        title={t("deleteProjectConfirm")}
       >
         <Text size="sm">
-          You are about to permanently delete the project{" "}
-          <Text span fw={700}>
-            {projectName}
-          </Text>
-          . This will destroy all associated data.
+          {t("aboutToDeleteProject", { name: projectName })}
         </Text>
       </Alert>
 
       <Text size="sm" fw={500}>
-        The following will be permanently deleted:
+        {t("deleteProjectWarning")}
       </Text>
 
       <List size="sm" spacing="xs">
-        <List.Item>All themes associated with this project</List.Item>
-        <List.Item>All project settings and configurations</List.Item>
-        <List.Item>All member access and invitations</List.Item>
-        <List.Item>Any exported or saved data</List.Item>
+        <List.Item>{t("allThemesAssociated")}</List.Item>
+        <List.Item>{t("allProjectSettings")}</List.Item>
+        <List.Item>{t("allMemberAccess")}</List.Item>
+        <List.Item>{t("anyExportedData")}</List.Item>
       </List>
 
       <Text size="sm" c="dimmed">
-        If you're sure you want to proceed, click the button below to continue
-        to the final confirmation step.
+        {t("proceedConfirmation")}
       </Text>
 
       <Group justify="end" mt="md">
         <Button variant="default" onClick={() => modals.close(MODAL_ID)}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button color="red" onClick={goToStep2}>
-          I understand, continue
+          {t("iUnderstandContinue")}
         </Button>
       </Group>
     </Stack>
@@ -118,6 +118,7 @@ function DeleteProjectStep2({
   projectId: string;
   projectName: string;
 }) {
+  const { t } = useTranslation("projects");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirmText, setConfirmText] = useState("");
@@ -150,7 +151,7 @@ function DeleteProjectStep2({
     },
     onError: (error) => {
       notifications.show({
-        title: "Error",
+        title: t("error"),
         message: getErrorMessage(error),
         color: "red",
       });
@@ -159,8 +160,8 @@ function DeleteProjectStep2({
       modals.close(MODAL_ID);
 
       notifications.show({
-        title: "Project deleted",
-        message: `The project "${projectName}" has been permanently deleted.`,
+        title: t("projectDeleted"),
+        message: t("projectDeletedMessage", { name: projectName }),
         color: "green",
       });
 
@@ -179,11 +180,7 @@ function DeleteProjectStep2({
   return (
     <Stack>
       <Text size="sm">
-        To confirm deletion, please type the project name{" "}
-        <Text span fw={700}>
-          {projectName}
-        </Text>{" "}
-        below:
+        {t("typeToConfirm", { name: projectName })}
       </Text>
 
       <TextInput
@@ -200,7 +197,7 @@ function DeleteProjectStep2({
           onClick={() => modals.close(MODAL_ID)}
           disabled={mutationDeleteProject.isPending}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           color="red"
@@ -208,7 +205,7 @@ function DeleteProjectStep2({
           loading={mutationDeleteProject.isPending}
           onClick={handleDelete}
         >
-          Delete project permanently
+          {t("deleteProjectPermanently")}
         </Button>
       </Group>
     </Stack>

@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Delete } from "@features/projects/components/Delete";
 import { Rename } from "@features/projects/components/Rename";
@@ -23,6 +24,7 @@ import type { ProjectListItem } from "@shared/types";
 import { formatRelativeDate } from "@shared/utils";
 
 export function ListProjects() {
+  const { t } = useTranslation("start");
   const queryList = useQuery({
     queryKey: ["projects/list"],
     queryFn: () => apiGet<ProjectListItem[]>("/projects/list"),
@@ -32,7 +34,7 @@ export function ListProjects() {
     <Stack gap={"xs"}>
       <Group gap={"xs"}>
         <Text size="sm" fw={"bold"}>
-          Projects
+          {t("projects")}
         </Text>
 
         {queryList.isFetching ? <Loader size={"xs"} /> : null}
@@ -45,13 +47,15 @@ export function ListProjects() {
       })}
 
       {queryList.data?.length === 0 ? (
-        <Text c={"dimmed"}>You have no projects yet.</Text>
+        <Text c={"dimmed"}>{t("noProjectsYet")}</Text>
       ) : null}
     </Stack>
   );
 }
 
 function Project({ project }: { project: ProjectListItem }) {
+  const { t } = useTranslation("start");
+
   return (
     <Paper p={"sm"} shadow="xs">
       <Group
@@ -88,7 +92,7 @@ function Project({ project }: { project: ProjectListItem }) {
         <Group gap="xs">
           <Menu>
             <MenuTarget>
-              <Tooltip label="More options">
+              <Tooltip label={t("moreOptions")}>
                 <ActionIcon variant="subtle" size="sm">
                   <IconDotsVertical size="1rem" />
                 </ActionIcon>
@@ -102,7 +106,7 @@ function Project({ project }: { project: ProjectListItem }) {
           </Menu>
 
           <Button size="xs" component={Link} to={`/project/${project.id}`}>
-            Open
+            {t("open")}
           </Button>
         </Group>
       </Group>

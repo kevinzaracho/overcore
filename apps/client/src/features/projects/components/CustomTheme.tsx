@@ -8,6 +8,7 @@ import {
 } from "@mantine/core";
 import { Editor } from "@monaco-editor/react";
 import { Dispatch, SetStateAction } from "react";
+import { useTranslation } from "react-i18next";
 
 export function CustomTheme({
   editorValue,
@@ -18,15 +19,16 @@ export function CustomTheme({
   setEditorValue: Dispatch<SetStateAction<string>>;
   disabled: boolean;
 }) {
+  const { t } = useTranslation("projects");
   const scheme = useComputedColorScheme(undefined, {
     getInitialValueInEffect: false,
   });
 
   return (
     <Stack>
-      <Alert title="Custom Theme Editor">
-        Note that we currently not accept the following properties:
-        <br /> activeClassName, focusClassName, other, and components.
+      <Alert title={t("customThemeEditor")}>
+        {t("customThemeEditorNote")}
+        <br /> {t("customThemeEditorExcluded")}
       </Alert>
 
       <Box h={"30rem"} opacity={disabled ? 0.5 : 1}>
