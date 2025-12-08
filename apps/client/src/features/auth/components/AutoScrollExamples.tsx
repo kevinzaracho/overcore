@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Examples } from "@features/examples/components/examples";
 
 export function AutoScrollExamples({
@@ -8,8 +8,6 @@ export function AutoScrollExamples({
   startFrom?: "top" | "bottom" | "middle";
 }) {
   const refExamples = useRef<HTMLDivElement>(null);
-
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = refExamples.current;
@@ -55,37 +53,17 @@ export function AutoScrollExamples({
   }, []);
 
   useEffect(() => {
-    if (!refExamples.current) return;
-
-    if (ready) return;
-
-    const prepareScroll = () => {
-      if (!refExamples.current) return;
-
-      if (startFrom === "bottom") {
-        refExamples.current.scrollTop = refExamples.current.scrollHeight;
-      }
-
-      if (startFrom === "middle") {
-        refExamples.current.scrollTop =
-          (refExamples.current.scrollHeight -
-            refExamples.current.clientHeight) /
-          2;
-      }
-    };
-
-    prepareScroll();
-
-    queueMicrotask(() => setReady(true));
-  }, [ready, startFrom]);
-
-  useEffect(() => {
-    if (!ready) return;
-
-    if (!refExamples.current) return;
-
     const el = refExamples.current;
+    if (!el) return;
 
+    // Prepare initial scroll position
+    if (startFrom === "bottom") {
+      el.scrollTop = el.scrollHeight;
+    } else if (startFrom === "middle") {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    }
+
+    // Start auto-scroll animation
     let scrollDirection = 1;
     const scrollSpeed = 22; // pixels per second
     let animationFrame: number | null = null;
@@ -126,7 +104,7 @@ export function AutoScrollExamples({
     return () => {
       if (animationFrame) cancelAnimationFrame(animationFrame);
     };
-  }, [ready]);
+  }, [startFrom]);
 
   return (
     <Box

@@ -10,7 +10,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 
@@ -34,12 +34,11 @@ export function HeadingSizesControl() {
   // Local state for editing
   const [localSizes, setLocalSizes] = useState<HeadingSizes>({});
 
-  // Reset local state when modal opens
-  useEffect(() => {
-    if (modalOpened) {
-      setLocalSizes(themeData?.headings?.sizes ?? {});
-    }
-  }, [modalOpened, themeData?.headings?.sizes]);
+  // Initialize local state when modal opens
+  const handleOpen = useCallback(() => {
+    setLocalSizes(themeData?.headings?.sizes ?? {});
+    setModalOpened(true);
+  }, [themeData?.headings?.sizes]);
 
   const handleLocalChange = useCallback(
     (
@@ -110,7 +109,7 @@ export function HeadingSizesControl() {
         <Button
           size="xs"
           variant="default"
-          onClick={() => setModalOpened(true)}
+          onClick={handleOpen}
           disabled={isWorking}
         >
           Configure
