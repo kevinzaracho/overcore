@@ -108,8 +108,15 @@ export async function POST(request: Request) {
   }
 
   if (registeredCode) {
+    // Return specific error code so frontend can redirect to verification page
     return Response.json(
-      { error: true, message: "Please verify your email before signing in" },
+      { 
+        error: true, 
+        code: "EMAIL_NOT_VERIFIED",
+        message: "Please verify your email before signing in",
+        email: parsedLoginData.email,
+        resendBlocked: registeredCode.resendBlocked,
+      },
       { status: 403 }
     );
   }

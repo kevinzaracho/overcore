@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "RegisteredCode" ADD COLUMN     "emailFailed" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "emailSentCount" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN     "lastEmailSentAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "resendBlocked" BOOLEAN NOT NULL DEFAULT false;

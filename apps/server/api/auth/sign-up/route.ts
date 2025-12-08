@@ -255,12 +255,20 @@ export async function POST(request: Request) {
 
   if (mailErr) {
     console.error("[sign-up] Error sending verification email:", mailErr);
-    // Don't fail the request - user can request a resend
-    // The account is created, just the email failed
+    
+    // Mark email as failed so the user knows they need to resend
+    await prisma.registeredCode.update({
+      where: { email: result.registeredCode.email },
+      data: { emailFailed: true },
+    });
+
+    // Return success but indicate email failed - user has 2 more attempts to resend
     return Response.json(
       {
         success: true,
-        message: "Account created. If you don't receive the verification email, you can request a new code.",
+        emailFailed: true,
+        message: "Account created but verification email failed to send. Please request a new code.",
+        remainingAttempts: 2, // Initial attempt failed, 2 resends remaining
       },
       { status: 201 }
     );

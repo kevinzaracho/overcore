@@ -20,12 +20,26 @@ import { Link, useNavigate } from "react-router";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
-import { isApiError, getErrorMessage, isPasswordResetRequired } from "@lib/api/api-errors";
+import { isPasswordResetRequired } from "@lib/api/api-errors";
+
+interface SignInResponse {
+  success?: boolean;
+  error?: boolean;
+  code?: string;
+  message?: string;
+  email?: string;
+  resendBlocked?: boolean;
+  properties?: {
+    email?: { errors?: string[] };
+    password?: { errors?: string[] };
+  };
+}
 
 export function AuthLogin() {
   const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);
   const navigate = useNavigate();
-  const { getAuthPath, getRedirectUrl } = useAuthRedirect();
+  const { getAuthPath, getRedirectUrl, getRedirectParam } = useAuthRedirect();
+  const redirectParam = getRedirectParam();
 
   const { queryAuthChecker } = useQueryAuthChecker();
 
@@ -46,10 +60,17 @@ export function AuthLogin() {
         }
       );
 
-      const json = await response.json();
+      const json = await response.json() as SignInResponse;
 
-      if (!response.ok || isApiError(json)) {
-        const errorMessage = getErrorMessage(json);
+      if (!response.ok || json.error) {
+        // Check if this is a "email not verified" error - redirect to verification page
+        if (json.code === "EMAIL_NOT_VERIFIED" && json.email) {
+          const confirmPath = `/auth/new/confirm?email=${encodeURIComponent(json.email)}${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ""}`;
+          navigate(confirmPath);
+          return json;
+        }
+
+        const errorMessage = json.message ?? "An error occurred";
 
         // Check if this is a password reset required error
         if (isPasswordResetRequired(errorMessage)) {

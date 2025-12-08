@@ -66,6 +66,12 @@ export const VERIFICATION_CODE_EXPIRY_MS = 10 * MINUTE_MS;
 /** Password recovery code expiry: 15 minutes in milliseconds */
 export const RECOVERY_CODE_EXPIRY_MS = 15 * MINUTE_MS;
 
+/** Minimum time between verification email resends: 10 minutes in milliseconds */
+export const VERIFICATION_RESEND_COOLDOWN_MS = 10 * MINUTE_MS;
+
+/** Maximum number of verification email resends allowed */
+export const VERIFICATION_MAX_RESEND_ATTEMPTS = 3;
+
 // ============================================
 // POLLING & REFRESH INTERVALS
 // ============================================

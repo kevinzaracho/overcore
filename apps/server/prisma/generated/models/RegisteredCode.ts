@@ -20,8 +20,18 @@ export type RegisteredCodeModel = runtime.Types.Result.DefaultSelection<Prisma.$
 
 export type AggregateRegisteredCode = {
   _count: RegisteredCodeCountAggregateOutputType | null
+  _avg: RegisteredCodeAvgAggregateOutputType | null
+  _sum: RegisteredCodeSumAggregateOutputType | null
   _min: RegisteredCodeMinAggregateOutputType | null
   _max: RegisteredCodeMaxAggregateOutputType | null
+}
+
+export type RegisteredCodeAvgAggregateOutputType = {
+  emailSentCount: number | null
+}
+
+export type RegisteredCodeSumAggregateOutputType = {
+  emailSentCount: number | null
 }
 
 export type RegisteredCodeMinAggregateOutputType = {
@@ -30,6 +40,10 @@ export type RegisteredCodeMinAggregateOutputType = {
   code: string | null
   expiresAt: Date | null
   createdAt: Date | null
+  emailSentCount: number | null
+  lastEmailSentAt: Date | null
+  emailFailed: boolean | null
+  resendBlocked: boolean | null
 }
 
 export type RegisteredCodeMaxAggregateOutputType = {
@@ -38,6 +52,10 @@ export type RegisteredCodeMaxAggregateOutputType = {
   code: string | null
   expiresAt: Date | null
   createdAt: Date | null
+  emailSentCount: number | null
+  lastEmailSentAt: Date | null
+  emailFailed: boolean | null
+  resendBlocked: boolean | null
 }
 
 export type RegisteredCodeCountAggregateOutputType = {
@@ -46,9 +64,21 @@ export type RegisteredCodeCountAggregateOutputType = {
   code: number
   expiresAt: number
   createdAt: number
+  emailSentCount: number
+  lastEmailSentAt: number
+  emailFailed: number
+  resendBlocked: number
   _all: number
 }
 
+
+export type RegisteredCodeAvgAggregateInputType = {
+  emailSentCount?: true
+}
+
+export type RegisteredCodeSumAggregateInputType = {
+  emailSentCount?: true
+}
 
 export type RegisteredCodeMinAggregateInputType = {
   id?: true
@@ -56,6 +86,10 @@ export type RegisteredCodeMinAggregateInputType = {
   code?: true
   expiresAt?: true
   createdAt?: true
+  emailSentCount?: true
+  lastEmailSentAt?: true
+  emailFailed?: true
+  resendBlocked?: true
 }
 
 export type RegisteredCodeMaxAggregateInputType = {
@@ -64,6 +98,10 @@ export type RegisteredCodeMaxAggregateInputType = {
   code?: true
   expiresAt?: true
   createdAt?: true
+  emailSentCount?: true
+  lastEmailSentAt?: true
+  emailFailed?: true
+  resendBlocked?: true
 }
 
 export type RegisteredCodeCountAggregateInputType = {
@@ -72,6 +110,10 @@ export type RegisteredCodeCountAggregateInputType = {
   code?: true
   expiresAt?: true
   createdAt?: true
+  emailSentCount?: true
+  lastEmailSentAt?: true
+  emailFailed?: true
+  resendBlocked?: true
   _all?: true
 }
 
@@ -113,6 +155,18 @@ export type RegisteredCodeAggregateArgs<ExtArgs extends runtime.Types.Extensions
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: RegisteredCodeAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: RegisteredCodeSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: RegisteredCodeMinAggregateInputType
@@ -143,6 +197,8 @@ export type RegisteredCodeGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   _count?: RegisteredCodeCountAggregateInputType | true
+  _avg?: RegisteredCodeAvgAggregateInputType
+  _sum?: RegisteredCodeSumAggregateInputType
   _min?: RegisteredCodeMinAggregateInputType
   _max?: RegisteredCodeMaxAggregateInputType
 }
@@ -153,7 +209,13 @@ export type RegisteredCodeGroupByOutputType = {
   code: string
   expiresAt: Date
   createdAt: Date
+  emailSentCount: number
+  lastEmailSentAt: Date
+  emailFailed: boolean
+  resendBlocked: boolean
   _count: RegisteredCodeCountAggregateOutputType | null
+  _avg: RegisteredCodeAvgAggregateOutputType | null
+  _sum: RegisteredCodeSumAggregateOutputType | null
   _min: RegisteredCodeMinAggregateOutputType | null
   _max: RegisteredCodeMaxAggregateOutputType | null
 }
@@ -182,6 +244,10 @@ export type RegisteredCodeWhereInput = {
   code?: Prisma.StringFilter<"RegisteredCode"> | string
   expiresAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
+  emailSentCount?: Prisma.IntFilter<"RegisteredCode"> | number
+  lastEmailSentAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
+  emailFailed?: Prisma.BoolFilter<"RegisteredCode"> | boolean
+  resendBlocked?: Prisma.BoolFilter<"RegisteredCode"> | boolean
 }
 
 export type RegisteredCodeOrderByWithRelationInput = {
@@ -190,6 +256,10 @@ export type RegisteredCodeOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailSentCount?: Prisma.SortOrder
+  lastEmailSentAt?: Prisma.SortOrder
+  emailFailed?: Prisma.SortOrder
+  resendBlocked?: Prisma.SortOrder
 }
 
 export type RegisteredCodeWhereUniqueInput = Prisma.AtLeast<{
@@ -201,6 +271,10 @@ export type RegisteredCodeWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"RegisteredCode"> | string
   expiresAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
+  emailSentCount?: Prisma.IntFilter<"RegisteredCode"> | number
+  lastEmailSentAt?: Prisma.DateTimeFilter<"RegisteredCode"> | Date | string
+  emailFailed?: Prisma.BoolFilter<"RegisteredCode"> | boolean
+  resendBlocked?: Prisma.BoolFilter<"RegisteredCode"> | boolean
 }, "id" | "email">
 
 export type RegisteredCodeOrderByWithAggregationInput = {
@@ -209,9 +283,15 @@ export type RegisteredCodeOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailSentCount?: Prisma.SortOrder
+  lastEmailSentAt?: Prisma.SortOrder
+  emailFailed?: Prisma.SortOrder
+  resendBlocked?: Prisma.SortOrder
   _count?: Prisma.RegisteredCodeCountOrderByAggregateInput
+  _avg?: Prisma.RegisteredCodeAvgOrderByAggregateInput
   _max?: Prisma.RegisteredCodeMaxOrderByAggregateInput
   _min?: Prisma.RegisteredCodeMinOrderByAggregateInput
+  _sum?: Prisma.RegisteredCodeSumOrderByAggregateInput
 }
 
 export type RegisteredCodeScalarWhereWithAggregatesInput = {
@@ -223,6 +303,10 @@ export type RegisteredCodeScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"RegisteredCode"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"RegisteredCode"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RegisteredCode"> | Date | string
+  emailSentCount?: Prisma.IntWithAggregatesFilter<"RegisteredCode"> | number
+  lastEmailSentAt?: Prisma.DateTimeWithAggregatesFilter<"RegisteredCode"> | Date | string
+  emailFailed?: Prisma.BoolWithAggregatesFilter<"RegisteredCode"> | boolean
+  resendBlocked?: Prisma.BoolWithAggregatesFilter<"RegisteredCode"> | boolean
 }
 
 export type RegisteredCodeCreateInput = {
@@ -231,6 +315,10 @@ export type RegisteredCodeCreateInput = {
   code: string
   expiresAt: Date | string
   createdAt?: Date | string
+  emailSentCount?: number
+  lastEmailSentAt?: Date | string
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }
 
 export type RegisteredCodeUncheckedCreateInput = {
@@ -239,6 +327,10 @@ export type RegisteredCodeUncheckedCreateInput = {
   code: string
   expiresAt: Date | string
   createdAt?: Date | string
+  emailSentCount?: number
+  lastEmailSentAt?: Date | string
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }
 
 export type RegisteredCodeUpdateInput = {
@@ -247,6 +339,10 @@ export type RegisteredCodeUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailSentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEmailSentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resendBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RegisteredCodeUncheckedUpdateInput = {
@@ -255,6 +351,10 @@ export type RegisteredCodeUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailSentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEmailSentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resendBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RegisteredCodeCreateManyInput = {
@@ -263,6 +363,10 @@ export type RegisteredCodeCreateManyInput = {
   code: string
   expiresAt: Date | string
   createdAt?: Date | string
+  emailSentCount?: number
+  lastEmailSentAt?: Date | string
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }
 
 export type RegisteredCodeUpdateManyMutationInput = {
@@ -271,6 +375,10 @@ export type RegisteredCodeUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailSentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEmailSentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resendBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RegisteredCodeUncheckedUpdateManyInput = {
@@ -279,6 +387,10 @@ export type RegisteredCodeUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailSentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEmailSentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resendBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RegisteredCodeCountOrderByAggregateInput = {
@@ -287,6 +399,14 @@ export type RegisteredCodeCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailSentCount?: Prisma.SortOrder
+  lastEmailSentAt?: Prisma.SortOrder
+  emailFailed?: Prisma.SortOrder
+  resendBlocked?: Prisma.SortOrder
+}
+
+export type RegisteredCodeAvgOrderByAggregateInput = {
+  emailSentCount?: Prisma.SortOrder
 }
 
 export type RegisteredCodeMaxOrderByAggregateInput = {
@@ -295,6 +415,10 @@ export type RegisteredCodeMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailSentCount?: Prisma.SortOrder
+  lastEmailSentAt?: Prisma.SortOrder
+  emailFailed?: Prisma.SortOrder
+  resendBlocked?: Prisma.SortOrder
 }
 
 export type RegisteredCodeMinOrderByAggregateInput = {
@@ -303,6 +427,26 @@ export type RegisteredCodeMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailSentCount?: Prisma.SortOrder
+  lastEmailSentAt?: Prisma.SortOrder
+  emailFailed?: Prisma.SortOrder
+  resendBlocked?: Prisma.SortOrder
+}
+
+export type RegisteredCodeSumOrderByAggregateInput = {
+  emailSentCount?: Prisma.SortOrder
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 
@@ -313,6 +457,10 @@ export type RegisteredCodeSelect<ExtArgs extends runtime.Types.Extensions.Intern
   code?: boolean
   expiresAt?: boolean
   createdAt?: boolean
+  emailSentCount?: boolean
+  lastEmailSentAt?: boolean
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }, ExtArgs["result"]["registeredCode"]>
 
 export type RegisteredCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -321,6 +469,10 @@ export type RegisteredCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   code?: boolean
   expiresAt?: boolean
   createdAt?: boolean
+  emailSentCount?: boolean
+  lastEmailSentAt?: boolean
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }, ExtArgs["result"]["registeredCode"]>
 
 export type RegisteredCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -329,6 +481,10 @@ export type RegisteredCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   code?: boolean
   expiresAt?: boolean
   createdAt?: boolean
+  emailSentCount?: boolean
+  lastEmailSentAt?: boolean
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }, ExtArgs["result"]["registeredCode"]>
 
 export type RegisteredCodeSelectScalar = {
@@ -337,9 +493,13 @@ export type RegisteredCodeSelectScalar = {
   code?: boolean
   expiresAt?: boolean
   createdAt?: boolean
+  emailSentCount?: boolean
+  lastEmailSentAt?: boolean
+  emailFailed?: boolean
+  resendBlocked?: boolean
 }
 
-export type RegisteredCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "code" | "expiresAt" | "createdAt", ExtArgs["result"]["registeredCode"]>
+export type RegisteredCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "code" | "expiresAt" | "createdAt" | "emailSentCount" | "lastEmailSentAt" | "emailFailed" | "resendBlocked", ExtArgs["result"]["registeredCode"]>
 
 export type $RegisteredCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RegisteredCode"
@@ -350,6 +510,10 @@ export type $RegisteredCodePayload<ExtArgs extends runtime.Types.Extensions.Inte
     code: string
     expiresAt: Date
     createdAt: Date
+    emailSentCount: number
+    lastEmailSentAt: Date
+    emailFailed: boolean
+    resendBlocked: boolean
   }, ExtArgs["result"]["registeredCode"]>
   composites: {}
 }
@@ -778,6 +942,10 @@ export interface RegisteredCodeFieldRefs {
   readonly code: Prisma.FieldRef<"RegisteredCode", 'String'>
   readonly expiresAt: Prisma.FieldRef<"RegisteredCode", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"RegisteredCode", 'DateTime'>
+  readonly emailSentCount: Prisma.FieldRef<"RegisteredCode", 'Int'>
+  readonly lastEmailSentAt: Prisma.FieldRef<"RegisteredCode", 'DateTime'>
+  readonly emailFailed: Prisma.FieldRef<"RegisteredCode", 'Boolean'>
+  readonly resendBlocked: Prisma.FieldRef<"RegisteredCode", 'Boolean'>
 }
     
 

@@ -66,6 +66,12 @@ model RegisteredCode {
   expiresAt DateTime
   createdAt DateTime @default(now())
 
+  // Email resend tracking
+  emailSentCount   Int       @default(1)   // How many times verification email was sent
+  lastEmailSentAt  DateTime  @default(now()) // When was the last email sent
+  emailFailed      Boolean   @default(false) // Whether the initial email failed to send
+  resendBlocked    Boolean   @default(false) // Whether resending is blocked (max attempts reached)
+
   @@index([email, code])
 }
 

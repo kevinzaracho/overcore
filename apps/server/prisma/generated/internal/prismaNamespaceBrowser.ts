@@ -120,7 +120,11 @@ export const RegisteredCodeScalarFieldEnum = {
   email: 'email',
   code: 'code',
   expiresAt: 'expiresAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  emailSentCount: 'emailSentCount',
+  lastEmailSentAt: 'lastEmailSentAt',
+  emailFailed: 'emailFailed',
+  resendBlocked: 'resendBlocked'
 } as const
 
 export type RegisteredCodeScalarFieldEnum = (typeof RegisteredCodeScalarFieldEnum)[keyof typeof RegisteredCodeScalarFieldEnum]
