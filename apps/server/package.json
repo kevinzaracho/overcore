@@ -1,6 +1,6 @@
 {
   "name": "@mantine-studio/server",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "description": "Mantine Studio Backend Server",
   "main": "server.ts",
   "scripts": {
