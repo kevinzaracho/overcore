@@ -1,6 +1,6 @@
 import { ReactNode, Suspense, useEffect, useSyncExternalStore } from "react";
 import { I18nextProvider } from "react-i18next";
-import { Loader, Center } from "@mantine/core";
+import { SimpleFallback } from "@components/common/loader/SimpleFallback";
 import i18n from "@lib/i18n";
 
 interface I18nProviderProps {
@@ -32,22 +32,12 @@ export function I18nProvider({ children }: I18nProviderProps) {
   }, [isReady]);
 
   if (!isReady) {
-    return (
-      <Center h="100vh" w="100vw">
-        <Loader size="lg" />
-      </Center>
-    );
+    return <SimpleFallback />;
   }
 
   return (
     <I18nextProvider i18n={i18n}>
-      <Suspense
-        fallback={
-          <Center h="100vh" w="100vw">
-            <Loader size="lg" />
-          </Center>
-        }
-      >
+      <Suspense fallback={<SimpleFallback />}>
         {children}
       </Suspense>
     </I18nextProvider>

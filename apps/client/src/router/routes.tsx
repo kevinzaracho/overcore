@@ -1,12 +1,16 @@
-import { Box, Center, Loader } from "@mantine/core";
 import { Suspense, lazy } from "react";
 import { Outlet, Route, Routes } from "react-router";
 import { OnlyGuest } from "@features/auth/guards/only-guest";
 import { OnlyLogged } from "@features/auth/guards/only-logged";
-import { ProviderMantine } from "@providers/mantine/provider";
+import { SimpleFallback } from "@components/common/loader/SimpleFallback";
 import { ShellSkeleton } from "@components/common/loader/ShellSkeleton";
 import { AuthSkeleton } from "@components/common/loader/AuthSkeleton";
 import { EditorSkeleton } from "@components/common/loader/EditorSkeleton";
+
+// Lazy load ProviderMantine to defer Mantine loading
+const ProviderMantine = lazy(() =>
+  import("@providers/mantine/provider").then((m) => ({ default: m.ProviderMantine }))
+);
 
 const NotFound = lazy(() =>
   import("@components/common/NotFound").then((m) => ({ default: m.NotFound }))
@@ -69,16 +73,12 @@ const PageEditorLayout = lazy(() =>
 const AsideExamples = lazy(() =>
   import("@features/examples/components/aside").then((m) => ({ default: m.AsideExamples }))
 );
-const Examples = lazy(() =>
-  import("@features/examples/components/examples").then((m) => ({ default: m.Examples }))
+const ExamplesWithPadding = lazy(() =>
+  import("@features/examples/components/examples").then((m) => ({ default: m.ExamplesWithPadding }))
 );
 
 function PageLoader() {
-  return (
-    <Center h="100vh" w="100%">
-      <Loader size="lg" />
-    </Center>
-  );
+  return <SimpleFallback />;
 }
 
 function AuthLoader() {
@@ -97,40 +97,51 @@ function SuspenseWrapper({ children, fallback }: { children: React.ReactNode; fa
   return <Suspense fallback={fallback ?? <PageLoader />}>{children}</Suspense>;
 }
 
+// Wrapper that includes ProviderMantine with proper Suspense
+function MantineRoute({ children, fallback }: { children: React.ReactNode; fallback?: React.ReactNode }) {
+  return (
+    <Suspense fallback={fallback ?? <SimpleFallback />}>
+      <ProviderMantine>
+        {children}
+      </ProviderMantine>
+    </Suspense>
+  );
+}
+
 export function RoutesProvider() {
   return (
     <Routes>
       <Route
         path="/terms"
         element={
-          <ProviderMantine>
+          <MantineRoute>
             <SuspenseWrapper>
               <TermsOrPrivacy toLoad="terms" fullPage />
             </SuspenseWrapper>
-          </ProviderMantine>
+          </MantineRoute>
         }
       />
 
       <Route
         path="/privacy"
         element={
-          <ProviderMantine>
+          <MantineRoute>
             <SuspenseWrapper>
               <TermsOrPrivacy toLoad="privacy" fullPage />
             </SuspenseWrapper>
-          </ProviderMantine>
+          </MantineRoute>
         }
       />
 
       <Route
         element={
-          <ProviderMantine>
+          <MantineRoute fallback={<AuthLoader />}>
             <OnlyGuest>
               <SuspenseWrapper fallback={<AuthLoader />}>
                 <AuthLayout />
               </SuspenseWrapper>
             </OnlyGuest>
-          </ProviderMantine>
+          </MantineRoute>
         }
       >
         <Route
@@ -199,11 +210,11 @@ export function RoutesProvider() {
 
       <Route
         element={
-          <ProviderMantine>
+          <MantineRoute fallback={<ShellLoader />}>
             <OnlyLogged>
               <Outlet />
             </OnlyLogged>
-          </ProviderMantine>
+          </MantineRoute>
         }
       >
         <Route
@@ -211,9 +222,7 @@ export function RoutesProvider() {
           element={
             <SuspenseWrapper fallback={<ShellLoader />}>
               <Shell sidebar={<StartSidebar />} aside={<AsideExamples />}>
-                <Box p={"md"}>
-                  <Examples />
-                </Box>
+                <ExamplesWithPadding />
               </Shell>
             </SuspenseWrapper>
           }
@@ -225,9 +234,7 @@ export function RoutesProvider() {
             element={
               <SuspenseWrapper fallback={<ShellLoader />}>
                 <Shell sidebar={<ProjectSidebar />} aside={<AsideExamples />}>
-                  <Box p={"md"}>
-                    <Examples />
-                  </Box>
+                  <ExamplesWithPadding />
                 </Shell>
               </SuspenseWrapper>
             }
@@ -241,9 +248,7 @@ export function RoutesProvider() {
                   sidebar={<ThemeEditorSidebar />}
                   aside={<AsideExamples />}
                 >
-                  <Box p={"md"}>
-                    <Examples />
-                  </Box>
+                  <ExamplesWithPadding />
                 </Shell>
               </SuspenseWrapper>
             }

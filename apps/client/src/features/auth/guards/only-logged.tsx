@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
-import { Fallback } from "@components/common/loader/fallback";
+import { SimpleFallback } from "@components/common/loader/SimpleFallback";
 import { ConnectionError } from "../components/ConnectionError";
 import { useQueryAuthChecker } from "../hooks/useQueryAuthChecker";
 
@@ -8,7 +8,7 @@ export function OnlyLogged({ children }: { children?: ReactNode }) {
   const { queryAuthChecker } = useQueryAuthChecker();
   const location = useLocation();
 
-  if (queryAuthChecker.isPending) return <Fallback />;
+  if (queryAuthChecker.isPending) return <SimpleFallback />;
 
   if (queryAuthChecker.isError) {
     return <ConnectionError />;
