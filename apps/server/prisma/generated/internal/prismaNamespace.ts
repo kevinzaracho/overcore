@@ -1125,7 +1125,8 @@ export const UserScalarFieldEnum = {
   avatarFilename: 'avatarFilename',
   locale: 'locale',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -1186,7 +1187,8 @@ export const ProjectScalarFieldEnum = {
   name: 'name',
   currentThemeId: 'currentThemeId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
@@ -1198,7 +1200,8 @@ export const ProjectUserMemberScalarFieldEnum = {
   projectId: 'projectId',
   role: 'role',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type ProjectUserMemberScalarFieldEnum = (typeof ProjectUserMemberScalarFieldEnum)[keyof typeof ProjectUserMemberScalarFieldEnum]
@@ -1210,7 +1213,8 @@ export const ThemeScalarFieldEnum = {
   projectId: 'projectId',
   json: 'json',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type ThemeScalarFieldEnum = (typeof ThemeScalarFieldEnum)[keyof typeof ThemeScalarFieldEnum]
@@ -1223,7 +1227,8 @@ export const PageScalarFieldEnum = {
   nodesJson: 'nodesJson',
   settings: 'settings',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type PageScalarFieldEnum = (typeof PageScalarFieldEnum)[keyof typeof PageScalarFieldEnum]

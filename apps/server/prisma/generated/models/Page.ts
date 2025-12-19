@@ -30,6 +30,7 @@ export type PageMinAggregateOutputType = {
   projectId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type PageMaxAggregateOutputType = {
@@ -38,6 +39,7 @@ export type PageMaxAggregateOutputType = {
   projectId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type PageCountAggregateOutputType = {
@@ -48,6 +50,7 @@ export type PageCountAggregateOutputType = {
   settings: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -58,6 +61,7 @@ export type PageMinAggregateInputType = {
   projectId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type PageMaxAggregateInputType = {
@@ -66,6 +70,7 @@ export type PageMaxAggregateInputType = {
   projectId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type PageCountAggregateInputType = {
@@ -76,6 +81,7 @@ export type PageCountAggregateInputType = {
   settings?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -159,6 +165,7 @@ export type PageGroupByOutputType = {
   settings: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: PageCountAggregateOutputType | null
   _min: PageMinAggregateOutputType | null
   _max: PageMaxAggregateOutputType | null
@@ -190,6 +197,7 @@ export type PageWhereInput = {
   settings?: Prisma.JsonNullableFilter<"Page">
   createdAt?: Prisma.DateTimeFilter<"Page"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Page"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Page"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
 
@@ -201,6 +209,7 @@ export type PageOrderByWithRelationInput = {
   settings?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
 }
 
@@ -215,6 +224,7 @@ export type PageWhereUniqueInput = Prisma.AtLeast<{
   settings?: Prisma.JsonNullableFilter<"Page">
   createdAt?: Prisma.DateTimeFilter<"Page"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Page"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Page"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }, "id">
 
@@ -226,6 +236,7 @@ export type PageOrderByWithAggregationInput = {
   settings?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PageCountOrderByAggregateInput
   _max?: Prisma.PageMaxOrderByAggregateInput
   _min?: Prisma.PageMinOrderByAggregateInput
@@ -242,6 +253,7 @@ export type PageScalarWhereWithAggregatesInput = {
   settings?: Prisma.JsonNullableWithAggregatesFilter<"Page">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Page"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Page"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Page"> | Date | string | null
 }
 
 export type PageCreateInput = {
@@ -251,6 +263,7 @@ export type PageCreateInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutPagesInput
 }
 
@@ -262,6 +275,7 @@ export type PageUncheckedCreateInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type PageUpdateInput = {
@@ -271,6 +285,7 @@ export type PageUpdateInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutPagesNestedInput
 }
 
@@ -282,6 +297,7 @@ export type PageUncheckedUpdateInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PageCreateManyInput = {
@@ -292,6 +308,7 @@ export type PageCreateManyInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type PageUpdateManyMutationInput = {
@@ -301,6 +318,7 @@ export type PageUpdateManyMutationInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PageUncheckedUpdateManyInput = {
@@ -311,6 +329,7 @@ export type PageUncheckedUpdateManyInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PageListRelationFilter = {
@@ -331,6 +350,7 @@ export type PageCountOrderByAggregateInput = {
   settings?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type PageMaxOrderByAggregateInput = {
@@ -339,6 +359,7 @@ export type PageMaxOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type PageMinOrderByAggregateInput = {
@@ -347,6 +368,7 @@ export type PageMinOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type PageCreateNestedManyWithoutProjectInput = {
@@ -398,6 +420,7 @@ export type PageCreateWithoutProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type PageUncheckedCreateWithoutProjectInput = {
@@ -407,6 +430,7 @@ export type PageUncheckedCreateWithoutProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type PageCreateOrConnectWithoutProjectInput = {
@@ -446,6 +470,7 @@ export type PageScalarWhereInput = {
   settings?: Prisma.JsonNullableFilter<"Page">
   createdAt?: Prisma.DateTimeFilter<"Page"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Page"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Page"> | Date | string | null
 }
 
 export type PageCreateManyProjectInput = {
@@ -455,6 +480,7 @@ export type PageCreateManyProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type PageUpdateWithoutProjectInput = {
@@ -464,6 +490,7 @@ export type PageUpdateWithoutProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PageUncheckedUpdateWithoutProjectInput = {
@@ -473,6 +500,7 @@ export type PageUncheckedUpdateWithoutProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PageUncheckedUpdateManyWithoutProjectInput = {
@@ -482,6 +510,7 @@ export type PageUncheckedUpdateManyWithoutProjectInput = {
   settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -494,6 +523,7 @@ export type PageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["page"]>
 
@@ -505,6 +535,7 @@ export type PageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["page"]>
 
@@ -516,6 +547,7 @@ export type PageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["page"]>
 
@@ -527,9 +559,10 @@ export type PageSelectScalar = {
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type PageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "projectId" | "nodesJson" | "settings" | "createdAt" | "updatedAt", ExtArgs["result"]["page"]>
+export type PageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "projectId" | "nodesJson" | "settings" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["page"]>
 export type PageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
@@ -553,6 +586,7 @@ export type $PagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     settings: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["page"]>
   composites: {}
 }
@@ -984,6 +1018,7 @@ export interface PageFieldRefs {
   readonly settings: Prisma.FieldRef<"Page", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Page", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Page", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Page", 'DateTime'>
 }
     
 

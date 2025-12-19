@@ -1,0 +1,325 @@
+import { Prisma } from "../prisma/generated/client.ts";
+
+/**
+ * Models that support soft delete (have deletedAt field)
+ */
+export const SOFT_DELETE_MODELS = [
+  "User",
+  "Project",
+  "ProjectUserMember",
+  "Theme",
+  "Page",
+] as const;
+
+export type SoftDeleteModel = (typeof SOFT_DELETE_MODELS)[number];
+
+/**
+ * Check if a model supports soft delete
+ */
+export function isSoftDeleteModel(model: string): model is SoftDeleteModel {
+  return SOFT_DELETE_MODELS.includes(model as SoftDeleteModel);
+}
+
+/**
+ * Add deletedAt: null filter to where clause for soft delete models
+ */
+function addSoftDeleteFilter(args: any): any {
+  // Check if deletedAt is already specified (user wants to see deleted records)
+  if (args?.where?.deletedAt !== undefined) {
+    return args;
+  }
+  
+  return {
+    ...args,
+    where: {
+      ...args?.where,
+      deletedAt: null,
+    },
+  };
+}
+
+/**
+ * Prisma extension for soft delete functionality
+ * 
+ * This extension:
+ * 1. Converts delete/deleteMany to update with deletedAt = now()
+ * 2. Automatically filters out soft-deleted records in find operations
+ * 3. Provides $hardDelete for permanent deletion
+ * 4. Provides restore() to undelete records
+ */
+export function createSoftDeleteExtension() {
+  return Prisma.defineExtension({
+    name: "soft-delete",
+    query: {
+      $allModels: {
+        // Convert delete to soft delete
+        async delete({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+
+          // Perform soft delete instead - use raw update to bypass extension
+          const ctx = Prisma.getExtensionContext(this) as any;
+          return ctx.$parent[model].update({
+            ...args,
+            data: { deletedAt: new Date() },
+          });
+        },
+
+        // Convert deleteMany to soft delete
+        async deleteMany({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+
+          // Perform soft delete instead
+          const ctx = Prisma.getExtensionContext(this) as any;
+          return ctx.$parent[model].updateMany({
+            ...args,
+            data: { deletedAt: new Date() },
+          });
+        },
+
+        // Filter out soft-deleted records in findFirst
+        async findFirst({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+
+        // Filter out soft-deleted records in findFirstOrThrow
+        async findFirstOrThrow({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+
+        // Filter out soft-deleted records in findUnique
+        async findUnique({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+
+          // For findUnique, we query and then check if soft-deleted
+          const result = await query(args);
+          
+          // Check if the result is soft-deleted
+          if (result && (result as any).deletedAt !== null) {
+            return null;
+          }
+          
+          return result;
+        },
+
+        // Filter out soft-deleted records in findUniqueOrThrow
+        async findUniqueOrThrow({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+
+          const result = await query(args);
+          
+          if ((result as any).deletedAt !== null) {
+            throw new Error(`No ${model} found`);
+          }
+          
+          return result;
+        },
+
+        // Filter out soft-deleted records in findMany
+        async findMany({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+
+        // Filter out soft-deleted records in count
+        async count({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+
+        // Filter out soft-deleted records in aggregate
+        async aggregate({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+
+        // Filter out soft-deleted records in groupBy
+        async groupBy({ model, args, query }) {
+          if (!isSoftDeleteModel(model)) {
+            return query(args);
+          }
+          return query(addSoftDeleteFilter(args) as any);
+        },
+      },
+    },
+    model: {
+      $allModels: {
+        /**
+         * Hard delete - permanently remove the record
+         */
+        async hardDelete<T>(
+          this: T,
+          args: { where: { id: string } }
+        ): Promise<any> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          // Use raw query to permanently delete
+          return context.$parent.$queryRawUnsafe(
+            `DELETE FROM "${model}" WHERE id = $1 RETURNING *`,
+            args.where.id
+          );
+        },
+
+        /**
+         * Hard delete many - permanently remove multiple records
+         */
+        async hardDeleteMany<T>(
+          this: T,
+          args?: { where?: any }
+        ): Promise<any> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          // Build WHERE clause from args
+          if (!args?.where) {
+            return context.$parent.$queryRawUnsafe(
+              `DELETE FROM "${model}" RETURNING *`
+            );
+          }
+          
+          // For simple id-based deletion
+          if (args.where.id) {
+            return context.$parent.$queryRawUnsafe(
+              `DELETE FROM "${model}" WHERE id = $1 RETURNING *`,
+              args.where.id
+            );
+          }
+          
+          // For more complex where clauses, need to iterate
+          const toDelete = await context.findMany({
+            where: { ...args.where, deletedAt: undefined },
+          });
+          
+          const ids = toDelete.map((r: any) => r.id);
+          if (ids.length === 0) return { count: 0 };
+          
+          await context.$parent.$queryRawUnsafe(
+            `DELETE FROM "${model}" WHERE id = ANY($1)`,
+            ids
+          );
+          
+          return { count: ids.length };
+        },
+
+        /**
+         * Restore a soft-deleted record
+         */
+        async restore<T>(
+          this: T,
+          args: { where: { id: string } }
+        ): Promise<any> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          // Use parent to bypass the soft delete filter
+          return context.$parent[model].update({
+            where: args.where,
+            data: { deletedAt: null },
+          });
+        },
+
+        /**
+         * Find records including soft-deleted ones
+         */
+        async findManyWithDeleted<T>(
+          this: T,
+          args?: any
+        ): Promise<any[]> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          // Bypass extension by going to parent and including all records
+          return context.$parent[model].findMany({
+            ...args,
+            where: {
+              ...args?.where,
+              // Explicitly not filtering by deletedAt
+            },
+          });
+        },
+
+        /**
+         * Find only soft-deleted records
+         */
+        async findManyDeleted<T>(
+          this: T,
+          args?: any
+        ): Promise<any[]> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          return context.$parent[model].findMany({
+            ...args,
+            where: {
+              ...args?.where,
+              deletedAt: { not: null },
+            },
+          });
+        },
+
+        /**
+         * Count including soft-deleted records
+         */
+        async countWithDeleted<T>(
+          this: T,
+          args?: any
+        ): Promise<number> {
+          const context = Prisma.getExtensionContext(this) as any;
+          const model = context.$name;
+          
+          if (!isSoftDeleteModel(model)) {
+            throw new Error(`Model ${model} does not support soft delete`);
+          }
+          
+          return context.$parent[model].count({
+            ...args,
+            where: {
+              ...args?.where,
+              // Explicitly not filtering by deletedAt
+            },
+          });
+        },
+      },
+    },
+  });
+}

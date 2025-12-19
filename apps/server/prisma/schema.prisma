@@ -14,19 +14,21 @@ datasource db {
 }
 
 model User {
-  id             String   @id @default(cuid())
-  username       String   @unique
-  email          String   @unique
+  id             String    @id @default(cuid())
+  username       String    @unique
+  email          String    @unique
   password       String
   avatarFilename String?
-  locale         String   @default("en") // User's preferred language (en, es)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  locale         String    @default("en") // User's preferred language (en, es)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime? // Soft delete timestamp
 
   sessions           Session[]
   projectMemberships ProjectUserMember[]
 
   @@index([email])
+  @@index([deletedAt]) // For filtering soft-deleted records
 }
 
 model Session {
@@ -100,10 +102,12 @@ model Project {
   pages   Page[]
   members ProjectUserMember[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete timestamp
 
   @@index([updatedAt]) // For sorting by recent activity
+  @@index([deletedAt]) // For filtering soft-deleted records
 }
 
 model ProjectUserMember {
@@ -117,11 +121,13 @@ model ProjectUserMember {
 
   role String // Valid values: "owner", "editor", "viewer"
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete timestamp
 
   @@unique([userId, projectId]) // Prevent duplicate memberships
   @@index([userId, projectId])
+  @@index([deletedAt]) // For filtering soft-deleted records
 }
 
 model Theme {
@@ -135,10 +141,12 @@ model Theme {
 
   json Json
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete timestamp
 
   @@index([projectId])
+  @@index([deletedAt]) // For filtering soft-deleted records
 }
 
 model Page {
@@ -151,8 +159,10 @@ model Page {
   nodesJson Json  // Árbol completo de nodos PageNode
   settings  Json? // Canvas settings (backgroundColor, etc.)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete timestamp
 
   @@index([projectId])
+  @@index([deletedAt]) // For filtering soft-deleted records
 }

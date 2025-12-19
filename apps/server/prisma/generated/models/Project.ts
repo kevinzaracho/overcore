@@ -30,6 +30,7 @@ export type ProjectMinAggregateOutputType = {
   currentThemeId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ProjectMaxAggregateOutputType = {
@@ -38,6 +39,7 @@ export type ProjectMaxAggregateOutputType = {
   currentThemeId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ProjectCountAggregateOutputType = {
@@ -46,6 +48,7 @@ export type ProjectCountAggregateOutputType = {
   currentThemeId: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -56,6 +59,7 @@ export type ProjectMinAggregateInputType = {
   currentThemeId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type ProjectMaxAggregateInputType = {
@@ -64,6 +68,7 @@ export type ProjectMaxAggregateInputType = {
   currentThemeId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type ProjectCountAggregateInputType = {
@@ -72,6 +77,7 @@ export type ProjectCountAggregateInputType = {
   currentThemeId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -153,6 +159,7 @@ export type ProjectGroupByOutputType = {
   currentThemeId: string | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: ProjectCountAggregateOutputType | null
   _min: ProjectMinAggregateOutputType | null
   _max: ProjectMaxAggregateOutputType | null
@@ -182,6 +189,7 @@ export type ProjectWhereInput = {
   currentThemeId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   currentTheme?: Prisma.XOR<Prisma.ThemeNullableScalarRelationFilter, Prisma.ThemeWhereInput> | null
   themes?: Prisma.ThemeListRelationFilter
   pages?: Prisma.PageListRelationFilter
@@ -194,6 +202,7 @@ export type ProjectOrderByWithRelationInput = {
   currentThemeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   currentTheme?: Prisma.ThemeOrderByWithRelationInput
   themes?: Prisma.ThemeOrderByRelationAggregateInput
   pages?: Prisma.PageOrderByRelationAggregateInput
@@ -209,6 +218,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   currentThemeId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   currentTheme?: Prisma.XOR<Prisma.ThemeNullableScalarRelationFilter, Prisma.ThemeWhereInput> | null
   themes?: Prisma.ThemeListRelationFilter
   pages?: Prisma.PageListRelationFilter
@@ -221,6 +231,7 @@ export type ProjectOrderByWithAggregationInput = {
   currentThemeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
   _max?: Prisma.ProjectMaxOrderByAggregateInput
   _min?: Prisma.ProjectMinOrderByAggregateInput
@@ -235,6 +246,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   currentThemeId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
 }
 
 export type ProjectCreateInput = {
@@ -242,6 +254,7 @@ export type ProjectCreateInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   currentTheme?: Prisma.ThemeCreateNestedOneWithoutProjectsWithCurrentThemeInput
   themes?: Prisma.ThemeCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageCreateNestedManyWithoutProjectInput
@@ -254,6 +267,7 @@ export type ProjectUncheckedCreateInput = {
   currentThemeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageUncheckedCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -264,6 +278,7 @@ export type ProjectUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentTheme?: Prisma.ThemeUpdateOneWithoutProjectsWithCurrentThemeNestedInput
   themes?: Prisma.ThemeUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUpdateManyWithoutProjectNestedInput
@@ -276,6 +291,7 @@ export type ProjectUncheckedUpdateInput = {
   currentThemeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   themes?: Prisma.ThemeUncheckedUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUncheckedUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -287,6 +303,7 @@ export type ProjectCreateManyInput = {
   currentThemeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ProjectUpdateManyMutationInput = {
@@ -294,6 +311,7 @@ export type ProjectUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ProjectUncheckedUpdateManyInput = {
@@ -302,6 +320,7 @@ export type ProjectUncheckedUpdateManyInput = {
   currentThemeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ProjectCountOrderByAggregateInput = {
@@ -310,6 +329,7 @@ export type ProjectCountOrderByAggregateInput = {
   currentThemeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ProjectMaxOrderByAggregateInput = {
@@ -318,6 +338,7 @@ export type ProjectMaxOrderByAggregateInput = {
   currentThemeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ProjectMinOrderByAggregateInput = {
@@ -326,6 +347,7 @@ export type ProjectMinOrderByAggregateInput = {
   currentThemeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ProjectScalarRelationFilter = {
@@ -432,6 +454,7 @@ export type ProjectCreateWithoutMembersInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   currentTheme?: Prisma.ThemeCreateNestedOneWithoutProjectsWithCurrentThemeInput
   themes?: Prisma.ThemeCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageCreateNestedManyWithoutProjectInput
@@ -443,6 +466,7 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   currentThemeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageUncheckedCreateNestedManyWithoutProjectInput
 }
@@ -468,6 +492,7 @@ export type ProjectUpdateWithoutMembersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentTheme?: Prisma.ThemeUpdateOneWithoutProjectsWithCurrentThemeNestedInput
   themes?: Prisma.ThemeUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUpdateManyWithoutProjectNestedInput
@@ -479,6 +504,7 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   currentThemeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   themes?: Prisma.ThemeUncheckedUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUncheckedUpdateManyWithoutProjectNestedInput
 }
@@ -488,6 +514,7 @@ export type ProjectCreateWithoutThemesInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   currentTheme?: Prisma.ThemeCreateNestedOneWithoutProjectsWithCurrentThemeInput
   pages?: Prisma.PageCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberCreateNestedManyWithoutProjectInput
@@ -499,6 +526,7 @@ export type ProjectUncheckedCreateWithoutThemesInput = {
   currentThemeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   pages?: Prisma.PageUncheckedCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutProjectInput
 }
@@ -513,6 +541,7 @@ export type ProjectCreateWithoutCurrentThemeInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   themes?: Prisma.ThemeCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberCreateNestedManyWithoutProjectInput
@@ -523,6 +552,7 @@ export type ProjectUncheckedCreateWithoutCurrentThemeInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutProjectInput
   pages?: Prisma.PageUncheckedCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -554,6 +584,7 @@ export type ProjectUpdateWithoutThemesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentTheme?: Prisma.ThemeUpdateOneWithoutProjectsWithCurrentThemeNestedInput
   pages?: Prisma.PageUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUpdateManyWithoutProjectNestedInput
@@ -565,6 +596,7 @@ export type ProjectUncheckedUpdateWithoutThemesInput = {
   currentThemeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.PageUncheckedUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutProjectNestedInput
 }
@@ -594,6 +626,7 @@ export type ProjectScalarWhereInput = {
   currentThemeId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
 }
 
 export type ProjectCreateWithoutPagesInput = {
@@ -601,6 +634,7 @@ export type ProjectCreateWithoutPagesInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   currentTheme?: Prisma.ThemeCreateNestedOneWithoutProjectsWithCurrentThemeInput
   themes?: Prisma.ThemeCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberCreateNestedManyWithoutProjectInput
@@ -612,6 +646,7 @@ export type ProjectUncheckedCreateWithoutPagesInput = {
   currentThemeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutProjectInput
   members?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutProjectInput
 }
@@ -637,6 +672,7 @@ export type ProjectUpdateWithoutPagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentTheme?: Prisma.ThemeUpdateOneWithoutProjectsWithCurrentThemeNestedInput
   themes?: Prisma.ThemeUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUpdateManyWithoutProjectNestedInput
@@ -648,6 +684,7 @@ export type ProjectUncheckedUpdateWithoutPagesInput = {
   currentThemeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   themes?: Prisma.ThemeUncheckedUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutProjectNestedInput
 }
@@ -657,6 +694,7 @@ export type ProjectCreateManyCurrentThemeInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type ProjectUpdateWithoutCurrentThemeInput = {
@@ -664,6 +702,7 @@ export type ProjectUpdateWithoutCurrentThemeInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   themes?: Prisma.ThemeUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUpdateManyWithoutProjectNestedInput
@@ -674,6 +713,7 @@ export type ProjectUncheckedUpdateWithoutCurrentThemeInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   themes?: Prisma.ThemeUncheckedUpdateManyWithoutProjectNestedInput
   pages?: Prisma.PageUncheckedUpdateManyWithoutProjectNestedInput
   members?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -684,6 +724,7 @@ export type ProjectUncheckedUpdateManyWithoutCurrentThemeInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -741,6 +782,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   currentThemeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   currentTheme?: boolean | Prisma.Project$currentThemeArgs<ExtArgs>
   themes?: boolean | Prisma.Project$themesArgs<ExtArgs>
   pages?: boolean | Prisma.Project$pagesArgs<ExtArgs>
@@ -754,6 +796,7 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   currentThemeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   currentTheme?: boolean | Prisma.Project$currentThemeArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -763,6 +806,7 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   currentThemeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   currentTheme?: boolean | Prisma.Project$currentThemeArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -772,9 +816,10 @@ export type ProjectSelectScalar = {
   currentThemeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currentThemeId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currentThemeId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   currentTheme?: boolean | Prisma.Project$currentThemeArgs<ExtArgs>
   themes?: boolean | Prisma.Project$themesArgs<ExtArgs>
@@ -803,6 +848,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     currentThemeId: string | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["project"]>
   composites: {}
 }
@@ -1235,6 +1281,7 @@ export interface ProjectFieldRefs {
   readonly currentThemeId: Prisma.FieldRef<"Project", 'String'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }
     
 
