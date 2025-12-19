@@ -7,13 +7,23 @@
 import {
   Box,
   Center,
+  MantineProvider,
   Paper,
   Skeleton,
   Stack,
   useComputedColorScheme,
 } from "@mantine/core";
+import "@mantine/core/styles.css";
 
 export function AuthSkeleton() {
+  return (
+    <MantineProvider defaultColorScheme="auto">
+      <AuthSkeletonContent />
+    </MantineProvider>
+  );
+}
+
+function AuthSkeletonContent() {
   const scheme = useComputedColorScheme();
 
   return (

@@ -7,13 +7,23 @@
 
 import {
   Box,
+  MantineProvider,
   Paper,
   Skeleton,
   Stack,
   useComputedColorScheme,
 } from "@mantine/core";
+import "@mantine/core/styles.css";
 
 export function ShellSkeleton() {
+  return (
+    <MantineProvider defaultColorScheme="auto">
+      <ShellSkeletonContent />
+    </MantineProvider>
+  );
+}
+
+function ShellSkeletonContent() {
   const scheme = useComputedColorScheme();
   const bgColor = scheme === "light" ? "gray.1" : "dark.8";
 
@@ -100,6 +110,14 @@ export function ShellSkeleton() {
  * Compact shell skeleton (no aside)
  */
 export function ShellCompactSkeleton() {
+  return (
+    <MantineProvider defaultColorScheme="auto">
+      <ShellCompactSkeletonContent />
+    </MantineProvider>
+  );
+}
+
+function ShellCompactSkeletonContent() {
   const scheme = useComputedColorScheme();
   const bgColor = scheme === "light" ? "gray.1" : "dark.8";
 

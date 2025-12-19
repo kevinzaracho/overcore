@@ -7,14 +7,24 @@
 import {
   Box,
   Center,
+  MantineProvider,
   Paper,
   Skeleton,
   Stack,
   Group,
   useComputedColorScheme,
 } from "@mantine/core";
+import "@mantine/core/styles.css";
 
 export function EditorSkeleton() {
+  return (
+    <MantineProvider defaultColorScheme="auto">
+      <EditorSkeletonContent />
+    </MantineProvider>
+  );
+}
+
+function EditorSkeletonContent() {
   const scheme = useComputedColorScheme();
   const bgColor = scheme === "light" ? "gray.1" : "dark.8";
 
