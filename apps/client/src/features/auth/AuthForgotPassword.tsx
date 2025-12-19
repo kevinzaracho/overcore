@@ -16,7 +16,7 @@ import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconCheck, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { LogoText } from "./components/LogoText";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
 import { apiPost } from "@lib/api/api-client";
@@ -24,6 +24,7 @@ import { getErrorMessage } from "@lib/api/api-errors";
 
 export function AuthForgotPassword() {
   const { t } = useTranslation("auth");
+  const navigate = useNavigate();
   const [emailSent, setEmailSent] = useState(false);
   const [sentToEmail, setSentToEmail] = useState("");
   const { getAuthPath } = useAuthRedirect();
@@ -61,16 +62,12 @@ export function AuthForgotPassword() {
             title={t("resetEmailSent")}
             color="green"
           >
-            We sent a password reset link to{" "}
+            {t("recoveryCodeSentTo")}{" "}
             <Text span fw={700}>
               {sentToEmail}
             </Text>
-            . Click the link in the email to reset your password.
+            . {t("enterCodeToReset")}
           </Alert>
-
-          <Text size="sm" c="dimmed">
-            {t("didntReceiveEmail")}
-          </Text>
 
           <Group justify="space-between">
             <Anchor size="sm" component={Link} to={getAuthPath("/auth")}>
@@ -81,13 +78,11 @@ export function AuthForgotPassword() {
             </Anchor>
 
             <Button
-              variant="light"
               onClick={() => {
-                setEmailSent(false);
-                setSentToEmail("");
+                navigate(`/auth/reset-password?email=${encodeURIComponent(sentToEmail)}`);
               }}
             >
-              {t("tryAgain")}
+              {t("enterCode")}
             </Button>
           </Group>
         </Stack>

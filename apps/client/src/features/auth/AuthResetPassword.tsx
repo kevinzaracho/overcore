@@ -7,13 +7,15 @@ import {
   Group,
   Paper,
   PasswordInput,
+  PinInput,
   Stack,
   Text,
+  TextInput,
   Title,
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconCheck, IconLock } from "@tabler/icons-react";
+import { IconArrowLeft, IconCheck, IconLock, IconMail } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -24,21 +26,28 @@ import { getErrorMessage } from "@lib/api/api-errors";
 export function AuthResetPassword() {
   const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
+  const emailFromParams = searchParams.get("email") ?? "";
   
+  const [email, setEmail] = useState(emailFromParams);
+  const [code, setCode] = useState("");
   const [passwordReset, setPasswordReset] = useState(false);
 
   const mutationResetPassword = useMutation({
     mutationKey: ["auth", "reset-password"],
-    mutationFn: async (data: { token: string; password: string; confirmPassword: string; t: (key: string) => string }) => {
+    mutationFn: async (data: { email: string; code: string; password: string; confirmPassword: string; t: (key: string) => string }) => {
       if (data.password !== data.confirmPassword) {
         throw new Error(data.t("passwordsDoNotMatch"));
+      }
+
+      if (data.code.length !== 6) {
+        throw new Error(data.t("invalidCode"));
       }
 
       await new Promise((r) => setTimeout(r, 1000));
 
       return apiPost("/auth/reset-password", {
-        token: data.token,
+        email: data.email,
+        code: data.code,
         password: data.password,
       });
     },
@@ -55,27 +64,6 @@ export function AuthResetPassword() {
       });
     },
   });
-
-  if (!token) {
-    return (
-      <Paper p={{ base: "md", md: "xl" }} shadow="xl" w={320}>
-        <Stack gap={"lg"}>
-          <LogoText />
-
-          <Alert color="red" title={t("invalidLink")}>
-            {t("invalidLinkMessage")}
-          </Alert>
-
-          <Anchor size="sm" component={Link} to={"/auth/forgot-password"}>
-            <Group gap={"xs"}>
-              <IconArrowLeft size={"1rem"} />
-              <Text inherit>{t("requestNewLink")}</Text>
-            </Group>
-          </Anchor>
-        </Stack>
-      </Paper>
-    );
-  }
 
   if (passwordReset) {
     return (
@@ -110,7 +98,7 @@ export function AuthResetPassword() {
         <Stack gap={"xs"}>
           <Title order={2}>{t("resetPassword")}</Title>
 
-          <Text c={"dimmed"}>{t("setNewPasswordDescription")}</Text>
+          <Text c={"dimmed"}>{t("enterCodeAndNewPassword")}</Text>
         </Stack>
 
         <form
@@ -126,7 +114,8 @@ export function AuthResetPassword() {
             const confirmPassword = formData.get("confirmPassword") as string;
 
             void mutationResetPassword.mutateAsync({
-              token: token!,
+              email,
+              code,
               password,
               confirmPassword,
               t,
@@ -137,14 +126,41 @@ export function AuthResetPassword() {
             <Fieldset variant="unstyled">
               <Stack gap={"xl"}>
                 <Stack>
+                  <TextInput
+                    value={email}
+                    onChange={(e) => setEmail(e.currentTarget.value)}
+                    disabled={mutationResetPassword.isPending}
+                    placeholder={t("emailPlaceholder")}
+                    leftSectionPointerEvents="none"
+                    leftSection={<IconMail size={"1rem"} />}
+                    type="email"
+                    withAsterisk
+                    label={t("email")}
+                  />
+
+                  <Stack gap="xs">
+                    <Text size="sm" fw={500}>
+                      {t("verificationCode")} <Text span c="red">*</Text>
+                    </Text>
+                    <PinInput
+                      length={6}
+                      value={code}
+                      onChange={setCode}
+                      disabled={mutationResetPassword.isPending}
+                      type="number"
+                      oneTimeCode
+                      aria-label={t("verificationCode")}
+                    />
+                  </Stack>
+
                   <PasswordInput
                     name="password"
                     disabled={mutationResetPassword.isPending}
-                    autoFocus
                     placeholder={t("newPasswordPlaceholder")}
                     leftSectionPointerEvents="none"
                     leftSection={<IconLock size={"1rem"} />}
                     withAsterisk
+                    label={t("newPassword")}
                   />
 
                   <PasswordInput
@@ -154,6 +170,7 @@ export function AuthResetPassword() {
                     leftSectionPointerEvents="none"
                     leftSection={<IconLock size={"1rem"} />}
                     withAsterisk
+                    label={t("confirmPassword")}
                   />
                 </Stack>
 
@@ -162,7 +179,7 @@ export function AuthResetPassword() {
                     c={mutationResetPassword.isPending ? "dimmed" : undefined}
                     size="sm"
                     component={Link}
-                    to={"/auth/login"}
+                    to={"/auth/forgot-password"}
                     onClick={(e) => {
                       if (mutationResetPassword.isPending) {
                         e.preventDefault();
@@ -171,13 +188,13 @@ export function AuthResetPassword() {
                   >
                     <Group gap={"xs"}>
                       <IconArrowLeft size={"1rem"} />
-                      <Text inherit>{t("backToLogin")}</Text>
+                      <Text inherit>{t("requestNewCode")}</Text>
                     </Group>
                   </Anchor>
 
                   <Button
                     loading={mutationResetPassword.isPending}
-                    disabled={mutationResetPassword.isPending}
+                    disabled={mutationResetPassword.isPending || code.length !== 6}
                     type="submit"
                   >
                     {t("resetPassword")}
