@@ -1,3 +1,22 @@
+/**
+ * Prisma Soft Delete Extension
+ * 
+ * This file implements soft delete functionality for Prisma using extensions.
+ * 
+ * @remarks
+ * The use of `any` types in this file is intentional and unavoidable.
+ * Prisma's extension API uses highly dynamic types that cannot be fully
+ * typed without losing functionality. The extension context ($parent, $name)
+ * and query arguments are dynamically generated based on the schema.
+ * 
+ * See: https://www.prisma.io/docs/concepts/components/prisma-client/client-extensions
+ * See: https://github.com/prisma/prisma/issues/18628 (extension typing limitations)
+ * 
+ * @module prisma-soft-delete
+ */
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Prisma } from "../prisma/generated/client.ts";
 
 /**

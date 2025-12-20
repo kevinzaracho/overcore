@@ -1,7 +1,7 @@
 {
   "name": "@mantine-studio/client",
   "private": true,
-  "version": "1.41.1",
+  "version": "1.42.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
@@ -11,6 +11,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "update": "ncu -i --format group"
   },
   "engines": {
@@ -66,22 +69,29 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@shikijs/monaco": "^3.15.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.181.0",
     "@vitejs/plugin-react-swc": "^4.2.2",
+    "@vitest/coverage-v8": "^4.0.16",
     "dotenv": "^17.2.3",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "jsdom": "^27.3.0",
     "license-checker-rseidelsohn": "^4.4.2",
     "postcss": "^8.5.6",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
     "tsx": "^4.19.4",
     "typescript-eslint": "^8.47.0",
-    "vite": "^7.2.2"
+    "vite": "^7.2.2",
+    "vite-tsconfig-paths": "^6.0.3",
+    "vitest": "^4.0.16"
   }
 }

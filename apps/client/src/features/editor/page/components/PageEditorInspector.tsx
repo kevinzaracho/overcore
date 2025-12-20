@@ -77,7 +77,6 @@ import {
   SelectPropControl,
   SizePropControl,
   SizingPropControl,
-  SlotPropControlLazy,
   SpacingPropControl,
   StringPropControl,
   type SlotValue,

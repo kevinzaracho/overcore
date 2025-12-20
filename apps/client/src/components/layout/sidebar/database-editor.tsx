@@ -1,7 +1,7 @@
 import { Box, Code } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Fragment } from "react/jsx-runtime";
-import { db } from "@/db";
+import { database as db } from "@lib/storage";
 
 export function DatabaseEditorContent() {
   const queryDatabase = useQuery({

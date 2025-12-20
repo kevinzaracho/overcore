@@ -8,7 +8,7 @@
  */
 
 import type { ReactNode, ElementType } from "react";
-import { createElement, Fragment, Children, isValidElement } from "react";
+import { createElement, Fragment } from "react";
 import { Box, Alert, Text } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
@@ -21,7 +21,6 @@ import {
   getRequiredChildren,
   getValidParents,
 } from "./safe-wrappers";
-import type { PageNode } from "@shared/schemas";
 
 /**
  * Slot value interface - represents a component in a slot prop
@@ -142,7 +141,7 @@ function renderUnknownComponent(type: string, _nodeId: string): ReactNode {
  */
 function renderIncompletePlaceholder(type: string, requiredChildren: string[], nodeId: string, editorMode: boolean): ReactNode {
   return createElement(
-    Box,
+    Box as ElementType,
     {
       p: "xs",
       ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
@@ -153,7 +152,7 @@ function renderIncompletePlaceholder(type: string, requiredChildren: string[], n
       },
     },
     createElement(
-      Text,
+      Text as ElementType,
       { size: "xs", c: "orange.7" },
       `${type} needs: ${requiredChildren.join(" + ")}`
     )
@@ -165,7 +164,7 @@ function renderIncompletePlaceholder(type: string, requiredChildren: string[], n
  */
 function renderOrphanedPlaceholder(type: string, validParents: string[], nodeId: string, editorMode: boolean): ReactNode {
   return createElement(
-    Box,
+    Box as ElementType,
     {
       p: "xs",
       ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
@@ -176,7 +175,7 @@ function renderOrphanedPlaceholder(type: string, validParents: string[], nodeId:
       },
     },
     createElement(
-      Text,
+      Text as ElementType,
       { size: "xs", c: "red" },
       `${type} must be inside: ${validParents.join(" or ")}`
     )

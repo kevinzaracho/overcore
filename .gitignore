@@ -52,3 +52,4 @@ apps/client/src/generated/
 # Certificates (dev-only TLS material)
 apps/client/certs/
 apps/server/certs/
+tmp

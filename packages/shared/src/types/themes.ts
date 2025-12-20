@@ -1,4 +1,4 @@
-import { MantineThemeOverride } from "../schemas/mantine-theme";
+import type { MantineThemeOverride } from "../schemas/mantine-theme";
 
 /**
  * Theme summary (used in lists)

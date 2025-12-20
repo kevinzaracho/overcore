@@ -87,7 +87,7 @@ export function HeadingSizesControl() {
     } finally {
       setIsSaving(false);
     }
-  }, [localSizes, themeData, mutationUpdateTheme]);
+  }, [localSizes, themeData, mutationUpdateTheme, t]);
 
   const handleCancel = useCallback(() => {
     setLocalSizes(themeData?.headings?.sizes ?? {});

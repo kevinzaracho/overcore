@@ -1,12 +1,60 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
+import { subscribeWithSelector } from "zustand/middleware";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
 
 /**
- * Canvas Settings (local editor state derived from PageSettings)
+ * Draft storage utilities for auto-saving unsaved changes
+ */
+const DRAFT_STORAGE_PREFIX = "page-draft:";
+
+function getDraftKey(pageId: string): string {
+  return `${DRAFT_STORAGE_PREFIX}${pageId}`;
+}
+
+function saveDraft(pageId: string, nodes: PageNode[]): void {
+  try {
+    localStorage.setItem(getDraftKey(pageId), JSON.stringify(nodes));
+  } catch {
+    // Silently fail if storage is full or unavailable
+  }
+}
+
+function loadDraft(pageId: string): PageNode[] | null {
+  try {
+    const draft = localStorage.getItem(getDraftKey(pageId));
+    if (draft) {
+      return JSON.parse(draft) as PageNode[];
+    }
+  } catch {
+    // Silently fail if storage is unavailable or data is corrupted
+  }
+  return null;
+}
+
+function clearDraft(pageId: string): void {
+  try {
+    localStorage.removeItem(getDraftKey(pageId));
+  } catch {
+    // Silently fail
+  }
+}
+
+/**
+ * Check if a draft exists for a page
+ */
+export function hasDraft(pageId: string): boolean {
+  return localStorage.getItem(getDraftKey(pageId)) !== null;
+}
+
+/**
+ * Canvas settings for the page editor
+ * These settings are stored separately from the page content and control
+ * the visual appearance of the canvas in the editor.
  */
 export interface CanvasSettings {
+  /** Background color of the canvas (CSS color value or Mantine variable) */
   backgroundColor: string;
 }
 
@@ -16,62 +64,160 @@ const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
 
 /**
  * Page Editor State
+ * 
+ * Represents the complete state of the page editor, including:
+ * - Current page being edited
+ * - Node tree (the actual page content)
+ * - Selection and outline state
+ * - Canvas settings
+ * - Dirty/saving state for persistence
+ * 
+ * @example
+ * ```ts
+ * const { nodesJson, selectedNodeId, isDirty } = usePageEditorStore();
+ * ```
  */
 export interface PageEditorState {
-  // Current page being edited
+  /** ID of the page currently being edited, null if no page is open */
   currentPageId: string | null;
+  /** Display name of the current page */
   currentPageName: string;
   
-  // The nodes array (list of root-level nodes)
+  /** 
+   * The node tree representing the page content.
+   * This is an array of root-level nodes, each potentially having children.
+   */
   nodesJson: PageNode[];
   
-  // Editor state
-  selectedNodeId: string | null;   // Currently being edited in inspector
-  outlinedNodeId: string | null;   // Currently showing outline on canvas
+  /** ID of the currently selected node (being edited in inspector) */
+  selectedNodeId: string | null;
+  /** ID of the node being outlined on the canvas (hover state) */
+  outlinedNodeId: string | null;
   
-  // Canvas settings (local editor state)
+  /** Visual settings for the editor canvas */
   canvasSettings: CanvasSettings;
   
-  // Dirty state
+  /** True if the page has unsaved changes */
   isDirty: boolean;
   
-  // Dirty state for settings (separate from nodes)
+  /** True if canvas settings have unsaved changes */
   isSettingsDirty: boolean;
   
-  // Saving state
+  /** True while the page is being saved to the server */
   isSaving: boolean;
-  saveError: boolean;  // True if last save failed
+  /** True if the last save attempt failed */
+  saveError: boolean;
 }
 
 /**
  * Page Editor Actions
+ * 
+ * Methods for manipulating the page editor state.
+ * All node operations automatically set isDirty to true.
  */
 export interface PageEditorActions {
-  // Page management
+  /**
+   * Set the current page being edited
+   * @param pageId - The page ID (or null to clear)
+   * @param name - Display name of the page
+   * @param nodes - The page's node tree
+   * @param settings - Optional page settings (canvas background, etc.)
+   */
   setCurrentPage: (pageId: string | null, name: string, nodes: PageNode[], settings?: PageSettings | null) => void;
+  
+  /** Clear the current page and reset all editor state */
   clearCurrentPage: () => void;
   
-  // Node tree modifications
+  /**
+   * Replace the entire node tree
+   * @param nodes - New node array
+   */
   setNodesJson: (nodes: PageNode[]) => void;
+  
+  /**
+   * Update a node's properties
+   * @param nodeId - ID of the node to update
+   * @param updates - Partial node object with properties to update
+   */
   updateNode: (nodeId: string, updates: Partial<PageNode>) => void;
+  
+  /**
+   * Merge new props into a node's props object
+   * @param nodeId - ID of the node
+   * @param props - Props to merge
+   */
   updateNodeProps: (nodeId: string, props: Record<string, unknown>) => void;
+  
+  /**
+   * Update a node's meta properties (visibility, locked, etc.)
+   * @param nodeId - ID of the node
+   * @param meta - Meta properties to merge
+   */
   updateNodeMeta: (nodeId: string, meta: Record<string, unknown>) => void;
+  
+  /**
+   * Add a new node to the tree
+   * @param parentId - ID of parent node, or null to add at root level
+   * @param node - The node to add
+   * @param index - Optional index position (appends if not specified)
+   */
   addNode: (parentId: string | null, node: PageNode, index?: number) => void;
+  
+  /**
+   * Remove a node from the tree
+   * @param nodeId - ID of the node to remove
+   */
   removeNode: (nodeId: string) => void;
+  
+  /**
+   * Move a node to a new parent or position
+   * @param nodeId - ID of the node to move
+   * @param newParentId - ID of new parent, or null for root level
+   * @param index - Optional index position
+   */
   moveNode: (nodeId: string, newParentId: string | null, index?: number) => void;
-  duplicateNode: (nodeId: string) => string | null; // Returns the new node ID
+  
+  /**
+   * Duplicate a node with a new ID
+   * @param nodeId - ID of the node to duplicate
+   * @returns The new node's ID, or null if the node wasn't found
+   */
+  duplicateNode: (nodeId: string) => string | null;
+  
+  /**
+   * Toggle a node's visibility (meta.hidden)
+   * @param nodeId - ID of the node
+   */
   toggleNodeVisibility: (nodeId: string) => void;
   
-  // Selection
+  /**
+   * Select a node for editing in the inspector
+   * @param nodeId - ID of the node, or null to deselect
+   */
   selectNode: (nodeId: string | null) => void;
+  
+  /**
+   * Set the outlined node (hover highlight on canvas)
+   * @param nodeId - ID of the node, or null to clear outline
+   */
   setOutlinedNode: (nodeId: string | null) => void;
   
-  // State management
+  /** Set the dirty state manually */
   setDirty: (isDirty: boolean) => void;
+  /** Set the saving state */
   setSaving: (isSaving: boolean) => void;
+  /** Set the save error state */
   setSaveError: (saveError: boolean) => void;
   
-  // Canvas settings
+  /** Clear the draft from localStorage (call after successful save) */
+  clearDraft: () => void;
+  /** Discard the draft and mark as clean (caller should refetch from server) */
+  discardDraft: () => void;
+  
+  /**
+   * Update canvas settings
+   * @param settings - Partial settings to merge
+   */
   updateCanvasSettings: (settings: Partial<CanvasSettings>) => void;
   
   // Get settings in PageSettings format for saving
@@ -308,25 +454,26 @@ function cloneNodeWithNewIds(node: PageNode): PageNode {
     id: crypto.randomUUID(),
     children: node.children?.map(child => cloneNodeWithNewIds(child)),
   };
-  return newNode;;
+  return newNode;
 }
 
 /**
  * Page Editor Store
  */
 export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
-  immer((set, get) => ({
-    // Initial state
-    currentPageId: null,
-    currentPageName: "",
-    nodesJson: [],
-    selectedNodeId: null,
-    outlinedNodeId: null,
-    canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
-    isDirty: false,
-    isSettingsDirty: false,
-    isSaving: false,
-    saveError: false,
+  subscribeWithSelector(
+    immer((set, get) => ({
+      // Initial state
+      currentPageId: null,
+      currentPageName: "",
+      nodesJson: [],
+      selectedNodeId: null,
+      outlinedNodeId: null,
+      canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
+      isDirty: false,
+      isSettingsDirty: false,
+      isSaving: false,
+      saveError: false,
     
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
@@ -336,7 +483,22 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         
         state.currentPageId = pageId;
         state.currentPageName = name;
-        state.nodesJson = nodes ?? createDefaultPageNodes();
+        
+        // Check for unsaved draft first (only when switching pages)
+        let loadedFromDraft = false;
+        if (pageId && !isSamePage) {
+          const draft = loadDraft(pageId);
+          if (draft) {
+            state.nodesJson = draft;
+            state.isDirty = true; // Mark as dirty since we have unsaved changes
+            loadedFromDraft = true;
+          }
+        }
+        
+        if (!loadedFromDraft) {
+          state.nodesJson = nodes ?? createDefaultPageNodes();
+          state.isDirty = false;
+        }
         
         // Only reset selection when switching to a different page
         if (!isSamePage) {
@@ -344,7 +506,9 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
           state.outlinedNodeId = null;
         }
         
-        state.isDirty = false;
+        if (!loadedFromDraft) {
+          state.isDirty = false;
+        }
         state.isSettingsDirty = false;
         state.saveError = false;
         // Load canvas settings from page settings
@@ -523,6 +687,25 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       });
     },
     
+    // Draft management
+    clearDraft: () => {
+      const { currentPageId } = get();
+      if (currentPageId) {
+        clearDraft(currentPageId);
+      }
+    },
+    
+    discardDraft: () => {
+      const { currentPageId } = get();
+      if (currentPageId) {
+        clearDraft(currentPageId);
+      }
+      // Note: Caller should refetch the page from server after this
+      set((state) => {
+        state.isDirty = false;
+      });
+    },
+    
     // Canvas settings
     updateCanvasSettings: (settings) => {
       set((state) => {
@@ -558,5 +741,25 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     getNodeSiblings: (nodeId) => {
       return getNodeSiblings(get().nodesJson, nodeId);
     },
-  }))
+  })))
+);
+
+/**
+ * Subscribe to store changes to auto-save drafts
+ * Saves draft to localStorage when:
+ * - isDirty is true
+ * - There's a current page
+ */
+usePageEditorStore.subscribe(
+  (state) => ({ 
+    isDirty: state.isDirty, 
+    nodesJson: state.nodesJson, 
+    currentPageId: state.currentPageId 
+  }),
+  ({ isDirty, nodesJson, currentPageId }) => {
+    if (isDirty && currentPageId && nodesJson.length > 0) {
+      saveDraft(currentPageId, nodesJson);
+    }
+  },
+  { equalityFn: (a, b) => a.isDirty === b.isDirty && a.currentPageId === b.currentPageId && a.nodesJson === b.nodesJson }
 );

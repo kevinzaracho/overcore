@@ -1,4 +1,4 @@
-import { db } from "../../db";
+import { database as db } from "@lib/storage";
 import { TypePageSaved, TypePageParsed } from "./pages.types";
 
 export async function getPageTree() {
@@ -12,7 +12,7 @@ export async function getPageTree() {
 
   const pageMap: Record<string, TypePageParsed> = {};
 
-  pages.forEach((page) => {
+  pages.forEach((page: TypePageSaved) => {
     pageMap[page.id] = {
       id: page.id,
       name: page.name,
@@ -22,7 +22,7 @@ export async function getPageTree() {
 
   const rootPages: TypePageParsed[] = [];
 
-  pages.forEach((page) => {
+  pages.forEach((page: TypePageSaved) => {
     if (page.parentId) {
       const parentPage = pageMap[page.parentId];
       if (parentPage) {

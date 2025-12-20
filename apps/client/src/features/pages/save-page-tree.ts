@@ -1,4 +1,4 @@
-import { db } from "../../db";
+import { database as db } from "@lib/storage";
 import { TypePageParsed, TypePageSaved } from "./pages.types";
 
 export async function savePageTree(pages: TypePageParsed[]) {

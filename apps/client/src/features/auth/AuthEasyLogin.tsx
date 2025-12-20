@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { IconAlertCircle, IconLock } from "@tabler/icons-react";
 import { LogoText } from "./components/LogoText";
@@ -19,12 +19,6 @@ import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useQueryEasdySignIn } from "./hooks/useQueryEasySignIn";
 import { apiPost } from "@lib/api/api-client";
 import type { EasySignInAvailableResponse, EasySignInUnavailableReason } from "@shared/types";
-
-type EasySignInState = 
-  | "loading"      // Initial loading state
-  | "ready"        // User found, about to login
-  | "logging-in"   // Login in progress
-  | "error";       // Error occurred
 
 interface EasySignInError {
   reason: EasySignInUnavailableReason;
@@ -39,8 +33,8 @@ export function AuthEasyLogin() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [state, setState] = useState<EasySignInState>("loading");
-  const [error, setError] = useState<EasySignInError | null>(null);
+  // Track if we've already triggered the login to prevent double-execution
+  const hasTriggeredLogin = useRef(false);
 
   const { queryEasySignIn } = useQueryEasdySignIn();
   const { queryAuthChecker } = useQueryAuthChecker();
@@ -82,14 +76,7 @@ export function AuthEasyLogin() {
     },
     onSuccess: async (response) => {
       if (response.easySignInAvailable === false) {
-        // Login failed - set error and invalidate cache
-        setError({
-          reason: response.reason ?? "error",
-          username: usernameParam ?? undefined,
-        });
-        setState("error");
-        
-        // Invalidate the easy sign-in cache so the index doesn't show stale data
+        // Login failed - invalidate cache
         await queryClient.invalidateQueries({ queryKey: ["auth", "easy-sign-ins"] });
         return;
       }
@@ -98,59 +85,75 @@ export function AuthEasyLogin() {
       await queryAuthChecker.refetch();
       navigate(redirectUrl ?? "/");
     },
-    onError: () => {
-      setError({
-        reason: "error",
-        username: usernameParam ?? undefined,
-      });
-      setState("error");
-    },
   });
 
-  // Handle initial data check and trigger login
-  useEffect(() => {
+  // Derive the error state from query and mutation results
+  const error: EasySignInError | null = useMemo(() => {
+    // Check mutation error first
+    if (loginMutation.isError) {
+      return {
+        reason: "error" as const,
+        username: usernameParam ?? undefined,
+      };
+    }
+
+    // Check if mutation returned unavailable response
+    if (loginMutation.data && loginMutation.data.easySignInAvailable === false) {
+      return {
+        reason: loginMutation.data.reason ?? "error",
+        username: usernameParam ?? undefined,
+      };
+    }
+
+    // Still loading query data
     if (queryEasySignIn.isPending) {
-      return; // Still loading
+      return null;
     }
 
     const data = queryEasySignIn.data;
 
     // Check for unavailable easy sign-in
     if (!data?.easySignInAvailable) {
-      setError({
+      return {
         reason: data?.reason ?? "error",
         username: usernameParam ?? undefined,
-      });
-      setState("error");
-      
-      // Invalidate cache
-      void queryClient.invalidateQueries({ queryKey: ["auth", "easy-sign-ins"] });
-      return;
+      };
     }
 
     // Check if user is available
     if (user === null) {
-      setError({
-        reason: "user_deleted",
+      return {
+        reason: "user_deleted" as const,
         username: usernameParam ?? undefined,
-      });
-      setState("error");
-      return;
+      };
     }
 
-    // User found - trigger login
-    if (user && state === "loading") {
-      setState("ready");
-    }
-  }, [queryEasySignIn.isPending, queryEasySignIn.data, user, usernameParam, queryClient, state]);
+    return null;
+  }, [queryEasySignIn.isPending, queryEasySignIn.data, user, usernameParam, loginMutation.isError, loginMutation.data]);
 
-  // Trigger login when ready
+  // Derive the state from query/mutation status
+  const state = useMemo(() => {
+    if (error) return "error";
+    if (loginMutation.isPending) return "logging-in";
+    if (queryEasySignIn.isPending) return "loading";
+    if (user) return "ready";
+    return "loading";
+  }, [error, loginMutation.isPending, queryEasySignIn.isPending, user]);
+
+  // Trigger login when ready (using ref to prevent double execution)
   useEffect(() => {
-    if (state === "ready" && user && !loginMutation.isPending) {
-      setState("logging-in");
+    if (state === "ready" && user && !hasTriggeredLogin.current) {
+      hasTriggeredLogin.current = true;
       loginMutation.mutate(user.username);
     }
   }, [state, user, loginMutation]);
+
+  // Invalidate cache on error
+  useEffect(() => {
+    if (error && error.reason !== "user_deleted") {
+      void queryClient.invalidateQueries({ queryKey: ["auth", "easy-sign-ins"] });
+    }
+  }, [error, queryClient]);
 
   // Build the login redirect URL with username pre-filled
   const getLoginUrl = () => {

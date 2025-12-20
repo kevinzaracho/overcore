@@ -4,6 +4,7 @@ import http from "http";
 import { ensureRequiredEnvVars, getNumberEnvVar } from "./lib/env.ts";
 import { ensureMinioConnection } from "./lib/minioClient";
 import { loadRoutes, matchRoute } from "./server/router";
+import { logger } from "./lib/logger";
 import fs from "fs";
 
 console.clear();
@@ -44,20 +45,20 @@ function applyCorsHeaders(headers: Headers, origin: string | null) {
 }
 
 async function main() {
-  console.info("[bootstrap] Starting server setup...");
+  logger.info("[bootstrap] Starting server setup...");
 
   ensureRequiredEnvVars();
 
   await ensureMinioConnection();
 
-  console.info("[bootstrap] Loading routes...");
+  logger.info("[bootstrap] Loading routes...");
   const routes = await loadRoutes();
-  console.info(`[bootstrap] Loaded ${routes.length} route handlers.`);
+  logger.info(`[bootstrap] Loaded ${routes.length} route handlers.`);
 
   // if in development mode, use https server, in prod, use http
   const isProduction = process.env.NODE_ENV === "production";
 
-  console.info("[server] Starting server as", isProduction ? "HTTP" : "HTTPS");
+  logger.info("[server] Starting server as", isProduction ? "HTTP" : "HTTPS");
 
   const protocol = isProduction ? "http" : "https";
   const publicBaseUrl = `${protocol}://${PUBLIC_SERVER_HOST}:${SERVER_PORT}`;
@@ -66,18 +67,18 @@ async function main() {
     const url = new URL(req.url!, publicBaseUrl);
     const method = req.method!.toUpperCase();
     const startTime = Date.now();
-    console.info(`[request] ${method} ${url.pathname} (origin=${req.headers.origin ?? "n/a"})`);
+    logger.info(`[request] ${method} ${url.pathname} (origin=${req.headers.origin ?? "n/a"})`);
 
     const route = matchRoute(routes, url.pathname);
     if (!route) {
-      console.warn(`[router] No route found for ${method} ${url.pathname}`);
+      logger.warn(`[router] No route found for ${method} ${url.pathname}`);
       res.writeHead(404);
       return res.end("Not Found");
     }
 
     const allowedOrigin = resolveAllowedOrigin(req.headers.origin);
     if (!allowedOrigin && req.headers.origin) {
-      console.warn(`[cors] Rejected origin ${req.headers.origin}`);
+      logger.warn(`[cors] Rejected origin ${req.headers.origin}`);
     }
 
     if (method === "OPTIONS") {
@@ -92,14 +93,14 @@ async function main() {
 
       applyCorsHeaders(preflightHeaders, allowedOrigin);
 
-      console.info(`[cors] Preflight ${url.pathname} allowed methods ${ALLOWED_METHODS}`);
+      logger.info(`[cors] Preflight ${url.pathname} allowed methods ${ALLOWED_METHODS}`);
       res.writeHead(204, Object.fromEntries(preflightHeaders.entries()));
       return res.end();
     }
 
     const handler = route.handlers[method];
     if (!handler) {
-      console.warn(
+      logger.warn(
         `[router] Method ${method} not allowed for ${
           route.route
         }. Available: ${Object.keys(route.handlers).join(",")}`
@@ -113,9 +114,19 @@ async function main() {
     for await (const chunk of req) chunks.push(chunk);
     const body = chunks.length ? Buffer.concat(chunks) : null;
 
+    // Convert IncomingHttpHeaders to HeadersInit compatible format
+    const headersInit: Record<string, string> = {};
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (typeof value === "string") {
+        headersInit[key] = value;
+      } else if (Array.isArray(value)) {
+        headersInit[key] = value.join(", ");
+      }
+    }
+
     const request = new Request(url.toString(), {
       method,
-      headers: req.headers as any,
+      headers: headersInit,
       body: body ?? null,
     });
 
@@ -123,23 +134,27 @@ async function main() {
     try {
       response = await handler(request, { params: route.params });
     } catch (error) {
-      console.error(`[request] Handler error on ${method} ${url.pathname}:`, error);
+      logger.error(`[request] Handler error on ${method} ${url.pathname}:`, error);
       res.writeHead(500, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({ error: "Internal Server Error" }));
     }
 
     applyCorsHeaders(response.headers, allowedOrigin);
 
-    // Construimos los headers correctamente sin perder Set-Cookie
-    const finalHeaders: Record<string, any> = {};
+    // Build headers correctly without losing Set-Cookie
+    const finalHeaders: Record<string, string | string[]> = {};
+    const setCookies: string[] = [];
 
     for (const [key, value] of response.headers.entries()) {
       if (key.toLowerCase() === "set-cookie") {
-        if (!finalHeaders["set-cookie"]) finalHeaders["set-cookie"] = [];
-        finalHeaders["set-cookie"].push(value);
+        setCookies.push(value);
       } else {
         finalHeaders[key] = value;
       }
+    }
+
+    if (setCookies.length > 0) {
+      finalHeaders["set-cookie"] = setCookies;
     }
 
     res.writeHead(response.status, finalHeaders);
@@ -147,7 +162,7 @@ async function main() {
     const buf = response.body ? Buffer.from(await response.arrayBuffer()) : undefined;
     res.end(buf);
 
-    console.info(
+    logger.info(
       `[response] ${method} ${url.pathname} -> ${response.status} (${Date.now() - startTime}ms)`
     );
   };
@@ -163,7 +178,7 @@ async function main() {
       );
 
   server.listen(SERVER_PORT, SERVER_HOST, () =>
-    console.info(`[server] Listening on ${protocol}://${PUBLIC_SERVER_HOST}:${SERVER_PORT}`)
+    logger.info(`[server] Listening on ${protocol}://${PUBLIC_SERVER_HOST}:${SERVER_PORT}`)
   );
 }
 
