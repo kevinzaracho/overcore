@@ -16,7 +16,9 @@ import {
   Box,
   Button,
   Collapse,
+  Divider,
   Group,
+  Highlight,
   Menu,
   Paper,
   ScrollArea,
@@ -37,6 +39,7 @@ import {
   IconPalette,
   IconPencil,
   IconPhoto,
+  IconSearch,
   IconSettings,
   IconTrash,
   IconArrowUp,
@@ -46,6 +49,7 @@ import {
 } from "@tabler/icons-react";
 import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import fuzzysort from "fuzzysort";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { getComponentIcon } from "@features/pages/component-icons";
@@ -99,21 +103,35 @@ function StylePropControl({
   prop,
   value,
   onChange,
+  highlight,
 }: {
   prop: PropDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
+  highlight?: string;
 }) {
   return (
     <Group justify="space-between" wrap="nowrap">
       <Stack gap={0} style={{ flex: "0 0 auto", minWidth: 0 }}>
-        <Text size="sm" fw={500}>
-          {prop.name}
-        </Text>
-        {prop.cssProperty && (
-          <Text size="xs" c="dimmed">
-            {prop.cssProperty}
+        {highlight ? (
+          <Highlight size="sm" fw={500} highlight={highlight}>
+            {prop.name}
+          </Highlight>
+        ) : (
+          <Text size="sm" fw={500}>
+            {prop.name}
           </Text>
+        )}
+        {prop.cssProperty && (
+          highlight ? (
+            <Highlight size="xs" c="dimmed" highlight={highlight}>
+              {prop.cssProperty}
+            </Highlight>
+          ) : (
+            <Text size="xs" c="dimmed">
+              {prop.cssProperty}
+            </Text>
+          )
         )}
       </Stack>
       <PropControlInner prop={prop} value={value} onChange={onChange} />
@@ -803,6 +821,220 @@ function PropsSection({
 }
 
 /**
+ * Style props group definitions for Fieldset organization
+ */
+const stylePropsGroups = [
+  { 
+    id: "margin", 
+    label: "Margin", 
+    props: ["m", "mt", "mb", "ml", "mr", "ms", "me", "mx", "my"] 
+  },
+  { 
+    id: "padding", 
+    label: "Padding", 
+    props: ["p", "pt", "pb", "pl", "pr", "ps", "pe", "px", "py"] 
+  },
+  { 
+    id: "sizing", 
+    label: "Sizing", 
+    props: ["w", "miw", "maw", "h", "mih", "mah"] 
+  },
+  { 
+    id: "position", 
+    label: "Position", 
+    props: ["pos", "top", "left", "bottom", "right", "inset"] 
+  },
+  { 
+    id: "display", 
+    label: "Display & Flex", 
+    props: ["display", "flex"] 
+  },
+  { 
+    id: "border", 
+    label: "Border", 
+    props: ["bd", "bdrs"] 
+  },
+  { 
+    id: "colors", 
+    label: "Colors", 
+    props: ["bg", "c", "opacity"] 
+  },
+  { 
+    id: "typography", 
+    label: "Typography", 
+    props: ["ff", "fz", "fw", "lts", "ta", "lh", "fs", "tt", "td"] 
+  },
+  { 
+    id: "background", 
+    label: "Background", 
+    props: ["bgsz", "bgp", "bgr", "bga"] 
+  },
+] as const;
+
+/**
+ * Style Props Section with fuzzy search and Fieldset grouping
+ */
+function StylePropsSection({
+  layoutProps,
+  styleProps,
+  currentProps,
+  onPropChange,
+}: {
+  layoutProps: PropDefinition[];
+  styleProps: PropDefinition[];
+  currentProps: Record<string, unknown>;
+  onPropChange: (propName: string, value: unknown) => void;
+}) {
+  const { t } = useTranslation("editor");
+  const [expanded, setExpanded] = useState(true);
+  const [search, setSearch] = useState("");
+
+  // Combine all style-related props for filtering
+  const allProps = useMemo(() => [...layoutProps, ...styleProps], [layoutProps, styleProps]);
+
+  // Create a map for quick prop lookup
+  const propsMap = useMemo(() => {
+    const map = new Map<string, PropDefinition>();
+    allProps.forEach(prop => map.set(prop.name, prop));
+    return map;
+  }, [allProps]);
+
+  // Filter props using fuzzysort
+  const filteredProps = useMemo(() => {
+    if (!search.trim()) {
+      return allProps;
+    }
+
+    return fuzzysort
+      .go(search, allProps, {
+        keys: ["name", "label", "cssProperty"],
+        threshold: 0.3,
+      })
+      .map((result) => result.obj);
+  }, [search, allProps]);
+
+  // Create a set of filtered prop names for quick lookup
+  const filteredPropNames = useMemo(() => 
+    new Set(filteredProps.map(p => p.name)), 
+    [filteredProps]
+  );
+
+  // Group filtered props by their groups
+  const groupedProps = useMemo(() => {
+    const groups: { id: string; label: string; props: PropDefinition[] }[] = [];
+    const usedProps = new Set<string>();
+
+    for (const group of stylePropsGroups) {
+      const groupProps: PropDefinition[] = [];
+      for (const propName of group.props) {
+        if (filteredPropNames.has(propName)) {
+          const prop = propsMap.get(propName);
+          if (prop) {
+            groupProps.push(prop);
+            usedProps.add(propName);
+          }
+        }
+      }
+      if (groupProps.length > 0) {
+        groups.push({ id: group.id, label: group.label, props: groupProps });
+      }
+    }
+
+    // Add any remaining props that weren't in any group
+    const remainingProps = filteredProps.filter(p => !usedProps.has(p.name));
+    if (remainingProps.length > 0) {
+      groups.push({ id: "other", label: t("other"), props: remainingProps });
+    }
+
+    return groups;
+  }, [filteredProps, filteredPropNames, propsMap, t]);
+
+  const isSearching = search.trim().length > 0;
+
+  return (
+    <Paper shadow="xs">
+      <Stack gap={0}>
+        <Button
+          onClick={() => setExpanded(!expanded)}
+          px="xs"
+          w="100%"
+          variant="transparent"
+          color="dimmed"
+          c="bright"
+          fullWidth
+          display="block"
+          styles={{
+            inner: {
+              justifyContent: "unset",
+              width: "100%",
+              display: "block",
+            },
+          }}
+        >
+          <Group justify="space-between" w="100%">
+            <Group gap="xs">
+              <IconPalette size="1rem" />
+              <Text size="sm">{t("styleProps")}</Text>
+            </Group>
+
+            <ThemeIcon size="sm" variant="subtle" c="dimmed">
+              <IconChevronDown
+                size="1rem"
+                style={{
+                  transition: "rotate 200ms ease",
+                  rotate: expanded ? "180deg" : undefined,
+                }}
+              />
+            </ThemeIcon>
+          </Group>
+        </Button>
+
+        <Collapse in={expanded}>
+          <Stack p="xs" gap="sm">
+            {/* Search input */}
+            <TextInput
+              placeholder={t("searchStyleProps")}
+              size="xs"
+              leftSection={<IconSearch size="0.875rem" />}
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+            />
+
+            {/* Grouped props */}
+            {groupedProps.length > 0 ? (
+              groupedProps.map((group) => (
+                <Stack key={group.id} gap="xs">
+                  <Divider 
+                    label={group.label} 
+                    labelPosition="left"
+                    styles={{
+                      label: { fontSize: "var(--mantine-font-size-xs)", fontWeight: 500 },
+                    }}
+                  />
+                  {group.props.map((prop) => (
+                    <StylePropControl
+                      key={prop.name}
+                      prop={prop}
+                      value={currentProps[prop.name]}
+                      onChange={(v) => onPropChange(prop.name, v)}
+                      highlight={isSearching ? search.trim() : undefined}
+                    />
+                  ))}
+                </Stack>
+              ))
+            ) : (
+              <Text size="sm" c="dimmed" ta="center" py="sm">
+                {t("noPropsFound")}
+              </Text>
+            )}
+          </Stack>
+        </Collapse>
+      </Stack>
+    </Paper>
+  );
+}
+
+/**
  * Props editor organized by sections:
  * - Component-specific props
  * - Responsive props (hiddenFrom, visibleFrom, lightHidden, darkHidden)
@@ -873,26 +1105,14 @@ function PropsEditor({ node }: { node: PageNode }) {
         </PropsSection>
       )}
 
-      {/* Style Props (includes layout props) */}
+      {/* Style Props (includes layout props) with search */}
       {(styleProps.length > 0 || layoutProps.length > 0) && (
-        <PropsSection title={t("styleProps")} icon={IconPalette} defaultExpanded={true}>
-          {layoutProps.map((prop) => (
-            <StylePropControl
-              key={prop.name}
-              prop={prop}
-              value={currentProps[prop.name]}
-              onChange={(v) => handlePropChange(prop.name, v)}
-            />
-          ))}
-          {styleProps.map((prop) => (
-            <StylePropControl
-              key={prop.name}
-              prop={prop}
-              value={currentProps[prop.name]}
-              onChange={(v) => handlePropChange(prop.name, v)}
-            />
-          ))}
-        </PropsSection>
+        <StylePropsSection
+          layoutProps={layoutProps}
+          styleProps={styleProps}
+          currentProps={currentProps}
+          onPropChange={handlePropChange}
+        />
       )}
     </Stack>
   );

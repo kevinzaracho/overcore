@@ -9,6 +9,7 @@ import {
   ActionIcon,
   Box,
   Button,
+  Divider,
   Paper,
   Popover,
   ScrollArea,
@@ -108,6 +109,9 @@ export function AddComponentPopup({
     return result;
   }, [search]);
 
+  // Check if we're in search mode
+  const isSearching = search.trim().length > 0;
+
   // Get components for active category
   const activeCategoryComponents = useMemo(() => {
     if (!activeCategory) return [];
@@ -116,8 +120,23 @@ export function AddComponentPopup({
     return components ? [...components] : [];
   }, [activeCategory, filteredCategories]);
 
-  // Memoize category list
+  // Flat list of components grouped by category (for search mode)
+  const flatSearchResults = useMemo(() => {
+    if (!isSearching) return null;
+    
+    const entries = Object.entries(filteredCategories);
+    if (entries.length === 0) return [];
+    
+    return entries.map(([category, components]) => ({
+      category,
+      components: [...components],
+    }));
+  }, [isSearching, filteredCategories]);
+
+  // Memoize category list (only used when not searching)
   const categoryList = useMemo(() => {
+    if (isSearching) return null;
+    
     const entries = Object.entries(filteredCategories);
 
     if (entries.length === 0) {
@@ -137,7 +156,7 @@ export function AddComponentPopup({
         submenuPosition={submenuPosition}
       />
     ));
-  }, [filteredCategories, activeCategory, submenuPosition, t]);
+  }, [filteredCategories, activeCategory, submenuPosition, t, isSearching]);
 
   // Memoize component list
   const componentList = useMemo(() => {
@@ -200,12 +219,37 @@ export function AddComponentPopup({
 
         <ScrollArea.Autosize mah={400}>
           <Stack gap={2} p="xs">
-            {categoryList}
+            {/* Search mode: flat list with category dividers */}
+            {isSearching ? (
+              flatSearchResults && flatSearchResults.length > 0 ? (
+                flatSearchResults.map(({ category, components }) => (
+                  <Stack key={category} gap={2}>
+                    <Divider
+                      label={category}
+                      labelPosition="left"
+                      styles={{
+                        label: { fontSize: "var(--mantine-font-size-xs)", fontWeight: 500 },
+                      }}
+                    />
+                    {components.map((comp) => (
+                      <ComponentButton key={comp} component={comp} onSelect={handleSelect} />
+                    ))}
+                  </Stack>
+                ))
+              ) : (
+                <Text size="sm" c="dimmed" ta="center" py="md">
+                  {t("noComponentsFound")}
+                </Text>
+              )
+            ) : (
+              /* Normal mode: category list with hover submenu */
+              categoryList
+            )}
           </Stack>
         </ScrollArea.Autosize>
 
-        {/* Secondary panel for components */}
-        {activeCategory && activeCategoryComponents.length > 0 && (
+        {/* Secondary panel for components (only when not searching) */}
+        {!isSearching && activeCategory && activeCategoryComponents.length > 0 && (
           <Paper
             shadow="md"
             p={0}
