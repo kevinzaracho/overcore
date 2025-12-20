@@ -66,6 +66,7 @@ import {
   NumberSelectPropControl,
   OpacityPropControl,
   PositionPropControl,
+  ReactNodePropControl,
   SelectPropControl,
   SizePropControl,
   SizingPropControl,
@@ -450,7 +451,7 @@ function PropControl({
 
     case "slot":
       return (
-        <SlotPropControlLazy
+        <ReactNodePropControl
           label={prop.label}
           value={value as SlotValue | undefined}
           onChange={handleChange}
