@@ -97,7 +97,10 @@ export async function POST(request: Request) {
   }
 
   // Send recovery email
-  const [mailErr] = await to(
+  console.log("[recovery/email] Attempting to send email to:", recoveryCode.email);
+  console.log("[recovery/email] From address:", DEFAULT_FROM_ADDRESS);
+  
+  const [mailErr, mailResult] = await to(
     emailTransporter.sendMail({
       from: DEFAULT_FROM_ADDRESS,
       to: `"${recoveryCode.email}" <${recoveryCode.email}>`,
@@ -109,11 +112,14 @@ export async function POST(request: Request) {
 
   if (mailErr) {
     console.error("[recovery/email] Error sending email:", mailErr);
+    console.error("[recovery/email] Error details:", JSON.stringify(mailErr, null, 2));
     return Response.json(
       { error: true, message: "Unable to send recovery email" },
       { status: 500 }
     );
   }
+
+  console.log("[recovery/email] Email sent successfully:", mailResult);
 
   return Response.json(
     { success: true, message: "Recovery code sent to your email" },
