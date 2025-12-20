@@ -1,20 +1,21 @@
 import { Button, Group, Popover, SegmentedControl, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-
-const FOCUS_RING_OPTIONS = [
-  { value: "auto", label: "Auto" },
-  { value: "always", label: "Always" },
-  { value: "never", label: "Never" },
-];
 
 type FocusRingValue = "auto" | "always" | "never";
 
 export function FocusRingControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+
+  const FOCUS_RING_OPTIONS = [
+    { value: "auto", label: t("auto") },
+    { value: "always", label: t("always") },
+    { value: "never", label: t("never") },
+  ];
 
   const currentValue = (themeData?.focusRing ?? "auto") as FocusRingValue;
 
@@ -40,8 +41,8 @@ export function FocusRingControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update focus ring",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateFocusRing"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -57,10 +58,10 @@ export function FocusRingControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Focus Ring"
+        label={t("focusRing")}
         info={
           <Text size="sm">
-            Controls when the focus ring (outline) is displayed. "Auto" shows it only for keyboard navigation.
+            {t("focusRingInfoFull")}
           </Text>
         }
       />
@@ -91,7 +92,7 @@ export function FocusRingControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

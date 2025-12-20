@@ -2,12 +2,14 @@ import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text }
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { FontSearch } from "@hooks/fonts/font-search";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function HeadingsFontFamilyControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localFont, setLocalFont] = useState<string | null>(null);
@@ -35,8 +37,8 @@ export function HeadingsFontFamilyControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update headings font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateHeadingsFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -53,8 +55,8 @@ export function HeadingsFontFamilyControl() {
       setLocalFont(DEFAULT_THEME.headings.fontFamily ?? "");
     } catch (error) {
       notifications.show({
-        title: "Failed to reset headings font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToResetHeadingsFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -74,10 +76,10 @@ export function HeadingsFontFamilyControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Headings Font Family"
+        label={t("headingsFontFamily")}
         info={
           <Text size="sm">
-            The font family used for headings (h1-h6). If not set, uses the default font family.
+            {t("headingsFontFamilyInfoFull")}
           </Text>
         }
       />
@@ -90,7 +92,7 @@ export function HeadingsFontFamilyControl() {
             disabled={isWorking}
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            {!customFont ? "System" : null}
+            {!customFont ? t("system") : null}
 
             {customFont ? (
               <>
@@ -116,7 +118,7 @@ export function HeadingsFontFamilyControl() {
                 onClick={handleResetToDefault}
                 disabled={isWorking || themeData?.headings?.fontFamily === DEFAULT_THEME.headings.fontFamily}
               >
-                Reset to Default
+                {t("resetToDefault")}
               </Button>
               <Button
                 size="xs"
@@ -124,7 +126,7 @@ export function HeadingsFontFamilyControl() {
                 disabled={isWorking || !hasChanges}
                 style={{ marginLeft: "auto" }}
               >
-                Apply
+                {t("apply")}
               </Button>
             </Group>
           </Stack>

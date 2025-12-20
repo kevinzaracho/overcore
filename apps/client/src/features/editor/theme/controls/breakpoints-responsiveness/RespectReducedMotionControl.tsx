@@ -1,9 +1,11 @@
 import { Group, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function RespectReducedMotionControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const currentValue = themeData?.respectReducedMotion ?? true;
@@ -13,8 +15,8 @@ export function RespectReducedMotionControl() {
       updateTheme({ respectReducedMotion: checked });
     } catch (error) {
       notifications.show({
-        title: "Failed to update reduced motion setting",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateReducedMotion"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -23,10 +25,10 @@ export function RespectReducedMotionControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Respect Reduced Motion"
+        label={t("respectReducedMotion")}
         info={
           <Text size="sm">
-            When enabled, animations will be disabled for users who have requested reduced motion in their system preferences.
+            {t("respectReducedMotionInfoFull")}
           </Text>
         }
       />

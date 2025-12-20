@@ -2,12 +2,14 @@ import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text }
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { FontSearch } from "@hooks/fonts/font-search";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function FontFamilyMonospaceControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localFont, setLocalFont] = useState<string | null>(null);
@@ -30,8 +32,8 @@ export function FontFamilyMonospaceControl() {
       updateTheme({ fontFamilyMonospace: localFont });
     } catch (error) {
       notifications.show({
-        title: "Failed to update monospace font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateMonospaceFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -43,8 +45,8 @@ export function FontFamilyMonospaceControl() {
       setLocalFont(DEFAULT_THEME.fontFamilyMonospace);
     } catch (error) {
       notifications.show({
-        title: "Failed to reset monospace font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToResetMonospaceFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -64,10 +66,10 @@ export function FontFamilyMonospaceControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Monospace"
+        label={t("monospace")}
         info={
           <Text size="sm">
-            The monospace font family used for code blocks and technical content.
+            {t("monospaceInfoFull")}
           </Text>
         }
       />
@@ -80,7 +82,7 @@ export function FontFamilyMonospaceControl() {
             disabled={isWorking}
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            {!customFont ? "System" : null}
+            {!customFont ? t("system") : null}
 
             {customFont ? (
               <>
@@ -106,7 +108,7 @@ export function FontFamilyMonospaceControl() {
                 onClick={handleResetToDefault}
                 disabled={isWorking || themeData?.fontFamilyMonospace === DEFAULT_THEME.fontFamilyMonospace}
               >
-                Reset to Default
+                {t("resetToDefault")}
               </Button>
               <Button
                 size="xs"
@@ -114,7 +116,7 @@ export function FontFamilyMonospaceControl() {
                 disabled={isWorking || !hasChanges}
                 style={{ marginLeft: "auto" }}
               >
-                Apply
+                {t("apply")}
               </Button>
             </Group>
           </Stack>

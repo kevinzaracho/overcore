@@ -1,21 +1,22 @@
 import { Button, Group, Popover, SegmentedControl, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-
-const TEXT_WRAP_OPTIONS = [
-  { value: "wrap", label: "Wrap" },
-  { value: "nowrap", label: "No Wrap" },
-  { value: "balance", label: "Balance" },
-  { value: "pretty", label: "Pretty" },
-];
 
 type TextWrapValue = "wrap" | "nowrap" | "balance" | "pretty" | "stable";
 
 export function HeadingsTextWrapControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+
+  const TEXT_WRAP_OPTIONS = [
+    { value: "wrap", label: t("wrap") },
+    { value: "nowrap", label: t("noWrap") },
+    { value: "balance", label: t("balance") },
+    { value: "pretty", label: t("pretty") },
+  ];
 
   const currentValue = themeData?.headings?.textWrap ?? "wrap";
 
@@ -44,8 +45,8 @@ export function HeadingsTextWrapControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update headings text wrap",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateHeadingsTextWrap"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -61,10 +62,10 @@ export function HeadingsTextWrapControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Headings Text Wrap"
+        label={t("headingsTextWrap")}
         info={
           <Text size="sm">
-            Controls how text wraps in headings. "Balance" creates more even line lengths.
+            {t("headingsTextWrapInfoFull")}
           </Text>
         }
       />
@@ -95,7 +96,7 @@ export function HeadingsTextWrapControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

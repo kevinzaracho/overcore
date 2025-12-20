@@ -2,12 +2,14 @@ import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text }
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { FontSearch } from "@hooks/fonts/font-search";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function FontFamilyControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localFont, setLocalFont] = useState<string | null>(null);
@@ -28,8 +30,8 @@ export function FontFamilyControl() {
       updateTheme({ fontFamily: localFont });
     } catch (error) {
       notifications.show({
-        title: "Failed to update font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -41,8 +43,8 @@ export function FontFamilyControl() {
       setLocalFont(DEFAULT_THEME.fontFamily);
     } catch (error) {
       notifications.show({
-        title: "Failed to reset font family",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToResetFontFamily"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -62,10 +64,10 @@ export function FontFamilyControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Font Family"
+        label={t("fontFamily")}
         info={
           <Text size="sm">
-            The default font family used for body text throughout the application.
+            {t("fontFamilyInfoFull")}
           </Text>
         }
       />
@@ -78,7 +80,7 @@ export function FontFamilyControl() {
             disabled={isWorking}
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            {!customFont ? "System" : null}
+            {!customFont ? t("system") : null}
 
             {customFont ? (
               <>
@@ -104,7 +106,7 @@ export function FontFamilyControl() {
                 onClick={handleResetToDefault}
                 disabled={isWorking || themeData?.fontFamily === DEFAULT_THEME.fontFamily}
               >
-                Reset to Default
+                {t("resetToDefault")}
               </Button>
               <Button
                 size="xs"
@@ -112,7 +114,7 @@ export function FontFamilyControl() {
                 disabled={isWorking || !hasChanges}
                 style={{ marginLeft: "auto" }}
               >
-                Apply
+                {t("apply")}
               </Button>
             </Group>
           </Stack>

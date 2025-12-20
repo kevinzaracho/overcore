@@ -2,18 +2,20 @@ import { Box, Button, Group, Popover, SegmentedControl, Stack, Text } from "@man
 import { notifications } from "@mantine/notifications";
 import { IconHandFinger, IconPointer } from "@tabler/icons-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-
-const CURSOR_TYPE_OPTIONS = [
-  { value: "default", label: "Default" },
-  { value: "pointer", label: "Pointer" },
-];
 
 type CursorTypeValue = "default" | "pointer";
 
 export function CursorTypeControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+
+  const CURSOR_TYPE_OPTIONS = [
+    { value: "default", label: t("cursorDefault") },
+    { value: "pointer", label: t("cursorPointer") },
+  ];
 
   const currentValue = (themeData?.cursorType ?? "default") as CursorTypeValue;
 
@@ -39,8 +41,8 @@ export function CursorTypeControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update cursor type",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateCursorType"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -61,10 +63,10 @@ export function CursorTypeControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Cursor Type"
+        label={t("cursorType")}
         info={
           <Text size="sm">
-            The cursor style used for interactive elements. "Pointer" shows a hand cursor on hover.
+            {t("cursorTypeInfoFull")}
           </Text>
         }
       />
@@ -112,7 +114,7 @@ export function CursorTypeControl() {
                 >
                   <IconPointer size="1.25rem" style={{ color: displayValue === "default" ? "white" : undefined }} />
                 </Box>
-                <Text size="xs" c="dimmed">Default</Text>
+                <Text size="xs" c="dimmed">{t("cursorDefault")}</Text>
               </Stack>
               <Stack gap={4} align="center">
                 <Box
@@ -132,7 +134,7 @@ export function CursorTypeControl() {
                 >
                   <IconHandFinger size="1.25rem" style={{ color: displayValue === "pointer" ? "white" : undefined }} />
                 </Box>
-                <Text size="xs" c="dimmed">Pointer</Text>
+                <Text size="xs" c="dimmed">{t("cursorPointer")}</Text>
               </Stack>
             </Group>
             <Button
@@ -140,7 +142,7 @@ export function CursorTypeControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

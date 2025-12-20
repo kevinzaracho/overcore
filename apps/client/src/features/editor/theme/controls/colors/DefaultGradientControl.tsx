@@ -13,6 +13,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { IconCircleArrowUp } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -23,6 +24,7 @@ interface LocalGradient {
 }
 
 export function DefaultGradientControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const gradient = themeData?.defaultGradient ?? DEFAULT_THEME.defaultGradient;
@@ -45,8 +47,8 @@ export function DefaultGradientControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update gradient",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateGradient"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -89,10 +91,10 @@ export function DefaultGradientControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Default Gradient"
+        label={t("defaultGradient")}
         info={
           <Text size="sm">
-            The default gradient used for gradient variant components.
+            {t("defaultGradientInfoFull")}
           </Text>
         }
       />
@@ -127,7 +129,7 @@ export function DefaultGradientControl() {
         <Popover.Dropdown>
           <Stack gap="md">
             <Text size="sm" fw={500}>
-              From
+              {t("from")}
             </Text>
             <Box
               display="grid"
@@ -162,7 +164,7 @@ export function DefaultGradientControl() {
             </Box>
 
             <Text size="sm" fw={500}>
-              To
+              {t("to")}
             </Text>
             <Box
               display="grid"
@@ -198,10 +200,10 @@ export function DefaultGradientControl() {
 
             <Group justify="space-between" align="center">
               <Text size="sm" fw={500}>
-                Angle
+                {t("angle")}
               </Text>
               <AngleSlider
-                aria-label="Gradient angle"
+                aria-label={t("gradientAngle")}
                 size={50}
                 thumbSize={6}
                 value={currentGradient.deg}
@@ -215,7 +217,7 @@ export function DefaultGradientControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

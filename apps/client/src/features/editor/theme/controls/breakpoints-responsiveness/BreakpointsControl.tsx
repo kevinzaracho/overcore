@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -24,6 +25,7 @@ function parseBreakpointValue(value: string | number): number {
 }
 
 function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const breakpoints = themeData?.breakpoints ?? DEFAULT_THEME.breakpoints;
@@ -53,8 +55,8 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
       updateTheme({ breakpoints: newBreakpoints });
     } catch (error) {
       notifications.show({
-        title: "Failed to update breakpoint",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateBreakpoint"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -81,7 +83,7 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
         {breakpointValue ? (
           <Stack gap="sm">
             <NumberInput
-              label={`${breakpointKey} breakpoint (em)`}
+              label={t("breakpointLabel", { key: breakpointKey })}
               value={displayValue}
               min={0}
               max={200}
@@ -94,11 +96,11 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         ) : (
-          <Text c="red">Error: breakpoints.{breakpointKey} not defined</Text>
+          <Text c="red">{t("errorBreakpointNotDefined", { key: breakpointKey })}</Text>
         )}
       </Popover.Dropdown>
     </Popover>
@@ -106,22 +108,23 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
 }
 
 export function BreakpointsControl() {
+  const { t } = useTranslation("editor");
   const { themeData } = useThemeEditorContext();
 
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Breakpoints"
+        label={t("breakpoints")}
         info={
           <Text size="sm">
-            Breakpoint values used for responsive design. Values are in em units.
+            {t("breakpointsInfoFull")}
           </Text>
         }
       />
 
       {!themeData?.breakpoints ? (
         <Text c="red" size="sm">
-          Error loading breakpoints
+          {t("errorLoadingBreakpoints")}
         </Text>
       ) : (
         <ActionIcon.Group>

@@ -1,9 +1,11 @@
 import { Group, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function AutoContrastControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const currentValue = themeData?.autoContrast ?? false;
@@ -13,8 +15,8 @@ export function AutoContrastControl() {
       updateTheme({ autoContrast: checked });
     } catch (error) {
       notifications.show({
-        title: "Failed to update auto contrast",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateAutoContrast"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -23,10 +25,10 @@ export function AutoContrastControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Auto Contrast"
+        label={t("autoContrast")}
         info={
           <Text size="sm">
-            Automatically adjusts text color for better readability based on background color.
+            {t("autoContrastInfoFull")}
           </Text>
         }
       />

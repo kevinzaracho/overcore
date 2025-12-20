@@ -17,6 +17,7 @@ import {
   IconSunHigh,
 } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -31,6 +32,7 @@ interface LocalShadeState {
 }
 
 export function PrimaryShadeControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const colors = (themeData?.colors ?? DEFAULT_THEME.colors) as Record<string, string[]>;
@@ -84,8 +86,8 @@ export function PrimaryShadeControl() {
       }
     } catch (error) {
       notifications.show({
-        title: "Failed to update primary shade",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdatePrimaryShade"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -104,10 +106,10 @@ export function PrimaryShadeControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Primary Shade"
+        label={t("primaryShade")}
         info={
           <Text size="sm">
-            The shade index (0-9) of the primary color. Can be different for light and dark modes.
+            {t("primaryShadeInfoFull")}
           </Text>
         }
       />
@@ -152,8 +154,8 @@ export function PrimaryShadeControl() {
                 });
               }}
               data={[
-                { value: "linked", label: "Unified" },
-                { value: "separate", label: "Light / Dark" },
+                { value: "linked", label: t("unified") },
+                { value: "separate", label: t("lightDark") },
               ]}
               disabled={isWorking}
             />
@@ -165,7 +167,7 @@ export function PrimaryShadeControl() {
               <Group gap="xs">
                 <IconSunHigh size="1rem" />
                 <Text size="sm" fw={500}>
-                  {localState.isLinked ? "Shade" : "Light Mode"}
+                  {localState.isLinked ? t("shade") : t("lightMode")}
                 </Text>
               </Group>
               <Box
@@ -210,7 +212,7 @@ export function PrimaryShadeControl() {
                 <Stack gap="xs">
                   <Group gap="xs">
                     <IconMoon size="1rem" />
-                    <Text size="sm" fw={500}>Dark Mode</Text>
+                    <Text size="sm" fw={500}>{t("darkMode")}</Text>
                   </Group>
                   <Box
                     display="grid"
@@ -249,7 +251,7 @@ export function PrimaryShadeControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

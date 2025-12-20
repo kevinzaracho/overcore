@@ -1,11 +1,12 @@
 import { Button, Group, Popover, Progress, Slider, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function LuminanceThresholdControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number | null>(null);
@@ -18,8 +19,8 @@ export function LuminanceThresholdControl() {
       updateTheme({ luminanceThreshold: localValue });
     } catch (error) {
       notifications.show({
-        title: "Failed to update luminance threshold",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateLuminanceThreshold"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -40,10 +41,10 @@ export function LuminanceThresholdControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Luminance Threshold"
+        label={t("luminanceThreshold")}
         info={
           <Text size="sm">
-            The luminance threshold used to determine when to switch text colors for auto contrast.
+            {t("luminanceThresholdInfo")}
           </Text>
         }
       />
@@ -67,7 +68,7 @@ export function LuminanceThresholdControl() {
         <Popover.Dropdown>
           <Stack gap="md">
             <Text size="sm" fw={500}>
-              Luminance: {displayValue.toFixed(1)}
+              {t("luminanceThreshold")}: {displayValue.toFixed(1)}
             </Text>
             <Slider
               mb="lg"
@@ -90,7 +91,7 @@ export function LuminanceThresholdControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

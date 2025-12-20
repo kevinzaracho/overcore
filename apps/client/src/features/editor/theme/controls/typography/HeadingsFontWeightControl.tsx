@@ -1,11 +1,12 @@
 import { Button, Group, NumberInput, Popover, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function HeadingsFontWeightControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number | null>(null);
@@ -24,8 +25,8 @@ export function HeadingsFontWeightControl() {
       });
     } catch (error) {
       notifications.show({
-        title: "Failed to update headings font weight",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateHeadingsWeight"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -45,10 +46,10 @@ export function HeadingsFontWeightControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Headings Weight"
+        label={t("headingsWeight")}
         info={
           <Text size="sm">
-            The font weight used for all headings (h1-h6).
+            {t("headingsWeightInfoFull")}
           </Text>
         }
       />
@@ -68,7 +69,7 @@ export function HeadingsFontWeightControl() {
         <Popover.Dropdown>
           <Stack gap="sm">
             <NumberInput
-              label="Font Weight"
+              label={t("fontWeight")}
               value={localValue ?? numericValue}
               onChange={(val) => setLocalValue(typeof val === "number" ? val : numericValue)}
               min={100}
@@ -81,7 +82,7 @@ export function HeadingsFontWeightControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>

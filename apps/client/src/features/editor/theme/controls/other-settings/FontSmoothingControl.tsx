@@ -1,9 +1,11 @@
 import { Group, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function FontSmoothingControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   const currentValue = themeData?.fontSmoothing ?? true;
@@ -13,8 +15,8 @@ export function FontSmoothingControl() {
       updateTheme({ fontSmoothing: checked });
     } catch (error) {
       notifications.show({
-        title: "Failed to update font smoothing",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateFontSmoothing"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -23,10 +25,10 @@ export function FontSmoothingControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Font Smoothing"
+        label={t("fontSmoothing")}
         info={
           <Text size="sm">
-            Enables anti-aliased font rendering for smoother text appearance.
+            {t("fontSmoothingInfoFull")}
           </Text>
         }
       />

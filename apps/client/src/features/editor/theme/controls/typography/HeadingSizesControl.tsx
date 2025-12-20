@@ -9,8 +9,8 @@ import {
   TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 
@@ -27,6 +27,7 @@ type HeadingSizes = Partial<Record<HeadingKey, HeadingSize>>;
 const HEADING_KEYS: HeadingKey[] = ["h1", "h2", "h3", "h4", "h5", "h6"];
 
 export function HeadingSizesControl() {
+  const { t } = useTranslation("editor");
   const { themeData, isWorking, mutationUpdateTheme } = useThemeEditorContext();
   const [modalOpened, setModalOpened] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -71,16 +72,16 @@ export function HeadingSizesControl() {
       });
 
       notifications.show({
-        title: "Heading sizes updated",
-        message: "Your heading sizes have been saved successfully.",
+        title: t("headingSizesUpdated"),
+        message: t("headingSizesUpdatedMessage"),
         color: "green",
       });
 
       setModalOpened(false);
     } catch (error) {
       notifications.show({
-        title: "Failed to update heading sizes",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateHeadingSizes"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     } finally {
@@ -97,11 +98,10 @@ export function HeadingSizesControl() {
     <>
       <Group justify="space-between">
         <InputLabelInfoGroup
-          label="Heading Sizes"
+          label={t("headingSizes")}
           info={
             <Text size="sm">
-              Configure font sizes, line heights, and weights for each heading
-              level (h1-h6).
+              {t("headingSizesInfoFull")}
             </Text>
           }
         />
@@ -112,7 +112,7 @@ export function HeadingSizesControl() {
           onClick={handleOpen}
           disabled={isWorking}
         >
-          Configure
+          {t("configure")}
         </Button>
       </Group>
 
@@ -122,7 +122,7 @@ export function HeadingSizesControl() {
         closeOnClickOutside={!isSaving}
         closeOnEscape={!isSaving}
         withCloseButton={!isSaving}
-        title="Heading Sizes"
+        title={t("headingSizes")}
         size="lg"
       >
         <Stack gap="md">
@@ -133,7 +133,7 @@ export function HeadingSizesControl() {
               </Text>
               <Group grow>
                 <TextInput
-                  label="Font Size"
+                  label={t("fontSize")}
                   size="xs"
                   placeholder="e.g., 2rem, 32px"
                   value={String(localSizes[heading]?.fontSize ?? "")}
@@ -143,7 +143,7 @@ export function HeadingSizesControl() {
                   disabled={isSaving}
                 />
                 <TextInput
-                  label="Line Height"
+                  label={t("lineHeight")}
                   size="xs"
                   placeholder="e.g., 1.2, 1.5"
                   value={String(localSizes[heading]?.lineHeight ?? "")}
@@ -153,7 +153,7 @@ export function HeadingSizesControl() {
                   disabled={isSaving}
                 />
                 <NumberInput
-                  label="Font Weight"
+                  label={t("fontWeight")}
                   size="xs"
                   placeholder="e.g., 700"
                   value={
@@ -179,10 +179,10 @@ export function HeadingSizesControl() {
               onClick={handleCancel}
               disabled={isSaving}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button onClick={handleSave} loading={isSaving}>
-              Save Changes
+              {t("saveChanges")}
             </Button>
           </Group>
         </Stack>

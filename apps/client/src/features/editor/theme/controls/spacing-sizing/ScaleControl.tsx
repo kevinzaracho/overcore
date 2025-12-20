@@ -8,12 +8,13 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function ScaleControl() {
+  const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number | null>(null);
@@ -26,8 +27,8 @@ export function ScaleControl() {
       updateTheme({ scale: localValue });
     } catch (error) {
       notifications.show({
-        title: "Failed to update scale",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("failedToUpdateScale"),
+        message: error instanceof Error ? error.message : t("unknownError"),
         color: "red",
       });
     }
@@ -51,11 +52,10 @@ export function ScaleControl() {
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
-        label="Scale"
+        label={t("scale")}
         info={
           <Text size="sm">
-            Global scale factor for all spacing and sizing values. Values
-            greater than 1 make everything larger.
+            {t("scaleInfo")}
           </Text>
         }
       />
@@ -80,7 +80,7 @@ export function ScaleControl() {
         <Popover.Dropdown>
           <Stack gap="md">
             <Text size="sm" fw={500}>
-              Scale: {displayValue.toFixed(1)}x
+              {t("scale")}: {displayValue.toFixed(1)}x
             </Text>
             <Slider
               mb="lg"
@@ -105,7 +105,7 @@ export function ScaleControl() {
               onClick={handleApply}
               disabled={isWorking || !hasChanges}
             >
-              Apply
+              {t("apply")}
             </Button>
           </Stack>
         </Popover.Dropdown>
