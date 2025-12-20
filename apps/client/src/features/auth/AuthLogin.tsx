@@ -105,8 +105,23 @@ export function AuthLogin() {
         return json;
       }
 
-      await queryAuthChecker.refetch();
-      navigate(getRedirectUrl());
+      // Login successful - refetch auth status and wait for it to complete
+      const refetchResult = await queryAuthChecker.refetch();
+      
+      // Only navigate if we confirmed authentication
+      if (refetchResult.data === "authenticated") {
+        navigate(getRedirectUrl());
+      } else {
+        // Cookie may not have been saved - show error
+        console.error("[AuthLogin] Login succeeded but auth check failed:", refetchResult.data);
+        notifications.show({
+          id: "auth-login-cookie-error",
+          color: "red",
+          title: t("loginError"),
+          message: "Session could not be established. Please check your browser settings allow cookies.",
+          autoClose: 10000,
+        });
+      }
 
       return json;
     },
