@@ -13,7 +13,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconLock, IconMail } from "@tabler/icons-react";
+import { IconArrowLeft, IconLock, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -170,10 +170,10 @@ export function AuthLogin() {
                         name="email"
                         disabled={mutationAuthLogin.isPending}
                         autoFocus
-                        placeholder={t("email")}
+                        placeholder={t("emailOrUsernamePlaceholder")}
                         leftSectionPointerEvents="none"
-                        leftSection={<IconMail size={"1rem"} />}
-                        type="email"
+                        leftSection={<IconUser size={"1rem"} />}
+                        type="text"
                         withAsterisk
                         error={
                           (
