@@ -10,7 +10,6 @@ import {
   ActionIcon,
   Box,
   Button,
-  ColorInput,
   ColorSwatch,
   DEFAULT_THEME,
   Divider,
@@ -18,6 +17,7 @@ import {
   Popover,
   Stack,
   Text,
+  TextInput,
   useMantineTheme,
 } from "@mantine/core";
 import { useState, useMemo } from "react";
@@ -158,18 +158,19 @@ export function ColorPropControl({
 
       <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
         <Popover.Target>
-          <ActionIcon
-            variant={displayColor ? "transparent" : "default"}
-            size="lg"
+          <Button
+            variant="default"
+            size="xs"
             aria-label={`Select ${(label ?? 'color').toLowerCase()}`}
             onClick={() => setPopoverOpened((o) => !o)}
+            leftSection={
+              displayColor ? (
+                <ColorSwatch color={displayColor} size="1rem" />
+              ) : null
+            }
           >
-            {displayColor ? (
-              <ColorSwatch color={displayColor} size="1.5rem" />
-            ) : (
-              <Text size="xs" c="dimmed">–</Text>
-            )}
-          </ActionIcon>
+            {value || "–"}
+          </Button>
         </Popover.Target>
 
         <Popover.Dropdown>
@@ -253,13 +254,11 @@ export function ColorPropControl({
             {/* Custom color input */}
             <Box>
               <Text size="xs" c="dimmed" mb="xs">Custom Color</Text>
-              <ColorInput
+              <TextInput
                 size="xs"
-                placeholder="Enter color (hex, rgb, etc.)"
+                placeholder="e.g. #ff0000, rgb(255,0,0), var(--mantine-color-red-4)"
                 value={customColorInput}
-                onChange={handleCustomColorChange}
-                format="hex"
-                swatches={[]}
+                onChange={(e) => handleCustomColorChange(e.currentTarget.value)}
               />
             </Box>
 
