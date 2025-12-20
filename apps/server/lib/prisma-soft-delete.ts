@@ -102,14 +102,38 @@ export function createSoftDeleteExtension() {
             return query(args);
           }
 
-          // For findUnique, we query and then check if soft-deleted
-          const result = await query(args);
-          
+          // Cast args to any since we know soft delete models have deletedAt
+          const typedArgs = args as any;
+
+          // Check if deletedAt is already specified (user wants to see deleted records)
+          if (typedArgs?.where?.deletedAt !== undefined) {
+            return query(args);
+          }
+
+          // For findUnique, we need to add deletedAt to the select to check soft delete status
+          const originalSelect = typedArgs?.select;
+          const modifiedArgs = originalSelect
+            ? {
+                ...typedArgs,
+                select: {
+                  ...originalSelect,
+                  deletedAt: true,
+                },
+              }
+            : typedArgs;
+
+          const result = await query(modifiedArgs as any);
+
           // Check if the result is soft-deleted
-          if (result && (result as any).deletedAt !== null) {
+          if (result && (result as any).deletedAt != null) {
             return null;
           }
-          
+
+          // Remove deletedAt from result if it wasn't in the original select
+          if (result && originalSelect && !originalSelect.deletedAt) {
+            delete (result as any).deletedAt;
+          }
+
           return result;
         },
 
@@ -119,12 +143,37 @@ export function createSoftDeleteExtension() {
             return query(args);
           }
 
-          const result = await query(args);
-          
-          if ((result as any).deletedAt !== null) {
+          // Cast args to any since we know soft delete models have deletedAt
+          const typedArgs = args as any;
+
+          // Check if deletedAt is already specified (user wants to see deleted records)
+          if (typedArgs?.where?.deletedAt !== undefined) {
+            return query(args);
+          }
+
+          // For findUniqueOrThrow, we need to add deletedAt to the select to check soft delete status
+          const originalSelect = typedArgs?.select;
+          const modifiedArgs = originalSelect
+            ? {
+                ...typedArgs,
+                select: {
+                  ...originalSelect,
+                  deletedAt: true,
+                },
+              }
+            : typedArgs;
+
+          const result = await query(modifiedArgs as any);
+
+          if ((result as any).deletedAt != null) {
             throw new Error(`No ${model} found`);
           }
-          
+
+          // Remove deletedAt from result if it wasn't in the original select
+          if (originalSelect && !originalSelect.deletedAt) {
+            delete (result as any).deletedAt;
+          }
+
           return result;
         },
 
