@@ -8,13 +8,19 @@
  */
 
 import type { ReactNode, ElementType } from "react";
-import { createElement, Fragment } from "react";
-import { Box, Alert } from "@mantine/core";
+import { createElement, Fragment, Children, isValidElement } from "react";
+import { Box, Alert, Text } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
 import { TablerIcon } from "./components/TablerIcon";
+import { 
+  isCompoundParent, 
+  isCompoundChild,
+  getRequiredChildren,
+  getValidParents,
+} from "./safe-wrappers";
 
 /**
  * Slot value interface - represents an icon configuration in a slot
@@ -94,11 +100,58 @@ function renderUnknownComponent(type: string, _nodeId: string): ReactNode {
 }
 
 /**
+ * Render a placeholder for incomplete compound parent components
+ */
+function renderIncompletePlaceholder(type: string, requiredChildren: string[], nodeId: string, editorMode: boolean): ReactNode {
+  return createElement(
+    Box,
+    {
+      p: "xs",
+      ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
+      style: {
+        border: "1px dashed var(--mantine-color-orange-5)",
+        borderRadius: "var(--mantine-radius-sm)",
+        backgroundColor: "var(--mantine-color-orange-0)",
+      },
+    },
+    createElement(
+      Text,
+      { size: "xs", c: "orange.7" },
+      `${type} needs: ${requiredChildren.join(" + ")}`
+    )
+  );
+}
+
+/**
+ * Render a placeholder for orphaned child compound components
+ */
+function renderOrphanedPlaceholder(type: string, validParents: string[], nodeId: string, editorMode: boolean): ReactNode {
+  return createElement(
+    Box,
+    {
+      p: "xs",
+      ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
+      style: {
+        border: "1px dashed var(--mantine-color-red-5)",
+        borderRadius: "var(--mantine-radius-sm)",
+        backgroundColor: "var(--mantine-color-red-0)",
+      },
+    },
+    createElement(
+      Text,
+      { size: "xs", c: "red" },
+      `${type} must be inside: ${validParents.join(" or ")}`
+    )
+  );
+}
+
+/**
  * Render a single PageNode to a React element
  */
 export function renderPageNode(
   node: PageNode,
-  options: PageRendererOptions = {}
+  options: PageRendererOptions = {},
+  parentType?: string
 ): ReactNode {
   const {
     customComponents = {},
@@ -115,6 +168,31 @@ export function renderPageNode(
 
   if (!Component) {
     return renderUnknownComponent(node.type, node.id);
+  }
+  
+  // Check if this is a compound child that requires a valid parent
+  if (isCompoundChild(node.type)) {
+    const validParents = getValidParents(node.type);
+    if (parentType && !validParents.includes(parentType)) {
+      // Orphaned child component - render placeholder instead
+      return renderOrphanedPlaceholder(node.type, validParents, node.id, editorMode);
+    }
+    // If parentType is undefined (root level) and this component requires a parent
+    if (!parentType && validParents.length > 0) {
+      return renderOrphanedPlaceholder(node.type, validParents, node.id, editorMode);
+    }
+  }
+  
+  // For compound parent components, check if all required children are present
+  if (isCompoundParent(node.type)) {
+    const requiredChildren = getRequiredChildren(node.type);
+    const childTypes = new Set(node.children?.map(c => c.type) ?? []);
+    const hasAllRequired = requiredChildren.every(type => childTypes.has(type));
+    
+    if (!hasAllRequired) {
+      // Incomplete parent - render placeholder instead
+      return renderIncompletePlaceholder(node.type, requiredChildren, node.id, editorMode);
+    }
   }
 
   // Process props - first fill in any missing required props to prevent crashes
@@ -162,9 +240,9 @@ export function renderPageNode(
       });
   }
 
-  // Render children recursively
+  // Render children recursively, passing current node type as parent
   const children = node.children?.map((child, idx) => {
-    const rendered = renderPageNode(child, options);
+    const rendered = renderPageNode(child, options, node.type);
     const key = child.id ?? `${node.type}-child-${idx}`;
     return <Fragment key={key}>{rendered}</Fragment>;
   });
