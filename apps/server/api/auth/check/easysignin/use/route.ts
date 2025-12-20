@@ -7,6 +7,7 @@ import prisma from "../../../../../lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "../../../../../lib/rate-limit";
 import { to } from "../../../../../lib/to";
 import { withCookieResponse } from "../../../../../lib/withCookiesResponse";
+import type { EasySignInUnavailableReason } from "@shared/types";
 
 export async function POST(request: Request) {
   // Rate limiting: 5 easy sign-in attempts per minute
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   const cookieEasySignIn = responseWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
   if (!cookieEasySignIn) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "no_token" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const [tokenErr, existingEasySignIn] = await to(
@@ -33,11 +34,11 @@ export async function POST(request: Request) {
 
   if (tokenErr) {
     console.error("[easysignin/use] Error fetching token:", tokenErr);
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   if (!existingEasySignIn || existingEasySignIn.expiresAt < new Date()) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "token_expired" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const [usersErr, users] = await to(
@@ -54,11 +55,11 @@ export async function POST(request: Request) {
 
   if (usersErr) {
     console.error("[easysignin/use] Error fetching users:", usersErr);
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   if (!users || users.length === 0) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "user_deleted" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const [payloadErr, body] = await to(request.json() as Promise<EasySignInUseData>);
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
   const user = users.find((u) => u.username === parsedBody.username);
 
   if (!user) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "user_deleted" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   // Create session

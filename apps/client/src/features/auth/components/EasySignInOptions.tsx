@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { IconChevronRight } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import type { EasySignInUser } from "@shared/types";
 import { useQueryEasdySignIn } from "../hooks/useQueryEasySignIn";
 
@@ -19,6 +20,7 @@ interface EasySignInOptionsProps {
 
 export function EasySignInOptions({ redirectUrl }: EasySignInOptionsProps) {
   const { queryEasySignIn } = useQueryEasdySignIn();
+  const { t } = useTranslation("auth");
 
   if (queryEasySignIn.isPending) {
     return (
@@ -26,7 +28,7 @@ export function EasySignInOptions({ redirectUrl }: EasySignInOptionsProps) {
         <Group gap={"xs"} wrap="nowrap">
           <Loader size={"xs"} />
 
-          <Text size="xs">Checking for easy sign-in options...</Text>
+          <Text size="xs">{t("loadingEasySignInOptions")}</Text>
         </Group>
       </Paper>
     );
@@ -36,7 +38,7 @@ export function EasySignInOptions({ redirectUrl }: EasySignInOptionsProps) {
     return (
       <Paper withBorder p={"md"}>
         <Text size="xs" c="dimmed">
-          No easy sign-in options available.
+          {t("noEasySignInOptions")}
         </Text>
       </Paper>
     );

@@ -15,7 +15,7 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconCheck, IconLock, IconMail } from "@tabler/icons-react";
+import { IconArrowLeft, IconCheck, IconLock, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -26,15 +26,15 @@ import { getErrorMessage } from "@lib/api/api-errors";
 export function AuthResetPassword() {
   const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
-  const emailFromParams = searchParams.get("email") ?? "";
+  const identifierFromParams = searchParams.get("identifier") ?? "";
   
-  const [email, setEmail] = useState(emailFromParams);
+  const [identifier, setIdentifier] = useState(identifierFromParams);
   const [code, setCode] = useState("");
   const [passwordReset, setPasswordReset] = useState(false);
 
   const mutationResetPassword = useMutation({
     mutationKey: ["auth", "reset-password"],
-    mutationFn: async (data: { email: string; code: string; password: string; confirmPassword: string; t: (key: string) => string }) => {
+    mutationFn: async (data: { identifier: string; code: string; password: string; confirmPassword: string; t: (key: string) => string }) => {
       if (data.password !== data.confirmPassword) {
         throw new Error(data.t("passwordsDoNotMatch"));
       }
@@ -46,7 +46,7 @@ export function AuthResetPassword() {
       await new Promise((r) => setTimeout(r, 1000));
 
       return apiPost("/auth/reset-password", {
-        email: data.email,
+        identifier: data.identifier,
         code: data.code,
         password: data.password,
       });
@@ -114,7 +114,7 @@ export function AuthResetPassword() {
             const confirmPassword = formData.get("confirmPassword") as string;
 
             void mutationResetPassword.mutateAsync({
-              email,
+              identifier,
               code,
               password,
               confirmPassword,
@@ -127,15 +127,15 @@ export function AuthResetPassword() {
               <Stack gap={"xl"}>
                 <Stack>
                   <TextInput
-                    value={email}
-                    onChange={(e) => setEmail(e.currentTarget.value)}
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.currentTarget.value)}
                     disabled={mutationResetPassword.isPending}
-                    placeholder={t("emailPlaceholder")}
+                    placeholder={t("emailOrUsernamePlaceholder")}
                     leftSectionPointerEvents="none"
-                    leftSection={<IconMail size={"1rem"} />}
-                    type="email"
+                    leftSection={<IconUser size={"1rem"} />}
+                    type="text"
                     withAsterisk
-                    label={t("email")}
+                    label={t("emailOrUsername")}
                   />
 
                   <Stack gap="xs">

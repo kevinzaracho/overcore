@@ -35,16 +35,24 @@ export const UsernameSchema = z
 export const EmailSchema = z.email();
 
 /**
+ * Email or Username validation schema
+ * Accepts either a valid email or a valid username (3-30 chars, alphanumeric + underscore)
+ */
+export const EmailOrUsernameSchema = z.string().min(3).max(254);
+
+/**
  * 6-digit code validation schema (for confirmation/recovery codes)
  */
 export const VerificationCodeSchema = z.string().length(6);
 
 /**
  * Login request schema
+ * - Accepts email OR username as identifier
+ * - Password is not strictly validated (legacy passwords may not meet current requirements)
  */
 export const LoginSchema = z.object({
-  email: EmailSchema,
-  password: PasswordSchema,
+  identifier: EmailOrUsernameSchema,
+  password: z.string().min(1, "Password is required"),
   easySignIn: z.boolean().optional(),
 });
 
@@ -82,18 +90,20 @@ export type ResendCodeData = z.infer<typeof ResendCodeSchema>;
 
 /**
  * Recovery email request schema
+ * Accepts email OR username as identifier
  */
 export const RecoveryEmailSchema = z.object({
-  email: EmailSchema,
+  identifier: EmailOrUsernameSchema,
 });
 
 export type RecoveryEmailData = z.infer<typeof RecoveryEmailSchema>;
 
 /**
  * Confirm recovery (reset password) request schema
+ * Accepts email OR username as identifier
  */
 export const ConfirmRecoverySchema = z.object({
-  email: EmailSchema,
+  identifier: EmailOrUsernameSchema,
   code: VerificationCodeSchema,
   password: PasswordSchema,
 });

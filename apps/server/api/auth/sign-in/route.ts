@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     );
   }
 
+  // Find user by email
   const [validationError, parsedLoginData] = await to(LoginSchema.parseAsync(loginData));
 
   if (validationError || !parsedLoginData) {
@@ -49,11 +50,16 @@ export async function POST(request: Request) {
     );
   }
 
-  // Find user by email
+  // Determine if identifier is an email or username
+  const isEmail = parsedLoginData.identifier.includes("@");
+  
+  // Find user by email or username
   const [userErr, user] = await to(
-    prisma.user.findUnique({
-      where: { email: parsedLoginData.email },
-      select: { id: true, password: true },
+    prisma.user.findFirst({
+      where: isEmail
+        ? { email: parsedLoginData.identifier }
+        : { username: parsedLoginData.identifier },
+      select: { id: true, email: true, password: true },
     })
   );
 
@@ -95,7 +101,7 @@ export async function POST(request: Request) {
   // Check if user has pending verification
   const [codeErr, registeredCode] = await to(
     prisma.registeredCode.findUnique({
-      where: { email: parsedLoginData.email },
+      where: { email: user.email },
     })
   );
 
@@ -114,7 +120,7 @@ export async function POST(request: Request) {
         error: true, 
         code: "EMAIL_NOT_VERIFIED",
         message: "Please verify your email before signing in",
-        email: parsedLoginData.email,
+        email: user.email,
         resendBlocked: registeredCode.resendBlocked,
       },
       { status: 403 }
@@ -171,7 +177,7 @@ export async function POST(request: Request) {
       const [createErr] = await to(
         prisma.easySignIn.create({
           data: {
-            emails: [parsedLoginData.email],
+            emails: [user.email],
             token,
             ua,
             expiresAt: expiresIn30Days,
@@ -188,7 +194,7 @@ export async function POST(request: Request) {
     } else {
       // Update existing easy sign-in
       const updatedEmails = Array.from(
-        new Set([...savedEasySignIn.emails, parsedLoginData.email])
+        new Set([...savedEasySignIn.emails, user.email])
       );
 
       const [updateErr] = await to(

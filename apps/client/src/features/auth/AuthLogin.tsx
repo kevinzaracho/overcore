@@ -16,7 +16,7 @@ import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconLock, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
@@ -31,23 +31,27 @@ interface SignInResponse {
   email?: string;
   resendBlocked?: boolean;
   properties?: {
-    email?: { errors?: string[] };
+    identifier?: { errors?: string[] };
     password?: { errors?: string[] };
   };
 }
 
 export function AuthLogin() {
   const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { getAuthPath, getRedirectUrl, getRedirectParam } = useAuthRedirect();
   const redirectParam = getRedirectParam();
   const { t } = useTranslation("auth");
 
+  // Get pre-filled identifier from URL (used when redirected from failed easy sign-in)
+  const prefilledIdentifier = searchParams.get("identifier") ?? "";
+
   const { queryAuthChecker } = useQueryAuthChecker();
 
   const mutationAuthLogin = useMutation({
     mutationKey: ["auth", "login"],
-    mutationFn: async (data: { email: string; password: string }) => {
+    mutationFn: async (data: { identifier: string; password: string }) => {
       await new Promise((r) => setTimeout(r, 1000));
 
       const response = await fetch(
@@ -150,7 +154,7 @@ export function AuthLogin() {
               const formData = new FormData(e.currentTarget);
 
               const data = {
-                email: formData.get("email") as string,
+                identifier: formData.get("identifier") as string,
                 password: formData.get("password") as string,
                 ...(saveAsEasySignIn ? { easySignIn: true } : {}),
               };
@@ -167,9 +171,10 @@ export function AuthLogin() {
                         onChange={() => {
                           mutationAuthLogin.reset();
                         }}
-                        name="email"
+                        name="identifier"
+                        defaultValue={prefilledIdentifier}
                         disabled={mutationAuthLogin.isPending}
-                        autoFocus
+                        autoFocus={!prefilledIdentifier}
                         placeholder={t("emailOrUsernamePlaceholder")}
                         leftSectionPointerEvents="none"
                         leftSection={<IconUser size={"1rem"} />}
@@ -178,9 +183,9 @@ export function AuthLogin() {
                         error={
                           (
                             mutationAuthLogin.data as {
-                              properties?: { email?: { errors?: string[] } };
+                              properties?: { identifier?: { errors?: string[] } };
                             }
-                          )?.properties?.email?.errors?.join(".\n") ?? undefined
+                          )?.properties?.identifier?.errors?.join(".\n") ?? undefined
                         }
                         styles={{
                           error: {
@@ -195,6 +200,7 @@ export function AuthLogin() {
                         }}
                         name="password"
                         disabled={mutationAuthLogin.isPending}
+                        autoFocus={!!prefilledIdentifier}
                         placeholder={t("password")}
                         leftSectionPointerEvents="none"
                         leftSection={<IconLock size={"1rem"} />}

@@ -121,41 +121,45 @@ class RateLimiter {
 // Global rate limiter instance
 const rateLimiter = new RateLimiter();
 
+// Check if running in development mode
+const isDevelopment = process.env.NODE_ENV !== "production";
+
 /**
  * Predefined rate limit configurations
+ * More permissive in development, strict in production
  */
 export const RATE_LIMITS = {
-  /** Strict limit for auth endpoints (5 attempts per minute) */
+  /** Strict limit for auth endpoints */
   AUTH_STRICT: {
-    maxRequests: 5,
+    maxRequests: isDevelopment ? 50 : 10, // 50 in dev, 10 in prod per minute
     windowMs: 60_000, // 1 minute
     keyPrefix: "auth",
   },
 
-  /** Standard limit for auth endpoints (10 attempts per minute) */
+  /** Standard limit for auth endpoints */
   AUTH_STANDARD: {
-    maxRequests: 10,
+    maxRequests: isDevelopment ? 100 : 20, // 100 in dev, 20 in prod per minute
     windowMs: 60_000, // 1 minute
     keyPrefix: "auth",
   },
 
-  /** Limit for password recovery (3 attempts per 15 minutes) */
+  /** Limit for password recovery */
   PASSWORD_RECOVERY: {
-    maxRequests: 3,
+    maxRequests: isDevelopment ? 20 : 5, // 20 in dev, 5 in prod per 15 minutes
     windowMs: 15 * 60_000, // 15 minutes
     keyPrefix: "recovery",
   },
 
-  /** Limit for sign up (3 accounts per hour per IP) */
+  /** Limit for sign up */
   SIGN_UP: {
-    maxRequests: 3,
+    maxRequests: isDevelopment ? 20 : 5, // 20 in dev, 5 in prod per hour
     windowMs: 60 * 60_000, // 1 hour
     keyPrefix: "signup",
   },
 
-  /** General API limit (100 requests per minute) */
+  /** General API limit */
   API_GENERAL: {
-    maxRequests: 100,
+    maxRequests: isDevelopment ? 500 : 100, // 500 in dev, 100 in prod per minute
     windowMs: 60_000, // 1 minute
     keyPrefix: "api",
   },

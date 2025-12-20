@@ -48,11 +48,24 @@ export interface EasySignInUser {
 }
 
 /**
+ * Reason why easy sign-in is not available
+ */
+export type EasySignInUnavailableReason = 
+  | "no_token"      // No easy sign-in cookie found
+  | "token_expired" // Token exists but has expired
+  | "user_deleted"  // Token valid but user(s) no longer exist
+  | "error";        // Database or other error
+
+/**
  * Easy Sign-In availability check response
  */
 export interface EasySignInAvailableResponse {
   easySignInAvailable: boolean;
   users?: EasySignInUser[];
+  /**
+   * When easySignInAvailable is false, this indicates why
+   */
+  reason?: EasySignInUnavailableReason;
 }
 
 /**

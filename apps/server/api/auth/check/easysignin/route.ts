@@ -3,13 +3,14 @@ import { minioClient } from "../../../../lib/minioClient";
 import { parseCookies } from "../../../../lib/parseCookies";
 import prisma from "../../../../lib/prisma";
 import { to } from "@/lib/to";
+import type { EasySignInUnavailableReason } from "@shared/types";
 
 export async function GET(request: Request) {
   const responseWithCookies = parseCookies(request);
   const cookieEasySignIn = responseWithCookies.get(COOKIE_NAMES.easySignIn)?.value;
 
   if (!cookieEasySignIn) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "no_token" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const [tokenErr, existingEasySignIn] = await to(
@@ -25,11 +26,11 @@ export async function GET(request: Request) {
 
   if (tokenErr) {
     console.error("[check/easysignin] Error fetching token:", tokenErr);
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   if (!existingEasySignIn || existingEasySignIn.expiresAt < new Date()) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "token_expired" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const [usersErr, users] = await to(
@@ -45,11 +46,11 @@ export async function GET(request: Request) {
 
   if (usersErr) {
     console.error("[check/easysignin] Error fetching users:", usersErr);
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   if (!users || users.length === 0) {
-    return Response.json({ easySignInAvailable: false }, { status: 200 });
+    return Response.json({ easySignInAvailable: false, reason: "user_deleted" as EasySignInUnavailableReason }, { status: 200 });
   }
 
   const expiresIn = 60 * 60 * 24 * 7; // 7 days

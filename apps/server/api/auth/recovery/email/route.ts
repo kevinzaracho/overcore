@@ -42,12 +42,17 @@ export async function POST(request: Request) {
     );
   }
 
-  // Check if user exists
-  console.log("[recovery/email] Looking for user with email:", parsedData.email);
+  // Determine if identifier is an email or username
+  const isEmail = parsedData.identifier.includes("@");
+
+  // Check if user exists by email or username
+  console.log("[recovery/email] Looking for user with identifier:", parsedData.identifier);
   
   const [userErr, user] = await to(
-    prisma.user.findUnique({
-      where: { email: parsedData.email },
+    prisma.user.findFirst({
+      where: isEmail
+        ? { email: parsedData.identifier }
+        : { username: parsedData.identifier },
       select: { email: true },
     })
   );
@@ -78,12 +83,12 @@ export async function POST(request: Request) {
   const [transactionErr, recoveryCode] = await to(
     prisma.$transaction(async (tx) => {
       await tx.recoveryCode.deleteMany({
-        where: { email: parsedData.email },
+        where: { email: user.email },
       });
 
       return tx.recoveryCode.create({
         data: {
-          email: parsedData.email,
+          email: user.email,
           code,
           expiresAt,
         },

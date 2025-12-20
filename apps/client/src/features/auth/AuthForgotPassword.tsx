@@ -13,7 +13,7 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconCheck, IconMail } from "@tabler/icons-react";
+import { IconArrowLeft, IconCheck, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -31,14 +31,14 @@ export function AuthForgotPassword() {
 
   const mutationForgotPassword = useMutation({
     mutationKey: ["auth", "forgot-password"],
-    mutationFn: async (data: { email: string }) => {
+    mutationFn: async (data: { identifier: string }) => {
       await new Promise((r) => setTimeout(r, 1000));
 
       return apiPost("/auth/forgot-password", data);
     },
     onSuccess: (_data, variables) => {
       setEmailSent(true);
-      setSentToEmail(variables.email);
+      setSentToEmail(variables.identifier);
     },
     onError: (error) => {
       notifications.show({
@@ -79,7 +79,7 @@ export function AuthForgotPassword() {
 
             <Button
               onClick={() => {
-                navigate(`/auth/reset-password?email=${encodeURIComponent(sentToEmail)}`);
+                navigate(`/auth/reset-password?identifier=${encodeURIComponent(sentToEmail)}`);
               }}
             >
               {t("enterCode")}
@@ -112,22 +112,22 @@ export function AuthForgotPassword() {
             }
 
             const formData = new FormData(e.currentTarget);
-            const email = formData.get("email") as string;
+            const identifier = formData.get("identifier") as string;
 
-            void mutationForgotPassword.mutateAsync({ email });
+            void mutationForgotPassword.mutateAsync({ identifier });
           }}
         >
           <FocusTrap>
             <Fieldset variant="unstyled">
               <Stack gap={"xl"}>
                 <TextInput
-                  name="email"
+                  name="identifier"
                   disabled={mutationForgotPassword.isPending}
                   autoFocus
-                  placeholder={t("emailPlaceholder")}
+                  placeholder={t("emailOrUsernamePlaceholder")}
                   leftSectionPointerEvents="none"
-                  leftSection={<IconMail size={"1rem"} />}
-                  type="email"
+                  leftSection={<IconUser size={"1rem"} />}
+                  type="text"
                   withAsterisk
                 />
 

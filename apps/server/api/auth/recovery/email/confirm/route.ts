@@ -34,11 +34,39 @@ export async function POST(request: Request) {
     );
   }
 
-  // Find recovery code
+  // Determine if identifier is an email or username
+  const isEmail = parsedData.identifier.includes("@");
+
+  // Find user by email or username first
+  const [findUserErr, user] = await to(
+    prisma.user.findFirst({
+      where: isEmail
+        ? { email: parsedData.identifier }
+        : { username: parsedData.identifier },
+      select: { email: true },
+    })
+  );
+
+  if (findUserErr) {
+    console.error("[recovery/confirm] Error finding user:", findUserErr);
+    return Response.json(
+      { error: true, message: "Unable to verify code" },
+      { status: 500 }
+    );
+  }
+
+  if (!user) {
+    return Response.json(
+      { error: true, message: "Invalid code" },
+      { status: 400 }
+    );
+  }
+
+  // Find recovery code using the user's email
   const [codeErr, recoveryCode] = await to(
     prisma.recoveryCode.findFirst({
       where: {
-        email: parsedData.email,
+        email: user.email,
         code: parsedData.code,
       },
     })
@@ -73,7 +101,7 @@ export async function POST(request: Request) {
   const [transactionErr] = await to(
     prisma.$transaction(async (tx) => {
       await tx.user.update({
-        where: { email: parsedData.email },
+        where: { email: user.email },
         data: { password: hashedPassword },
       });
 
