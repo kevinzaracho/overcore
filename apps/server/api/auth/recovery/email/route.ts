@@ -43,12 +43,16 @@ export async function POST(request: Request) {
   }
 
   // Check if user exists
+  console.log("[recovery/email] Looking for user with email:", parsedData.email);
+  
   const [userErr, user] = await to(
     prisma.user.findUnique({
       where: { email: parsedData.email },
       select: { email: true },
     })
   );
+
+  console.log("[recovery/email] User lookup result:", user ? "FOUND" : "NOT FOUND");
 
   if (userErr) {
     console.error("[recovery/email] Error fetching user:", userErr);
