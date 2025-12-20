@@ -54,6 +54,7 @@ import { getComponentIcon } from "../component-icons";
 import { createNodeWithDefaults } from "../default-props";
 import { DropIndicator, noChildren, useDragDropOptional } from "../dnd";
 import { AddComponentPopup } from "./AddComponentPopup";
+import { getTablerIcon } from "../tabler-icons";
 
 // Animation variants
 const childrenVariants = {
@@ -138,12 +139,14 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
   const isSlot = Boolean(slotName);
 
   // Check for slot props that have PageNode values (with id)
+  // Order: leftSection first, icon second, rightSection last
   const slotProps = useMemo(() => {
     const slots: { propName: string; node: PageNode }[] = [];
-    const slotPropNames = ["leftSection", "rightSection", "icon"];
+    // Define order: leftSection, icon, rightSection
+    const slotPropNamesOrdered = ["leftSection", "icon", "rightSection"];
     
     if (node.props) {
-      for (const propName of slotPropNames) {
+      for (const propName of slotPropNamesOrdered) {
         const propValue = node.props[propName];
         if (
           propValue &&
@@ -160,6 +163,10 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
     }
     return slots;
   }, [node.props]);
+
+  // Check if node has slot children (for showing expand indicator)
+  const hasSlots = slotProps.length > 0;
+  const hasAnyChildren = hasChildren || hasSlots;
 
   // Get move position info - slots don't have siblings
   const nodeIndex = useMemo(() => isSlot ? -1 : getNodeIndex(node.id), [getNodeIndex, node.id, isSlot]);
@@ -488,7 +495,7 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
             >
               <Group gap="xs" wrap="nowrap">
                 {/* Chevron for expand/collapse */}
-                {hasChildren ? (
+                {hasAnyChildren ? (
                   <ActionIcon
                     component="button"
                     onClick={handleToggle}
@@ -519,29 +526,72 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
                   {nodeIcon}
                 </ThemeIcon>
 
-                {/* Slot badge if this is a slot prop */}
-                {slotName && (
-                  <Badge size="xs" variant="light" color="blue">
-                    {slotName}
-                  </Badge>
-                )}
-
-                {/* Name/Label */}
+                {/* Name/Label with optional slot badge above */}
                 <Box style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                  {node.meta?.label ? (
-                    <Stack gap={0}>
-                      <Text size="sm" fw={500} lineClamp={1}>
-                        {node.meta.label}
-                      </Text>
-                      <Text size="xs" c="dimmed" lineClamp={1}>
+                  <Stack gap={2}>
+                    {/* Slot badge above name if this is a slot prop */}
+                    {slotName && (
+                      <Badge size="xs" variant="light" color="blue">
+                        {slotName}
+                      </Badge>
+                    )}
+                    {node.meta?.label ? (
+                      <>
+                        <Text size="sm" fw={500} lineClamp={1}>
+                          {node.meta.label}
+                        </Text>
+                        <Text size="xs" c="dimmed" lineClamp={1}>
+                          {node.type}
+                        </Text>
+                      </>
+                    ) : (
+                      <Text size="sm" lineClamp={1}>
                         {node.type}
                       </Text>
-                    </Stack>
-                  ) : (
-                    <Text size="sm" lineClamp={1}>
-                      {node.type}
-                    </Text>
-                  )}
+                    )}
+                    
+                    {/* Collapsed slot badges - show below name when node has slots but is collapsed */}
+                    {!isExpanded && slotProps.length > 0 && (
+                      <Group gap={4} wrap="wrap" mt={2}>
+                        {slotProps.map((slot) => {
+                          // For TablerIcon, try to show the actual icon
+                          if (slot.node.type === "TablerIcon" && slot.node.props?.icon) {
+                            const IconComp = getTablerIcon(slot.node.props.icon as string);
+                            if (IconComp) {
+                              return (
+                                <Tooltip key={slot.propName} label={slot.propName}>
+                                  <Badge
+                                    size="xs"
+                                    variant="light"
+                                    color="gray"
+                                    leftSection={createElement(IconComp, { size: "0.625rem" })}
+                                    style={{ paddingLeft: 4, paddingRight: 6 }}
+                                  >
+                                    {slot.propName}
+                                  </Badge>
+                                </Tooltip>
+                              );
+                            }
+                          }
+                          // For other components, show component icon
+                          const SlotIcon = getComponentIcon(slot.node.type);
+                          return (
+                            <Tooltip key={slot.propName} label={`${slot.propName}: ${slot.node.type}`}>
+                              <Badge
+                                size="xs"
+                                variant="light"
+                                color="gray"
+                                leftSection={createElement(SlotIcon, { size: "0.625rem" })}
+                                style={{ paddingLeft: 4, paddingRight: 6 }}
+                              >
+                                {slot.propName}
+                              </Badge>
+                            </Tooltip>
+                          );
+                        })}
+                      </Group>
+                    )}
+                  </Stack>
                 </Box>
               </Group>
             </Box>
@@ -721,30 +771,40 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
           )}
         </AnimatePresence>
 
-        {/* Slot props as NodeTreeItems */}
-        {slotProps.length > 0 && (
-          <Box
-            mt="xs"
-            style={{
-              marginLeft: "12px",
-              paddingLeft: "12px",
-              borderLeft:
-                "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
-            }}
-          >
-            <Stack gap="xs">
-              {slotProps.map((slot) => (
-                <NodeTreeItem
-                  key={slot.node.id}
-                  node={slot.node}
-                  depth={depth + 1}
-                  slotName={slot.propName}
-                  slotParentId={node.id}
-                />
-              ))}
-            </Stack>
-          </Box>
-        )}
+        {/* Slot props as NodeTreeItems - only show when expanded */}
+        <AnimatePresence initial={false}>
+          {slotProps.length > 0 && isExpanded && (
+            <motion.div
+              key="slots"
+              variants={childrenVariants}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              style={{ overflow: "hidden" }}
+            >
+              <Box
+                style={{
+                  marginLeft: "12px",
+                  paddingLeft: "12px",
+                  borderLeft:
+                    "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
+                }}
+              >
+                <Stack gap="xs" mt="xs">
+                  {slotProps.map((slot) => (
+                    <NodeTreeItem
+                      key={slot.node.id}
+                      node={slot.node}
+                      depth={depth + 1}
+                      slotName={slot.propName}
+                      slotParentId={node.id}
+                    />
+                  ))}
+                </Stack>
+              </Box>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Box>
     </motion.div>
   );

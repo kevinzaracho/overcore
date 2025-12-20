@@ -69,6 +69,11 @@ type SlotRenderOptions = {
  * Supports TablerIcon, any Mantine component, or full PageNode
  */
 function renderSlotValue(slotValue: SlotValue, options: SlotRenderOptions = {}): ReactNode {
+  // Check for _hidden on full PageNodes first (before any special cases)
+  if (isPageNode(slotValue) && slotValue.meta?._hidden) {
+    return null;
+  }
+
   // Special case for TablerIcon - simple rendering
   if (slotValue.type === "TablerIcon" && slotValue.props?.icon) {
     return createElement(TablerIcon, {

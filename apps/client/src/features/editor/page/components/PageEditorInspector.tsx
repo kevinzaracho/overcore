@@ -12,6 +12,7 @@
 
 import {
   ActionIcon,
+  Badge,
   Box,
   Button,
   Collapse,
@@ -493,6 +494,7 @@ function PropControl({
  */
 function NodeHeader({
   node,
+  slotName,
   onDelete,
   onAddChild,
   onUpdateLabel,
@@ -508,6 +510,7 @@ function NodeHeader({
   isHidden,
 }: {
   node: PageNode;
+  slotName?: string | null;
   onDelete: () => void;
   onAddChild: (type: string) => void;
   onUpdateLabel: (label: string) => void;
@@ -574,20 +577,28 @@ function NodeHeader({
           </ThemeIcon>
 
           <Box style={{ flex: 1, minWidth: 0 }}>
-            {node.meta?.label ? (
-              <Stack gap={0}>
-                <Text size="sm" fw={600} lineClamp={1}>
-                  {node.meta.label}
-                </Text>
-                <Text size="xs" c="dimmed">
+            <Stack gap={0}>
+              {/* Slot badge above name if this is a slot prop */}
+              {slotName && (
+                <Badge size="xs" variant="light" color="blue" mb={2}>
+                  {slotName}
+                </Badge>
+              )}
+              {node.meta?.label ? (
+                <>
+                  <Text size="sm" fw={600} lineClamp={1}>
+                    {node.meta.label}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {node.type}
+                  </Text>
+                </>
+              ) : (
+                <Text size="sm" fw={600}>
                   {node.type}
                 </Text>
-              </Stack>
-            ) : (
-              <Text size="sm" fw={600}>
-                {node.type}
-              </Text>
-            )}
+              )}
+            </Stack>
           </Box>
         </Group>
 
@@ -931,8 +942,12 @@ export function PageEditorInspector() {
     moveNode,
   } = usePageEditorContext();
   const getNodeById = usePageEditorStore((s) => s.getNodeById);
+  const getSlotInfo = usePageEditorStore((s) => s.getSlotInfo);
   
   const selectedNode = selectedNodeId ? getNodeById(selectedNodeId) : null;
+  
+  // Get slot info for the selected node (if it's inside a slot prop)
+  const slotInfo = useMemo(() => selectedNodeId ? getSlotInfo(selectedNodeId) : null, [getSlotInfo, selectedNodeId]);
   
   // Get move position info
   const nodeIndex = useMemo(() => selectedNodeId ? getNodeIndex(selectedNodeId) : 0, [getNodeIndex, selectedNodeId]);
@@ -1026,6 +1041,7 @@ export function PageEditorInspector() {
         <Stack p="md" gap="md">
           <NodeHeader
             node={selectedNode}
+            slotName={slotInfo?.slotName}
             onDelete={handleDelete}
             onAddChild={handleAddChild}
             onUpdateLabel={handleUpdateLabel}

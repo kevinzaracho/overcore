@@ -228,6 +228,8 @@ export interface PageEditorActions {
   getParentNode: (nodeId: string) => PageNode | null;
   getNodeIndex: (nodeId: string) => number;
   getNodeSiblings: (nodeId: string) => PageNode[];
+  /** Get slot info for a node (returns slot name and parent id if node is inside a slot prop) */
+  getSlotInfo: (nodeId: string) => { slotName: string; parentId: string } | null;
 }
 
 /**
@@ -297,6 +299,30 @@ function findParentNode(nodes: PageNode[], nodeId: string): PageNode | null {
         if (child.id === nodeId) return node;
       }
       const found = findParentNode(node.children, nodeId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/**
+ * Find slot info for a node (returns slot name and parent id if node is inside a slot prop)
+ */
+function findSlotInfo(nodes: PageNode[], nodeId: string): { slotName: string; parentId: string } | null {
+  for (const node of nodes) {
+    // Check if the node is in a slot prop
+    if (node.props) {
+      for (const propName of SLOT_PROPS) {
+        const propValue = node.props[propName];
+        if (isPageNode(propValue) && propValue.id === nodeId) {
+          return { slotName: propName, parentId: node.id };
+        }
+      }
+    }
+    
+    // Search in children
+    if (node.children) {
+      const found = findSlotInfo(node.children, nodeId);
       if (found) return found;
     }
   }
@@ -740,6 +766,10 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     
     getNodeSiblings: (nodeId) => {
       return getNodeSiblings(get().nodesJson, nodeId);
+    },
+    
+    getSlotInfo: (nodeId) => {
+      return findSlotInfo(get().nodesJson, nodeId);
     },
   })))
 );
