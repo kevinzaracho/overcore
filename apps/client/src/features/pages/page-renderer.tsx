@@ -162,6 +162,11 @@ export function renderPageNode(
     editorMode = false,
   } = options;
 
+  // Skip hidden nodes (don't render them on the canvas)
+  if (node.meta?._hidden) {
+    return null;
+  }
+
   // Get the component from custom components or Mantine map
   const Component =
     customComponents[node.type] ?? mantineComponentsMap[node.type];

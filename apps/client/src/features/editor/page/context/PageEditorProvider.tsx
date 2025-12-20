@@ -101,6 +101,12 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
     addNode: store.addNode,
     removeNode: store.removeNode,
     moveNode: store.moveNode,
+    duplicateNode: store.duplicateNode,
+    toggleNodeVisibility: store.toggleNodeVisibility,
+    getNodeIndex: store.getNodeIndex,
+    getNodeSiblings: store.getNodeSiblings,
+    getNodeById: store.getNodeById,
+    getParentNode: store.getParentNode,
     savePage,
   };
 

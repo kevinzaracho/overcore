@@ -25,6 +25,12 @@ export interface PageEditorContextValue {
   addNode: (parentId: string | null, node: PageNode, index?: number) => void;
   removeNode: (nodeId: string) => void;
   moveNode: (nodeId: string, newParentId: string | null, index?: number) => void;
+  duplicateNode: (nodeId: string) => string | null;
+  toggleNodeVisibility: (nodeId: string) => void;
+  getNodeIndex: (nodeId: string) => number;
+  getNodeSiblings: (nodeId: string) => PageNode[];
+  getNodeById: (nodeId: string) => PageNode | null;
+  getParentNode: (nodeId: string) => PageNode | null;
   savePage: () => Promise<void>;
 }
 

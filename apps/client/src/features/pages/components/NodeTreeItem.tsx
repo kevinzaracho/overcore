@@ -28,10 +28,16 @@ import { modals } from "@mantine/modals";
 import type { PageNode } from "@shared/schemas";
 import {
   IconChevronDown,
+  IconCopy,
   IconDotsVertical,
+  IconEye,
   IconEyeOff,
   IconPencil,
   IconTrash,
+  IconArrowUp,
+  IconArrowDown,
+  IconArrowBarToUp,
+  IconArrowBarToDown,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -89,6 +95,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
     addNode,
     removeNode,
     updateNodeMeta,
+    duplicateNode,
+    toggleNodeVisibility,
+    getNodeIndex,
+    getNodeSiblings,
+    getParentNode,
+    moveNode,
   } = usePageEditorContext();
 
   // Use optional hook to handle cases where DragDropProvider might not be available
@@ -116,6 +128,14 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
   const isSelected = selectedNodeId === node.id;
   const isOutlined = outlinedNodeId === node.id;
   const canNodeHaveChildren = !noChildren.includes(node.type);
+  const isHidden = node.meta?._hidden === true;
+
+  // Get move position info
+  const nodeIndex = useMemo(() => getNodeIndex(node.id), [getNodeIndex, node.id]);
+  const siblings = useMemo(() => getNodeSiblings(node.id), [getNodeSiblings, node.id]);
+  const canMoveUp = nodeIndex > 0;
+  const canMoveDown = nodeIndex < siblings.length - 1;
+  const canMove = siblings.length > 1;
 
   // Memoize the icon element to avoid creating component during render
   const nodeIcon = useMemo(
@@ -194,6 +214,43 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
       },
     });
   }, [removeNode, node.id, node.meta?.label, node.type, t]);
+
+  const handleDuplicate = useCallback(() => {
+    setMenuOpened(false);
+    const newNodeId = duplicateNode(node.id);
+    if (newNodeId) {
+      selectNode(newNodeId);
+    }
+  }, [duplicateNode, node.id, selectNode]);
+
+  const handleToggleVisibility = useCallback(() => {
+    setMenuOpened(false);
+    toggleNodeVisibility(node.id);
+  }, [toggleNodeVisibility, node.id]);
+
+  const handleMoveUp = useCallback(() => {
+    setMenuOpened(false);
+    const parent = getParentNode(node.id);
+    moveNode(node.id, parent?.id ?? null, nodeIndex - 1);
+  }, [getParentNode, moveNode, node.id, nodeIndex]);
+
+  const handleMoveDown = useCallback(() => {
+    setMenuOpened(false);
+    const parent = getParentNode(node.id);
+    moveNode(node.id, parent?.id ?? null, nodeIndex + 1);
+  }, [getParentNode, moveNode, node.id, nodeIndex]);
+
+  const handleMoveToStart = useCallback(() => {
+    setMenuOpened(false);
+    const parent = getParentNode(node.id);
+    moveNode(node.id, parent?.id ?? null, 0);
+  }, [getParentNode, moveNode, node.id]);
+
+  const handleMoveToEnd = useCallback(() => {
+    setMenuOpened(false);
+    const parent = getParentNode(node.id);
+    moveNode(node.id, parent?.id ?? null, siblings.length - 1);
+  }, [getParentNode, moveNode, node.id, siblings.length]);
 
   const handleOpenRename = useCallback(
     (e: React.MouseEvent) => {
@@ -356,7 +413,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
         {/* Main node row */}
         <motion.div
           animate={{
-            opacity: isDragging ? 0.5 : 1,
+            opacity: isDragging ? 0.5 : isHidden ? 0.5 : 1,
             scale: isDragging ? 0.98 : 1,
           }}
           transition={{ duration: 0.15 }}
@@ -446,6 +503,15 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
             {/* Controls */}
             <Group gap={4} wrap="nowrap">
+              {/* Hidden indicator - show when node is manually hidden */}
+              {isHidden && (
+                <Tooltip label={t("componentHidden")}>
+                  <ThemeIcon size="md" variant="subtle" color="gray">
+                    <IconEyeOff size="0.875rem" />
+                  </ThemeIcon>
+                </Tooltip>
+              )}
+
               {/* Visibility indicator - show when node has visibility props */}
               {visibilityInfo.hasVisibilityProps && (
                 <Tooltip
@@ -495,6 +561,63 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                   >
                     {t("rename")}
                   </Menu.Item>
+
+                  <Menu.Item
+                    leftSection={isHidden ? <IconEye size="0.875rem" /> : <IconEyeOff size="0.875rem" />}
+                    onClick={handleToggleVisibility}
+                  >
+                    {isHidden ? t("showComponent") : t("hideComponent")}
+                  </Menu.Item>
+
+                  <Menu.Item
+                    leftSection={<IconCopy size="0.875rem" />}
+                    onClick={handleDuplicate}
+                  >
+                    {t("duplicate")}
+                  </Menu.Item>
+
+                  {canMove && (
+                    <Menu position="left-start" trigger="hover" withinPortal>
+                      <Menu.Target>
+                        <Menu.Item rightSection={<IconChevronDown size="0.75rem" style={{ transform: "rotate(-90deg)" }} />}>
+                          {t("move")}
+                        </Menu.Item>
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        <Menu.Item
+                          leftSection={<IconArrowUp size="0.875rem" />}
+                          onClick={handleMoveUp}
+                          disabled={!canMoveUp}
+                        >
+                          {t("moveUp")}
+                        </Menu.Item>
+                        <Menu.Item
+                          leftSection={<IconArrowDown size="0.875rem" />}
+                          onClick={handleMoveDown}
+                          disabled={!canMoveDown}
+                        >
+                          {t("moveDown")}
+                        </Menu.Item>
+                        <Menu.Divider />
+                        <Menu.Item
+                          leftSection={<IconArrowBarToUp size="0.875rem" />}
+                          onClick={handleMoveToStart}
+                          disabled={nodeIndex === 0}
+                        >
+                          {t("moveToStart")}
+                        </Menu.Item>
+                        <Menu.Item
+                          leftSection={<IconArrowBarToDown size="0.875rem" />}
+                          onClick={handleMoveToEnd}
+                          disabled={nodeIndex === siblings.length - 1}
+                        >
+                          {t("moveToEnd")}
+                        </Menu.Item>
+                      </Menu.Dropdown>
+                    </Menu>
+                  )}
+
+                  <Menu.Divider />
 
                   <Menu.Item
                     color="red"

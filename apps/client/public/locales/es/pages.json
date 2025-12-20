@@ -47,5 +47,14 @@
   "removeOutline": "Quitar contorno",
   "showOutline": "Mostrar contorno",
   "unknownComponent": "Componente desconocido",
-  "componentNotRecognized": "El tipo de componente \"{{type}}\" no es reconocido"
+  "componentNotRecognized": "El tipo de componente \"{{type}}\" no es reconocido",
+  "hideComponent": "Ocultar",
+  "showComponent": "Mostrar",
+  "duplicate": "Duplicar",
+  "move": "Mover",
+  "moveUp": "Mover arriba",
+  "moveDown": "Mover abajo",
+  "moveToStart": "Mover al inicio",
+  "moveToEnd": "Mover al final",
+  "componentHidden": "Componente oculto"
 }

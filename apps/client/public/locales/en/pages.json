@@ -47,5 +47,14 @@
   "removeOutline": "Remove outline",
   "showOutline": "Show outline",
   "unknownComponent": "Unknown Component",
-  "componentNotRecognized": "Component type \"{{type}}\" is not recognized"
+  "componentNotRecognized": "Component type \"{{type}}\" is not recognized",
+  "hideComponent": "Hide",
+  "showComponent": "Show",
+  "duplicate": "Duplicate",
+  "move": "Move",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "moveToStart": "Move to start",
+  "moveToEnd": "Move to end",
+  "componentHidden": "Component hidden"
 }

@@ -59,6 +59,8 @@ export interface PageEditorActions {
   addNode: (parentId: string | null, node: PageNode, index?: number) => void;
   removeNode: (nodeId: string) => void;
   moveNode: (nodeId: string, newParentId: string | null, index?: number) => void;
+  duplicateNode: (nodeId: string) => string | null; // Returns the new node ID
+  toggleNodeVisibility: (nodeId: string) => void;
   
   // Selection
   selectNode: (nodeId: string | null) => void;
@@ -78,6 +80,8 @@ export interface PageEditorActions {
   // Helpers
   getNodeById: (nodeId: string) => PageNode | null;
   getParentNode: (nodeId: string) => PageNode | null;
+  getNodeIndex: (nodeId: string) => number;
+  getNodeSiblings: (nodeId: string) => PageNode[];
 }
 
 /**
@@ -194,6 +198,60 @@ function addNodeToParent(
   }
   
   return false;
+}
+
+/**
+ * Get the index of a node within its siblings (or root level)
+ */
+function getNodeIndex(nodes: PageNode[], nodeId: string): number {
+  // Check root level
+  const rootIndex = nodes.findIndex((node) => node.id === nodeId);
+  if (rootIndex !== -1) return rootIndex;
+  
+  // Check nested children
+  for (const node of nodes) {
+    if (node.children) {
+      const childIndex = node.children.findIndex((child) => child.id === nodeId);
+      if (childIndex !== -1) return childIndex;
+      const nestedIndex = getNodeIndex(node.children, nodeId);
+      if (nestedIndex !== -1) return nestedIndex;
+    }
+  }
+  
+  return -1;
+}
+
+/**
+ * Get all siblings of a node (including the node itself)
+ */
+function getNodeSiblings(nodes: PageNode[], nodeId: string): PageNode[] {
+  // Check root level
+  const isRoot = nodes.some((node) => node.id === nodeId);
+  if (isRoot) return nodes;
+  
+  // Check nested children
+  for (const node of nodes) {
+    if (node.children) {
+      const isChild = node.children.some((child) => child.id === nodeId);
+      if (isChild) return node.children;
+      const nestedSiblings = getNodeSiblings(node.children, nodeId);
+      if (nestedSiblings.length > 0) return nestedSiblings;
+    }
+  }
+  
+  return [];
+}
+
+/**
+ * Deep clone a node with new IDs
+ */
+function cloneNodeWithNewIds(node: PageNode): PageNode {
+  const newNode: PageNode = {
+    ...node,
+    id: crypto.randomUUID(),
+    children: node.children?.map(child => cloneNodeWithNewIds(child)),
+  };
+  return newNode;;
 }
 
 /**
@@ -323,6 +381,51 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       });
     },
     
+    duplicateNode: (nodeId) => {
+      let newNodeId: string | null = null;
+      set((state) => {
+        // Find the node to duplicate
+        const node = findNodeById(state.nodesJson, nodeId);
+        if (!node) return;
+        
+        // Find parent and index
+        const parent = findParentNode(state.nodesJson, nodeId);
+        const parentId = parent?.id ?? null;
+        const siblings = parent?.children ?? state.nodesJson;
+        const currentIndex = siblings.findIndex((n) => n.id === nodeId);
+        
+        // Clone node with new IDs
+        const newNode = cloneNodeWithNewIds(node);
+        newNodeId = newNode.id;
+        
+        // Add label to indicate it's a copy
+        if (node.meta?.label) {
+          newNode.meta = { ...newNode.meta, label: `${node.meta.label} (copy)` };
+        }
+        
+        // Insert after current node
+        addNodeToParent(state.nodesJson, parentId, newNode, currentIndex + 1);
+        
+        state.isDirty = true;
+      });
+      return newNodeId;
+    },
+    
+    toggleNodeVisibility: (nodeId) => {
+      set((state) => {
+        const node = findNodeById(state.nodesJson, nodeId);
+        if (!node) return;
+        
+        // Toggle the _hidden meta property
+        node.meta = {
+          ...node.meta,
+          _hidden: !node.meta?._hidden,
+        };
+        
+        state.isDirty = true;
+      });
+    },
+    
     // Selection
     selectNode: (nodeId) => {
       set((state) => {
@@ -381,6 +484,14 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     
     getParentNode: (nodeId) => {
       return findParentNode(get().nodesJson, nodeId);
+    },
+    
+    getNodeIndex: (nodeId) => {
+      return getNodeIndex(get().nodesJson, nodeId);
+    },
+    
+    getNodeSiblings: (nodeId) => {
+      return getNodeSiblings(get().nodesJson, nodeId);
     },
   }))
 );
