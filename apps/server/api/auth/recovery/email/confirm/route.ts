@@ -1,11 +1,16 @@
 import z, { ZodError } from "zod";
 import prisma from "../../../../../lib/prisma";
 import { hashPassword } from "../../../../../lib/password";
+import { RATE_LIMITS, withRateLimit } from "../../../../../lib/rate-limit";
 import { to } from "../../../../../lib/to";
 import { ConfirmRecoverySchema } from "@shared/schemas";
 import type { ConfirmRecoveryData } from "@shared/schemas";
 
 export async function POST(request: Request) {
+  // Rate limiting: prevent brute force attacks on recovery codes
+  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const [bodyErr, recoveryBody] = await to(request.json() as Promise<ConfirmRecoveryData>);
 
   if (bodyErr || !recoveryBody) {

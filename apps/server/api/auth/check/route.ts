@@ -65,10 +65,15 @@ export async function GET(request: Request) {
   }
 
   if (!user) {
-    return Response.json(
+    // Clean up session for non-existent user (possibly deleted)
+    await to(prisma.session.delete({ where: { token: session.value } }));
+
+    const response = withCookieResponse(
       { error: true, message: "User not found" },
       { status: 401 }
     );
+    response.cookies.delete(buildSessionRemoval());
+    return response.finalize();
   }
 
   return Response.json({ success: true }, { status: 200 });

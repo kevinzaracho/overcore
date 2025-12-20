@@ -33,6 +33,18 @@ export async function getAuth(request: Request): Promise<AuthResult> {
     return { authenticated: false, userId: null, sessionToken: null };
   }
 
+  // Verify user exists and is not soft-deleted
+  const user = await prisma.user.findUnique({
+    where: { id: dbSession.userId },
+    select: { id: true },
+  });
+
+  if (!user) {
+    // Clean up session for non-existent/deleted user
+    await prisma.session.delete({ where: { token: session.value } }).catch(() => {});
+    return { authenticated: false, userId: null, sessionToken: null };
+  }
+
   return { authenticated: true, userId: dbSession.userId, sessionToken: session.value };
 }
 
