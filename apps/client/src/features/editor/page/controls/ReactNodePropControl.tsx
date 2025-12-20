@@ -1,35 +1,31 @@
 /**
  * ReactNode Prop Control
- * 
+ *
  * A control for props that accept ReactNode values (like leftSection, rightSection, children).
  * Instead of selecting icons, this opens the AddComponentPopup to add a child component.
- * 
+ *
  * For slot props, the value can be:
  * - undefined: No value set
- * - SlotValue: An object with type and props (e.g., { type: "TablerIcon", props: { icon: "..." } })
- * - PageNode-like: A component node to be rendered
+ * - SlotValue: An object with type, props, and optionally id (for full PageNode support)
  */
 
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Group,
-  Text,
-  ThemeIcon,
-  Tooltip,
-} from "@mantine/core";
-import { IconPlus, IconX } from "@tabler/icons-react";
-import { useCallback, createElement, useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { getComponentIcon } from "@features/pages/component-icons";
+import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
+import { createNodeWithDefaults } from "@features/pages/default-props";
 import { getTablerIcon } from "@features/pages/tabler-icons";
+import { ActionIcon, Box, Button, Group, Text, Tooltip } from "@mantine/core";
+import { IconX } from "@tabler/icons-react";
+import { createElement, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { usePageEditorContext } from "../context/PageEditorContext";
 
-// SlotValue interface - same as in SlotPropControl for backwards compatibility
+// SlotValue interface - can be a simple {type, props} or a full PageNode with id
 export interface SlotValue {
   type: string;
-  props: Record<string, unknown>;
+  props?: Record<string, unknown>;
+  id?: string;
+  children?: unknown[];
+  meta?: Record<string, unknown>;
 }
 
 interface ReactNodePropControlProps {
@@ -46,16 +42,18 @@ export function ReactNodePropControl({
   description,
 }: ReactNodePropControlProps) {
   const { t } = useTranslation("pages");
+  const { selectNode, setOutlinedNode } = usePageEditorContext();
 
   // Handle component selection from popup
   const handleSelect = useCallback(
     (type: string) => {
-      // Create a SlotValue for the selected component
-      // The default props will be determined by the component type
-      let defaultProps: Record<string, unknown> = {};
+      // Create a full PageNode so it can be selected and edited
+      const newNode = createNodeWithDefaults(type);
       
+      // For TablerIcon, set reasonable defaults for slot context
       if (type === "TablerIcon") {
-        defaultProps = {
+        newNode.props = {
+          ...newNode.props,
           icon: "IconStar",
           color: "currentColor",
           size: "1em",
@@ -63,10 +61,7 @@ export function ReactNodePropControl({
         };
       }
       
-      onChange({
-        type,
-        props: defaultProps,
-      });
+      onChange(newNode as SlotValue);
     },
     [onChange]
   );
@@ -75,6 +70,15 @@ export function ReactNodePropControl({
     onChange(undefined);
   }, [onChange]);
 
+  // Handle click to select the slot node for editing
+  const handleClick = useCallback(() => {
+    const nodeId = value?.id;
+    if (nodeId) {
+      selectNode(nodeId);
+      setOutlinedNode(nodeId);
+    }
+  }, [value, selectNode, setOutlinedNode]);
+
   // Get display info for current value
   const displayInfo = useMemo(() => {
     if (!value) {
@@ -82,15 +86,16 @@ export function ReactNodePropControl({
     }
 
     const componentType = value.type;
-    
+
     // Special case for TablerIcon - show the actual icon
-    if (componentType === "TablerIcon" && value.props.icon) {
+    if (componentType === "TablerIcon" && value.props?.icon) {
       const iconName = value.props.icon as string;
       const Icon = getTablerIcon(iconName);
       return {
         hasValue: true,
         label: iconName.replace(/^Icon/, ""),
         icon: Icon ? createElement(Icon, { size: "0.875rem" }) : null,
+        canEdit: !!value.id, // Can edit if it's a full PageNode
       };
     }
 
@@ -100,6 +105,7 @@ export function ReactNodePropControl({
       hasValue: true,
       label: componentType,
       icon: createElement(ComponentIcon, { size: "0.875rem" }),
+      canEdit: !!value.id, // Can edit if it's a full PageNode
     };
   }, [value, t]);
 
@@ -117,17 +123,17 @@ export function ReactNodePropControl({
       <Group gap="xs" wrap="nowrap">
         {displayInfo.hasValue ? (
           <>
-            <Button
-              variant="default"
-              size="xs"
-              leftSection={displayInfo.icon}
-              onClick={() => {
-                // For now, clicking the button with a value doesn't do anything
-                // TODO: Could open a popover to edit the component props
-              }}
-            >
-              {displayInfo.label}
-            </Button>
+            <Tooltip label={displayInfo.canEdit ? t("editComponent") : undefined} disabled={!displayInfo.canEdit}>
+              <Button
+                variant="default"
+                size="xs"
+                leftSection={displayInfo.icon}
+                onClick={displayInfo.canEdit ? handleClick : undefined}
+                style={displayInfo.canEdit ? { cursor: "pointer" } : undefined}
+              >
+                {displayInfo.label}
+              </Button>
+            </Tooltip>
             <Tooltip label={t("remove")}>
               <ActionIcon
                 size="sm"

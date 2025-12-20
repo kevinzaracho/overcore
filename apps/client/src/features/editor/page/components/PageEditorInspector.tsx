@@ -593,6 +593,15 @@ function NodeHeader({
         </Group>
 
         <Group gap={4} wrap="nowrap">
+          {/* Hidden indicator - show when node is manually hidden (yellow like responsive) */}
+          {isHidden && (
+            <Tooltip label={tPages("componentHidden")}>
+              <ThemeIcon size="md" variant="subtle" color="yellow">
+                <IconEyeOff size="0.875rem" />
+              </ThemeIcon>
+            </Tooltip>
+          )}
+
           {/* Menu */}
           <Menu position="bottom-end" withinPortal opened={menuOpened} onChange={setMenuOpened}>
             <Menu.Target>

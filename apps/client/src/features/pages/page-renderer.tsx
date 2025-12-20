@@ -21,45 +21,83 @@ import {
   getRequiredChildren,
   getValidParents,
 } from "./safe-wrappers";
+import type { PageNode } from "@shared/schemas";
 
 /**
- * Slot value interface - represents an icon configuration in a slot
+ * Slot value interface - represents a component in a slot prop
+ * Can be either a simple SlotValue or a full PageNode
  */
 interface SlotValue {
-  type: "TablerIcon";
-  props: {
-    icon: string;
-    color?: string;
-    size?: string;
-    strokeWidth?: number;
-  };
+  type: string;
+  props?: Record<string, unknown>;
+  // If it has an id, it's a PageNode
+  id?: string;
+  children?: PageNode[];
+  meta?: PageNode["meta"];
 }
 
 /**
- * Check if a value is a slot value
+ * Check if a value is a slot value (has type and optionally props)
  */
 function isSlotValue(value: unknown): value is SlotValue {
   return (
     typeof value === "object" &&
     value !== null &&
     "type" in value &&
-    (value as SlotValue).type === "TablerIcon" &&
-    "props" in value
+    typeof (value as SlotValue).type === "string"
   );
 }
 
 /**
- * Render a slot value to a React element
+ * Check if a slot value is a full PageNode (has id)
  */
-function renderSlotValue(slotValue: SlotValue): ReactNode {
-  if (slotValue.type === "TablerIcon") {
+function isPageNode(value: SlotValue): value is PageNode {
+  return "id" in value && typeof value.id === "string";
+}
+
+/**
+ * Render options passed to slot renderer (subset of PageRendererOptions)
+ */
+type SlotRenderOptions = {
+  onNodeClick?: (nodeId: string, event: React.MouseEvent) => void;
+  onNodeOutline?: (nodeId: string | null) => void;
+  outlinedNodeId?: string | null;
+  editorMode?: boolean;
+};
+
+/**
+ * Render a slot value to a React element
+ * Supports TablerIcon, any Mantine component, or full PageNode
+ */
+function renderSlotValue(slotValue: SlotValue, options: SlotRenderOptions = {}): ReactNode {
+  // Special case for TablerIcon - simple rendering
+  if (slotValue.type === "TablerIcon" && slotValue.props?.icon) {
     return createElement(TablerIcon, {
-      icon: slotValue.props.icon,
-      color: slotValue.props.color || "currentColor",
-      size: slotValue.props.size || "1em",
-      strokeWidth: slotValue.props.strokeWidth || 2,
+      icon: slotValue.props.icon as string,
+      color: (slotValue.props.color as string) || "currentColor",
+      size: (slotValue.props.size as string) || "1em",
+      strokeWidth: (slotValue.props.strokeWidth as number) || 2,
     });
   }
+
+  // If it's a full PageNode, render it recursively
+  if (isPageNode(slotValue)) {
+    // Pass a subset of options to avoid circular dependency
+    return renderPageNode(slotValue, {
+      onNodeClick: options.onNodeClick,
+      onNodeOutline: options.onNodeOutline,
+      outlinedNodeId: options.outlinedNodeId,
+      editorMode: options.editorMode,
+    });
+  }
+
+  // For other component types, try to get the component from the map
+  const Component = mantineComponentsMap[slotValue.type];
+  if (Component) {
+    return createElement(Component, slotValue.props ?? {});
+  }
+
+  // Unknown component type
   return null;
 }
 
@@ -213,7 +251,12 @@ export function renderPageNode(
   for (const slotProp of slotProps) {
     const propValue = processedProps[slotProp];
     if (isSlotValue(propValue)) {
-      processedProps[slotProp] = renderSlotValue(propValue);
+      processedProps[slotProp] = renderSlotValue(propValue, {
+        onNodeClick,
+        onNodeOutline,
+        outlinedNodeId,
+        editorMode,
+      });
     }
   }
 

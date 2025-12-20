@@ -11,6 +11,7 @@
 import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
 import {
   ActionIcon,
+  Badge,
   Box,
   Button,
   Group,
@@ -129,6 +130,30 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
   const isOutlined = outlinedNodeId === node.id;
   const canNodeHaveChildren = !noChildren.includes(node.type);
   const isHidden = node.meta?._hidden === true;
+
+  // Check for slot props that have PageNode values (with id)
+  const slotProps = useMemo(() => {
+    const slots: { propName: string; node: { id: string; type: string } }[] = [];
+    const slotPropNames = ["leftSection", "rightSection", "icon"];
+    
+    if (node.props) {
+      for (const propName of slotPropNames) {
+        const propValue = node.props[propName];
+        if (
+          propValue &&
+          typeof propValue === "object" &&
+          "id" in propValue &&
+          "type" in propValue
+        ) {
+          slots.push({
+            propName,
+            node: propValue as { id: string; type: string },
+          });
+        }
+      }
+    }
+    return slots;
+  }, [node.props]);
 
   // Get move position info
   const nodeIndex = useMemo(() => getNodeIndex(node.id), [getNodeIndex, node.id]);
@@ -413,7 +438,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
         {/* Main node row */}
         <motion.div
           animate={{
-            opacity: isDragging ? 0.5 : isHidden ? 0.5 : 1,
+            opacity: isDragging ? 0.5 : 1,
             scale: isDragging ? 0.98 : 1,
           }}
           transition={{ duration: 0.15 }}
@@ -503,10 +528,10 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
             {/* Controls */}
             <Group gap={4} wrap="nowrap">
-              {/* Hidden indicator - show when node is manually hidden */}
+              {/* Hidden indicator - show when node is manually hidden (yellow like responsive) */}
               {isHidden && (
                 <Tooltip label={t("componentHidden")}>
-                  <ThemeIcon size="md" variant="subtle" color="gray">
+                  <ThemeIcon size="md" variant="subtle" color="yellow">
                     <IconEyeOff size="0.875rem" />
                   </ThemeIcon>
                 </Tooltip>
@@ -672,6 +697,40 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Slot props indicators */}
+        {slotProps.length > 0 && (
+          <Box
+            mt="xs"
+            style={{
+              marginLeft: "12px",
+              paddingLeft: "12px",
+              borderLeft:
+                "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
+            }}
+          >
+            <Group gap="xs">
+              {slotProps.map((slot) => (
+                <Tooltip key={slot.propName} label={`${slot.propName}: ${slot.node.type}`}>
+                  <Badge
+                    variant="light"
+                    color="blue"
+                    size="sm"
+                    style={{ cursor: "pointer" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectNode(slot.node.id);
+                      setOutlinedNode(slot.node.id);
+                    }}
+                    leftSection={createElement(getComponentIcon(slot.node.type), { size: "0.625rem" })}
+                  >
+                    {slot.propName}
+                  </Badge>
+                </Tooltip>
+              ))}
+            </Group>
+          </Box>
+        )}
       </Box>
     </motion.div>
   );

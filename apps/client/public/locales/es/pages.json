@@ -56,5 +56,7 @@
   "moveDown": "Mover abajo",
   "moveToStart": "Mover al inicio",
   "moveToEnd": "Mover al final",
-  "componentHidden": "Componente oculto"
+  "componentHidden": "Componente oculto",
+  "editComponent": "Editar componente",
+  "remove": "Quitar"
 }

@@ -85,11 +85,42 @@ export interface PageEditorActions {
 }
 
 /**
- * Find a node by ID in a nodes array
+ * Slot prop names that can contain PageNode values
+ */
+const SLOT_PROPS = ["leftSection", "rightSection", "icon", "children"] as const;
+
+/**
+ * Check if a value is a PageNode (has id and type)
+ */
+function isPageNode(value: unknown): value is PageNode {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    "type" in value &&
+    typeof (value as PageNode).id === "string" &&
+    typeof (value as PageNode).type === "string"
+  );
+}
+
+/**
+ * Find a node by ID in a nodes array (also searches in slot props)
  */
 function findNodeById(nodes: PageNode[], nodeId: string): PageNode | null {
   for (const node of nodes) {
     if (node.id === nodeId) return node;
+    
+    // Search in slot props
+    if (node.props) {
+      for (const propName of SLOT_PROPS) {
+        const propValue = node.props[propName];
+        if (isPageNode(propValue) && propValue.id === nodeId) {
+          return propValue;
+        }
+      }
+    }
+    
+    // Search in children
     if (node.children) {
       const found = findNodeById(node.children, nodeId);
       if (found) return found;
@@ -100,9 +131,21 @@ function findNodeById(nodes: PageNode[], nodeId: string): PageNode | null {
 
 /**
  * Find parent node of a node by ID (returns null for root-level nodes)
+ * Also searches in slot props (returns the node containing the slot)
  */
 function findParentNode(nodes: PageNode[], nodeId: string): PageNode | null {
   for (const node of nodes) {
+    // Check if the node is in a slot prop
+    if (node.props) {
+      for (const propName of SLOT_PROPS) {
+        const propValue = node.props[propName];
+        if (isPageNode(propValue) && propValue.id === nodeId) {
+          return node; // The parent is the node containing the slot
+        }
+      }
+    }
+    
+    // Check in children
     if (node.children) {
       for (const child of node.children) {
         if (child.id === nodeId) return node;
@@ -116,6 +159,7 @@ function findParentNode(nodes: PageNode[], nodeId: string): PageNode | null {
 
 /**
  * Update a node in the nodes array (mutating)
+ * Also searches and updates nodes in slot props
  */
 function updateNodeInTree(
   nodes: PageNode[],
@@ -127,6 +171,19 @@ function updateNodeInTree(
       Object.assign(node, updates);
       return true;
     }
+    
+    // Check in slot props
+    if (node.props) {
+      for (const propName of SLOT_PROPS) {
+        const propValue = node.props[propName];
+        if (isPageNode(propValue) && propValue.id === nodeId) {
+          Object.assign(propValue, updates);
+          return true;
+        }
+      }
+    }
+    
+    // Check in children
     if (node.children) {
       if (updateNodeInTree(node.children, nodeId, updates)) return true;
     }
