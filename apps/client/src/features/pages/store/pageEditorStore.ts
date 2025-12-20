@@ -42,6 +42,18 @@ function clearDraft(pageId: string): void {
 }
 
 /**
+ * Compare two PageNode arrays for deep equality
+ * Used to determine if a draft has actual changes from the server data
+ */
+function areNodesEqual(draft: PageNode[], serverNodes: PageNode[]): boolean {
+  try {
+    return JSON.stringify(draft) === JSON.stringify(serverNodes);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Check if a draft exists for a page
  */
 export function hasDraft(pageId: string): boolean {
@@ -510,19 +522,27 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         state.currentPageId = pageId;
         state.currentPageName = name;
         
+        const serverNodes = nodes ?? createDefaultPageNodes();
+        
         // Check for unsaved draft first (only when switching pages)
         let loadedFromDraft = false;
         if (pageId && !isSamePage) {
           const draft = loadDraft(pageId);
           if (draft) {
-            state.nodesJson = draft;
-            state.isDirty = true; // Mark as dirty since we have unsaved changes
-            loadedFromDraft = true;
+            // Only use the draft if it's actually different from server data
+            if (!areNodesEqual(draft, serverNodes)) {
+              state.nodesJson = draft;
+              state.isDirty = true; // Mark as dirty since we have unsaved changes
+              loadedFromDraft = true;
+            } else {
+              // Draft is identical to server data, clear it
+              clearDraft(pageId);
+            }
           }
         }
         
         if (!loadedFromDraft) {
-          state.nodesJson = nodes ?? createDefaultPageNodes();
+          state.nodesJson = serverNodes;
           state.isDirty = false;
         }
         

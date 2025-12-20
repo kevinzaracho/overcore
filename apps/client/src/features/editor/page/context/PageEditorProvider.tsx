@@ -65,6 +65,7 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
       });
 
       store.setDirty(false);
+      store.clearDraft();
 
       notifications.show({
         title: "Saved",
