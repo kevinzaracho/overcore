@@ -84,9 +84,13 @@ const itemVariants = {
 interface NodeTreeItemProps {
   node: PageNode;
   depth?: number;
+  /** If provided, indicates this is a slot prop and shows a badge with this label */
+  slotName?: string;
+  /** Parent node ID for slot nodes (to remove from parent's props) */
+  slotParentId?: string;
 }
 
-export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
+export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTreeItemProps) {
   const { t } = useTranslation("pages");
   const {
     selectedNodeId,
@@ -96,6 +100,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
     addNode,
     removeNode,
     updateNodeMeta,
+    updateNodeProps,
     duplicateNode,
     toggleNodeVisibility,
     getNodeIndex,
@@ -130,10 +135,11 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
   const isOutlined = outlinedNodeId === node.id;
   const canNodeHaveChildren = !noChildren.includes(node.type);
   const isHidden = node.meta?._hidden === true;
+  const isSlot = Boolean(slotName);
 
   // Check for slot props that have PageNode values (with id)
   const slotProps = useMemo(() => {
-    const slots: { propName: string; node: { id: string; type: string } }[] = [];
+    const slots: { propName: string; node: PageNode }[] = [];
     const slotPropNames = ["leftSection", "rightSection", "icon"];
     
     if (node.props) {
@@ -147,7 +153,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
         ) {
           slots.push({
             propName,
-            node: propValue as { id: string; type: string },
+            node: propValue as PageNode,
           });
         }
       }
@@ -155,12 +161,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
     return slots;
   }, [node.props]);
 
-  // Get move position info
-  const nodeIndex = useMemo(() => getNodeIndex(node.id), [getNodeIndex, node.id]);
-  const siblings = useMemo(() => getNodeSiblings(node.id), [getNodeSiblings, node.id]);
-  const canMoveUp = nodeIndex > 0;
-  const canMoveDown = nodeIndex < siblings.length - 1;
-  const canMove = siblings.length > 1;
+  // Get move position info - slots don't have siblings
+  const nodeIndex = useMemo(() => isSlot ? -1 : getNodeIndex(node.id), [getNodeIndex, node.id, isSlot]);
+  const siblings = useMemo(() => isSlot ? [] : getNodeSiblings(node.id), [getNodeSiblings, node.id, isSlot]);
+  const canMoveUp = !isSlot && nodeIndex > 0;
+  const canMoveDown = !isSlot && nodeIndex < siblings.length - 1;
+  const canMove = !isSlot && siblings.length > 1;
 
   // Memoize the icon element to avoid creating component during render
   const nodeIcon = useMemo(
@@ -226,19 +232,26 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
   const handleDelete = useCallback(() => {
     modals.openConfirmModal({
-      title: t("deleteComponent"),
+      title: isSlot ? t("removeComponent") : t("deleteComponent"),
       children: (
         <Text size="sm">
-          {t("deleteComponentConfirm", { name: node.meta?.label || node.type })}
+          {isSlot 
+            ? t("removeComponentConfirm", { name: node.meta?.label || node.type })
+            : t("deleteComponentConfirm", { name: node.meta?.label || node.type })}
         </Text>
       ),
-      labels: { confirm: t("delete"), cancel: t("cancel") },
+      labels: { confirm: isSlot ? t("remove") : t("delete"), cancel: t("cancel") },
       confirmProps: { color: "red" },
       onConfirm: () => {
-        removeNode(node.id);
+        if (isSlot && slotParentId && slotName) {
+          // For slots, remove the prop from the parent node
+          updateNodeProps(slotParentId, { [slotName]: undefined });
+        } else {
+          removeNode(node.id);
+        }
       },
     });
-  }, [removeNode, node.id, node.meta?.label, node.type, t]);
+  }, [removeNode, node.id, node.meta?.label, node.type, t, isSlot, slotParentId, slotName, updateNodeProps]);
 
   const handleDuplicate = useCallback(() => {
     setMenuOpened(false);
@@ -446,12 +459,12 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
           <Paper
             ref={nodeRef}
             shadow="xs"
-            draggable
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
+            draggable={!isSlot}
+            onDragStart={!isSlot ? handleDragStart : undefined}
+            onDragEnd={!isSlot ? handleDragEnd : undefined}
+            onDragOver={!isSlot ? handleDragOver : undefined}
+            onDragLeave={!isSlot ? handleDragLeave : undefined}
+            onDrop={!isSlot ? handleDrop : undefined}
             onClick={handleClick}
             component={Group}
             gap="xl"
@@ -505,6 +518,13 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                 <ThemeIcon size="sm" variant="light" color="gray">
                   {nodeIcon}
                 </ThemeIcon>
+
+                {/* Slot badge if this is a slot prop */}
+                {slotName && (
+                  <Badge size="xs" variant="light" color="blue">
+                    {slotName}
+                  </Badge>
+                )}
 
                 {/* Name/Label */}
                 <Box style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
@@ -594,12 +614,15 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                     {isHidden ? t("showComponent") : t("hideComponent")}
                   </Menu.Item>
 
-                  <Menu.Item
-                    leftSection={<IconCopy size="0.875rem" />}
-                    onClick={handleDuplicate}
-                  >
-                    {t("duplicate")}
-                  </Menu.Item>
+                  {/* Slots cannot be duplicated */}
+                  {!isSlot && (
+                    <Menu.Item
+                      leftSection={<IconCopy size="0.875rem" />}
+                      onClick={handleDuplicate}
+                    >
+                      {t("duplicate")}
+                    </Menu.Item>
+                  )}
 
                   {canMove && (
                     <Menu position="left-start" trigger="hover" withinPortal>
@@ -698,7 +721,7 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
           )}
         </AnimatePresence>
 
-        {/* Slot props indicators */}
+        {/* Slot props as NodeTreeItems */}
         {slotProps.length > 0 && (
           <Box
             mt="xs"
@@ -709,26 +732,17 @@ export function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
                 "1px solid color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent)",
             }}
           >
-            <Group gap="xs">
+            <Stack gap="xs">
               {slotProps.map((slot) => (
-                <Tooltip key={slot.propName} label={`${slot.propName}: ${slot.node.type}`}>
-                  <Badge
-                    variant="light"
-                    color="blue"
-                    size="sm"
-                    style={{ cursor: "pointer" }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      selectNode(slot.node.id);
-                      setOutlinedNode(slot.node.id);
-                    }}
-                    leftSection={createElement(getComponentIcon(slot.node.type), { size: "0.625rem" })}
-                  >
-                    {slot.propName}
-                  </Badge>
-                </Tooltip>
+                <NodeTreeItem
+                  key={slot.node.id}
+                  node={slot.node}
+                  depth={depth + 1}
+                  slotName={slot.propName}
+                  slotParentId={node.id}
+                />
               ))}
-            </Group>
+            </Stack>
           </Box>
         )}
       </Box>

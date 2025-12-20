@@ -58,5 +58,7 @@
   "moveToEnd": "Move to end",
   "componentHidden": "Component hidden",
   "editComponent": "Edit component",
-  "remove": "Remove"
+  "remove": "Remove",
+  "removeComponent": "Remove Component",
+  "removeComponentConfirm": "Are you sure you want to remove \"{{name}}\"?"
 }

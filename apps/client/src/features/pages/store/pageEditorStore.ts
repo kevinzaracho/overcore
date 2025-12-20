@@ -331,11 +331,19 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
       set((state) => {
+        // Check if this is a refetch of the same page (preserve selection)
+        const isSamePage = state.currentPageId === pageId;
+        
         state.currentPageId = pageId;
         state.currentPageName = name;
         state.nodesJson = nodes ?? createDefaultPageNodes();
-        state.selectedNodeId = null;
-        state.outlinedNodeId = null;
+        
+        // Only reset selection when switching to a different page
+        if (!isSamePage) {
+          state.selectedNodeId = null;
+          state.outlinedNodeId = null;
+        }
+        
         state.isDirty = false;
         state.isSettingsDirty = false;
         state.saveError = false;
