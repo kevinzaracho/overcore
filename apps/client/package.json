@@ -1,7 +1,7 @@
 {
   "name": "@mantine-studio/client",
   "private": true,
-  "version": "1.29.0",
+  "version": "1.30.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",

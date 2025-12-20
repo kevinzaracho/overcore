@@ -8,6 +8,20 @@ const SMTP_PASS = getRequiredEnvVar("SMTP_PASS");
 const SMTP_SECURE = getBooleanEnvVar("SMTP_SECURE", false);
 const SMTP_FROM = getRequiredEnvVar("SMTP_FROM");
 
+// Ensure FROM address has proper format
+// If it's just an email, wrap it with the app name
+const formatFromAddress = (from: string): string => {
+  // If it already has angle brackets or is properly formatted, use as-is
+  if (from.includes('<') && from.includes('>')) {
+    return from;
+  }
+  // If it's just an email, add the app name
+  if (from.includes('@')) {
+    return `Mantine Studio <${from}>`;
+  }
+  return from;
+};
+
 console.log("[email] SMTP Configuration:", {
   host: SMTP_HOST,
   port: SMTP_PORT,
@@ -36,4 +50,4 @@ emailTransporter.verify((error, success) => {
   }
 });
 
-export const DEFAULT_FROM_ADDRESS = SMTP_FROM;
+export const DEFAULT_FROM_ADDRESS = formatFromAddress(SMTP_FROM);
