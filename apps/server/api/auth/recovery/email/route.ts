@@ -113,9 +113,9 @@ export async function POST(request: Request) {
     emailTransporter.sendMail({
       from: DEFAULT_FROM_ADDRESS,
       to: `"${recoveryCode.email}" <${recoveryCode.email}>`,
-      subject: "Mantine Studio - Password Recovery",
-      text: `Hi! Your recovery PIN for Mantine Studio is ${recoveryCode.code}. It will expire in 10 minutes.`,
-      html: `<b>Hi! Your recovery PIN for Mantine Studio is ${recoveryCode.code}. It will expire in 10 minutes.</b>`,
+      subject: "Overcore - Password Recovery",
+      text: `Hi! Your recovery PIN for Overcore is ${recoveryCode.code}. It will expire in 10 minutes.`,
+      html: `<b>Hi! Your recovery PIN for Overcore is ${recoveryCode.code}. It will expire in 10 minutes.</b>`,
     })
   );
 

@@ -150,9 +150,9 @@ export async function POST(request: Request) {
     emailTransporter.sendMail({
       from: DEFAULT_FROM_ADDRESS,
       to: `"${updatedCode.email}" <${updatedCode.email}>`,
-      subject: "Mantine Studio - New Verification Code",
-      text: `Hi! Your new PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.`,
-      html: `<b>Hi! Your new PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.</b>`,
+      subject: "Overcore - New Verification Code",
+      text: `Hi! Your new PIN for Overcore is ${newCode}. It will expire in 10 minutes.`,
+      html: `<b>Hi! Your new PIN for Overcore is ${newCode}. It will expire in 10 minutes.</b>`,
     })
   );
 

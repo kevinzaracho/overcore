@@ -1,4 +1,4 @@
-<h1 align="center">Mantine Studio</h1>
+<h1 align="center">Overcore</h1>
 
 <p align="center">
   <strong>A powerful visual design system for building Mantine themes and UI pages</strong>
@@ -85,8 +85,8 @@ Complete auth flow built-in:
 
 ```bash
 # Clone the repository
-git clone https://github.com/kvnzrch/mantine-studio.git
-cd mantine-studio
+git clone https://github.com/kvnzrch/overcore.git
+cd overcore
 
 # Install all dependencies
 npm install
@@ -122,7 +122,7 @@ SMTP_PORT=587
 SMTP_USER=your-email
 SMTP_PASS=your-password
 SMTP_SECURE=false
-SMTP_FROM="Mantine Studio <noreply@example.com>"
+SMTP_FROM="Overcore <noreply@example.com>"
 
 # Cookies
 COOKIES_DOMAIN=localhost
@@ -166,7 +166,7 @@ npm run dev:server  # Backend on http://localhost:3000
 ## 🏗 Architecture
 
 ```
-mantine-studio/
+overcore/
 ├── apps/
 │   ├── client/                 # React frontend
 │   │   └── src/
@@ -353,10 +353,10 @@ Both apps include Dockerfiles optimized for production:
 
 ```bash
 # Build server
-docker build -t mantine-studio-server -f apps/server/Dockerfile .
+docker build -t overcore-server -f apps/server/Dockerfile .
 
 # Build client (static files)
-docker build -t mantine-studio-client -f apps/client/Dockerfile .
+docker build -t overcore-client -f apps/client/Dockerfile .
 ```
 
 ### Coolify
@@ -367,14 +367,14 @@ The project is configured for deployment on Coolify:
 
 - Type: Node.js Application
 - Install: `npm install`
-- Build: `npm run lint --filter=@mantine-studio/server`
-- Start: `npm run start --workspace=@mantine-studio/server`
+- Build: `npm run lint --filter=@overcore/server`
+- Start: `npm run start --workspace=@overcore/server`
 - Port: 3000
 
 **Frontend:**
 
 - Type: Static Site
-- Build: `npm run build --workspace=@mantine-studio/client`
+- Build: `npm run build --workspace=@overcore/client`
 - Output: `apps/client/dist`
 
 ### Production Environment Variables

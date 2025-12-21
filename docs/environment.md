@@ -56,8 +56,8 @@ DATABASE_SSL=false
 DATABASE_ALLOW_SELF_SIGNED_CERT=true
 PORT=3000
 SERVER_HOST=0.0.0.0
-PUBLIC_SERVER_HOST=api.mantinestudio.test
-CORS_ALLOWED_ORIGINS=https://mantine-studio.kevinzaracho.com,https://localhost:5200
+PUBLIC_SERVER_HOST=api.overcore.test
+CORS_ALLOWED_ORIGINS=https://overcore.dev,https://localhost:5200
 MINIO_ENDPOINT=localhost
 MINIO_PORT=9000
 MINIO_USE_SSL=false
@@ -69,7 +69,7 @@ SMTP_PORT=1025
 SMTP_SECURE=false
 SMTP_USER=demo
 SMTP_PASS=demo
-SMTP_FROM="Mantine Studio" <no-reply@mantine-studio.kevinzaracho.com>
+SMTP_FROM="Overcore" <no-reply@overcore.dev>
 COOKIE_DOMAIN=.kevinzaracho.com
 COOKIE_SAMESITE=Lax
 COOKIE_SECURE=true
@@ -93,12 +93,12 @@ DEV_TLS_KEY_PATH=./certs/dev-key.pem
 Crear `apps/client/.env` con:
 
 ```env
-VITE_API_URL=https://mantine-studio-api.kevinzaracho.com
-VITE_DEV_HOST=dashboard.mantinestudio.test
+VITE_API_URL=https://api.overcore.dev
+VITE_DEV_HOST=dashboard.overcore.test
 VITE_DEV_PORT=5200
-VITE_DEV_ORIGIN=https://dashboard.mantinestudio.test:5200
-VITE_DEV_HTTPS_CERT=./certs/_wildcard.mantinestudio.test.pem
-VITE_DEV_HTTPS_KEY=./certs/_wildcard.mantinestudio.test-key.pem
+VITE_DEV_ORIGIN=https://dashboard.overcore.test:5200
+VITE_DEV_HTTPS_CERT=./certs/_wildcard.overcore.test.pem
+VITE_DEV_HTTPS_KEY=./certs/_wildcard.overcore.test-key.pem
 ```
 
 > Recordá reiniciar Vite cada vez que modifiques variables `VITE_*`.

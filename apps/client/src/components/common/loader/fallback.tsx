@@ -64,7 +64,7 @@ function Content() {
 
             <DecryptedText
               layout
-              key={"mantine-studio"}
+              key={"overcore"}
               style={{
                 fontFamily: localFonts.dosis.fontFamily,
                 fontSize: "2rem",
@@ -76,7 +76,7 @@ function Content() {
               maxIterations={20}
               speed={30}
               sequential
-              text="Mantine Studio"
+              text="Overcore"
               animateOn="view"
               revealDirection="start"
               onEndReveal={() => {

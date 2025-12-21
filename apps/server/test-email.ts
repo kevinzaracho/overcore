@@ -3,10 +3,10 @@ import { emailTransporter } from "./lib/email";
 async function main() {
   const response = await emailTransporter.sendMail({
     to: "Kevin Zaracho <kevin.isap99@gmail.com>",
-    from: "Mantine Studio <no-reply@kevinzaracho.com>",
+    from: "Overcore <no-reply@kevinzaracho.com>",
     subject: "Test Email",
-    text: "This is a test email sent from Mantine Studio server.",
-    html: "<h1>This is a test email sent from Mantine Studio server.</h1>",
+    text: "This is a test email sent from Overcore server.",
+    html: "<h1>This is a test email sent from Overcore server.</h1>",
   });
 
   console.log(response);

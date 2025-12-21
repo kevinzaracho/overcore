@@ -9,7 +9,7 @@ Este proyecto usa **Dockerfiles** para el build y deploy en Coolify. Cada app de
 │                         Coolify                              │
 ├─────────────────────────────────────────────────────────────┤
 │  ┌─────────────────────┐    ┌─────────────────────────────┐ │
-│  │   mantine-studio    │    │   mantine-studio-api        │ │
+│  │   overcore           │    │   overcore-api              │ │
 │  │      (client)       │    │       (server)              │ │
 │  │  nginx:alpine       │    │  node:24-bookworm-slim      │ │
 │  │  Port: 80           │    │  Port: 3000                 │ │

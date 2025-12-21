@@ -1,5 +1,5 @@
 /**
- * @mantine-studio/shared
+ * @overcore/shared
  * 
  * Shared code between client and server.
  * This package contains:

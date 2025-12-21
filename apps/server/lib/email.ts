@@ -17,7 +17,7 @@ const formatFromAddress = (from: string): string => {
   }
   // If it's just an email, add the app name
   if (from.includes('@')) {
-    return `Mantine Studio <${from}>`;
+    return `Overcore <${from}>`;
   }
   return from;
 };

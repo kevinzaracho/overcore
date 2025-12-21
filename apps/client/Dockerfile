@@ -1,7 +1,7 @@
-# Dockerfile for mantine-studio CLIENT
+# Dockerfile for overcore CLIENT
 # =====================================
-# Build with: docker build -t mantine-studio-client .
-# Run with: docker run -p 80:80 mantine-studio-client
+# Build with: docker build -t overcore-client .
+# Run with: docker run -p 80:80 overcore-client
 #
 # COOLIFY CONFIGURATION:
 # ----------------------

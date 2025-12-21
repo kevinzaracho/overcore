@@ -1,7 +1,7 @@
 {
-  "name": "@mantine-studio/client",
+  "name": "@overcore/client",
   "private": true,
-  "version": "1.56.0",
+  "version": "1.56.1",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",

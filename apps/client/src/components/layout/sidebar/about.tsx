@@ -53,7 +53,7 @@ export function AboutModalContent() {
           </Box>
 
           <Stack align="center" gap={"sm"}>
-            <Title ff={localFonts.dosis.fontFamily}>{t("mantineStudio")}</Title>
+            <Title ff={localFonts.dosis.fontFamily}>{t("overcore")}</Title>
 
             {/* <Badge variant="light" size="xs">
               Demo
@@ -68,7 +68,7 @@ export function AboutModalContent() {
             }}
           >
             <Stack w={"100%"} align="end" gap={"0.5rem"}>
-              <Text size="xs">{t("mantineStudio")}</Text>
+              <Text size="xs">{t("overcore")}</Text>
 
               <Text size="xs">{t("mantine")}</Text>
 

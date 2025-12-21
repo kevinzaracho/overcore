@@ -40,7 +40,7 @@ export function Shell({
     minWidth: MIN_PANEL_WIDTH,
     maxWidth: MAX_PANEL_WIDTH,
     defaultWidth: DEFAULT_PANEL_WIDTH,
-    storageKey: "mantine-studio-left-panel-width",
+    storageKey: "overcore-left-panel-width",
     side: "left",
   });
 
@@ -52,7 +52,7 @@ export function Shell({
     minWidth: MIN_PANEL_WIDTH,
     maxWidth: MAX_PANEL_WIDTH,
     defaultWidth: DEFAULT_PANEL_WIDTH,
-    storageKey: "mantine-studio-right-panel-width",
+    storageKey: "overcore-right-panel-width",
     side: "right",
   });
 

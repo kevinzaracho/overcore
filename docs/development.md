@@ -40,7 +40,7 @@
 
 ## CORS y cookies
 
-- `apps/server` siempre devuelve `Access-Control-Allow-Credentials: true`, así que `CORS_ALLOWED_ORIGINS` debe enumerar explícitamente los orígenes que van a consumir cookies. Para desarrollo incluí `https://localhost:5200`; en producción añadí `https://mantine-studio.kevinzaracho.com` (y cualquier dominio alternativo si sirve el dashboard desde otra URL).
+- `apps/server` siempre devuelve `Access-Control-Allow-Credentials: true`, así que `CORS_ALLOWED_ORIGINS` debe enumerar explícitamente los orígenes que van a consumir cookies. Para desarrollo incluí `https://localhost:5200`; en producción añadí `https://overcore.dev` (y cualquier dominio alternativo si sirve el dashboard desde otra URL).
 - En modo dev, el helper de cookies usa `SameSite=None` + `Secure=false` para que los navegadores acepten cookies entre diferentes puertos/dominos locales. Si preferís otra combinación podés sobrescribir `COOKIE_SAMESITE`/`COOKIE_SECURE`.
 - En producción, los defaults pasan a `SameSite=Lax` + `Secure=true` y podés compartir el cookie entre subdominios con `COOKIE_DOMAIN=.kevinzaracho.com`. Sólo cambiá a `SameSite=None` si de verdad usás dominios distintos (y recordá mantener `Secure=true`).
 - El borrado de cookies (logout, sesiones expiradas) reutiliza exactamente los mismos atributos, así que no necesitás hacks del lado del cliente.
@@ -92,4 +92,4 @@
 | `self signed certificate` al conectar con Postgres | Ajustá `DATABASE_ALLOW_SELF_SIGNED_CERT=true`. |
 | Vite no arranca en 5200 | Revisá que el puerto esté libre y que el certificado exista; también confirmá la entrada de hosts. |
 | MinIO buckets inexistentes | La inicialización automática crea los buckets listados en `MINIO_BUCKETS`. Revisá logs del server si falla. |
-| Licencias desactualizadas | Ejecutá `npm run --workspace=@mantine-studio/client generate-licenses`. |
+| Licencias desactualizadas | Ejecutá `npm run --workspace=@overcore/client generate-licenses`. |

@@ -1,6 +1,6 @@
-const SERVICE_NAME = "Mantine Studio";
+const SERVICE_NAME = "Overcore";
 const SERVICE_LABEL = `${SERVICE_NAME} platform`;
-const SUPPORT_TEAM = "Mantine Studio maintainers";
+const SUPPORT_TEAM = "Overcore maintainers";
 const SUPPORT_CHANNEL = "the project repository or your usual support channel";
 
 const generatedAt = new Date();

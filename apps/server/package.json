@@ -1,7 +1,7 @@
 {
-  "name": "@mantine-studio/server",
-  "version": "1.56.0",
-  "description": "Mantine Studio Backend Server",
+  "name": "@overcore/server",
+  "version": "1.56.1",
+  "description": "Overcore Backend Server",
   "main": "server.ts",
   "scripts": {
     "dev": "tsx watch --include \"./**/*\" --exclude node_modules --exclude .vscode ./server.ts",
@@ -57,7 +57,7 @@
     "jimp": "^1.6.0",
     "ua-parser-js": "^2.0.6",
     "zod": "^4.1.12",
-    "@mantine-studio/shared": "*"
+    "@overcore/shared": "*"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

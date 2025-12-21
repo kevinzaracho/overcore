@@ -1,6 +1,6 @@
-# Mantine Studio · Overview
+# Overcore · Overview
 
-Mantine Studio es un monorepo orientado a la construcción de experiencias UI avanzadas sobre Mantine v8. El repositorio concentra frontends, APIs y utilitarios compartidos para facilitar el trabajo en equipo, los despliegues y la gobernanza de dependencias.
+Overcore es un monorepo orientado a la construcción de experiencias UI avanzadas sobre Mantine v8. El repositorio concentra frontends, APIs y utilitarios compartidos para facilitar el trabajo en equipo, los despliegues y la gobernanza de dependencias.
 
 ## Capas del monorepo
 

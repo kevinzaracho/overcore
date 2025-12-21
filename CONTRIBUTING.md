@@ -1,6 +1,6 @@
-# Contributing to Mantine Studio
+# Contributing to Overcore
 
-Thank you for your interest in contributing to Mantine Studio! This document provides guidelines and workflows for contributing to the project.
+Thank you for your interest in contributing to Overcore! This document provides guidelines and workflows for contributing to the project.
 
 ## Table of Contents
 
@@ -26,8 +26,8 @@ Thank you for your interest in contributing to Mantine Studio! This document pro
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/mantine-studio.git
-cd mantine-studio
+git clone https://github.com/your-org/overcore.git
+cd overcore
 
 # Install dependencies
 npm install
@@ -37,7 +37,7 @@ cp apps/server/.env.example apps/server/.env
 cp apps/client/.env.example apps/client/.env
 
 # Generate Prisma client
-npm run db:generate --workspace=@mantine-studio/server
+npm run db:generate --workspace=@overcore/server
 
 # Start development servers
 npm run dev
@@ -54,7 +54,7 @@ See [docs/environment.md](docs/environment.md) for detailed environment variable
 This is a **Turborepo monorepo** with the following packages:
 
 ```
-mantine-studio/
+overcore/
 ├── apps/
 │   ├── client/          # React + Vite frontend
 │   └── server/          # Node.js HTTP/HTTPS API server
@@ -84,10 +84,10 @@ mantine-studio/
 npm run dev
 
 # Run only the client
-npm run dev --workspace=@mantine-studio/client
+npm run dev --workspace=@overcore/client
 
 # Run only the server
-npm run dev --workspace=@mantine-studio/server
+npm run dev --workspace=@overcore/server
 ```
 
 ### Building
@@ -97,7 +97,7 @@ npm run dev --workspace=@mantine-studio/server
 npm run build
 
 # Build specific workspace
-npm run build --workspace=@mantine-studio/client
+npm run build --workspace=@overcore/client
 ```
 
 ### Linting
@@ -176,7 +176,7 @@ Organize imports in the following order:
 
 1. React and framework imports
 2. Third-party libraries
-3. Internal packages (`@mantine-studio/shared`)
+3. Internal packages (`@overcore/shared`)
 4. Relative imports (features, components)
 5. Type-only imports (using `import type`)
 
@@ -185,7 +185,7 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@mantine/core';
 
-import { UserRole } from '@mantine-studio/shared';
+import { UserRole } from '@overcore/shared';
 
 import { usePageEditor } from '@/features/pages';
 import { PageNode } from './types';
@@ -201,13 +201,13 @@ import type { PageEditorState } from './pageEditorStore';
 
 ```bash
 # Run all tests
-npm run test --workspace=@mantine-studio/client
+npm run test --workspace=@overcore/client
 
 # Watch mode
-npm run test:watch --workspace=@mantine-studio/client
+npm run test:watch --workspace=@overcore/client
 
 # Coverage report
-npm run test:coverage --workspace=@mantine-studio/client
+npm run test:coverage --workspace=@overcore/client
 ```
 
 ### Writing Tests

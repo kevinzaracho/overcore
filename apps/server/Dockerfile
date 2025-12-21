@@ -1,7 +1,7 @@
-# Dockerfile for mantine-studio SERVER
+# Dockerfile for overcore SERVER
 # =====================================
-# Build with: docker build -t mantine-studio-server .
-# Run with: docker run -p 3000:3000 mantine-studio-server
+# Build with: docker build -t overcore-server .
+# Run with: docker run -p 3000:3000 overcore-server
 #
 # COOLIFY CONFIGURATION:
 # ----------------------

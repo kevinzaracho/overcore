@@ -1,7 +1,7 @@
 {
-  "name": "mantine-studio-monorepo",
+  "name": "overcore-monorepo",
   "private": true,
-  "version": "1.56.0",
+  "version": "1.56.1",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
@@ -11,10 +11,10 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "dev:client": "turbo run dev --filter=@mantine-studio/client",
-    "dev:server": "turbo run dev --filter=@mantine-studio/server",
-    "build:client": "turbo run build --filter=@mantine-studio/client",
-    "build:server": "turbo run build --filter=@mantine-studio/server",
+    "dev:client": "turbo run dev --filter=@overcore/client",
+    "dev:server": "turbo run dev --filter=@overcore/server",
+    "build:client": "turbo run build --filter=@overcore/client",
+    "build:server": "turbo run build --filter=@overcore/server",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
     "prepare": "cp scripts/hooks/pre-commit .git/hooks/pre-commit 2>/dev/null && chmod +x .git/hooks/pre-commit || true",
     "bump": "npx tsx scripts/bump-version.ts"

@@ -95,9 +95,9 @@ export async function POST(request: Request) {
         emailTransporter.sendMail({
           from: DEFAULT_FROM_ADDRESS,
           to: `"${parsedSignUpData.email}" <${parsedSignUpData.email}>`,
-          subject: "Welcome to Mantine Studio",
-          text: `Hi! Your PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.`,
-          html: `<b>Hi! Your PIN for Mantine Studio is ${newCode}. It will expire in 10 minutes.</b>`,
+          subject: "Welcome to Overcore",
+          text: `Hi! Your PIN for Overcore is ${newCode}. It will expire in 10 minutes.`,
+          html: `<b>Hi! Your PIN for Overcore is ${newCode}. It will expire in 10 minutes.</b>`,
         })
       );
 
@@ -247,9 +247,9 @@ export async function POST(request: Request) {
     emailTransporter.sendMail({
       from: DEFAULT_FROM_ADDRESS,
       to: `"${result.registeredCode.email}" <${result.registeredCode.email}>`,
-      subject: "Welcome to Mantine Studio",
-      text: `Hi! Your PIN for Mantine Studio is ${result.registeredCode.code}. It will expire in 10 minutes.`,
-      html: `<b>Hi! Your PIN for Mantine Studio is ${result.registeredCode.code}. It will expire in 10 minutes.</b>`,
+      subject: "Welcome to Overcore",
+      text: `Hi! Your PIN for Overcore is ${result.registeredCode.code}. It will expire in 10 minutes.`,
+      html: `<b>Hi! Your PIN for Overcore is ${result.registeredCode.code}. It will expire in 10 minutes.</b>`,
     })
   );
 

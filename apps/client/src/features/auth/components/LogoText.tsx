@@ -16,7 +16,7 @@ export function LogoText() {
           ff={localFonts.dosis.fontFamily}
           fw={"bold"}
         >
-          Mantine Studio
+          Overcore
         </Title>
       </Stack>
     </Group>
