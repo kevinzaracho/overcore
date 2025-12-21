@@ -3,6 +3,9 @@
  * 
  * A control for font-family props that shows a font search popover.
  * Reuses the FontSearch component from the fonts feature.
+ * 
+ * Provides live preview: clicking fonts applies them immediately in the canvas.
+ * Closing without "Apply" restores the original value.
  */
 
 import {
@@ -15,7 +18,7 @@ import {
   Text,
 } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FontSearch } from "@hooks/fonts/font-search";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
@@ -32,31 +35,45 @@ export function FontFamilyPropControl({
   onChange,
 }: FontFamilyPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localFont, setLocalFont] = useState<string | null>(null);
+  // Store the original value when popover opens (for restore on cancel)
+  const originalValueRef = useRef<string | undefined>(undefined);
+  // Track if user has applied the changes
+  const hasAppliedRef = useRef(false);
 
   // Query to get the font name from the ID
   const queryFont = useFontsourceById(value);
 
+  // Handle font selection in the search - apply immediately for live preview
+  const handleFontSelect = (fontId: string) => {
+    onChange(fontId);
+  };
+
   const handleApply = () => {
-    onChange(localFont ?? undefined);
+    // Mark as applied so closing doesn't restore
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
     onChange(undefined);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      setLocalFont(value ?? null);
+      // Save the original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
     } else {
-      setLocalFont(null);
+      // Closing the popover
+      if (!hasAppliedRef.current) {
+        // User didn't apply, restore original value
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
-
-  const hasChanges = localFont !== null && localFont !== value;
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
@@ -87,15 +104,14 @@ export function FontFamilyPropControl({
         <Popover.Dropdown>
           <Stack gap="sm">
             <FontSearch
-              value={localFont ?? value}
-              onChange={setLocalFont}
+              value={value}
+              onChange={handleFontSelect}
             />
             <Divider />
             <Group grow>
               <Button
                 size="xs"
                 onClick={handleApply}
-                disabled={!hasChanges}
               >
                 Apply
               </Button>

@@ -9,3 +9,4 @@ export * from "./font-search";
 export * from "./local-fonts";
 export * from "./use-fontsource-by-id";
 export * from "./use-inject-fontsource-subset";
+export * from "./use-page-fonts";

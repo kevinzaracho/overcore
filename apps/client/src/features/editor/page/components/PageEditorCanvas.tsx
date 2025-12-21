@@ -3,12 +3,16 @@ import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { renderPage } from "@features/pages/page-renderer";
 import { useCallback } from "react";
+import { usePageFonts } from "@hooks/fonts/use-page-fonts";
 
 export function PageEditorCanvas() {
   const { nodesJson, selectedNodeId, outlinedNodeId, selectNode, setOutlinedNode, getParentNode } =
     usePageEditorContext();
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const theme = useMantineTheme();
+  
+  // Load and inject fonts used in the page
+  const { fontFamilyMap } = usePageFonts(nodesJson);
 
   // Build the ancestor chain from a node up to root
   // Returns array from root to the node: [root, ..., parent, node]
@@ -186,6 +190,7 @@ export function PageEditorCanvas() {
             editorMode: true,
             selectedNodeId,
             outlinedNodeId,
+            fontFamilyMap,
           })}
         </Box>
       </Paper>

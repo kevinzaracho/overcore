@@ -122,6 +122,8 @@ export interface PageRendererOptions {
   onNodeClick?: (nodeId: string, event: React.MouseEvent) => void;
   /** Callback when a node is outlined (editor mode) */
   onNodeOutline?: (nodeId: string | null) => void;
+  /** Map of font IDs to CSS font-family values (e.g., "'Adlam Display', sans-serif") */
+  fontFamilyMap?: Record<string, string>;
 }
 
 /**
@@ -153,6 +155,7 @@ export function renderPageNode(
     eventHandlers = {},
     outlinedNodeId,
     editorMode = false,
+    fontFamilyMap = {},
   } = options;
 
   // Skip hidden nodes (don't render them on the canvas)
@@ -206,6 +209,13 @@ export function renderPageNode(
         editorMode,
       });
     }
+  }
+
+  // Process font-family prop (ff) - convert font ID to CSS font-family value
+  // This is needed because Mantine expects a CSS font-family string like "'Adlam Display', sans-serif"
+  // but we store the font ID like "adlam-display"
+  if (typeof processedProps.ff === "string" && processedProps.ff in fontFamilyMap) {
+    processedProps.ff = fontFamilyMap[processedProps.ff];
   }
 
   // Process event handler strings

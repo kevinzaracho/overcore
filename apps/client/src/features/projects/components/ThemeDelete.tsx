@@ -79,6 +79,11 @@ function DeleteThemeContent({
         }
       );
 
+      // 204 No Content is a successful delete response with no body
+      if (response.status === 204) {
+        return true;
+      }
+
       const json = await response.json();
 
       if (!response.ok || isApiError(json)) {
