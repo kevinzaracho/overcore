@@ -127,11 +127,10 @@ export const noChildren: string[] = [
   "Image",
   "Avatar",
   
-  // Specific compound parts
+  // Specific compound parts that truly have no children
   "MenuDivider",
-  "PopoverTarget",
-  "HoverCardTarget",
-  "MenuTarget",
+  // NOTE: PopoverTarget, HoverCardTarget, MenuTarget NEED exactly one child
+  // that accepts refs. They are NOT in this list because they DO have children.
 ];
 
 /**

@@ -188,7 +188,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "Drawer":
       return { title: "Drawer", opened: false };
     case "Popover":
-      return { defaultOpened: true };
+      return {};
     case "PopoverTarget":
       return {};
     case "PopoverDropdown":
@@ -202,7 +202,7 @@ export function getDefaultPropsForType(type: string): Record<string, unknown> {
     case "HoverCardDropdown":
       return { children: "Hover card content" };
     case "Menu":
-      return { defaultOpened: true };
+      return {};
     case "MenuTarget":
       return {};
     case "MenuDropdown":

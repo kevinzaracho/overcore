@@ -58,6 +58,7 @@
   "moveToEnd": "Mover al final",
   "componentHidden": "Componente oculto",
   "componentNeedsChildren": "Necesita: {{children}}",
+  "elementThatAcceptsRef": "elemento que acepte ref",
   "editComponent": "Editar componente",
   "remove": "Quitar",
   "removeComponent": "Quitar Componente",

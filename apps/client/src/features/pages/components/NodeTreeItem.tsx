@@ -61,7 +61,6 @@ import {
   isCompoundParent,
   getRequiredChildren,
   requiresRefChild,
-  getSuggestedRefChild,
 } from "../safe-wrappers";
 
 // Animation variants
@@ -226,11 +225,10 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
       }
     }
     
-    // Check for ref child requirements (MenuTarget needs a Button, etc.)
+    // Check for ref child requirements (MenuTarget needs an element that accepts ref)
     if (requiresRefChild(node.type)) {
       if (!node.children || node.children.length === 0) {
-        const suggested = getSuggestedRefChild(node.type);
-        reasons.push(suggested || "element");
+        reasons.push(t("elementThatAcceptsRef"));
       }
     }
     

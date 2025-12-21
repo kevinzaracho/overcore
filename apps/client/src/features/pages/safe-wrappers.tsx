@@ -88,15 +88,9 @@ const componentsRequiringRefChild: Set<string> = new Set([
 ]);
 
 /**
- * For components requiring ref children, this maps to suggested default children
+ * For components requiring ref children, they all need "element that accepts ref"
+ * We no longer suggest specific components - the user chooses what to add.
  */
-const suggestedRefChildren: Record<string, string> = {
-  MenuTarget: "Button",
-  PopoverTarget: "Button",
-  HoverCardTarget: "Button",
-  Tooltip: "Button",
-  Indicator: "Avatar",
-};
 
 /**
  * Check if a component type is a compound parent that requires validation
@@ -134,23 +128,14 @@ export function requiresRefChild(type: string): boolean {
 }
 
 /**
- * Get suggested child type for components requiring ref children
- */
-export function getSuggestedRefChild(type: string): string | undefined {
-  return suggestedRefChildren[type];
-}
-
-/**
  * Get all component types that require specific children (for UI indicators)
  */
 export function getComponentChildRequirements(type: string): {
   requiresRefChild: boolean;
   requiredChildren: string[];
-  suggestedChild?: string;
 } {
   return {
     requiresRefChild: requiresRefChild(type),
     requiredChildren: getRequiredChildren(type),
-    suggestedChild: getSuggestedRefChild(type),
   };
 }
