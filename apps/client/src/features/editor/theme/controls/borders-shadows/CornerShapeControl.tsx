@@ -12,7 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -76,13 +76,6 @@ export function CornerShapeControl() {
   const [localState, setLocalState] = useState<CornerShapeState>(() => 
     parseCornerShapeValue(currentValue)
   );
-
-  // Sync local state when currentValue changes (e.g., after page load)
-  useEffect(() => {
-    if (!popoverOpened) {
-      setLocalState(parseCornerShapeValue(currentValue));
-    }
-  }, [currentValue, popoverOpened]);
 
   const handleOpenChange = (opened: boolean) => {
     setPopoverOpened(opened);

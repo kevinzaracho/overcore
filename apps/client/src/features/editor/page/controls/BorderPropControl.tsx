@@ -25,13 +25,17 @@ import {
   Text,
   useMantineTheme,
 } from "@mantine/core";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 
 export interface BorderPropControlProps {
   label?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 // Border style options
@@ -106,6 +110,8 @@ export function BorderPropControl({
   value,
   onChange,
   description,
+  onPreview,
+  onClearPreview,
 }: BorderPropControlProps) {
   const theme = useMantineTheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
@@ -160,8 +166,28 @@ export function BorderPropControl({
       setLocalStyle(parsed.style);
       setLocalColor(parsed.color);
       setCustomColorInput(parsed.color || "");
+    } else {
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
     }
   };
+
+  // Trigger preview when local values change (only when popover is open)
+  const prevLocalValuesRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!popoverOpened) return;
+    const currentValue = buildBorderValue({
+      width: localWidth,
+      unit: localUnit,
+      style: localStyle,
+      color: localColor,
+    });
+    // Only trigger if value actually changed
+    if (prevLocalValuesRef.current !== currentValue) {
+      prevLocalValuesRef.current = currentValue;
+      onPreview?.(currentValue);
+    }
+  }, [popoverOpened, localWidth, localUnit, localStyle, localColor, onPreview]);
 
   const handleApply = () => {
     const newValue = buildBorderValue({
@@ -171,11 +197,13 @@ export function BorderPropControl({
       color: localColor,
     });
     onChange(newValue);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
     onChange(undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 

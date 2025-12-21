@@ -21,6 +21,10 @@ export interface SpacingPropControlProps {
   value: string | number | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 // Theme spacing values
@@ -31,6 +35,8 @@ export function SpacingPropControl({
   value,
   onChange,
   description,
+  onPreview,
+  onClearPreview,
 }: SpacingPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string>("");
@@ -42,11 +48,15 @@ export function SpacingPropControl({
       const strValue = value !== undefined ? String(value) : "";
       setLocalValue(strValue);
       setCustomInput(strValue);
+    } else {
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
     }
   };
 
   const handleApply = () => {
     onChange(localValue || undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
@@ -54,17 +64,20 @@ export function SpacingPropControl({
     setLocalValue("");
     setCustomInput("");
     onChange(undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   const handlePresetClick = (preset: string) => {
     setLocalValue(preset);
     setCustomInput(preset);
+    onPreview?.(preset);
   };
 
   const handleCustomChange = (val: string) => {
     setCustomInput(val);
     setLocalValue(val);
+    onPreview?.(val || undefined);
   };
 
   const displayValue = value !== undefined ? String(value) : "–";

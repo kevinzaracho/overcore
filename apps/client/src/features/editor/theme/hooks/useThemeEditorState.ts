@@ -12,11 +12,22 @@ export function useThemeEditorState(themeId: string | undefined) {
   const { queryThemeEditor } = useQueryThemeEditor({ themeId });
   const { mutationUpdateTheme } = MutationUpdateTheme();
   
-  // Local store for undo/redo
+  // Local store for undo/redo and preview
   const store = useThemeEditorStore();
   
   // Undo/redo history
-  const { undo, redo, canUndo, canRedo, clearHistory } = useThemeEditorHistory();
+  const { undo: undoBase, redo: redoBase, canUndo, canRedo, clearHistory } = useThemeEditorHistory();
+
+  // Wrap undo/redo to clear preview first
+  const undo = useCallback(() => {
+    store.clearPreviewOverrides();
+    undoBase();
+  }, [store, undoBase]);
+
+  const redo = useCallback(() => {
+    store.clearPreviewOverrides();
+    redoBase();
+  }, [store, redoBase]);
 
   // Modal state for JSON editor
   const [jsonModalOpened, { open: openJsonModal, close: closeJsonModal }] =
@@ -50,6 +61,9 @@ export function useThemeEditorState(themeId: string | undefined) {
 
   // Use local store data (with undo/redo support)
   const themeData = store.themeData;
+  
+  // Effective theme data with preview overrides applied
+  const effectiveThemeData = store.getEffectiveThemeData();
 
   const updateTheme = useCallback(
     (
@@ -71,6 +85,18 @@ export function useThemeEditorState(themeId: string | undefined) {
     },
     [store, mutationUpdateTheme]
   );
+
+  // Preview functions - apply changes visually without committing
+  const previewTheme = useCallback(
+    (overrides: Partial<MantineThemeOverride>) => {
+      store.setPreviewOverrides(overrides);
+    },
+    [store]
+  );
+
+  const clearPreview = useCallback(() => {
+    store.clearPreviewOverrides();
+  }, [store]);
 
   // Register keyboard shortcuts
   useThemeEditorKeyboard({
@@ -113,8 +139,13 @@ export function useThemeEditorState(themeId: string | undefined) {
     
     // Theme data
     themeData,
+    effectiveThemeData,
     updateTheme,
     isWorking,
+    
+    // Preview functions
+    previewTheme,
+    clearPreview,
     
     // Sections
     expandedSections,

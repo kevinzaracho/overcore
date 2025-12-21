@@ -21,6 +21,10 @@ interface IconSizePropControlProps {
   onChange: (value: string | undefined) => void;
   description?: string;
   options?: { value: string; label: string }[];
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 const defaultOptions = [
@@ -36,27 +40,50 @@ export function IconSizePropControl({
   onChange,
   description,
   options = defaultOptions,
+  onPreview,
+  onClearPreview,
 }: IconSizePropControlProps) {
   const [opened, setOpened] = useState(false);
   const [customValue, setCustomValue] = useState("");
+  const [localValue, setLocalValue] = useState<string | undefined>(undefined);
 
-  const currentValue = value || "1rem";
+  const currentValue = localValue ?? value ?? "1rem";
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      setLocalValue(value);
+      setCustomValue("");
+    } else {
+      onClearPreview?.();
+    }
+    setOpened(isOpen);
+  };
 
   const handleSelectPreset = (size: string) => {
-    onChange(size);
-    setOpened(false);
+    setLocalValue(size);
+    onPreview?.(size);
   };
 
   const handleApplyCustom = () => {
     if (customValue.trim()) {
       onChange(customValue.trim());
+      onClearPreview?.();
       setOpened(false);
       setCustomValue("");
     }
   };
 
+  const handleApply = () => {
+    if (localValue) {
+      onChange(localValue);
+    }
+    onClearPreview?.();
+    setOpened(false);
+  };
+
   const handleClear = () => {
     onChange(undefined);
+    onClearPreview?.();
     setOpened(false);
     setCustomValue("");
   };
@@ -74,7 +101,7 @@ export function IconSizePropControl({
 
       <Popover
         opened={opened}
-        onChange={setOpened}
+        onChange={handleOpenChange}
         width={220}
         position="bottom-end"
         shadow="md"
@@ -115,7 +142,12 @@ export function IconSizePropControl({
                 size="xs"
                 placeholder="e.g., 2rem, 24px"
                 value={customValue}
-                onChange={(e) => setCustomValue(e.currentTarget.value)}
+                onChange={(e) => {
+                  const val = e.currentTarget.value;
+                  setCustomValue(val);
+                  setLocalValue(val || undefined);
+                  onPreview?.(val || undefined);
+                }}
                 style={{ flex: 1 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -123,21 +155,21 @@ export function IconSizePropControl({
                   }
                 }}
               />
-              <Button size="xs" onClick={handleApplyCustom}>
-                Apply
-              </Button>
             </Group>
 
-            <Button
-              variant="subtle"
-              size="xs"
-              color="gray"
-              fullWidth
-              onClick={handleClear}
-              mt="xs"
-            >
-              Reset to default
-            </Button>
+            <Group grow mt="xs">
+              <Button size="xs" onClick={handleApply}>
+                Apply
+              </Button>
+              <Button
+                variant="subtle"
+                size="xs"
+                color="red"
+                onClick={handleClear}
+              >
+                Clear
+              </Button>
+            </Group>
           </Stack>
         </Popover.Dropdown>
       </Popover>

@@ -93,6 +93,7 @@ const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
  * - Selection and outline state
  * - Canvas settings
  * - Dirty/saving state for persistence
+ * - Preview props for live preview without committing changes
  * 
  * @example
  * ```ts
@@ -140,6 +141,13 @@ export interface PageEditorState {
   isSaving: boolean;
   /** True if the last save attempt failed */
   saveError: boolean;
+  
+  /**
+   * Preview props for live preview - these are applied visually
+   * but not committed to the actual node props until Apply is clicked.
+   * Structure: { [nodeId]: { [propName]: value } }
+   */
+  previewProps: Record<string, Record<string, unknown>> | null;
 }
 
 /**
@@ -267,6 +275,24 @@ export interface PageEditorActions {
   
   // Get settings in PageSettings format for saving
   getPageSettings: () => PageSettings;
+  
+  /**
+   * Set preview props for a node (for live preview without committing)
+   * @param nodeId - ID of the node
+   * @param props - Props to preview
+   */
+  setPreviewProps: (nodeId: string, props: Record<string, unknown>) => void;
+  
+  /**
+   * Clear all preview props (restore to committed state)
+   */
+  clearPreviewProps: () => void;
+  
+  /**
+   * Get effective props for a node (actual props merged with preview props)
+   * @param nodeId - ID of the node
+   */
+  getEffectiveProps: (nodeId: string) => Record<string, unknown> | undefined;
   
   // Helpers
   getNodeById: (nodeId: string) => PageNode | null;
@@ -563,6 +589,7 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       isSettingsDirty: false,
       isSaving: false,
       saveError: false,
+      previewProps: null,
     
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
@@ -581,6 +608,9 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         };
         state.savedNodesJson = JSON.parse(JSON.stringify(serverNodes)); // Deep clone
         state.savedCanvasSettings = { ...savedSettings };
+        
+        // Clear preview when loading a page
+        state.previewProps = null;
         
         // Check for unsaved draft first (only when switching pages)
         let loadedFromDraft = false;
@@ -633,6 +663,7 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         state.isSettingsDirty = false;
         state.saveError = false;
         state.canvasSettings = { ...DEFAULT_CANVAS_SETTINGS };
+        state.previewProps = null;
       });
     },
     
@@ -657,6 +688,13 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         if (node) {
           node.props = { ...node.props, ...props };
           state.isDirty = true;
+          // Clear preview for this node when committing changes
+          if (state.previewProps && state.previewProps[nodeId]) {
+            delete state.previewProps[nodeId];
+            if (Object.keys(state.previewProps).length === 0) {
+              state.previewProps = null;
+            }
+          }
         }
       });
     },
@@ -866,6 +904,36 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     
     getSlotInfo: (nodeId) => {
       return findSlotInfo(get().nodesJson, nodeId);
+    },
+    
+    // Preview props for live preview
+    setPreviewProps: (nodeId, props) => {
+      set((state) => {
+        if (!state.previewProps) {
+          state.previewProps = {};
+        }
+        state.previewProps[nodeId] = {
+          ...(state.previewProps[nodeId] ?? {}),
+          ...props,
+        };
+      });
+    },
+    
+    clearPreviewProps: () => {
+      set((state) => {
+        state.previewProps = null;
+      });
+    },
+    
+    getEffectiveProps: (nodeId) => {
+      const state = get();
+      const node = findNodeById(state.nodesJson, nodeId);
+      if (!node) return undefined;
+      
+      const preview = state.previewProps?.[nodeId];
+      if (!preview) return node.props;
+      
+      return { ...node.props, ...preview };
     },
   })),
       // Temporal middleware options for undo/redo

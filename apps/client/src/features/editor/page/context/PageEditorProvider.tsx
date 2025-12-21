@@ -181,6 +181,8 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
     savePage,
     undo,
     redo,
+    setPreviewProps: store.setPreviewProps,
+    clearPreviewProps: store.clearPreviewProps,
   };
 
   return (

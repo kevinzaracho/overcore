@@ -10,7 +10,7 @@ import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function FontFamilyControl() {
   const { t } = useTranslation("editor");
-  const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+  const { themeData, updateTheme, isWorking, previewTheme, clearPreview } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localFont, setLocalFont] = useState<string | null>(null);
 
@@ -28,6 +28,8 @@ export function FontFamilyControl() {
     if (localFont === null) return;
     try {
       updateTheme({ fontFamily: localFont });
+      clearPreview();
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateFontFamily"),
@@ -41,6 +43,8 @@ export function FontFamilyControl() {
     try {
       updateTheme({ fontFamily: DEFAULT_THEME.fontFamily });
       setLocalFont(DEFAULT_THEME.fontFamily);
+      clearPreview();
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("failedToResetFontFamily"),
@@ -55,6 +59,8 @@ export function FontFamilyControl() {
     if (opened) {
       setLocalFont(themeData?.fontFamily ?? DEFAULT_THEME.fontFamily);
     } else {
+      // Closed without applying - clear preview
+      clearPreview();
       setLocalFont(null);
     }
   };
@@ -95,7 +101,10 @@ export function FontFamilyControl() {
           <Stack gap="sm">
             <FontSearch
               value={localFont ?? themeData?.fontFamily}
-              onChange={setLocalFont}
+              onChange={(fontId) => {
+                setLocalFont(fontId);
+                previewTheme({ fontFamily: fontId });
+              }}
             />
             <Divider />
             <Group gap="xs">

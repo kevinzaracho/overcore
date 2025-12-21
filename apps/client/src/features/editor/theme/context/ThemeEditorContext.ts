@@ -6,6 +6,8 @@ import { ThemeSection } from "../types";
 export interface ThemeEditorContextValue {
   themeId: string | undefined;
   themeData: MantineThemeOverride | null;
+  /** Effective theme data with preview overrides applied (for visual rendering) */
+  effectiveThemeData: MantineThemeOverride | null;
   queryThemeEditor: UseQueryResult<
     { name: string; json: MantineThemeOverride | null },
     Error
@@ -22,6 +24,10 @@ export interface ThemeEditorContextValue {
       | Partial<MantineThemeOverride>
       | ((prev: MantineThemeOverride) => Partial<MantineThemeOverride>)
   ) => void;
+  /** Set preview overrides for live preview (does not commit changes) */
+  previewTheme: (overrides: Partial<MantineThemeOverride>) => void;
+  /** Clear preview overrides (restores to committed state) */
+  clearPreview: () => void;
   // Expanded sections state
   expandedSections: ThemeSection[];
   toggleSection: (section: ThemeSection) => void;

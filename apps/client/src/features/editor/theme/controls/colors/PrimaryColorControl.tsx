@@ -19,7 +19,7 @@ import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function PrimaryColorControl() {
   const { t } = useTranslation("editor");
-  const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+  const { themeData, updateTheme, isWorking, previewTheme, clearPreview } = useThemeEditorContext();
   const scheme = useComputedColorScheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localColor, setLocalColor] = useState<string | null>(null);
@@ -42,6 +42,8 @@ export function PrimaryColorControl() {
     if (!localColor) return;
     try {
       updateTheme({ primaryColor: localColor });
+      clearPreview();
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("failedToUpdatePrimaryColor"),
@@ -56,8 +58,15 @@ export function PrimaryColorControl() {
     if (opened) {
       setLocalColor(primaryColor);
     } else {
+      // Closed without applying - clear preview
+      clearPreview();
       setLocalColor(null);
     }
+  };
+
+  const handleColorSelect = (colorKey: string) => {
+    setLocalColor(colorKey);
+    previewTheme({ primaryColor: colorKey });
   };
 
   if (typeof primaryShade !== "number") {
@@ -112,7 +121,7 @@ export function PrimaryColorControl() {
                     key={colorKey}
                     variant="transparent"
                     size="lg"
-                    onClick={() => setLocalColor(colorKey)}
+                    onClick={() => handleColorSelect(colorKey)}
                     disabled={isWorking}
                     style={{
                       outline: isSelected

@@ -18,7 +18,7 @@ import {
   Text,
 } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { FontSearch } from "@hooks/fonts/font-search";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
@@ -27,50 +27,51 @@ export interface FontFamilyPropControlProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 export function FontFamilyPropControl({
   label,
   value,
   onChange,
+  onPreview,
+  onClearPreview,
 }: FontFamilyPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  // Store the original value when popover opens (for restore on cancel)
-  const originalValueRef = useRef<string | undefined>(undefined);
-  // Track if user has applied the changes
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<string | undefined>(undefined);
 
   // Query to get the font name from the ID
   const queryFont = useFontsourceById(value);
 
-  // Handle font selection in the search - apply immediately for live preview
+  // Handle font selection in the search - apply preview immediately
   const handleFontSelect = (fontId: string) => {
-    onChange(fontId);
+    setLocalValue(fontId);
+    onPreview?.(fontId);
   };
 
   const handleApply = () => {
-    // Mark as applied so closing doesn't restore
-    hasAppliedRef.current = true;
+    if (localValue !== undefined) {
+      onChange(localValue);
+    }
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
     onChange(undefined);
-    hasAppliedRef.current = true;
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   const handleOpenChange = (opened: boolean) => {
     if (opened) {
-      // Save the original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
+      setLocalValue(value);
     } else {
-      // Closing the popover
-      if (!hasAppliedRef.current) {
-        // User didn't apply, restore original value
-        onChange(originalValueRef.current);
-      }
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
     }
     setPopoverOpened(opened);
   };

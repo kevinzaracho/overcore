@@ -15,7 +15,7 @@ import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
 export function ScaleControl() {
   const { t } = useTranslation("editor");
-  const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+  const { themeData, updateTheme, isWorking, previewTheme, clearPreview } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number | null>(null);
 
@@ -25,6 +25,8 @@ export function ScaleControl() {
     if (localValue === null) return;
     try {
       updateTheme({ scale: localValue });
+      clearPreview();
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateScale"),
@@ -39,6 +41,8 @@ export function ScaleControl() {
     if (opened) {
       setLocalValue(currentValue);
     } else {
+      // Closed without applying - clear preview
+      clearPreview();
       setLocalValue(null);
     }
   };
@@ -88,7 +92,10 @@ export function ScaleControl() {
               max={1.3}
               step={0.1}
               value={displayValue}
-              onChange={setLocalValue}
+              onChange={(v) => {
+                setLocalValue(v);
+                previewTheme({ scale: v });
+              }}
               disabled={isWorking}
               marks={[
                 { value: 0.7, label: "0.7" },

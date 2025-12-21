@@ -22,6 +22,10 @@ export interface OpacityPropControlProps {
   value: number | undefined;
   onChange: (value: number | undefined) => void;
   description?: string;
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: number | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 export function OpacityPropControl({
@@ -29,6 +33,8 @@ export function OpacityPropControl({
   value,
   onChange,
   description,
+  onPreview,
+  onClearPreview,
 }: OpacityPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number>(1);
@@ -37,30 +43,40 @@ export function OpacityPropControl({
     setPopoverOpened(opened);
     if (opened) {
       setLocalValue(value ?? 1);
+    } else {
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
     }
   };
 
   const handleApply = () => {
     // If value is 1 (default), set to undefined to clean up
     onChange(localValue === 1 ? undefined : localValue);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
     onChange(undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
   // Clamp value between 0 and 1
   const handleLocalValueChange = (v: number | string) => {
+    let newValue: number;
     if (typeof v === "string") {
       const parsed = parseFloat(v.replace(",", "."));
       if (!isNaN(parsed)) {
-        setLocalValue(Math.max(0, Math.min(1, parsed)));
+        newValue = Math.max(0, Math.min(1, parsed));
+      } else {
+        return;
       }
     } else {
-      setLocalValue(Math.max(0, Math.min(1, v)));
+      newValue = Math.max(0, Math.min(1, v));
     }
+    setLocalValue(newValue);
+    onPreview?.(newValue === 1 ? undefined : newValue);
   };
 
   const displayValue = value !== undefined ? value.toFixed(1) : "1";

@@ -124,6 +124,8 @@ export interface PageRendererOptions {
   onNodeOutline?: (nodeId: string | null) => void;
   /** Map of font IDs to CSS font-family values (e.g., "'Adlam Display', sans-serif") */
   fontFamilyMap?: Record<string, string>;
+  /** Preview props for live preview - overrides actual props per node */
+  previewProps?: Record<string, Record<string, unknown>> | null;
 }
 
 /**
@@ -156,6 +158,7 @@ export function renderPageNode(
     outlinedNodeId,
     editorMode = false,
     fontFamilyMap = {},
+    previewProps = null,
   } = options;
 
   // Skip hidden nodes (don't render them on the canvas)
@@ -191,10 +194,16 @@ export function renderPageNode(
     }
   }
 
+  // Merge actual props with preview props (preview takes precedence)
+  const nodePreviewProps = previewProps?.[node.id];
+  const baseProps = nodePreviewProps
+    ? { ...node.props, ...nodePreviewProps }
+    : node.props;
+
   // Process props - first fill in any missing required props to prevent crashes
   const propsWithRequired = fillRequiredProps(
     node.type,
-    node.props ?? {},
+    baseProps ?? {},
     node.id
   );
   const processedProps: Record<string, unknown> = { ...propsWithRequired };

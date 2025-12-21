@@ -104,11 +104,15 @@ function StylePropControl({
   value,
   onChange,
   highlight,
+  onPreview,
+  onClearPreview,
 }: {
   prop: PropDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
   highlight?: string;
+  onPreview?: (value: unknown) => void;
+  onClearPreview?: () => void;
 }) {
   return (
     <Group justify="space-between" wrap="nowrap">
@@ -134,7 +138,13 @@ function StylePropControl({
           )
         )}
       </Stack>
-      <PropControlInner prop={prop} value={value} onChange={onChange} />
+      <PropControlInner 
+        prop={prop} 
+        value={value} 
+        onChange={onChange}
+        onPreview={onPreview}
+        onClearPreview={onClearPreview}
+      />
     </Group>
   );
 }
@@ -146,13 +156,21 @@ function PropControlInner({
   prop,
   value,
   onChange,
+  onPreview,
+  onClearPreview,
 }: {
   prop: PropDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
+  onPreview?: (value: unknown) => void;
+  onClearPreview?: () => void;
 }) {
   const handleChange = (v: unknown) => {
     onChange(v);
+  };
+
+  const handlePreview = (v: unknown) => {
+    onPreview?.(v);
   };
 
   switch (prop.type) {
@@ -179,6 +197,8 @@ function PropControlInner({
         <OpacityPropControl
           value={value as number | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: number | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -195,6 +215,8 @@ function PropControlInner({
         <ColorPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -203,6 +225,8 @@ function PropControlInner({
         <BorderPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -211,6 +235,8 @@ function PropControlInner({
         <SizePropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -219,6 +245,8 @@ function PropControlInner({
         <SizingPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -227,6 +255,8 @@ function PropControlInner({
         <PositionPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -235,6 +265,8 @@ function PropControlInner({
         <FontSizePropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -243,6 +275,8 @@ function PropControlInner({
         <FlexPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -251,6 +285,8 @@ function PropControlInner({
         <SpacingPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -259,6 +295,8 @@ function PropControlInner({
         <FontFamilyPropControl
           value={value as string | undefined}
           onChange={handleChange}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -289,13 +327,21 @@ function PropControl({
   prop,
   value,
   onChange,
+  onPreview,
+  onClearPreview,
 }: {
   prop: PropDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
+  onPreview?: (value: unknown) => void;
+  onClearPreview?: () => void;
 }) {
   const handleChange = (v: unknown) => {
     onChange(v);
+  };
+
+  const handlePreview = (v: unknown) => {
+    onPreview?.(v);
   };
 
   switch (prop.type) {
@@ -328,6 +374,8 @@ function PropControl({
           value={value as number | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: number | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -348,6 +396,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -358,6 +408,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -368,6 +420,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -378,6 +432,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -388,6 +444,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -398,6 +456,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -408,6 +468,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -418,6 +480,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -428,6 +492,8 @@ function PropControl({
           value={value as string | undefined}
           onChange={handleChange}
           description={prop.description}
+          onPreview={handlePreview as (v: string | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -879,11 +945,15 @@ function StylePropsSection({
   styleProps,
   currentProps,
   onPropChange,
+  onPropPreview,
+  onClearPreview,
 }: {
   layoutProps: PropDefinition[];
   styleProps: PropDefinition[];
   currentProps: Record<string, unknown>;
   onPropChange: (propName: string, value: unknown) => void;
+  onPropPreview?: (propName: string, value: unknown) => void;
+  onClearPreview?: () => void;
 }) {
   const { t } = useTranslation("editor");
   const [expanded, setExpanded] = useState(true);
@@ -1018,6 +1088,8 @@ function StylePropsSection({
                       value={currentProps[prop.name]}
                       onChange={(v) => onPropChange(prop.name, v)}
                       highlight={isSearching ? search.trim() : undefined}
+                      onPreview={onPropPreview ? (v) => onPropPreview(prop.name, v) : undefined}
+                      onClearPreview={onClearPreview}
                     />
                   ))}
                 </Stack>
@@ -1043,7 +1115,7 @@ function StylePropsSection({
  */
 function PropsEditor({ node }: { node: PageNode }) {
   const { t } = useTranslation("editor");
-  const { updateNodeProps } = usePageEditorContext();
+  const { updateNodeProps, setPreviewProps, clearPreviewProps } = usePageEditorContext();
   
   const componentSpecificProps = useMemo(
     () => getComponentSpecificProps(node.type),
@@ -1072,6 +1144,17 @@ function PropsEditor({ node }: { node: PageNode }) {
     [updateNodeProps, node.id]
   );
 
+  const handlePropPreview = useCallback(
+    (propName: string, value: unknown) => {
+      setPreviewProps(node.id, { [propName]: value });
+    },
+    [setPreviewProps, node.id]
+  );
+
+  const handleClearPreview = useCallback(() => {
+    clearPreviewProps();
+  }, [clearPreviewProps]);
+
   // Get current props that are set
   const currentProps = useMemo(() => node.props ?? {}, [node.props]);
 
@@ -1086,6 +1169,8 @@ function PropsEditor({ node }: { node: PageNode }) {
               prop={prop}
               value={currentProps[prop.name]}
               onChange={(v) => handlePropChange(prop.name, v)}
+              onPreview={(v) => handlePropPreview(prop.name, v)}
+              onClearPreview={handleClearPreview}
             />
           ))}
         </PropsSection>
@@ -1100,6 +1185,8 @@ function PropsEditor({ node }: { node: PageNode }) {
               prop={prop}
               value={currentProps[prop.name]}
               onChange={(v) => handlePropChange(prop.name, v)}
+              onPreview={(v) => handlePropPreview(prop.name, v)}
+              onClearPreview={handleClearPreview}
             />
           ))}
         </PropsSection>
@@ -1112,6 +1199,8 @@ function PropsEditor({ node }: { node: PageNode }) {
           styleProps={styleProps}
           currentProps={currentProps}
           onPropChange={handlePropChange}
+          onPropPreview={handlePropPreview}
+          onClearPreview={handleClearPreview}
         />
       )}
     </Stack>

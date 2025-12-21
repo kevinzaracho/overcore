@@ -40,6 +40,10 @@ export interface PageEditorContextValue {
   // Undo/Redo actions
   undo: () => void;
   redo: () => void;
+  
+  // Preview actions (for live preview in popovers)
+  setPreviewProps: (nodeId: string, props: Record<string, unknown>) => void;
+  clearPreviewProps: () => void;
 }
 
 export const PageEditorContext = createContext<PageEditorContextValue | null>(null);

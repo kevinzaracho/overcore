@@ -9,6 +9,7 @@ export function PageEditorCanvas() {
   const { nodesJson, selectedNodeId, outlinedNodeId, selectNode, setOutlinedNode, getParentNode } =
     usePageEditorContext();
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
+  const previewProps = usePageEditorStore((s) => s.previewProps);
   const theme = useMantineTheme();
   
   // Load and inject fonts used in the page
@@ -191,6 +192,7 @@ export function PageEditorCanvas() {
             selectedNodeId,
             outlinedNodeId,
             fontFamilyMap,
+            previewProps,
           })}
         </Box>
       </Paper>

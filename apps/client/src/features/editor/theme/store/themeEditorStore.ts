@@ -3,6 +3,8 @@
  * 
  * Local state management for the theme editor with undo/redo support.
  * Changes are tracked locally before being synced to the server.
+ * 
+ * Includes preview state for live previewing changes before applying.
  */
 
 import { create } from "zustand";
@@ -32,6 +34,8 @@ export interface ThemeEditorState {
   isDirty: boolean;
   /** True while syncing to server */
   isSyncing: boolean;
+  /** Preview overrides - applied visually but not committed until Apply */
+  previewOverrides: Partial<MantineThemeOverride> | null;
 }
 
 /**
@@ -60,6 +64,12 @@ export interface ThemeEditorActions {
   setDirty: (isDirty: boolean) => void;
   /** Clear the store */
   clearCurrentTheme: () => void;
+  /** Set preview overrides for live preview (does not affect undo/redo) */
+  setPreviewOverrides: (overrides: Partial<MantineThemeOverride> | null) => void;
+  /** Clear preview overrides */
+  clearPreviewOverrides: () => void;
+  /** Get effective theme data (themeData merged with previewOverrides) */
+  getEffectiveThemeData: () => MantineThemeOverride | null;
 }
 
 /**
@@ -71,6 +81,35 @@ function areThemesEqual(a: MantineThemeOverride | null, b: MantineThemeOverride 
   } catch {
     return false;
   }
+}
+
+/**
+ * Deep merge two objects (for preview overrides)
+ */
+function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial<T>): T {
+  const result = { ...target };
+  for (const key in source) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
+      const sourceValue = source[key];
+      const targetValue = result[key];
+      if (
+        sourceValue &&
+        typeof sourceValue === "object" &&
+        !Array.isArray(sourceValue) &&
+        targetValue &&
+        typeof targetValue === "object" &&
+        !Array.isArray(targetValue)
+      ) {
+        result[key] = deepMerge(
+          targetValue as Record<string, unknown>,
+          sourceValue as Record<string, unknown>
+        ) as T[Extract<keyof T, string>];
+      } else {
+        result[key] = sourceValue as T[Extract<keyof T, string>];
+      }
+    }
+  }
+  return result;
 }
 
 /**
@@ -88,6 +127,7 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
         savedThemeData: null,
         isDirty: false,
         isSyncing: false,
+        previewOverrides: null,
 
         // Actions
         setCurrentTheme: (themeId, data) => {
@@ -97,6 +137,7 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
             state.savedThemeData = data ? JSON.parse(JSON.stringify(data)) : null;
             state.isDirty = false;
             state.isSyncing = false;
+            state.previewOverrides = null;
           });
         },
 
@@ -109,6 +150,8 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
                 : { ...currentData, ...updater };
             state.themeData = newData;
             state.isDirty = true;
+            // Clear preview when committing changes
+            state.previewOverrides = null;
           });
         },
 
@@ -116,6 +159,7 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
           set((state) => {
             state.themeData = data;
             state.isDirty = true;
+            state.previewOverrides = null;
           });
         },
 
@@ -156,12 +200,35 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
             state.savedThemeData = null;
             state.isDirty = false;
             state.isSyncing = false;
+            state.previewOverrides = null;
           });
+        },
+
+        setPreviewOverrides: (overrides) => {
+          set((state) => {
+            state.previewOverrides = overrides;
+          });
+        },
+
+        clearPreviewOverrides: () => {
+          set((state) => {
+            state.previewOverrides = null;
+          });
+        },
+
+        getEffectiveThemeData: () => {
+          const state = get();
+          if (!state.themeData) return null;
+          if (!state.previewOverrides) return state.themeData;
+          return deepMerge(
+            state.themeData as Record<string, unknown>,
+            state.previewOverrides as Record<string, unknown>
+          ) as MantineThemeOverride;
         },
       })),
       // Temporal middleware options
       {
-        // Only track themeData in history
+        // Only track themeData in history (NOT previewOverrides)
         partialize: (state): TrackedThemeEditorState => ({
           themeData: state.themeData,
         }),

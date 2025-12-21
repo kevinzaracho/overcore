@@ -14,6 +14,7 @@ import "@mantine/notifications/styles.css";
 import { ReactNode, useMemo } from "react";
 import { useParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
+import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-subset";
 import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
@@ -33,9 +34,21 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     projectId: !themeId && projectId ? projectId : "",
   });
 
+  // Get theme editor store for live preview (includes preview overrides)
+  const themeEditorStore = useThemeEditorStore();
+
   // Determine which theme data to use
+  // Priority: Store effectiveThemeData (with previews) > Store themeData > Query data
   const themeData = useMemo(() => {
-    // Priority 1: Theme from themeId param
+    // If we're in theme editor mode (themeId matches store), use store data with preview
+    if (themeId && themeEditorStore.currentThemeId === themeId) {
+      // Use effective theme data which includes preview overrides
+      const effectiveData = themeEditorStore.getEffectiveThemeData();
+      if (!effectiveData) return undefined;
+      return effectiveData as unknown as MantineTheme;
+    }
+
+    // Priority 1: Theme from themeId param (query)
     if (themeId && queryThemeEditor.data?.json) {
       return queryThemeEditor.data.json as unknown as MantineTheme | undefined;
     }
@@ -46,7 +59,16 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     }
 
     return undefined;
-  }, [themeId, projectId, queryThemeEditor.data?.json, queryCurrentTheme.data?.json]);
+  }, [
+    themeId,
+    projectId,
+    queryThemeEditor.data?.json,
+    queryCurrentTheme.data?.json,
+    themeEditorStore.currentThemeId,
+    themeEditorStore.themeData,
+    themeEditorStore.previewOverrides,
+    themeEditorStore,
+  ]);
 
   // Fetch font data for custom fonts
   const { data: themeFontFamily } = useFontsourceById(

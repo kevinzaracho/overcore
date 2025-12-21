@@ -27,6 +27,10 @@ export interface ColorPropControlProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
+  /** Called when the color changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 // All 10 shade indices (0-9)
@@ -37,6 +41,8 @@ export function ColorPropControl({
   value,
   onChange,
   description,
+  onPreview,
+  onClearPreview,
 }: ColorPropControlProps) {
   const theme = useMantineTheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
@@ -74,6 +80,7 @@ export function ColorPropControl({
     if (localColor !== null) {
       onChange(localColor);
     }
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
@@ -81,6 +88,7 @@ export function ColorPropControl({
     onChange(undefined);
     setLocalColor(null);
     setCustomColorInput("");
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
@@ -90,6 +98,8 @@ export function ColorPropControl({
       setLocalColor(value ?? null);
       setCustomColorInput(value ?? "");
     } else {
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
       setLocalColor(null);
       setCustomColorInput("");
     }
@@ -98,13 +108,15 @@ export function ColorPropControl({
   const handleColorSelect = (colorKey: string) => {
     // When selecting a base color, use the current shade if one was selected, otherwise use primary shade
     const currentShade = parsedColor?.shade;
+    let newColor: string;
     if (currentShade !== null && currentShade !== undefined && currentShade !== primaryShade) {
-      setLocalColor(`${colorKey}.${currentShade}`);
-      setCustomColorInput(`${colorKey}.${currentShade}`);
+      newColor = `${colorKey}.${currentShade}`;
     } else {
-      setLocalColor(colorKey);
-      setCustomColorInput(colorKey);
+      newColor = colorKey;
     }
+    setLocalColor(newColor);
+    setCustomColorInput(newColor);
+    onPreview?.(newColor);
   };
 
   const handleShadeSelect = (shade: number) => {
@@ -118,11 +130,14 @@ export function ColorPropControl({
     }
     setLocalColor(newColor);
     setCustomColorInput(newColor);
+    onPreview?.(newColor);
   };
 
   const handleCustomColorChange = (customValue: string) => {
     setCustomColorInput(customValue);
-    setLocalColor(customValue || null);
+    const newColor = customValue || null;
+    setLocalColor(newColor);
+    onPreview?.(newColor ?? undefined);
   };
 
   const selectedColor = localColor ?? value;

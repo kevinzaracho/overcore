@@ -26,6 +26,10 @@ export interface FlexPropControlProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   description?: string;
+  /** Called when the value changes in the popover (for live preview) */
+  onPreview?: (value: string | undefined) => void;
+  /** Called when the popover closes without applying (to clear preview) */
+  onClearPreview?: () => void;
 }
 
 // Common flex presets with descriptive labels
@@ -109,6 +113,8 @@ export function FlexPropControl({
   value,
   onChange,
   description,
+  onPreview,
+  onClearPreview,
 }: FlexPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [mode, setMode] = useState<FlexMode>("preset");
@@ -123,6 +129,9 @@ export function FlexPropControl({
       setLocalValue(strValue);
       setCustomInput(strValue);
       setFlexValues(parseFlexValue(value));
+    } else {
+      // Popover closed without applying - clear preview
+      onClearPreview?.();
     }
   };
 
@@ -135,12 +144,14 @@ export function FlexPropControl({
     setLocalValue(preset);
     setCustomInput(preset);
     setFlexValues(parseFlexValue(preset));
+    onPreview?.(preset);
   };
 
   const handleCustomChange = (input: string) => {
     setCustomInput(input);
     setLocalValue(input);
     setFlexValues(parseFlexValue(input));
+    onPreview?.(input || undefined);
   };
 
   const handleAdvancedChange = (field: keyof FlexValues, val: number | string) => {
@@ -149,10 +160,12 @@ export function FlexPropControl({
     const builtValue = buildFlexValue(newValues);
     setLocalValue(builtValue);
     setCustomInput("");
+    onPreview?.(builtValue || undefined);
   };
 
   const handleApply = () => {
     onChange(localValue || undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 
@@ -161,6 +174,7 @@ export function FlexPropControl({
     setCustomInput("");
     setFlexValues({ grow: 0, shrink: 1, basis: "auto" });
     onChange(undefined);
+    onClearPreview?.();
     setPopoverOpened(false);
   };
 

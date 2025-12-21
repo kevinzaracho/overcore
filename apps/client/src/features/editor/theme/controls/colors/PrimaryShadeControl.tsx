@@ -16,7 +16,7 @@ import {
   IconMoon,
   IconSunHigh,
 } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -33,7 +33,7 @@ interface LocalShadeState {
 
 export function PrimaryShadeControl() {
   const { t } = useTranslation("editor");
-  const { themeData, updateTheme, isWorking } = useThemeEditorContext();
+  const { themeData, updateTheme, isWorking, previewTheme, clearPreview } = useThemeEditorContext();
 
   const colors = (themeData?.colors ?? DEFAULT_THEME.colors) as Record<string, string[]>;
   const primaryColor = themeData?.primaryColor ?? DEFAULT_THEME.primaryColor;
@@ -44,6 +44,16 @@ export function PrimaryShadeControl() {
     dark: 8,
     isLinked: true,
   });
+
+  // Trigger preview when local state changes while popover is open
+  useEffect(() => {
+    if (!popoverOpened) return;
+    if (localState.isLinked) {
+      previewTheme({ primaryShade: localState.light });
+    } else {
+      previewTheme({ primaryShade: { light: localState.light, dark: localState.dark } });
+    }
+  }, [popoverOpened, localState, previewTheme]);
 
   const isLinked = useMemo(() => {
     return typeof themeData?.primaryShade === "number";
@@ -84,6 +94,8 @@ export function PrimaryShadeControl() {
           },
         });
       }
+      clearPreview();
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("failedToUpdatePrimaryShade"),
@@ -118,7 +130,12 @@ export function PrimaryShadeControl() {
         withArrow 
         width={280} 
         opened={popoverOpened} 
-        onChange={(opened) => !opened && setPopoverOpened(false)}
+        onChange={(opened) => {
+          if (!opened) {
+            clearPreview();
+            setPopoverOpened(false);
+          }
+        }}
       >
         <Popover.Target>
           <Button
