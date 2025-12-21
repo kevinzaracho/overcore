@@ -17,15 +17,26 @@ export function PageEditorCanvas() {
     );
   }
 
-  const handleNodeClick = (nodeId: string, event: React.MouseEvent) => {
-    event.stopPropagation();
-    selectNode(nodeId);
-  };
-
-  const handleCanvasClick = () => {
-    // Clear selection and outline when clicking on canvas background
-    selectNode(null);
-    setOutlinedNode(null);
+  // Single capture handler at canvas root level
+  // This bypasses Mantine's cloneElement that overwrites handlers on child components
+  const handleCanvasClickCapture = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    const closestNode = target.closest('[data-node-id]');
+    
+    if (closestNode) {
+      // A component was clicked - select it
+      const nodeId = closestNode.getAttribute('data-node-id');
+      if (nodeId) {
+        e.stopPropagation();
+        e.preventDefault();
+        selectNode(nodeId);
+        setOutlinedNode(nodeId);
+      }
+    } else {
+      // Empty canvas area was clicked - deselect
+      selectNode(null);
+      setOutlinedNode(null);
+    }
   };
 
   // Resolve canvas background color
@@ -58,7 +69,7 @@ export function PageEditorCanvas() {
   };
 
   return (
-    <Box h="100%">
+    <Box h="100%" onClickCapture={handleCanvasClickCapture}>
       <Paper
         h="100%"
         radius={0}
@@ -77,9 +88,6 @@ export function PageEditorCanvas() {
             editorMode: true,
             selectedNodeId,
             outlinedNodeId,
-            onNodeClick: handleNodeClick,
-            onNodeOutline: setOutlinedNode,
-            onCanvasClick: handleCanvasClick,
           })}
         </Box>
       </Paper>

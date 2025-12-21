@@ -45,6 +45,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   createElement,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -244,6 +245,17 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
   const isValidDropTarget = isDropTarget(node.id);
   const isInvalid = isInvalidTarget(node.id);
   const showDropIndicator = dropTargetId === node.id && draggingNodeId !== null;
+
+  // Scroll into view when this node becomes selected
+  useEffect(() => {
+    if (isSelected && nodeRef.current) {
+      nodeRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
+  }, [isSelected]);
 
   // Handlers
   const handleClick = useCallback(
@@ -516,6 +528,7 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
               padding: "var(--mantine-spacing-xs)",
               cursor: isDragging ? "grabbing" : "pointer",
               minWidth: "fit-content",
+              scrollMargin: "var(--mantine-spacing-md)", // Adds padding when scrollIntoView is called
               ...(backgroundColor && { backgroundColor }),
               border: `2px solid ${borderColor}`,
               transition: "background-color 0.15s, border-color 0.15s",

@@ -112,17 +112,11 @@ export interface PageRendererOptions {
   customComponents?: Record<string, ElementType>;
   /** Event handlers registry */
   eventHandlers?: Record<string, (...args: unknown[]) => unknown>;
-  /** Called when a node is clicked (for editor selection) */
-  onNodeClick?: (nodeId: string, event: React.MouseEvent) => void;
-  /** Called when outline should change (canvas click) */
-  onNodeOutline?: (nodeId: string | null) => void;
-  /** Called when clicking on empty canvas area (deselect) */
-  onCanvasClick?: () => void;
   /** Currently selected node ID (for highlighting in inspector) */
   selectedNodeId?: string | null;
   /** Currently outlined node ID (for outline visualization) */
   outlinedNodeId?: string | null;
-  /** Whether we're in editor mode (adds click handlers, highlights) */
+  /** Whether we're in editor mode (adds data attributes for selection) */
   editorMode?: boolean;
 }
 
@@ -153,8 +147,6 @@ export function renderPageNode(
   const {
     customComponents = {},
     eventHandlers = {},
-    onNodeClick,
-    onNodeOutline,
     outlinedNodeId,
     editorMode = false,
   } = options;
@@ -206,8 +198,6 @@ export function renderPageNode(
     const propValue = processedProps[slotProp];
     if (isSlotValue(propValue)) {
       processedProps[slotProp] = renderSlotValue(propValue, {
-        onNodeClick,
-        onNodeOutline,
         outlinedNodeId,
         editorMode,
       });
@@ -259,8 +249,18 @@ export function renderPageNode(
     return <Fragment key={key}>{rendered}</Fragment>;
   });
 
+  // Components that don't render their own DOM element - they're just wrappers
+  // that pass props to their children via cloneElement
+  const invisibleWrapperComponents = new Set([
+    'Menu', 'Popover', 'HoverCard', 'Tooltip', 'Indicator',
+    'MenuTarget', 'PopoverTarget', 'HoverCardTarget',
+  ]);
+  const isInvisibleWrapper = invisibleWrapperComponents.has(node.type);
+
   // Add data attributes for the editor
-  if (editorMode) {
+  // Skip invisible wrappers because they don't have DOM elements and would
+  // pollute the child's attributes via cloneElement
+  if (editorMode && !isInvisibleWrapper) {
     processedProps["data-node-id"] = node.id;
     processedProps["data-node-type"] = node.type;
 
@@ -270,32 +270,6 @@ export function renderPageNode(
         ...((processedProps.style as object) ?? {}),
         outline: "2px solid var(--mantine-color-blue-5)",
         outlineOffset: "2px",
-      };
-    }
-
-    // Add click handler for selection and outline
-    // Use onClickCapture to handle the event in the CAPTURE phase (before bubbling)
-    // This ensures we intercept the click BEFORE Mantine's internal handlers
-    // (which use cloneElement to override onClick on child components)
-    if (onNodeClick || onNodeOutline) {
-      processedProps.onClickCapture = (e: React.MouseEvent) => {
-        // Find the closest element with data-node-id from the actual click target
-        const target = e.target as HTMLElement;
-        const closestNode = target.closest('[data-node-id]');
-        
-        // Only process if this node is the one that was actually clicked
-        // (the closest data-node-id to the click target)
-        if (closestNode && closestNode.getAttribute('data-node-id') === node.id) {
-          e.stopPropagation();
-          e.preventDefault();
-          if (onNodeClick) {
-            onNodeClick(node.id, e);
-          }
-          if (onNodeOutline) {
-            onNodeOutline(node.id);
-          }
-        }
-        // If not our node, let the event continue to propagate
       };
     }
   }
@@ -310,7 +284,21 @@ export function renderPageNode(
     }
   }
 
-  return createElement(Component, processedProps);
+  const element = createElement(Component, processedProps);
+  
+  // For invisible wrapper components (Menu, Popover, Tooltip, etc.) and
+  // components that require ref children (MenuTarget, etc.),
+  // wrap them in a span to preserve their data-node-id for selection.
+  // Use display:contents so the wrapper doesn't affect layout.
+  if (editorMode && isInvisibleWrapper) {
+    return createElement('span', {
+      style: { display: 'contents' },
+      'data-node-id': node.id,
+      'data-node-type': node.type,
+    }, element);
+  }
+  
+  return element;
 }
 
 /**
@@ -320,19 +308,8 @@ export function renderPage(
   nodes: PageNode[],
   options: PageRendererOptions = {}
 ): ReactNode {
-  const handleCanvasClick = (e: React.MouseEvent) => {
-    // Only trigger if clicking directly on the canvas root, not on a component
-    const target = e.target as HTMLElement;
-    const closestNode = target.closest('[data-node-id]');
-    
-    // If there's no component under the click, it's an empty area
-    if (!closestNode && options.onCanvasClick) {
-      options.onCanvasClick();
-    }
-  };
-
   return (
-    <Box data-page-root onClick={options.editorMode ? handleCanvasClick : undefined}>
+    <Box data-page-root>
       {nodes.map((node) => (
         <Fragment key={node.id}>{renderPageNode(node, options)}</Fragment>
       ))}
