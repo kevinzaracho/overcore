@@ -9,6 +9,7 @@ export const GET = withAuth(async ({ auth }) => {
         members: {
           some: {
             userId: auth.userId,
+            deletedAt: null,
           },
         },
       },
@@ -26,6 +27,7 @@ export const GET = withAuth(async ({ auth }) => {
         members: {
           where: {
             userId: auth.userId,
+            deletedAt: null,
           },
           select: {
             role: true,

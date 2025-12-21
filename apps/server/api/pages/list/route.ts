@@ -19,6 +19,9 @@ export const GET = withProjectAuth(
         where: { id: projectId },
         select: {
           pages: {
+            where: {
+              deletedAt: null,
+            },
             select: {
               id: true,
               name: true,

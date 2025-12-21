@@ -55,6 +55,9 @@ export const GET = withAuth(async ({ request, auth }) => {
           },
         },
         members: {
+          where: {
+            deletedAt: null,
+          },
           select: {
             role: true,
             userId: true,

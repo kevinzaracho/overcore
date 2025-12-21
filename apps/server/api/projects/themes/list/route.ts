@@ -41,6 +41,9 @@ export const GET = withAuth(async ({ request, auth }) => {
       where: { id: projectId },
       select: {
         themes: {
+          where: {
+            deletedAt: null,
+          },
           select: {
             id: true,
             name: true,
