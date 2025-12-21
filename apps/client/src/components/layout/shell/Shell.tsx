@@ -10,6 +10,13 @@ import { useMediaQuery, useResizeObserver } from "@mantine/hooks";
 import { IconGripVertical } from "@tabler/icons-react";
 import { ReactNode, useDeferredValue, useMemo, useState } from "react";
 import { Sidebar } from "../sidebar/sidebar";
+import { ResizeHandle } from "./ResizeHandle";
+import { useResizablePanel } from "@hooks/useResizablePanel";
+
+// Constants for panel sizing (in pixels)
+const MIN_PANEL_WIDTH = 352; // 22rem
+const MAX_PANEL_WIDTH = 640; // 40rem
+const DEFAULT_PANEL_WIDTH = 352; // 22rem
 
 export function Shell({
   sidebar,
@@ -23,6 +30,31 @@ export function Shell({
   const [refContent, rect] = useResizeObserver();
 
   const rectDeferred = useDeferredValue(rect);
+
+  // Resizable panels
+  const {
+    width: leftPanelWidth,
+    isResizing: isResizingLeft,
+    startResizing: startResizingLeft,
+  } = useResizablePanel({
+    minWidth: MIN_PANEL_WIDTH,
+    maxWidth: MAX_PANEL_WIDTH,
+    defaultWidth: DEFAULT_PANEL_WIDTH,
+    storageKey: "mantine-studio-left-panel-width",
+    side: "left",
+  });
+
+  const {
+    width: rightPanelWidth,
+    isResizing: isResizingRight,
+    startResizing: startResizingRight,
+  } = useResizablePanel({
+    minWidth: MIN_PANEL_WIDTH,
+    maxWidth: MAX_PANEL_WIDTH,
+    defaultWidth: DEFAULT_PANEL_WIDTH,
+    storageKey: "mantine-studio-right-panel-width",
+    side: "right",
+  });
 
   const queryIsSm = `(min-width: ${20 + 22 * 2}rem)`;
 
@@ -94,19 +126,26 @@ export function Shell({
           borderTop: "none",
           borderBottom: "none",
           overflow: "hidden",
-          transform: showSidebar ? "translateX(0)" : "translateX(-22rem)",
+          transform: showSidebar ? "translateX(0)" : `translateX(-${leftPanelWidth}px)`,
         }}
         pos={"fixed"}
         left={0}
         top={0}
         bottom={0}
-        w={"22rem"}
+        w={leftPanelWidth}
         h={"100%"}
       >
         <Sidebar rect={rectDeferred} childrenSidebar={sidebar} />
+        {isSm && (
+          <ResizeHandle
+            side="right"
+            onMouseDown={startResizingLeft}
+            isResizing={isResizingLeft}
+          />
+        )}
       </Box>
 
-      <Box ml={showSidebar ? "22rem" : 0} mr={aside && showAside ? "22rem" : 0}>
+      <Box ml={showSidebar ? leftPanelWidth : 0} mr={aside && showAside ? rightPanelWidth : 0}>
         <Box ref={refContent} pos={"relative"}>
           {children}
         </Box>
@@ -120,17 +159,23 @@ export function Shell({
             right={0}
             top={0}
             bottom={0}
-            w={"22rem"}
-            withBorder
+            w={rightPanelWidth}
             radius={0}
             style={{
               borderRight: "none",
               borderTop: "none",
               borderBottom: "none",
               overflow: "hidden",
-              transform: showAside ? "translateX(0)" : "translateX(22rem)",
+              transform: showAside ? "translateX(0)" : `translateX(${rightPanelWidth}px)`,
             }}
           >
+            {isSm && (
+              <ResizeHandle
+                side="left"
+                onMouseDown={startResizingRight}
+                isResizing={isResizingRight}
+              />
+            )}
             <Box
               pos={"relative"}
               w={"100%"}

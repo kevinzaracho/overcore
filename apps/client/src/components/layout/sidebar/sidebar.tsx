@@ -15,7 +15,6 @@ export function Sidebar({
   return (
     <Paper
       bg={scheme === "light" ? "gray.1" : "dark.8"}
-      withBorder
       radius={0}
       display={"grid"}
       style={{

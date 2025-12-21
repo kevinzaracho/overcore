@@ -3,3 +3,4 @@
  */
 
 export * from "./fonts";
+export * from "./useResizablePanel";
