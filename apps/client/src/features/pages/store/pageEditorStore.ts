@@ -1,8 +1,18 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { subscribeWithSelector } from "zustand/middleware";
+import { temporal } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
+
+/**
+ * State to track in undo/redo history
+ * Only tracks nodesJson and canvasSettings - not UI state like selection
+ */
+export interface TrackedPageEditorState {
+  nodesJson: PageNode[];
+  canvasSettings: CanvasSettings;
+}
 
 /**
  * Draft storage utilities for auto-saving unsaved changes
@@ -100,6 +110,17 @@ export interface PageEditorState {
    * This is an array of root-level nodes, each potentially having children.
    */
   nodesJson: PageNode[];
+  
+  /**
+   * The last saved state of the nodes (for comparison after undo/redo)
+   * Used to determine if current state differs from saved state
+   */
+  savedNodesJson: PageNode[];
+  
+  /**
+   * The last saved canvas settings (for comparison after undo/redo)
+   */
+  savedCanvasSettings: CanvasSettings;
   
   /** ID of the currently selected node (being edited in inspector) */
   selectedNodeId: string | null;
@@ -220,6 +241,18 @@ export interface PageEditorActions {
   setSaving: (isSaving: boolean) => void;
   /** Set the save error state */
   setSaveError: (saveError: boolean) => void;
+  
+  /**
+   * Mark the current state as saved
+   * Called after successful save to update the reference for dirty checking
+   */
+  markAsSaved: () => void;
+  
+  /**
+   * Check if current state differs from saved state
+   * Used after undo/redo to determine if changes exist
+   */
+  checkDirtyState: () => boolean;
   
   /** Clear the draft from localStorage (call after successful save) */
   clearDraft: () => void;
@@ -496,18 +529,36 @@ function cloneNodeWithNewIds(node: PageNode): PageNode {
 }
 
 /**
+ * Deep equality check for nodes arrays
+ * Used to avoid storing identical states in history
+ */
+function areNodesDeepEqual(a: PageNode[], b: PageNode[]): boolean {
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Page Editor Store
+ * 
+ * Uses temporal middleware from zundo for undo/redo functionality.
+ * Only tracks nodesJson and canvasSettings in history.
  */
 export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
   subscribeWithSelector(
-    immer((set, get) => ({
-      // Initial state
-      currentPageId: null,
-      currentPageName: "",
-      nodesJson: [],
-      selectedNodeId: null,
-      outlinedNodeId: null,
-      canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
+    temporal(
+      immer((set, get) => ({
+        // Initial state
+        currentPageId: null,
+        currentPageName: "",
+        nodesJson: [],
+        savedNodesJson: [],
+        savedCanvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
+        selectedNodeId: null,
+        outlinedNodeId: null,
+        canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
       isDirty: false,
       isSettingsDirty: false,
       isSaving: false,
@@ -523,6 +574,13 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         state.currentPageName = name;
         
         const serverNodes = nodes ?? createDefaultPageNodes();
+        
+        // Store the server state as the "saved" reference for dirty checking
+        const savedSettings = {
+          backgroundColor: settings?.canvas?.backgroundColor ?? DEFAULT_CANVAS_SETTINGS.backgroundColor,
+        };
+        state.savedNodesJson = JSON.parse(JSON.stringify(serverNodes)); // Deep clone
+        state.savedCanvasSettings = { ...savedSettings };
         
         // Check for unsaved draft first (only when switching pages)
         let loadedFromDraft = false;
@@ -558,9 +616,7 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         state.isSettingsDirty = false;
         state.saveError = false;
         // Load canvas settings from page settings
-        state.canvasSettings = {
-          backgroundColor: settings?.canvas?.backgroundColor ?? DEFAULT_CANVAS_SETTINGS.backgroundColor,
-        };
+        state.canvasSettings = savedSettings;
       });
     },
     
@@ -569,6 +625,8 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         state.currentPageId = null;
         state.currentPageName = "";
         state.nodesJson = [];
+        state.savedNodesJson = [];
+        state.savedCanvasSettings = { ...DEFAULT_CANVAS_SETTINGS };
         state.selectedNodeId = null;
         state.outlinedNodeId = null;
         state.isDirty = false;
@@ -733,6 +791,24 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       });
     },
     
+    markAsSaved: () => {
+      set((state) => {
+        // Update the saved state reference to current state
+        state.savedNodesJson = JSON.parse(JSON.stringify(state.nodesJson));
+        state.savedCanvasSettings = { ...state.canvasSettings };
+        state.isDirty = false;
+        state.isSettingsDirty = false;
+      });
+    },
+    
+    checkDirtyState: () => {
+      const state = get();
+      // Compare current state with saved state
+      const nodesChanged = JSON.stringify(state.nodesJson) !== JSON.stringify(state.savedNodesJson);
+      const settingsChanged = JSON.stringify(state.canvasSettings) !== JSON.stringify(state.savedCanvasSettings);
+      return nodesChanged || settingsChanged;
+    },
+    
     // Draft management
     clearDraft: () => {
       const { currentPageId } = get();
@@ -791,7 +867,23 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
     getSlotInfo: (nodeId) => {
       return findSlotInfo(get().nodesJson, nodeId);
     },
-  })))
+  })),
+      // Temporal middleware options for undo/redo
+      {
+        // Only track nodesJson and canvasSettings in history
+        partialize: (state): TrackedPageEditorState => ({
+          nodesJson: state.nodesJson,
+          canvasSettings: state.canvasSettings,
+        }),
+        // Limit history to 50 states to prevent memory issues
+        limit: 50,
+        // Use deep equality to avoid storing identical states
+        equality: (pastState, currentState) => 
+          areNodesDeepEqual(pastState.nodesJson, currentState.nodesJson) &&
+          JSON.stringify(pastState.canvasSettings) === JSON.stringify(currentState.canvasSettings),
+      }
+    )
+  )
 );
 
 /**

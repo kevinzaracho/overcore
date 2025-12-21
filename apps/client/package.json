@@ -1,7 +1,7 @@
 {
   "name": "@mantine-studio/client",
   "private": true,
-  "version": "1.51.0",
+  "version": "1.52.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
@@ -64,7 +64,8 @@
     "shiki": "^3.15.0",
     "three": "^0.181.1",
     "uuid": "^13.0.0",
-    "zod": "^4.1.12"
+    "zod": "^4.1.12",
+    "zundo": "^2.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

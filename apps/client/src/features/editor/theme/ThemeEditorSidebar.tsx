@@ -30,6 +30,10 @@ export function ThemeEditorSidebar() {
     jsonModalOpened,
     openJsonModal,
     closeJsonModal,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useThemeEditorState(themeId);
 
   const panel = useMemo(() => {
@@ -77,6 +81,10 @@ export function ThemeEditorSidebar() {
       collapseAll,
       isExpanded,
       openJsonModal,
+      undo,
+      redo,
+      canUndo,
+      canRedo,
     }),
     [
       themeId,
@@ -91,6 +99,10 @@ export function ThemeEditorSidebar() {
       collapseAll,
       isExpanded,
       openJsonModal,
+      undo,
+      redo,
+      canUndo,
+      canRedo,
     ]
   );
 

@@ -106,6 +106,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
       select: {
         id: true,
         projectId: true,
+        json: true, // Include current json for history
       },
     })
   );
@@ -152,33 +153,52 @@ export const PUT = withAuth(async ({ request, auth }) => {
     data.json = JSON.stringify(json);
   }
 
-  const [updateErr, updatedTheme] = await to(
-    prisma.theme.update({
-      where: { id: themeId },
-      data,
-      select: {
-        id: true,
-        name: true,
-        projectId: true,
-      },
+  // Determine if this is a content change (json changed)
+  const isContentChange = json !== undefined;
+
+  // Update theme in a transaction, creating history entry if content changed
+  const [txErr, updatedTheme] = await to(
+    prisma.$transaction(async (tx) => {
+      // Create history entry if content changed (save state BEFORE the update)
+      if (isContentChange) {
+        await tx.themeHistory.create({
+          data: {
+            themeId,
+            userId: auth.userId,
+            json: theme.json ?? {},
+            changeType: "update",
+            description: null,
+          },
+        });
+      }
+
+      const updated = await tx.theme.update({
+        where: { id: themeId },
+        data,
+        select: {
+          id: true,
+          name: true,
+          projectId: true,
+        },
+      });
+
+      // Touch the project to update its updatedAt
+      await tx.project.update({
+        where: { id: updated.projectId },
+        data: { updatedAt: new Date() },
+      });
+
+      return updated;
     })
   );
 
-  if (updateErr || !updatedTheme) {
-    console.error("[themes/edit PUT] Error updating theme:", updateErr);
+  if (txErr || !updatedTheme) {
+    console.error("[themes/edit PUT] Error updating theme:", txErr);
     return Response.json(
       { error: true, message: "Unable to update theme" },
       { status: 500 }
     );
   }
-
-  // Touch the project to update its updatedAt
-  await to(
-    prisma.project.update({
-      where: { id: updatedTheme.projectId },
-      data: { updatedAt: new Date() },
-    })
-  );
 
   return Response.json(
     { id: updatedTheme.id, name: updatedTheme.name },

@@ -30,6 +30,11 @@ export interface ThemeEditorContextValue {
   isExpanded: (section: ThemeSection) => boolean;
   // JSON modal
   openJsonModal: () => void;
+  // Undo/Redo
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export const ThemeEditorContext = createContext<ThemeEditorContextValue | null>(null);

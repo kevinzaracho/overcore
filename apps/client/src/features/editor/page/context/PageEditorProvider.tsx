@@ -2,8 +2,10 @@ import { ReactNode, useCallback, useEffect } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { PageEditorContext, PageEditorContextValue } from "./PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
+import { usePageEditorHistory } from "@features/pages/store/usePageEditorHistory";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { useMutationUpdatePage } from "@features/pages/api/mutationsPages";
+import { usePageEditorKeyboard } from "../hooks/usePageEditorKeyboard";
 import { notifications } from "@mantine/notifications";
 import type { PageNode, PageSettings } from "@shared/schemas";
 
@@ -30,6 +32,9 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
   
   const store = usePageEditorStore();
 
+  // Undo/Redo functionality
+  const { undo, redo, canUndo, canRedo, clearHistory } = usePageEditorHistory();
+
   // Load page data into store when query completes
   useEffect(() => {
     if (queryPageDetails.data) {
@@ -39,6 +44,10 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
         normalizeNodesJson(queryPageDetails.data.nodesJson),
         queryPageDetails.data.settings as PageSettings | null | undefined
       );
+      
+      // Clear undo/redo history after loading page
+      // This prevents the initial load from being undoable
+      clearHistory();
       
       // After loading page, restore selected node from URL if present
       const nodeIdFromUrl = searchParams.get('node');
@@ -99,8 +108,12 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
         projectId,
       });
 
-      store.setDirty(false);
+      // Mark current state as the new saved state
+      store.markAsSaved();
       store.clearDraft();
+      // Clear undo/redo history after successful save
+      // The server now has the latest version in its history
+      clearHistory();
 
       notifications.show({
         title: "Saved",
@@ -120,6 +133,26 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId, projectId, store.nodesJson, store.getPageSettings]);
 
+  // Delete selected node callback for keyboard shortcut
+  const deleteSelectedNode = useCallback(() => {
+    if (store.selectedNodeId) {
+      store.removeNode(store.selectedNodeId);
+    }
+  }, [store]);
+
+  // Register keyboard shortcuts
+  usePageEditorKeyboard({
+    undo,
+    redo,
+    savePage,
+    canUndo,
+    canRedo,
+    isDirty: store.isDirty,
+    isSaving: store.isSaving,
+    deleteSelectedNode,
+    hasSelectedNode: !!store.selectedNodeId,
+  });
+
   const contextValue: PageEditorContextValue = {
     pageId: pageId ?? "",
     pageName: store.currentPageName,
@@ -130,6 +163,8 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
     isDirty: store.isDirty,
     isSaving: store.isSaving,
     saveError: store.saveError,
+    canUndo,
+    canRedo,
     selectNode: store.selectNode,
     setOutlinedNode: store.setOutlinedNode,
     updateNodeProps: store.updateNodeProps,
@@ -144,6 +179,8 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
     getNodeById: store.getNodeById,
     getParentNode: store.getParentNode,
     savePage,
+    undo,
+    redo,
   };
 
   return (

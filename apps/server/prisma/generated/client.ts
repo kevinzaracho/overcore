@@ -84,3 +84,13 @@ export type Theme = Prisma.ThemeModel
  * 
  */
 export type Page = Prisma.PageModel
+/**
+ * Model PageHistory
+ * 
+ */
+export type PageHistory = Prisma.PageHistoryModel
+/**
+ * Model ThemeHistory
+ * 
+ */
+export type ThemeHistory = Prisma.ThemeHistoryModel

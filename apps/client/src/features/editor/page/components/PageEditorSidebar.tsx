@@ -3,6 +3,8 @@
  *
  * Sidebar for the page editor with:
  * - Header: back button, project name + page name, expand/collapse, menu
+ * - Undo/Redo buttons with keyboard shortcuts
+ * - History panel access
  * - Node tree with infinite nesting
  * - Add root component button
  */
@@ -26,19 +28,24 @@ import {
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
   IconArrowLeft,
   IconDeviceFloppy,
   IconDotsVertical,
+  IconHistory,
   IconPencil,
   IconTrash,
 } from "@tabler/icons-react";
 import { useCallback } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import { useDisclosure } from "@mantine/hooks";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
+import { HistoryDrawer } from "@features/pages/components/HistoryPanel";
 import { createNodeWithDefaults } from "@features/pages/default-props";
 import {
   useMutationDeletePage,
@@ -57,11 +64,18 @@ export function PageEditorSidebar() {
     saveError,
     savePage,
     addNode,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = usePageEditorContext();
 
   const { queryProjectDetails } = useQueryProjectDetails();
   const deletePageMutation = useMutationDeletePage();
   const renamePageMutation = useMutationRenamePage();
+  
+  // History drawer state
+  const [historyOpened, { open: openHistory, close: closeHistory }] = useDisclosure(false);
 
   const handleSave = () => {
     savePage();
@@ -224,6 +238,33 @@ export function PageEditorSidebar() {
 
           {/* Actions */}
           <Group gap="xs">
+            {/* Undo/Redo buttons */}
+            <Tooltip 
+              label={canUndo ? `${t("undo")} (${t("undoShortcut")})` : t("nothingToUndo")}
+            >
+              <ActionIcon
+                size="md"
+                variant="subtle"
+                onClick={undo}
+                disabled={!canUndo}
+              >
+                <IconArrowBackUp size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+
+            <Tooltip 
+              label={canRedo ? `${t("redo")} (${t("redoShortcut")})` : t("nothingToRedo")}
+            >
+              <ActionIcon
+                size="md"
+                variant="subtle"
+                onClick={redo}
+                disabled={!canRedo}
+              >
+                <IconArrowForwardUp size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+
             {/* Save button with indicator */}
             <Tooltip label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}>
               <Indicator
@@ -264,12 +305,21 @@ export function PageEditorSidebar() {
 
               <Menu.Dropdown>
                 <Menu.Item
+                  leftSection={<IconHistory size="0.875rem" />}
+                  onClick={openHistory}
+                >
+                  {t("history")}
+                </Menu.Item>
+                
+                <Menu.Item
                   leftSection={<IconPencil size="0.875rem" />}
                   onClick={handleRename}
                 >
                   {t("rename")}
                 </Menu.Item>
 
+                <Menu.Divider />
+                
                 <Menu.Item
                   color="red"
                   leftSection={<IconTrash size="0.875rem" />}
@@ -279,6 +329,13 @@ export function PageEditorSidebar() {
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
+            
+            {/* History Drawer */}
+            <HistoryDrawer
+              opened={historyOpened}
+              onClose={closeHistory}
+              pageId={pageId}
+            />
           </Group>
         </Group>
       </Box>

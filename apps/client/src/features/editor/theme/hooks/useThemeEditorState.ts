@@ -1,13 +1,22 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { MantineThemeOverride } from "@shared/schemas";
 import { MutationUpdateTheme } from "../api/MutationUpdateTheme";
 import { ALL_THEME_SECTIONS, ThemeSection } from "../types";
 import { useQueryThemeEditor } from "./useQueryThemeEditor";
+import { useThemeEditorStore } from "../store/themeEditorStore";
+import { useThemeEditorHistory } from "./useThemeEditorHistory";
+import { useThemeEditorKeyboard } from "./useThemeEditorKeyboard";
 
 export function useThemeEditorState(themeId: string | undefined) {
   const { queryThemeEditor } = useQueryThemeEditor({ themeId });
   const { mutationUpdateTheme } = MutationUpdateTheme();
+  
+  // Local store for undo/redo
+  const store = useThemeEditorStore();
+  
+  // Undo/redo history
+  const { undo, redo, canUndo, canRedo, clearHistory } = useThemeEditorHistory();
 
   // Modal state for JSON editor
   const [jsonModalOpened, { open: openJsonModal, close: closeJsonModal }] =
@@ -18,9 +27,29 @@ export function useThemeEditorState(themeId: string | undefined) {
     queryThemeEditor.isFetching ||
     mutationUpdateTheme.isPending;
 
-  const themeData = useMemo(() => {
-    return (queryThemeEditor.data?.json ?? null) as MantineThemeOverride | null;
-  }, [queryThemeEditor.data]);
+  // Sync server data to local store when query completes
+  useEffect(() => {
+    if (queryThemeEditor.data && themeId) {
+      const serverData = queryThemeEditor.data.json as MantineThemeOverride | null;
+      // Only update if this is a new theme or initial load
+      if (store.currentThemeId !== themeId) {
+        store.setCurrentTheme(themeId, serverData);
+        clearHistory(); // Clear history when switching themes
+      }
+    }
+  }, [queryThemeEditor.data, themeId, store, clearHistory]);
+
+  // Clear store when unmounting
+  useEffect(() => {
+    return () => {
+      store.clearCurrentTheme();
+      clearHistory();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Use local store data (with undo/redo support)
+  const themeData = store.themeData;
 
   const updateTheme = useCallback(
     (
@@ -28,7 +57,11 @@ export function useThemeEditorState(themeId: string | undefined) {
         | Partial<MantineThemeOverride>
         | ((prev: MantineThemeOverride) => Partial<MantineThemeOverride>)
     ) => {
-      const currentData = themeData ?? {};
+      // Update local store first (for undo/redo)
+      store.updateThemeData(updater);
+      
+      // Then sync to server
+      const currentData = store.themeData ?? {};
       const newData =
         typeof updater === "function"
           ? { ...currentData, ...updater(currentData as MantineThemeOverride) }
@@ -36,8 +69,16 @@ export function useThemeEditorState(themeId: string | undefined) {
 
       mutationUpdateTheme.mutate({ json: newData });
     },
-    [themeData, mutationUpdateTheme]
+    [store, mutationUpdateTheme]
   );
+
+  // Register keyboard shortcuts
+  useThemeEditorKeyboard({
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  });
 
   // Expanded sections state
   const [expandedSections, setExpandedSections] = useState<ThemeSection[]>([
@@ -86,5 +127,11 @@ export function useThemeEditorState(themeId: string | undefined) {
     jsonModalOpened,
     openJsonModal,
     closeJsonModal,
+    
+    // Undo/Redo
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   };
 }

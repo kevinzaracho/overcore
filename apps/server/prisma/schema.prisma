@@ -26,6 +26,8 @@ model User {
 
   sessions           Session[]
   projectMemberships ProjectUserMember[]
+  pageHistories      PageHistory[]
+  themeHistories     ThemeHistory[]
 
   @@index([email])
   @@index([deletedAt]) // For filtering soft-deleted records
@@ -141,6 +143,8 @@ model Theme {
 
   json Json
 
+  history ThemeHistory[]
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime? // Soft delete timestamp
@@ -159,10 +163,61 @@ model Page {
   nodesJson Json  // Árbol completo de nodos PageNode
   settings  Json? // Canvas settings (backgroundColor, etc.)
 
+  history PageHistory[]
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime? // Soft delete timestamp
 
   @@index([projectId])
   @@index([deletedAt]) // For filtering soft-deleted records
+}
+
+// Page change history - tracks all changes made to pages
+model PageHistory {
+  id String @id @default(cuid())
+
+  page   Page   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId String
+
+  // User who made the change (nullable for system changes)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+
+  // Snapshot of the page state at this point in time
+  nodesJson Json  // Complete nodes tree at this moment
+  settings  Json? // Canvas settings at this moment
+
+  // Change metadata
+  changeType  String  // "create", "update", "restore", "import"
+  description String? // Optional description of the change
+
+  createdAt DateTime @default(now())
+
+  @@index([pageId, createdAt(sort: Desc)])
+  @@index([userId])
+}
+
+// Theme change history - tracks all changes made to themes
+model ThemeHistory {
+  id String @id @default(cuid())
+
+  theme   Theme  @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  themeId String
+
+  // User who made the change (nullable for system changes)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+
+  // Snapshot of the theme state at this point in time
+  json Json // Complete theme JSON at this moment
+
+  // Change metadata
+  changeType  String  // "create", "update", "restore", "import"
+  description String? // Optional description of the change
+
+  createdAt DateTime @default(now())
+
+  @@index([themeId, createdAt(sort: Desc)])
+  @@index([userId])
 }

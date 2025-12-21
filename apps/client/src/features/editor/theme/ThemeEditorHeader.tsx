@@ -13,6 +13,8 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
   IconArrowLeft,
   IconCode,
   IconDotsVertical,
@@ -26,6 +28,7 @@ import { ThemeDelete } from "@features/projects/components/ThemeDelete";
 import { useMutationSetCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { isOwner, canEdit } from "@shared/roles";
 import { ExpandCollapse } from "./components/ExpandCollapse";
+import { ThemeHistoryPanel } from "./components/ThemeHistoryPanel";
 import { useThemeEditorContext } from "./hooks/useThemeEditorContext";
 import type { ThemeSection } from "./types";
 
@@ -45,7 +48,7 @@ export function ThemeEditorHeader({
   onCollapseAll,
 }: ThemeEditorHeaderProps) {
   const { t } = useTranslation("editor");
-  const { queryThemeEditor, openJsonModal } = useThemeEditorContext();
+  const { queryThemeEditor, openJsonModal, undo, redo, canUndo, canRedo } = useThemeEditorContext();
   const { queryProjectDetails } = useQueryProjectDetails();
   const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
 
@@ -110,6 +113,42 @@ export function ThemeEditorHeader({
           onExpandAll={onExpandAll}
           onCollapseAll={onCollapseAll}
         />
+
+        {/* Undo/Redo buttons */}
+        <Tooltip
+          label={
+            canUndo ? t("undoAction") : t("noActionsToUndo", "No actions to undo")
+          }
+        >
+          <ActionIcon
+            variant="default"
+            size="md"
+            onClick={undo}
+            disabled={!canUndo || queryThemeEditor.isPending}
+            aria-label={t("undoAction")}
+          >
+            <IconArrowBackUp size={16} />
+          </ActionIcon>
+        </Tooltip>
+
+        <Tooltip
+          label={
+            canRedo ? t("redoAction") : t("noActionsToRedo", "No actions to redo")
+          }
+        >
+          <ActionIcon
+            variant="default"
+            size="md"
+            onClick={redo}
+            disabled={!canRedo || queryThemeEditor.isPending}
+            aria-label={t("redoAction")}
+          >
+            <IconArrowForwardUp size={16} />
+          </ActionIcon>
+        </Tooltip>
+
+        {/* History panel */}
+        <ThemeHistoryPanel themeId={themeId} projectId={projectId} />
 
         {queryThemeEditor.isRefetching ? <Loader size="xs" /> : null}
 

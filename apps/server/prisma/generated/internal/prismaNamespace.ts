@@ -392,7 +392,9 @@ export const ModelName = {
   Project: 'Project',
   ProjectUserMember: 'ProjectUserMember',
   Theme: 'Theme',
-  Page: 'Page'
+  Page: 'Page',
+  PageHistory: 'PageHistory',
+  ThemeHistory: 'ThemeHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,7 +410,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page"
+    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1078,6 +1080,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PageHistory: {
+      payload: Prisma.$PageHistoryPayload<ExtArgs>
+      fields: Prisma.PageHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PageHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PageHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.PageHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PageHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.PageHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.PageHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.PageHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PageHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.PageHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        update: {
+          args: Prisma.PageHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.PageHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PageHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PageHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.PageHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.PageHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePageHistory>
+        }
+        groupBy: {
+          args: Prisma.PageHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PageHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ThemeHistory: {
+      payload: Prisma.$ThemeHistoryPayload<ExtArgs>
+      fields: Prisma.ThemeHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ThemeHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ThemeHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.ThemeHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ThemeHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.ThemeHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.ThemeHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.ThemeHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ThemeHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.ThemeHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        update: {
+          args: Prisma.ThemeHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ThemeHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ThemeHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ThemeHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ThemeHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThemeHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.ThemeHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateThemeHistory>
+        }
+        groupBy: {
+          args: Prisma.ThemeHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThemeHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ThemeHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThemeHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1232,6 +1382,33 @@ export const PageScalarFieldEnum = {
 } as const
 
 export type PageScalarFieldEnum = (typeof PageScalarFieldEnum)[keyof typeof PageScalarFieldEnum]
+
+
+export const PageHistoryScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  userId: 'userId',
+  nodesJson: 'nodesJson',
+  settings: 'settings',
+  changeType: 'changeType',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type PageHistoryScalarFieldEnum = (typeof PageHistoryScalarFieldEnum)[keyof typeof PageHistoryScalarFieldEnum]
+
+
+export const ThemeHistoryScalarFieldEnum = {
+  id: 'id',
+  themeId: 'themeId',
+  userId: 'userId',
+  json: 'json',
+  changeType: 'changeType',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type ThemeHistoryScalarFieldEnum = (typeof ThemeHistoryScalarFieldEnum)[keyof typeof ThemeHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1452,6 +1629,8 @@ export type GlobalOmitConfig = {
   projectUserMember?: Prisma.ProjectUserMemberOmit
   theme?: Prisma.ThemeOmit
   page?: Prisma.PageOmit
+  pageHistory?: Prisma.PageHistoryOmit
+  themeHistory?: Prisma.ThemeHistoryOmit
 }
 
 /* Types for Logging */

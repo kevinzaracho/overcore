@@ -17,6 +17,10 @@ export interface PageEditorContextValue {
   isSaving: boolean;
   saveError: boolean;  // True if last save failed
   
+  // Undo/Redo state
+  canUndo: boolean;
+  canRedo: boolean;
+  
   // Actions
   selectNode: (nodeId: string | null) => void;
   setOutlinedNode: (nodeId: string | null) => void;
@@ -32,6 +36,10 @@ export interface PageEditorContextValue {
   getNodeById: (nodeId: string) => PageNode | null;
   getParentNode: (nodeId: string) => PageNode | null;
   savePage: () => Promise<void>;
+  
+  // Undo/Redo actions
+  undo: () => void;
+  redo: () => void;
 }
 
 export const PageEditorContext = createContext<PageEditorContextValue | null>(null);

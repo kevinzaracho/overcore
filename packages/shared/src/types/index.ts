@@ -15,3 +15,6 @@ export * from "./themes";
 
 // Page types
 export * from "./pages";
+
+// History types
+export * from "./history";

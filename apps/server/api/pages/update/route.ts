@@ -17,13 +17,15 @@ export const PUT = withAuth(async ({ request, auth }) => {
 
   const { pageId, name, nodesJson, settings } = parsed.data;
 
-  // Get the page and its project
+  // Get the page and its project (including current state for history)
   const [pageErr, page] = await to(
     prisma.page.findUnique({
       where: { id: pageId },
       select: {
         id: true,
         projectId: true,
+        nodesJson: true,
+        settings: true,
       },
     })
   );
@@ -67,9 +69,27 @@ export const PUT = withAuth(async ({ request, auth }) => {
     updateData.settings = settings;
   }
 
+  // Determine if this is a content change (nodesJson or settings changed)
+  const isContentChange = nodesJson !== undefined || settings !== undefined;
+
   // Update page and project timestamp in a transaction
+  // Also create history entry if content changed
   const [txErr, updatedPage] = await to(
     prisma.$transaction(async (tx) => {
+      // Create history entry if content changed (save state BEFORE the update)
+      if (isContentChange) {
+        await tx.pageHistory.create({
+          data: {
+            pageId,
+            userId: auth.userId,
+            nodesJson: page.nodesJson ?? {},
+            settings: page.settings ?? {},
+            changeType: "update",
+            description: null,
+          },
+        });
+      }
+
       const updated = await tx.page.update({
         where: { id: pageId },
         data: updateData,

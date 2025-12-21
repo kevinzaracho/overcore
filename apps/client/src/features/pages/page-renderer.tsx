@@ -118,6 +118,10 @@ export interface PageRendererOptions {
   outlinedNodeId?: string | null;
   /** Whether we're in editor mode (adds data attributes for selection) */
   editorMode?: boolean;
+  /** Callback when a node is clicked (editor mode) */
+  onNodeClick?: (nodeId: string, event: React.MouseEvent) => void;
+  /** Callback when a node is outlined (editor mode) */
+  onNodeOutline?: (nodeId: string | null) => void;
 }
 
 /**

@@ -4,3 +4,4 @@ export * from './auth';
 export * from './projects';
 export * from './themes';
 export * from './pages';
+export * from './history';

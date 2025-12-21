@@ -58,7 +58,6 @@ import { DropIndicator, noChildren, useDragDropOptional } from "../dnd";
 import { AddComponentPopup } from "./AddComponentPopup";
 import { getTablerIcon } from "../tabler-icons";
 import {
-  getComponentChildRequirements,
   isCompoundParent,
   getRequiredChildren,
   requiresRefChild,
