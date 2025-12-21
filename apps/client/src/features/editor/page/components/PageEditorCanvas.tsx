@@ -2,13 +2,125 @@ import { Box, Paper, Center, Loader, DEFAULT_THEME, useMantineTheme } from "@man
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { renderPage } from "@features/pages/page-renderer";
+import { useCallback } from "react";
 
 export function PageEditorCanvas() {
-  const { nodesJson, selectedNodeId, outlinedNodeId, selectNode, setOutlinedNode } =
+  const { nodesJson, selectedNodeId, outlinedNodeId, selectNode, setOutlinedNode, getParentNode } =
     usePageEditorContext();
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const theme = useMantineTheme();
 
+  // Build the ancestor chain from a node up to root
+  // Returns array from root to the node: [root, ..., parent, node]
+  const getAncestorChain = useCallback((nodeId: string): string[] => {
+    const chain: string[] = [];
+    let currentId: string | null = nodeId;
+    
+    while (currentId) {
+      chain.unshift(currentId); // Add to beginning
+      const parent = getParentNode(currentId);
+      currentId = parent?.id ?? null;
+    }
+    
+    return chain;
+  }, [getParentNode]);
+
+  // Find the deepest common ancestor between two chains
+  // Returns the index in both chains where they diverge
+  const findNearestCommonAncestor = useCallback((chain1: string[], chain2: string[]): number => {
+    let commonIndex = -1;
+    const minLength = Math.min(chain1.length, chain2.length);
+    
+    for (let i = 0; i < minLength; i++) {
+      if (chain1[i] === chain2[i]) {
+        commonIndex = i;
+      } else {
+        break;
+      }
+    }
+    
+    return commonIndex;
+  }, []);
+
+  // Single capture handler at canvas root level with drill-down behavior
+  // Uses Nearest Common Ancestor (NCA) algorithm for intuitive navigation
+  const handleCanvasClickCapture = useCallback((e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    const closestNode = target.closest('[data-node-id]');
+    
+    if (closestNode) {
+      const clickedNodeId = closestNode.getAttribute('data-node-id');
+      if (!clickedNodeId) return;
+      
+      e.stopPropagation();
+      e.preventDefault();
+      
+      // Get the ancestor chain from root to clicked node
+      const clickedChain = getAncestorChain(clickedNodeId);
+      
+      if (clickedChain.length === 0) {
+        // Shouldn't happen, but fallback
+        selectNode(clickedNodeId);
+        setOutlinedNode(clickedNodeId);
+        return;
+      }
+      
+      // If nothing is selected, start from root
+      if (!selectedNodeId) {
+        selectNode(clickedChain[0]);
+        setOutlinedNode(clickedChain[0]);
+        return;
+      }
+      
+      // If the clicked element IS the selected element, stay there
+      if (selectedNodeId === clickedNodeId) {
+        setOutlinedNode(selectedNodeId);
+        return;
+      }
+      
+      // Check if selection is in the clicked chain (same branch, can drill down)
+      const selectedIndexInClickedChain = clickedChain.indexOf(selectedNodeId);
+      
+      if (selectedIndexInClickedChain !== -1) {
+        // Selection is an ancestor of clicked - drill down to next level
+        const nextIndex = selectedIndexInClickedChain + 1;
+        if (nextIndex < clickedChain.length) {
+          selectNode(clickedChain[nextIndex]);
+          setOutlinedNode(clickedChain[nextIndex]);
+        }
+        return;
+      }
+      
+      // Selection is in a different branch - find nearest common ancestor
+      const selectedChain = getAncestorChain(selectedNodeId);
+      const ncaIndex = findNearestCommonAncestor(selectedChain, clickedChain);
+      
+      if (ncaIndex === -1) {
+        // No common ancestor (shouldn't happen in same tree), start from root
+        selectNode(clickedChain[0]);
+        setOutlinedNode(clickedChain[0]);
+        return;
+      }
+      
+      // Select the child of NCA that's in the clicked chain
+      // This is the entry point to the branch containing the clicked element
+      const nextIndex = ncaIndex + 1;
+      if (nextIndex < clickedChain.length) {
+        selectNode(clickedChain[nextIndex]);
+        setOutlinedNode(clickedChain[nextIndex]);
+      } else {
+        // NCA is the clicked element itself
+        selectNode(clickedChain[ncaIndex]);
+        setOutlinedNode(clickedChain[ncaIndex]);
+      }
+    } else {
+      // Empty canvas area was clicked - deselect
+      selectNode(null);
+      setOutlinedNode(null);
+    }
+  }, [getAncestorChain, findNearestCommonAncestor, selectNode, selectedNodeId, setOutlinedNode]);
+
+  // Loading state
   if (!nodesJson) {
     return (
       <Center h="100%">
@@ -16,28 +128,6 @@ export function PageEditorCanvas() {
       </Center>
     );
   }
-
-  // Single capture handler at canvas root level
-  // This bypasses Mantine's cloneElement that overwrites handlers on child components
-  const handleCanvasClickCapture = (e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    const closestNode = target.closest('[data-node-id]');
-    
-    if (closestNode) {
-      // A component was clicked - select it
-      const nodeId = closestNode.getAttribute('data-node-id');
-      if (nodeId) {
-        e.stopPropagation();
-        e.preventDefault();
-        selectNode(nodeId);
-        setOutlinedNode(nodeId);
-      }
-    } else {
-      // Empty canvas area was clicked - deselect
-      selectNode(null);
-      setOutlinedNode(null);
-    }
-  };
 
   // Resolve canvas background color
   const getCanvasBackground = () => {
