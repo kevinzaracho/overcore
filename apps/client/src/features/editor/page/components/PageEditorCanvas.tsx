@@ -44,6 +44,7 @@ export function PageEditorCanvas() {
 
   // Single capture handler at canvas root level with drill-down behavior
   // Uses Nearest Common Ancestor (NCA) algorithm for intuitive navigation
+  // With Ctrl/Cmd held: direct selection (bypasses NCA algorithm)
   const handleCanvasClickCapture = useCallback((e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     const closestNode = target.closest('[data-node-id]');
@@ -54,6 +55,13 @@ export function PageEditorCanvas() {
       
       e.stopPropagation();
       e.preventDefault();
+      
+      // Ctrl/Cmd + click = direct selection (bypass NCA algorithm)
+      if (e.ctrlKey || e.metaKey) {
+        selectNode(clickedNodeId);
+        setOutlinedNode(clickedNodeId);
+        return;
+      }
       
       // Get the ancestor chain from root to clicked node
       const clickedChain = getAncestorChain(clickedNodeId);
