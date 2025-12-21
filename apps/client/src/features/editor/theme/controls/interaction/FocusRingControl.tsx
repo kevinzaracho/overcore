@@ -1,6 +1,6 @@
 import { Button, Group, Popover, SegmentedControl, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -20,25 +20,19 @@ export function FocusRingControl() {
   const currentValue = (themeData?.focusRing ?? "auto") as FocusRingValue;
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<FocusRingValue | null>(null);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<FocusRingValue | null>(null);
+  const hasAppliedRef = useRef(false);
 
-  const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
-    if (opened) {
-      setLocalValue(currentValue);
-    } else {
-      setLocalValue(null);
-    }
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
   };
 
-  const displayValue = localValue ?? currentValue;
-
-  const handleApply = async () => {
-    if (!localValue) return;
+  const handleValueChange = (value: FocusRingValue) => {
     try {
-      updateTheme({
-        focusRing: localValue,
-      });
+      updateTheme({ focusRing: value });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateFocusRing"),
@@ -48,7 +42,21 @@ export function FocusRingControl() {
     }
   };
 
-  const hasChanges = localValue && localValue !== currentValue;
+  const handleOpenChange = (opened: boolean) => {
+    if (opened) {
+      originalValueRef.current = currentValue;
+      hasAppliedRef.current = false;
+    } else {
+      if (!hasAppliedRef.current && originalValueRef.current !== null) {
+        try {
+          updateTheme({ focusRing: originalValueRef.current });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
+    }
+    setPopoverOpened(opened);
+  };
 
   // Get display label
   const getDisplayLabel = (value: string) => {
@@ -82,15 +90,15 @@ export function FocusRingControl() {
           <Stack gap="sm">
             <SegmentedControl
               size="xs"
-              value={displayValue}
-              onChange={(v) => setLocalValue(v as FocusRingValue)}
+              value={currentValue}
+              onChange={(v) => handleValueChange(v as FocusRingValue)}
               data={FOCUS_RING_OPTIONS}
               disabled={isWorking}
             />
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking || !hasChanges}
+              disabled={isWorking}
             >
               {t("apply")}
             </Button>

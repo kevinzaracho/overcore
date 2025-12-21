@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useState, useMemo } from "react";
+import { useState, useRef } from "react";
 
 export interface SelectPropControlProps {
   label?: string;
@@ -35,29 +35,39 @@ export function SelectPropControl({
   clearable = true,
 }: SelectPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<string>("");
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | undefined>(undefined);
+  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      setLocalValue(value ?? "");
+      // Save original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
+    } else {
+      // Restore if not applied
+      if (!hasAppliedRef.current) {
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
 
   const handleApply = () => {
-    onChange(localValue || undefined);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    setLocalValue("");
+    hasAppliedRef.current = true;
     onChange(undefined);
     setPopoverOpened(false);
   };
-
-  const hasChanges = useMemo(() => {
-    return localValue !== (value ?? "");
-  }, [localValue, value]);
+  
+  const handleValueChange = (val: string) => {
+    onChange(val || undefined);  // Apply immediately for preview
+  };
 
   // Find the label for the current value
   const currentLabel = value
@@ -80,8 +90,8 @@ export function SelectPropControl({
         <Stack gap="sm">
           <SegmentedControl
             size="xs"
-            value={localValue}
-            onChange={setLocalValue}
+            value={value ?? ""}
+            onChange={handleValueChange}
             data={options}
             fullWidth
           />
@@ -94,7 +104,6 @@ export function SelectPropControl({
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={!hasChanges}
               ml={clearable ? undefined : "auto"}
             >
               Apply

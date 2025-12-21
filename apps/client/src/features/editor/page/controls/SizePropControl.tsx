@@ -15,7 +15,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useState, useMemo } from "react";
+import { useState, useRef } from "react";
 
 export interface SizePropControlProps {
   label?: string;
@@ -37,45 +37,50 @@ export function SizePropControl({
   allowClear = true,
 }: SizePropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<string>("");
   const [customInput, setCustomInput] = useState<string>("");
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | undefined>(undefined);
+  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      const strValue = value ?? "";
-      setLocalValue(strValue);
-      setCustomInput(strValue);
+      // Save original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
+      setCustomInput(value ?? "");
+    } else {
+      // Restore if not applied
+      if (!hasAppliedRef.current) {
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
 
   const handleApply = () => {
-    onChange(localValue || undefined);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    setLocalValue("");
-    setCustomInput("");
+    hasAppliedRef.current = true;
     onChange(undefined);
+    setCustomInput("");
     setPopoverOpened(false);
   };
 
   const handlePresetClick = (preset: string) => {
-    setLocalValue(preset);
     setCustomInput(preset);
+    onChange(preset);  // Apply immediately for preview
   };
 
   const handleCustomChange = (val: string) => {
     setCustomInput(val);
-    setLocalValue(val);
+    onChange(val || undefined);  // Apply immediately for preview
   };
 
-  const hasChanges = useMemo(() => {
-    return localValue !== (value ?? "");
-  }, [localValue, value]);
-
-  const isSelected = (val: string) => localValue === val;
+  const isSelected = (val: string) => value === val;
 
   const displayValue = value ?? "–";
 
@@ -135,7 +140,6 @@ export function SizePropControl({
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={!hasChanges}
               ml={allowClear ? undefined : "auto"}
             >
               Apply

@@ -1,7 +1,8 @@
-import { ActionIcon, ColorSwatch, Group, Popover, Text } from "@mantine/core";
+import { ActionIcon, Button, ColorSwatch, Group, Popover, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { DEFAULT_THEME } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { useState, useRef } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
@@ -46,7 +47,18 @@ export function BlackControl() {
 
   const currentValue = themeData?.black ?? DEFAULT_THEME.black;
 
-  async function handleChange(value: string) {
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | null>(null);
+  const hasAppliedRef = useRef(false);
+
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
+  };
+
+  function handleChange(value: string) {
     try {
       const compressedValue = compressHex(value);
       updateTheme({ black: compressedValue });
@@ -59,6 +71,22 @@ export function BlackControl() {
     }
   }
 
+  const handleOpenChange = (opened: boolean) => {
+    if (opened) {
+      originalValueRef.current = currentValue;
+      hasAppliedRef.current = false;
+    } else {
+      if (!hasAppliedRef.current && originalValueRef.current !== null) {
+        try {
+          updateTheme({ black: originalValueRef.current });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
+    }
+    setPopoverOpened(opened);
+  };
+
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
@@ -66,13 +94,14 @@ export function BlackControl() {
         info={<Text size="sm">{t("blackInfo")}</Text>}
       />
 
-      <Popover withArrow>
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
         <Popover.Target>
           <ActionIcon
             variant="transparent"
             size="lg"
             disabled={isWorking}
             aria-label={t("selectBlackColor")}
+            onClick={() => setPopoverOpened(true)}
           >
             <ColorSwatch
               size="1.5rem"
@@ -82,11 +111,20 @@ export function BlackControl() {
         </Popover.Target>
 
         <Popover.Dropdown>
-          <DropdownInputColor
-            color={currentValue}
-            onChange={handleChange}
-            defaultColor={DEFAULT_THEME.black}
-          />
+          <Stack gap="sm">
+            <DropdownInputColor
+              color={currentValue}
+              onChange={handleChange}
+              defaultColor={DEFAULT_THEME.black}
+            />
+            <Button
+              size="xs"
+              onClick={handleApply}
+              disabled={isWorking}
+            >
+              {t("apply")}
+            </Button>
+          </Stack>
         </Popover.Dropdown>
       </Popover>
     </Group>

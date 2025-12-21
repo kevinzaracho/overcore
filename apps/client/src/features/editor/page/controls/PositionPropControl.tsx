@@ -19,7 +19,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useState, useMemo } from "react";
+import { useState, useRef } from "react";
 
 export interface PositionPropControlProps {
   label?: string;
@@ -47,48 +47,52 @@ export function PositionPropControl({
   description,
 }: PositionPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<string>("");
   const [customInput, setCustomInput] = useState<string>("");
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | undefined>(undefined);
+  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      const strValue = value !== undefined ? String(value) : "";
-      setLocalValue(strValue);
-      setCustomInput(strValue);
+      // Save original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
+      setCustomInput(value !== undefined ? String(value) : "");
+    } else {
+      // Restore if not applied
+      if (!hasAppliedRef.current) {
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
 
   const handleApply = () => {
-    onChange(localValue || undefined);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    setLocalValue("");
+    hasAppliedRef.current = true;
     setCustomInput("");
     onChange(undefined);
     setPopoverOpened(false);
   };
 
   const handlePresetClick = (preset: string) => {
-    setLocalValue(preset);
     setCustomInput(preset);
+    onChange(preset);  // Apply immediately for preview
   };
 
   const handleCustomChange = (val: string) => {
     setCustomInput(val);
-    setLocalValue(val);
+    onChange(val || undefined);  // Apply immediately for preview
   };
 
   const displayValue = value !== undefined ? String(value) : "–";
 
-  const hasChanges = useMemo(() => {
-    const currentValue = value !== undefined ? String(value) : "";
-    return localValue !== currentValue;
-  }, [value, localValue]);
-
-  const isSelected = (val: string) => localValue === val;
+  const isSelected = (val: string) => value === val;
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
@@ -215,7 +219,7 @@ export function PositionPropControl({
               >
                 Clear
               </Button>
-              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
+              <Button size="xs" onClick={handleApply}>
                 Apply
               </Button>
             </Group>

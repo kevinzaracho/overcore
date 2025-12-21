@@ -15,7 +15,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
-import { useState, useMemo } from "react";
+import { useState, useRef } from "react";
 
 export interface StringPropControlProps {
   label?: string;
@@ -36,28 +36,42 @@ export function StringPropControl({
 }: StringPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string>("");
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | undefined>(undefined);
+  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
+      // Save original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
       setLocalValue(value ?? "");
+    } else {
+      // Restore if not applied
+      if (!hasAppliedRef.current) {
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
 
   const handleApply = () => {
-    onChange(localValue || undefined);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    setLocalValue("");
+    hasAppliedRef.current = true;
     onChange(undefined);
+    setLocalValue("");
     setPopoverOpened(false);
   };
-
-  const hasChanges = useMemo(() => {
-    return localValue !== (value ?? "");
-  }, [localValue, value]);
+  
+  const handleValueChange = (val: string) => {
+    setLocalValue(val);
+    onChange(val || undefined);  // Apply immediately for preview
+  };
 
   // For multiline (children prop), keep the textarea approach
   if (multiline) {
@@ -116,7 +130,7 @@ export function StringPropControl({
           <TextInput
             size="xs"
             value={localValue}
-            onChange={(e) => setLocalValue(e.currentTarget.value)}
+            onChange={(e) => handleValueChange(e.currentTarget.value)}
             placeholder={placeholder}
             autoFocus
           />
@@ -124,7 +138,7 @@ export function StringPropControl({
             <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
               Clear
             </Button>
-            <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
+            <Button size="xs" onClick={handleApply}>
               Apply
             </Button>
           </Group>

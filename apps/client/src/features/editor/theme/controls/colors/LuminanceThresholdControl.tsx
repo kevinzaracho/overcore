@@ -1,6 +1,6 @@
 import { Button, Group, Popover, Progress, Slider, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -9,14 +9,21 @@ export function LuminanceThresholdControl() {
   const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<number | null>(null);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<number | null>(null);
+  const hasAppliedRef = useRef(false);
 
   const currentValue = themeData?.luminanceThreshold ?? 0.3;
 
-  const handleApply = async () => {
-    if (localValue === null) return;
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
+  };
+
+  const handleValueChange = (value: number) => {
     try {
-      updateTheme({ luminanceThreshold: localValue });
+      updateTheme({ luminanceThreshold: value });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateLuminanceThreshold"),
@@ -27,16 +34,20 @@ export function LuminanceThresholdControl() {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      setLocalValue(currentValue);
+      originalValueRef.current = currentValue;
+      hasAppliedRef.current = false;
     } else {
-      setLocalValue(null);
+      if (!hasAppliedRef.current && originalValueRef.current !== null) {
+        try {
+          updateTheme({ luminanceThreshold: originalValueRef.current });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
     }
+    setPopoverOpened(opened);
   };
-
-  const hasChanges = localValue !== null && localValue !== currentValue;
-  const displayValue = localValue ?? currentValue;
 
   return (
     <Group justify="space-between">
@@ -68,15 +79,15 @@ export function LuminanceThresholdControl() {
         <Popover.Dropdown>
           <Stack gap="md">
             <Text size="sm" fw={500}>
-              {t("luminanceThreshold")}: {displayValue.toFixed(1)}
+              {t("luminanceThreshold")}: {currentValue.toFixed(1)}
             </Text>
             <Slider
               mb="lg"
               min={0}
               max={1}
               step={0.1}
-              value={displayValue}
-              onChange={setLocalValue}
+              value={currentValue}
+              onChange={handleValueChange}
               disabled={isWorking}
               marks={[
                 { value: 0, label: "0" },
@@ -89,7 +100,7 @@ export function LuminanceThresholdControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking || !hasChanges}
+              disabled={isWorking}
             >
               {t("apply")}
             </Button>

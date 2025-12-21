@@ -1,7 +1,7 @@
 import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -12,7 +12,10 @@ export function FontFamilyMonospaceControl() {
   const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localFont, setLocalFont] = useState<string | null>(null);
+  
+  // Track original value for restore on cancel
+  const originalFontRef = useRef<string | null>(null);
+  const hasAppliedRef = useRef(false);
 
   const customFont = useMemo(() => {
     if (!themeData) return undefined;
@@ -26,10 +29,14 @@ export function FontFamilyMonospaceControl() {
 
   const currentFont = themeData?.fontFamilyMonospace ?? DEFAULT_THEME.fontFamilyMonospace;
 
-  const handleApply = async () => {
-    if (localFont === null) return;
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
+  };
+
+  const handleFontSelect = (fontId: string) => {
     try {
-      updateTheme({ fontFamilyMonospace: localFont });
+      updateTheme({ fontFamilyMonospace: fontId });  // Apply immediately for preview
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateMonospaceFontFamily"),
@@ -39,10 +46,9 @@ export function FontFamilyMonospaceControl() {
     }
   };
 
-  const handleResetToDefault = async () => {
+  const handleResetToDefault = () => {
     try {
       updateTheme({ fontFamilyMonospace: DEFAULT_THEME.fontFamilyMonospace });
-      setLocalFont(DEFAULT_THEME.fontFamilyMonospace);
     } catch (error) {
       notifications.show({
         title: t("failedToResetMonospaceFontFamily"),
@@ -53,15 +59,20 @@ export function FontFamilyMonospaceControl() {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      setLocalFont(currentFont);
+      originalFontRef.current = currentFont;
+      hasAppliedRef.current = false;
     } else {
-      setLocalFont(null);
+      if (!hasAppliedRef.current && originalFontRef.current) {
+        try {
+          updateTheme({ fontFamilyMonospace: originalFontRef.current });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
     }
+    setPopoverOpened(opened);
   };
-
-  const hasChanges = localFont !== null && localFont !== currentFont;
 
   return (
     <Group justify="space-between">
@@ -96,8 +107,8 @@ export function FontFamilyMonospaceControl() {
         <Popover.Dropdown>
           <Stack gap="sm">
             <FontSearch
-              value={localFont ?? currentFont}
-              onChange={setLocalFont}
+              value={themeData?.fontFamilyMonospace}
+              onChange={handleFontSelect}
             />
             <Divider />
             <Group gap="xs">
@@ -113,7 +124,7 @@ export function FontFamilyMonospaceControl() {
               <Button
                 size="xs"
                 onClick={handleApply}
-                disabled={isWorking || !hasChanges}
+                disabled={isWorking}
                 style={{ marginLeft: "auto" }}
               >
                 {t("apply")}

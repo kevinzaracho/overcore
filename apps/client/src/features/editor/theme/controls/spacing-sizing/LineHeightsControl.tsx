@@ -9,7 +9,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -19,17 +19,24 @@ type LineHeightKey = (typeof LINE_HEIGHT_KEYS)[number];
 function LineHeightPopover({ heightKey }: { heightKey: LineHeightKey }) {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<number | null>(null);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<string | null>(null);
+  const hasAppliedRef = useRef(false);
 
   const lineHeights = themeData?.lineHeights ?? DEFAULT_THEME.lineHeights;
   const heightValue = lineHeights[heightKey];
   const currentValue = heightValue ? parseFloat(String(heightValue)) : 1.5;
 
-  const handleApply = async () => {
-    if (localValue === null) return;
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
+  };
+
+  const handleValueChange = (val: number) => {
     try {
       const newLineHeights = { ...lineHeights };
-      newLineHeights[heightKey] = String(localValue);
+      newLineHeights[heightKey] = String(val);
       updateTheme({ lineHeights: newLineHeights });
     } catch (error) {
       notifications.show({
@@ -41,15 +48,22 @@ function LineHeightPopover({ heightKey }: { heightKey: LineHeightKey }) {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      setLocalValue(currentValue);
+      originalValueRef.current = String(heightValue);
+      hasAppliedRef.current = false;
     } else {
-      setLocalValue(null);
+      if (!hasAppliedRef.current && originalValueRef.current !== null) {
+        try {
+          const newLineHeights = { ...lineHeights };
+          newLineHeights[heightKey] = originalValueRef.current;
+          updateTheme({ lineHeights: newLineHeights });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
     }
+    setPopoverOpened(opened);
   };
-
-  const hasChanges = localValue !== null && localValue !== currentValue;
 
   return (
     <Popover withArrow width={200} opened={popoverOpened} onChange={handleOpenChange}>
@@ -71,17 +85,17 @@ function LineHeightPopover({ heightKey }: { heightKey: LineHeightKey }) {
           <Stack gap="sm">
             <NumberInput
               label={`Line height ${heightKey}`}
-              value={localValue ?? currentValue}
+              value={currentValue}
               min={1}
               max={3}
               step={0.1}
-              onChange={(val) => setLocalValue(typeof val === "number" ? val : currentValue)}
+              onChange={(val) => handleValueChange(typeof val === "number" ? val : currentValue)}
               disabled={isWorking}
             />
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking || !hasChanges}
+              disabled={isWorking}
             >
               Apply
             </Button>

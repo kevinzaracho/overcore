@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 export interface OpacityPropControlProps {
   label?: string;
@@ -32,35 +32,52 @@ export function OpacityPropControl({
 }: OpacityPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number>(1);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<number | undefined>(undefined);
+  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
+      // Save original value when opening
+      originalValueRef.current = value;
+      hasAppliedRef.current = false;
       setLocalValue(value ?? 1);
+    } else {
+      // Restore if not applied
+      if (!hasAppliedRef.current) {
+        onChange(originalValueRef.current);
+      }
     }
+    setPopoverOpened(opened);
   };
 
   const handleApply = () => {
-    // If value is 1 (default), set to undefined to clean up
-    onChange(localValue === 1 ? undefined : localValue);
+    hasAppliedRef.current = true;
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
+    hasAppliedRef.current = true;
     onChange(undefined);
     setPopoverOpened(false);
   };
 
-  // Clamp value between 0 and 1
+  // Clamp value between 0 and 1, and apply immediately for preview
   const handleLocalValueChange = (v: number | string) => {
+    let newValue: number;
     if (typeof v === "string") {
       const parsed = parseFloat(v.replace(",", "."));
       if (!isNaN(parsed)) {
-        setLocalValue(Math.max(0, Math.min(1, parsed)));
+        newValue = Math.max(0, Math.min(1, parsed));
+      } else {
+        return;
       }
     } else {
-      setLocalValue(Math.max(0, Math.min(1, v)));
+      newValue = Math.max(0, Math.min(1, v));
     }
+    setLocalValue(newValue);
+    onChange(newValue === 1 ? undefined : newValue);  // Apply immediately for preview
   };
 
   const displayValue = value !== undefined ? value.toFixed(1) : "1";
@@ -107,7 +124,6 @@ export function OpacityPropControl({
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={localValue === (value ?? 1)}
             >
               Apply
             </Button>

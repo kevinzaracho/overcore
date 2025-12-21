@@ -1,7 +1,7 @@
 import { Box, Button, Group, MantineRadius, Popover, SegmentedControl, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -22,25 +22,19 @@ export function DefaultRadiusControl() {
   const currentValue = String(themeData?.defaultRadius ?? "sm") as MantineRadius;
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localValue, setLocalValue] = useState<MantineRadius | null>(null);
+  
+  // Track original value for restore on cancel
+  const originalValueRef = useRef<MantineRadius | null>(null);
+  const hasAppliedRef = useRef(false);
 
-  const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
-    if (opened) {
-      setLocalValue(currentValue);
-    } else {
-      setLocalValue(null);
-    }
+  const handleApply = () => {
+    hasAppliedRef.current = true;
+    setPopoverOpened(false);
   };
 
-  const displayValue = localValue ?? currentValue;
-
-  const handleApply = async () => {
-    if (!localValue) return;
+  const handleValueChange = (value: MantineRadius) => {
     try {
-      updateTheme({
-        defaultRadius: localValue,
-      });
+      updateTheme({ defaultRadius: value });
     } catch (error) {
       notifications.show({
         title: "Failed to update default radius",
@@ -50,7 +44,21 @@ export function DefaultRadiusControl() {
     }
   };
 
-  const hasChanges = localValue && localValue !== currentValue;
+  const handleOpenChange = (opened: boolean) => {
+    if (opened) {
+      originalValueRef.current = currentValue;
+      hasAppliedRef.current = false;
+    } else {
+      if (!hasAppliedRef.current && originalValueRef.current !== null) {
+        try {
+          updateTheme({ defaultRadius: originalValueRef.current });
+        } catch (error) {
+          // Ignore errors on restore
+        }
+      }
+    }
+    setPopoverOpened(opened);
+  };
 
   return (
     <Group justify="space-between">
@@ -89,8 +97,8 @@ export function DefaultRadiusControl() {
           <Stack gap="sm">
             <SegmentedControl
               size="xs"
-              value={String(displayValue)}
-              onChange={(v) => setLocalValue(v as MantineRadius)}
+              value={String(currentValue)}
+              onChange={(v) => handleValueChange(v as MantineRadius)}
               data={RADIUS_OPTIONS as string[]}
               disabled={isWorking}
             />
@@ -101,7 +109,7 @@ export function DefaultRadiusControl() {
                   style={{
                     width: "1.5rem",
                     height: "1.5rem",
-                    backgroundColor: displayValue === r 
+                    backgroundColor: currentValue === r 
                       ? "var(--mantine-primary-color-filled)" 
                       : "var(--mantine-color-dimmed)",
                     borderRadius: radiusPreviewMap[r],
@@ -113,7 +121,7 @@ export function DefaultRadiusControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking || !hasChanges}
+              disabled={isWorking}
             >
               Apply
             </Button>
