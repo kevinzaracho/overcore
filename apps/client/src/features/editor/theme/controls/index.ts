@@ -23,6 +23,7 @@ export { FontSizesControl } from "./spacing-sizing/FontSizesControl";
 export { LineHeightsControl } from "./spacing-sizing/LineHeightsControl";
 
 // Borders & Shadows
+export { CornerShapeControl } from "./borders-shadows/CornerShapeControl";
 export { RadiusControl } from "./borders-shadows/RadiusControl";
 export { DefaultRadiusControl } from "./borders-shadows/DefaultRadiusControl";
 export { ShadowsControl } from "./borders-shadows/ShadowsControl";

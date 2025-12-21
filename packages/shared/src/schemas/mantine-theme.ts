@@ -130,6 +130,29 @@ const MantineCursorTypeSchema = z.enum(["default", "pointer"]);
 const MantineFocusRingSchema = z.enum(["auto", "always", "never"]);
 
 /**
+ * cornerShape: CSS corner-shape property for rounded corners
+ * Values: round, squircle, bevel, scoop, notch, or superellipse(n)
+ */
+const CornerShapeSchema = z
+  .string()
+  .refine(
+    (val) => {
+      // Valid presets
+      const presets = ["round", "squircle", "bevel", "scoop", "notch", "square"];
+      if (presets.includes(val)) return true;
+      // Valid superellipse function
+      const superMatch = val.match(/^superellipse\(([-\d.]+)\)$/);
+      if (superMatch) return true;
+      return false;
+    },
+    {
+      message:
+        "cornerShape must be one of: round, squircle, bevel, scoop, notch, square, or superellipse(n)",
+    }
+  )
+  .optional();
+
+/**
  * MAIN THEME OVERRIDE SCHEMA (serializable)
  * Everything optional, to be merged with DEFAULT_THEME.
  */
@@ -182,6 +205,9 @@ export const MantineThemeOverrideSchema = z
     cursorType: MantineCursorTypeSchema.optional(),
 
     defaultGradient: MantineGradientSchema.optional(),
+
+    // Custom extension: CSS corner-shape for modern browsers
+    cornerShape: CornerShapeSchema,
   })
   .strict();
 

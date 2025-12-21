@@ -51,6 +51,7 @@ import { ScaleControl } from "./controls/spacing-sizing/ScaleControl";
 import { SpacingControl } from "./controls/spacing-sizing/SpacingControl";
 
 // Borders & Shadows
+import { CornerShapeControl } from "./controls/borders-shadows/CornerShapeControl";
 import { DefaultRadiusControl } from "./controls/borders-shadows/DefaultRadiusControl";
 import { RadiusControl } from "./controls/borders-shadows/RadiusControl";
 import { ShadowsControl } from "./controls/borders-shadows/ShadowsControl";
@@ -112,7 +113,7 @@ const THEME_SECTIONS: Record<ThemeSection, ThemeSectionConfig> = {
   "borders-shadows": {
     titleKey: "bordersShadows",
     icon: IconInnerShadowBottomRight,
-    controls: [RadiusControl, DefaultRadiusControl, ShadowsControl],
+    controls: [RadiusControl, DefaultRadiusControl, ShadowsControl, CornerShapeControl],
   },
   "breakpoints-responsiveness": {
     titleKey: "breakpointsResponsiveness",

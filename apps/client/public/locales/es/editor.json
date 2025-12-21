@@ -239,5 +239,15 @@
   "lightDark": "Claro / Oscuro",
   "shade": "Tono",
   "lightMode": "Modo claro",
-  "darkMode": "Modo oscuro"
+  "darkMode": "Modo oscuro",
+  "cornerShape": "Forma de esquinas",
+  "cornerShapeInfo": "La forma de las esquinas redondeadas en todo el tema. Es una nueva propiedad CSS que modifica cómo se ven las curvas del border-radius.",
+  "cornerShapeRound": "Curva circular estándar (predeterminado)",
+  "cornerShapeSquircle": "Esquinas suaves estilo Apple",
+  "cornerShapeBevel": "Corte diagonal recto",
+  "cornerShapeScoop": "Curva cóncava hacia adentro",
+  "cornerShapeNotch": "Corte angular pronunciado hacia adentro",
+  "cornerShapeExperimental": "Experimental: Actualmente soportado en Chrome 139+, Edge 139+, Opera 123+. Aún no soportado en Firefox o Safari.",
+  "customSuperellipse": "Superelipse personalizada",
+  "selectCornerShape": "Seleccionar forma de esquinas"
 }

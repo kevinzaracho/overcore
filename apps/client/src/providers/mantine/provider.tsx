@@ -16,6 +16,7 @@ import { useParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-subset";
+import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
 import { useQueryCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 
 export function ProviderMantine({ children }: { children?: ReactNode }) {
@@ -72,6 +73,10 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
   useInjectFontsourceSubset(themeFontFamily, "latin");
   useInjectFontsourceSubset(themeFontFamilyMonospace, "latin");
   useInjectFontsourceSubset(themeHeadingsFontFamily, "latin");
+
+  // Inject corner-shape CSS (custom theme extension)
+  const cornerShape = (themeData as Record<string, unknown> | undefined)?.cornerShape as string | undefined;
+  useInjectCornerShape(cornerShape);
 
   // Build the font families object with proper CSS format
   const fontFamilies = useMemo(() => {

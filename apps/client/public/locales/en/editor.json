@@ -239,5 +239,15 @@
   "lightDark": "Light / Dark",
   "shade": "Shade",
   "lightMode": "Light Mode",
-  "darkMode": "Dark Mode"
+  "darkMode": "Dark Mode",
+  "cornerShape": "Corner Shape",
+  "cornerShapeInfo": "The shape of rounded corners throughout the theme. This is a new CSS feature that modifies how border-radius curves look.",
+  "cornerShapeRound": "Standard circular curve (default)",
+  "cornerShapeSquircle": "Smooth Apple-style corners",
+  "cornerShapeBevel": "Straight diagonal cut",
+  "cornerShapeScoop": "Concave inward curve",
+  "cornerShapeNotch": "Sharp inward angular cut",
+  "cornerShapeExperimental": "Experimental: Currently supported in Chrome 139+, Edge 139+, Opera 123+. Not yet supported in Firefox or Safari.",
+  "customSuperellipse": "Custom Superellipse",
+  "selectCornerShape": "Select Corner Shape"
 }
