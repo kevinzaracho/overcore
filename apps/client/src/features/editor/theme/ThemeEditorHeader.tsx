@@ -115,37 +115,33 @@ export function ThemeEditorHeader({
         />
 
         {/* Undo/Redo buttons */}
-        <Tooltip
-          label={
-            canUndo ? t("undoAction") : t("noActionsToUndo", "No actions to undo")
-          }
-        >
-          <ActionIcon
-            variant="default"
-            size="md"
-            onClick={undo}
-            disabled={!canUndo || queryThemeEditor.isPending}
-            aria-label={t("undoAction")}
-          >
-            <IconArrowBackUp size={16} />
-          </ActionIcon>
-        </Tooltip>
+        {canUndo && (
+          <Tooltip label={t("undoAction")}>
+            <ActionIcon
+              variant="default"
+              size="md"
+              onClick={undo}
+              disabled={queryThemeEditor.isPending}
+              aria-label={t("undoAction")}
+            >
+              <IconArrowBackUp size={16} />
+            </ActionIcon>
+          </Tooltip>
+        )}
 
-        <Tooltip
-          label={
-            canRedo ? t("redoAction") : t("noActionsToRedo", "No actions to redo")
-          }
-        >
-          <ActionIcon
-            variant="default"
-            size="md"
-            onClick={redo}
-            disabled={!canRedo || queryThemeEditor.isPending}
-            aria-label={t("redoAction")}
-          >
-            <IconArrowForwardUp size={16} />
-          </ActionIcon>
-        </Tooltip>
+        {canRedo && (
+          <Tooltip label={t("redoAction")}>
+            <ActionIcon
+              variant="default"
+              size="md"
+              onClick={redo}
+              disabled={queryThemeEditor.isPending}
+              aria-label={t("redoAction")}
+            >
+              <IconArrowForwardUp size={16} />
+            </ActionIcon>
+          </Tooltip>
+        )}
 
         {/* History panel */}
         <ThemeHistoryPanel themeId={themeId} projectId={projectId} />

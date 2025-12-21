@@ -1,7 +1,7 @@
 {
   "name": "mantine-studio-monorepo",
   "private": true,
-  "version": "1.55.0",
+  "version": "1.55.1",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",

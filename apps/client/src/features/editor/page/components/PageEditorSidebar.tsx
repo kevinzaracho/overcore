@@ -244,39 +244,29 @@ export function PageEditorSidebar() {
           {/* Actions */}
           <Group gap="xs">
             {/* Undo/Redo buttons */}
-            <Tooltip
-              label={
-                canUndo
-                  ? `${t("undo")} (${t("undoShortcut")})`
-                  : t("nothingToUndo")
-              }
-            >
-              <ActionIcon
-                size="md"
-                variant="subtle"
-                onClick={undo}
-                disabled={!canUndo}
-              >
-                <IconArrowBackUp size="1rem" />
-              </ActionIcon>
-            </Tooltip>
+            {canUndo && (
+              <Tooltip label={`${t("undo")} (${t("undoShortcut")})`}>
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  onClick={undo}
+                >
+                  <IconArrowBackUp size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            )}
 
-            <Tooltip
-              label={
-                canRedo
-                  ? `${t("redo")} (${t("redoShortcut")})`
-                  : t("nothingToRedo")
-              }
-            >
-              <ActionIcon
-                size="md"
-                variant="subtle"
-                onClick={redo}
-                disabled={!canRedo}
-              >
-                <IconArrowForwardUp size="1rem" />
-              </ActionIcon>
-            </Tooltip>
+            {canRedo && (
+              <Tooltip label={`${t("redo")} (${t("redoShortcut")})`}>
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  onClick={redo}
+                >
+                  <IconArrowForwardUp size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            )}
 
             {/* Save button with indicator */}
             <Tooltip
