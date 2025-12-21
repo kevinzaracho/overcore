@@ -75,38 +75,41 @@ export const PUT = withAuth(async ({ request, auth }) => {
   // Update page and project timestamp in a transaction
   // Also create history entry if content changed
   const [txErr, updatedPage] = await to(
-    prisma.$transaction(async (tx) => {
-      // Create history entry if content changed (save state BEFORE the update)
-      if (isContentChange) {
-        await tx.pageHistory.create({
-          data: {
-            pageId,
-            userId: auth.userId,
-            nodesJson: page.nodesJson ?? {},
-            settings: page.settings ?? {},
-            changeType: "update",
-            description: null,
+    prisma.$transaction(
+      async (tx) => {
+        // Create history entry if content changed (save state BEFORE the update)
+        if (isContentChange) {
+          await tx.pageHistory.create({
+            data: {
+              pageId,
+              userId: auth.userId,
+              nodesJson: page.nodesJson ?? {},
+              settings: page.settings ?? {},
+              changeType: "update",
+              description: null,
+            },
+          });
+        }
+
+        const updated = await tx.page.update({
+          where: { id: pageId },
+          data: updateData,
+          select: {
+            id: true,
+            name: true,
+            updatedAt: true,
           },
         });
-      }
 
-      const updated = await tx.page.update({
-        where: { id: pageId },
-        data: updateData,
-        select: {
-          id: true,
-          name: true,
-          updatedAt: true,
-        },
-      });
+        await tx.project.update({
+          where: { id: page.projectId },
+          data: { updatedAt: new Date() },
+        });
 
-      await tx.project.update({
-        where: { id: page.projectId },
-        data: { updatedAt: new Date() },
-      });
-
-      return updated;
-    })
+        return updated;
+      },
+      { timeout: 15000 }
+    )
   );
 
   if (txErr || !updatedPage) {
