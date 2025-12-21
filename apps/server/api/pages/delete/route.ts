@@ -63,26 +63,32 @@ export const DELETE = withAuth(async ({ request, auth }) => {
     );
   }
 
-  // Delete page and update project timestamp in a transaction
-  const [txErr] = await to(
-    prisma.$transaction(async (tx) => {
-      await tx.page.delete({
-        where: { id: pageId },
-      });
-
-      await tx.project.update({
-        where: { id: page.projectId },
-        data: { updatedAt: new Date() },
-      });
+  // Soft delete the page (extension converts delete to update with deletedAt)
+  const [deleteErr] = await to(
+    prisma.page.delete({
+      where: { id: pageId },
     })
   );
 
-  if (txErr) {
-    console.error("[pages/delete] Transaction error:", txErr);
+  if (deleteErr) {
+    console.error("[pages/delete] Delete error:", deleteErr);
     return Response.json(
       { error: true, message: "Unable to delete page" },
       { status: 500 }
     );
+  }
+
+  // Update project timestamp
+  const [updateErr] = await to(
+    prisma.project.update({
+      where: { id: page.projectId },
+      data: { updatedAt: new Date() },
+    })
+  );
+
+  if (updateErr) {
+    console.error("[pages/delete] Project update error:", updateErr);
+    // Page was deleted, just log the error but don't fail the request
   }
 
   return Response.json({ deleted: true }, { status: 200 });

@@ -43,6 +43,7 @@ import { useTranslation } from "react-i18next";
 import { useDisclosure } from "@mantine/hooks";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
+import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { HistoryDrawer } from "@features/pages/components/HistoryPanel";
@@ -71,11 +72,13 @@ export function PageEditorSidebar() {
   } = usePageEditorContext();
 
   const { queryProjectDetails } = useQueryProjectDetails();
+  const { queryPageDetails } = useQueryPageDetails({ pageId });
   const deletePageMutation = useMutationDeletePage();
   const renamePageMutation = useMutationRenamePage();
-  
+
   // History drawer state
-  const [historyOpened, { open: openHistory, close: closeHistory }] = useDisclosure(false);
+  const [historyOpened, { open: openHistory, close: closeHistory }] =
+    useDisclosure(false);
 
   const handleSave = () => {
     savePage();
@@ -123,7 +126,9 @@ export function PageEditorSidebar() {
                     });
                     notifications.show({
                       title: t("pageRenamed"),
-                      message: t("pageRenamedMessage", { name: newName.trim() }),
+                      message: t("pageRenamedMessage", {
+                        name: newName.trim(),
+                      }),
                       color: "green",
                     });
                   } catch (error) {
@@ -152,9 +157,7 @@ export function PageEditorSidebar() {
     modals.openConfirmModal({
       title: t("deletePage"),
       children: (
-        <Text size="sm">
-          {t("deletePageConfirm", { name: pageName })}
-        </Text>
+        <Text size="sm">{t("deletePageConfirm", { name: pageName })}</Text>
       ),
       labels: { confirm: t("delete"), cancel: t("cancel") },
       confirmProps: { color: "red" },
@@ -222,25 +225,31 @@ export function PageEditorSidebar() {
               </Tooltip>
             </Skeleton>
 
-            <Tooltip label={pageName || t("untitledPage")} openDelay={500}>
-              <Title
-                style={{
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                }}
-                order={3}
-              >
-                {pageName || t("untitledPage")}
-              </Title>
-            </Tooltip>
+            <Skeleton w="fit-content" visible={queryPageDetails.isPending}>
+              <Tooltip label={pageName || t("untitledPage")} openDelay={500}>
+                <Title
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                  order={3}
+                >
+                  {pageName || t("untitledPage")}
+                </Title>
+              </Tooltip>
+            </Skeleton>
           </Box>
 
           {/* Actions */}
           <Group gap="xs">
             {/* Undo/Redo buttons */}
-            <Tooltip 
-              label={canUndo ? `${t("undo")} (${t("undoShortcut")})` : t("nothingToUndo")}
+            <Tooltip
+              label={
+                canUndo
+                  ? `${t("undo")} (${t("undoShortcut")})`
+                  : t("nothingToUndo")
+              }
             >
               <ActionIcon
                 size="md"
@@ -252,8 +261,12 @@ export function PageEditorSidebar() {
               </ActionIcon>
             </Tooltip>
 
-            <Tooltip 
-              label={canRedo ? `${t("redo")} (${t("redoShortcut")})` : t("nothingToRedo")}
+            <Tooltip
+              label={
+                canRedo
+                  ? `${t("redo")} (${t("redoShortcut")})`
+                  : t("nothingToRedo")
+              }
             >
               <ActionIcon
                 size="md"
@@ -266,7 +279,9 @@ export function PageEditorSidebar() {
             </Tooltip>
 
             {/* Save button with indicator */}
-            <Tooltip label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}>
+            <Tooltip
+              label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}
+            >
               <Indicator
                 size={10}
                 color={
@@ -310,7 +325,7 @@ export function PageEditorSidebar() {
                 >
                   {t("history")}
                 </Menu.Item>
-                
+
                 <Menu.Item
                   leftSection={<IconPencil size="0.875rem" />}
                   onClick={handleRename}
@@ -319,7 +334,7 @@ export function PageEditorSidebar() {
                 </Menu.Item>
 
                 <Menu.Divider />
-                
+
                 <Menu.Item
                   color="red"
                   leftSection={<IconTrash size="0.875rem" />}
@@ -329,7 +344,7 @@ export function PageEditorSidebar() {
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
-            
+
             {/* History Drawer */}
             <HistoryDrawer
               opened={historyOpened}

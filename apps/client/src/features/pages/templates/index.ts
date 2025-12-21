@@ -9,6 +9,8 @@ import type { PageNode } from "@shared/schemas";
 import { landingTemplate } from "./landing";
 import { authLoginTemplate } from "./auth-login";
 import { contactTemplate } from "./contact";
+import { pricingTemplate } from "./pricing";
+import { dashboardTemplate } from "./dashboard";
 
 export interface PageTemplate {
   id: string;
@@ -32,8 +34,10 @@ export const pageTemplates: PageTemplate[] = [
     nodes: [],
   },
   landingTemplate,
+  pricingTemplate,
   authLoginTemplate,
   contactTemplate,
+  dashboardTemplate,
 ];
 
 /**

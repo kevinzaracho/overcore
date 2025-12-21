@@ -1,7 +1,7 @@
 /**
- * Authentication / Login Page Template
- * 
- * A beautiful login/signup form with branding and social login options.
+ * Authentication Page Template
+ *
+ * A modern login/signup form with social login options.
  */
 
 import type { PageTemplate } from "./index";
@@ -13,37 +13,27 @@ function generateId(): string {
 
 function createAuthLoginNodes(): PageNode[] {
   return [
-    // Full page container
     {
       id: generateId(),
-      type: "Box",
-      props: {
-        mih: "100vh",
-        style: {
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "linear-gradient(135deg, var(--mantine-color-blue-6) 0%, var(--mantine-color-violet-6) 100%)",
-        },
-      },
+      type: "Center",
+      props: { mih: "100vh", bg: "var(--mantine-color-gray-light)" },
       children: [
         {
           id: generateId(),
           type: "Container",
           props: { size: "xs", w: "100%" },
           children: [
-            // Main Card
             {
               id: generateId(),
               type: "Paper",
-              props: { radius: "lg", p: "xl", shadow: "xl", withBorder: false },
+              props: { radius: "md", p: "xl", shadow: "md", withBorder: true },
               children: [
                 {
                   id: generateId(),
                   type: "Stack",
                   props: { gap: "lg" },
                   children: [
-                    // Header with Logo
+                    // Header
                     {
                       id: generateId(),
                       type: "Stack",
@@ -52,34 +42,15 @@ function createAuthLoginNodes(): PageNode[] {
                         {
                           id: generateId(),
                           type: "ThemeIcon",
-                          props: {
-                            size: 60,
-                            radius: "xl",
-                            variant: "gradient",
-                            gradient: { from: "blue", to: "cyan" },
-                          },
-                          children: [
-                            {
-                              id: generateId(),
-                              type: "TablerIcon",
-                              props: { icon: "IconRocket", size: "1.75rem" },
-                            },
-                          ],
+                          props: { size: 56, radius: "xl", variant: "light", color: "blue" },
+                          children: [{ id: generateId(), type: "TablerIcon", props: { icon: "IconUser", size: "1.75rem" }, children: [] }],
                         },
-                        {
-                          id: generateId(),
-                          type: "Title",
-                          props: { order: 2, ta: "center", children: "Welcome Back" },
-                        },
-                        {
-                          id: generateId(),
-                          type: "Text",
-                          props: { c: "dimmed", ta: "center", size: "sm", children: "Sign in to your account to continue" },
-                        },
+                        { id: generateId(), type: "Title", props: { order: 2, ta: "center", children: "Welcome back" } },
+                        { id: generateId(), type: "Text", props: { c: "dimmed", ta: "center", size: "sm", children: "Sign in to your account to continue" } },
                       ],
                     },
 
-                    // Social Login Buttons
+                    // Social Login
                     {
                       id: generateId(),
                       type: "Stack",
@@ -88,184 +59,59 @@ function createAuthLoginNodes(): PageNode[] {
                         {
                           id: generateId(),
                           type: "Button",
-                          props: {
-                            variant: "default",
-                            fullWidth: true,
-                            size: "md",
-                            children: "Continue with Google",
-                          },
-                          children: [
-                            {
-                              id: generateId(),
-                              type: "TablerIcon",
-                              props: { icon: "IconBrandGoogle", size: "1.25rem" },
-                              meta: { internal: true, label: "leftSection" },
-                            },
-                          ],
+                          props: { variant: "default", fullWidth: true, leftSection: { id: generateId(), type: "TablerIcon", props: { icon: "IconBrandGoogle", size: "1.1rem" }, children: [] }, children: "Continue with Google" },
                         },
                         {
                           id: generateId(),
                           type: "Button",
-                          props: {
-                            variant: "default",
-                            fullWidth: true,
-                            size: "md",
-                            children: "Continue with GitHub",
-                          },
-                          children: [
-                            {
-                              id: generateId(),
-                              type: "TablerIcon",
-                              props: { icon: "IconBrandGithub", size: "1.25rem" },
-                              meta: { internal: true, label: "leftSection" },
-                            },
-                          ],
+                          props: { variant: "default", fullWidth: true, leftSection: { id: generateId(), type: "TablerIcon", props: { icon: "IconBrandGithub", size: "1.1rem" }, children: [] }, children: "Continue with GitHub" },
                         },
                       ],
                     },
 
                     // Divider
-                    {
-                      id: generateId(),
-                      type: "Divider",
-                      props: { label: "Or continue with email", labelPosition: "center" },
-                    },
+                    { id: generateId(), type: "Divider", props: { label: "Or continue with email", labelPosition: "center" } },
 
-                    // Login Form
+                    // Form
                     {
                       id: generateId(),
                       type: "Stack",
                       props: { gap: "md" },
                       children: [
-                        // Email Input
                         {
                           id: generateId(),
                           type: "TextInput",
-                          props: {
-                            label: "Email",
-                            placeholder: "your@email.com",
-                            size: "md",
-                            required: true,
-                          },
-                          children: [
-                            {
-                              id: generateId(),
-                              type: "TablerIcon",
-                              props: { icon: "IconMail", size: "1rem" },
-                              meta: { internal: true, label: "leftSection" },
-                            },
-                          ],
+                          props: { label: "Email", placeholder: "your@email.com", size: "md", leftSection: { id: generateId(), type: "TablerIcon", props: { icon: "IconMail", size: "1rem" }, children: [] } },
                         },
-                        // Password Input
                         {
                           id: generateId(),
                           type: "PasswordInput",
-                          props: {
-                            label: "Password",
-                            placeholder: "Your password",
-                            size: "md",
-                            required: true,
-                          },
-                          children: [
-                            {
-                              id: generateId(),
-                              type: "TablerIcon",
-                              props: { icon: "IconLock", size: "1rem" },
-                              meta: { internal: true, label: "leftSection" },
-                            },
-                          ],
+                          props: { label: "Password", placeholder: "Your password", size: "md", leftSection: { id: generateId(), type: "TablerIcon", props: { icon: "IconLock", size: "1rem" }, children: [] } },
                         },
-                        // Remember me & Forgot password
                         {
                           id: generateId(),
                           type: "Group",
                           props: { justify: "space-between" },
                           children: [
-                            {
-                              id: generateId(),
-                              type: "Checkbox",
-                              props: { label: "Remember me", size: "sm" },
-                            },
-                            {
-                              id: generateId(),
-                              type: "Anchor",
-                              props: {
-                                href: "#",
-                                size: "sm",
-                                c: "blue",
-                                children: "Forgot password?",
-                              },
-                            },
+                            { id: generateId(), type: "Checkbox", props: { label: "Remember me", size: "sm" } },
+                            { id: generateId(), type: "Anchor", props: { href: "#", size: "sm", children: "Forgot password?" } },
                           ],
                         },
-                        // Submit Button
-                        {
-                          id: generateId(),
-                          type: "Button",
-                          props: {
-                            fullWidth: true,
-                            size: "md",
-                            variant: "gradient",
-                            gradient: { from: "blue", to: "cyan" },
-                            children: "Sign In",
-                          },
-                        },
+                        { id: generateId(), type: "Button", props: { fullWidth: true, size: "md", children: "Sign in" } },
                       ],
                     },
 
-                    // Sign Up Link
+                    // Footer
                     {
                       id: generateId(),
                       type: "Group",
                       props: { justify: "center", gap: "xs" },
                       children: [
-                        {
-                          id: generateId(),
-                          type: "Text",
-                          props: { size: "sm", c: "dimmed", children: "Don't have an account?" },
-                        },
-                        {
-                          id: generateId(),
-                          type: "Anchor",
-                          props: { href: "#", size: "sm", fw: "500", children: "Sign up" },
-                        },
+                        { id: generateId(), type: "Text", props: { size: "sm", c: "dimmed", children: "Don't have an account?" } },
+                        { id: generateId(), type: "Anchor", props: { href: "#", size: "sm", fw: "500", children: "Sign up" } },
                       ],
                     },
                   ],
-                },
-              ],
-            },
-
-            // Footer Links
-            {
-              id: generateId(),
-              type: "Group",
-              props: { justify: "center", mt: "lg", gap: "md" },
-              children: [
-                {
-                  id: generateId(),
-                  type: "Anchor",
-                  props: { href: "#", size: "xs", c: "white", underline: "hover", children: "Privacy Policy" },
-                },
-                {
-                  id: generateId(),
-                  type: "Text",
-                  props: { c: "white", size: "xs", children: "•" },
-                },
-                {
-                  id: generateId(),
-                  type: "Anchor",
-                  props: { href: "#", size: "xs", c: "white", underline: "hover", children: "Terms of Service" },
-                },
-                {
-                  id: generateId(),
-                  type: "Text",
-                  props: { c: "white", size: "xs", children: "•" },
-                },
-                {
-                  id: generateId(),
-                  type: "Anchor",
-                  props: { href: "#", size: "xs", c: "white", underline: "hover", children: "Contact Support" },
                 },
               ],
             },
@@ -278,8 +124,8 @@ function createAuthLoginNodes(): PageNode[] {
 
 export const authLoginTemplate: PageTemplate = {
   id: "auth-login",
-  name: "Login / Sign In",
-  description: "Authentication page with email/password form and social login options",
+  name: "Authentication",
+  description: "Login page with social providers and email form",
   category: "forms",
   icon: "IconLogin",
   nodes: createAuthLoginNodes(),
