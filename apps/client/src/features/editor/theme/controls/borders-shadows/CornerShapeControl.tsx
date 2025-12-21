@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   Group,
+  Paper,
   Popover,
   Stack,
   Text,
@@ -11,7 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -40,16 +41,27 @@ const presetToSuperellipse: Record<CornerShapePreset, number> = {
   notch: -Infinity,
 };
 
-// Preview styles for each shape
-const getPreviewStyle = (shape: string): React.CSSProperties => {
-  return {
-    width: "2rem",
-    height: "2rem",
-    backgroundColor: "var(--mantine-primary-color-filled)",
-    borderRadius: "8px",
-    cornerShape: shape,
-  } as React.CSSProperties;
-};
+// Parse a corner shape value string into state
+function parseCornerShapeValue(value: string | undefined): CornerShapeState {
+  if (!value || value === "round") {
+    return { preset: "round", customValue: 1 };
+  }
+  
+  // Check if it's a known preset
+  const preset = CORNER_SHAPE_PRESETS.find(p => p.value === value);
+  if (preset) {
+    return { preset: preset.value, customValue: presetToSuperellipse[preset.value] };
+  }
+  
+  // Check if it's a superellipse value
+  const superMatch = value.match(/^superellipse\(([-\d.]+)\)$/);
+  if (superMatch) {
+    const numValue = parseFloat(superMatch[1]);
+    return { preset: "custom", customValue: numValue };
+  }
+  
+  return { preset: "round", customValue: 1 };
+}
 
 export function CornerShapeControl() {
   const { t } = useTranslation("editor");
@@ -59,37 +71,24 @@ export function CornerShapeControl() {
   const currentValue = (themeData as Record<string, unknown>)?.cornerShape as string | undefined ?? "round";
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [localState, setLocalState] = useState<CornerShapeState>({
-    preset: "round",
-    customValue: 1,
-  });
+  
+  // Initialize local state from current value
+  const [localState, setLocalState] = useState<CornerShapeState>(() => 
+    parseCornerShapeValue(currentValue)
+  );
 
-  // Parse current value to determine state
-  const parsedCurrent = useMemo(() => {
-    if (!currentValue || currentValue === "round") {
-      return { preset: "round" as const, customValue: 1 };
+  // Sync local state when currentValue changes (e.g., after page load)
+  useEffect(() => {
+    if (!popoverOpened) {
+      setLocalState(parseCornerShapeValue(currentValue));
     }
-    
-    // Check if it's a known preset
-    const preset = CORNER_SHAPE_PRESETS.find(p => p.value === currentValue);
-    if (preset) {
-      return { preset: preset.value, customValue: presetToSuperellipse[preset.value] };
-    }
-    
-    // Check if it's a superellipse value
-    const superMatch = currentValue.match(/^superellipse\(([-\d.]+)\)$/);
-    if (superMatch) {
-      const value = parseFloat(superMatch[1]);
-      return { preset: "custom" as const, customValue: value };
-    }
-    
-    return { preset: "round" as const, customValue: 1 };
-  }, [currentValue]);
+  }, [currentValue, popoverOpened]);
 
   const handleOpenChange = (opened: boolean) => {
     setPopoverOpened(opened);
     if (opened) {
-      setLocalState(parsedCurrent);
+      // Sync state when opening
+      setLocalState(parseCornerShapeValue(currentValue));
     }
   };
 
@@ -137,11 +136,12 @@ export function CornerShapeControl() {
   const hasChanges = getOutputValue() !== currentValue;
 
   const displayLabel = useMemo(() => {
-    if (parsedCurrent.preset === "custom") {
-      return `superellipse(${parsedCurrent.customValue})`;
+    const parsed = parseCornerShapeValue(currentValue);
+    if (parsed.preset === "custom") {
+      return `superellipse(${parsed.customValue})`;
     }
-    return parsedCurrent.preset.charAt(0).toUpperCase() + parsedCurrent.preset.slice(1);
-  }, [parsedCurrent]);
+    return parsed.preset.charAt(0).toUpperCase() + parsed.preset.slice(1);
+  }, [currentValue]);
 
   return (
     <Group justify="space-between">
@@ -177,7 +177,7 @@ export function CornerShapeControl() {
         }
       />
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={320}>
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={280}>
         <Popover.Target>
           <Button
             variant="default"
@@ -185,38 +185,34 @@ export function CornerShapeControl() {
             style={{ cursor: isWorking ? "wait" : "pointer" }}
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            <Group gap="xs">
-              <Box style={getPreviewStyle(currentValue)} />
-              <Text size="xs">{displayLabel}</Text>
-            </Group>
+            <Text size="xs">{displayLabel}</Text>
           </Button>
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Stack gap="md">
-            <Text size="sm" fw={500}>{t("selectCornerShape")}</Text>
-            
-            {/* Preset buttons */}
+          <Stack gap="sm">
+            {/* Preset options as Paper cards */}
             <Stack gap="xs">
-              {CORNER_SHAPE_PRESETS.map((preset) => (
-                <Button
-                  key={preset.value}
-                  variant={localState.preset === preset.value ? "filled" : "light"}
-                  size="xs"
-                  onClick={() => handlePresetChange(preset.value)}
-                  disabled={isWorking}
-                  leftSection={
-                    <Box style={getPreviewStyle(preset.value)} w="1.2rem" h="1.2rem" />
-                  }
-                  justify="flex-start"
-                  fullWidth
-                >
-                  <Stack gap={0} align="flex-start">
+              {CORNER_SHAPE_PRESETS.map((preset) => {
+                const isSelected = localState.preset === preset.value;
+                return (
+                  <Paper
+                    key={preset.value}
+                    p="xs"
+                    radius="sm"
+                    withBorder
+                    onClick={() => !isWorking && handlePresetChange(preset.value)}
+                    style={{
+                      cursor: isWorking ? "wait" : "pointer",
+                      borderColor: isSelected ? "var(--mantine-primary-color-filled)" : undefined,
+                      transition: "border-color 150ms ease",
+                    }}
+                  >
                     <Text size="xs" fw={500}>{preset.labelKey}</Text>
                     <Text size="xs" c="dimmed">{t(preset.descKey)}</Text>
-                  </Stack>
-                </Button>
-              ))}
+                  </Paper>
+                );
+              })}
             </Stack>
 
             {/* Custom superellipse slider */}
@@ -256,12 +252,6 @@ export function CornerShapeControl() {
                       superellipse({localState.customValue.toFixed(1)})
                     </Text>
                   </Group>
-                  <Box 
-                    mx="auto"
-                    style={getPreviewStyle(`superellipse(${localState.customValue})`)} 
-                    w="3rem" 
-                    h="3rem" 
-                  />
                 </Stack>
               )}
             </Box>
