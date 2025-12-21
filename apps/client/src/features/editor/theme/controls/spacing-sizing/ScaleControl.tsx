@@ -8,7 +8,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -17,21 +17,14 @@ export function ScaleControl() {
   const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<number | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<number | null>(null);
 
   const currentValue = themeData?.scale ?? 1;
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
-  const handleValueChange = (value: number) => {
+  const handleApply = async () => {
+    if (localValue === null) return;
     try {
-      updateTheme({ scale: value });
+      updateTheme({ scale: localValue });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateScale"),
@@ -42,20 +35,16 @@ export function ScaleControl() {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalValueRef.current = currentValue;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          updateTheme({ scale: originalValueRef.current });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(currentValue);
+    } else {
+      setLocalValue(null);
+    }
   };
+
+  const hasChanges = localValue !== null && localValue !== currentValue;
+  const displayValue = localValue ?? currentValue;
 
   // Convert 0.7-1.3 range to 0-100 for progress
   const progressValue = ((currentValue - 0.7) / 0.6) * 100;
@@ -91,15 +80,15 @@ export function ScaleControl() {
         <Popover.Dropdown>
           <Stack gap="md">
             <Text size="sm" fw={500}>
-              {t("scale")}: {currentValue.toFixed(1)}x
+              {t("scale")}: {displayValue.toFixed(1)}x
             </Text>
             <Slider
               mb="lg"
               min={0.7}
               max={1.3}
               step={0.1}
-              value={currentValue}
-              onChange={handleValueChange}
+              value={displayValue}
+              onChange={setLocalValue}
               disabled={isWorking}
               marks={[
                 { value: 0.7, label: "0.7" },
@@ -114,7 +103,7 @@ export function ScaleControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("apply")}
             </Button>

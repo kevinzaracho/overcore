@@ -9,7 +9,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -34,24 +34,17 @@ function generateCalcString(value: number): string {
 function RadiusPopover({ radiusKey }: { radiusKey: RadiusKey }) {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<number | null>(null);
 
   const radius = themeData?.radius ?? DEFAULT_THEME.radius;
   const radiusValue = radius[radiusKey];
   const currentValue = radiusValue ? extractNumberFromCalc(radiusValue) : 0;
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
-  const handleValueChange = (val: number) => {
+  const handleApply = async () => {
+    if (localValue === null) return;
     try {
       const newRadius = { ...radius };
-      newRadius[radiusKey] = generateCalcString(val);
+      newRadius[radiusKey] = generateCalcString(localValue);
       updateTheme({ radius: newRadius });
     } catch (error) {
       notifications.show({
@@ -63,22 +56,15 @@ function RadiusPopover({ radiusKey }: { radiusKey: RadiusKey }) {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalValueRef.current = radiusValue as string;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          const newRadius = { ...radius };
-          newRadius[radiusKey] = originalValueRef.current;
-          updateTheme({ radius: newRadius });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(currentValue);
+    } else {
+      setLocalValue(null);
+    }
   };
+
+  const hasChanges = localValue !== null && localValue !== currentValue;
 
   return (
     <Popover withArrow width={250} opened={popoverOpened} onChange={handleOpenChange}>
@@ -100,18 +86,18 @@ function RadiusPopover({ radiusKey }: { radiusKey: RadiusKey }) {
           <Stack gap="sm">
             <NumberInput
               label={`${radiusKey} * global scale`}
-              description={generateCalcString(currentValue)}
-              value={currentValue}
+              description={generateCalcString(localValue ?? currentValue)}
+              value={localValue ?? currentValue}
               min={0}
               max={5}
               step={0.05}
-              onChange={(val) => handleValueChange(typeof val === "number" ? val : currentValue)}
+              onChange={(val) => setLocalValue(typeof val === "number" ? val : currentValue)}
               disabled={isWorking}
             />
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               Apply
             </Button>

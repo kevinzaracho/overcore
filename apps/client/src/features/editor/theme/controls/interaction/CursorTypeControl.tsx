@@ -1,7 +1,7 @@
 import { Box, Button, Group, Popover, SegmentedControl, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconHandFinger, IconPointer } from "@tabler/icons-react";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -20,19 +20,25 @@ export function CursorTypeControl() {
   const currentValue = (themeData?.cursorType ?? "default") as CursorTypeValue;
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<CursorTypeValue | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<CursorTypeValue | null>(null);
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(currentValue);
+    } else {
+      setLocalValue(null);
+    }
   };
 
-  const handleValueChange = (value: CursorTypeValue) => {
+  const displayValue = localValue ?? currentValue;
+
+  const handleApply = async () => {
+    if (!localValue) return;
     try {
-      updateTheme({ cursorType: value });
+      updateTheme({
+        cursorType: localValue,
+      });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateCursorType"),
@@ -42,21 +48,7 @@ export function CursorTypeControl() {
     }
   };
 
-  const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalValueRef.current = currentValue;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          updateTheme({ cursorType: originalValueRef.current });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
-    setPopoverOpened(opened);
-  };
+  const hasChanges = localValue && localValue !== currentValue;
 
   // Get display label
   const getDisplayLabel = (value: string) => {
@@ -98,8 +90,8 @@ export function CursorTypeControl() {
           <Stack gap="sm">
             <SegmentedControl
               size="xs"
-              value={currentValue}
-              onChange={(v) => handleValueChange(v as CursorTypeValue)}
+              value={displayValue}
+              onChange={(v) => setLocalValue(v as CursorTypeValue)}
               data={CURSOR_TYPE_OPTIONS}
               disabled={isWorking}
             />
@@ -110,7 +102,7 @@ export function CursorTypeControl() {
                     width: "2.5rem",
                     height: "2.5rem",
                     borderRadius: "var(--mantine-radius-sm)",
-                    backgroundColor: currentValue === "default" 
+                    backgroundColor: displayValue === "default" 
                       ? "var(--mantine-primary-color-filled)" 
                       : "var(--mantine-color-default-hover)",
                     display: "flex",
@@ -120,7 +112,7 @@ export function CursorTypeControl() {
                     transition: "all 150ms ease",
                   }}
                 >
-                  <IconPointer size="1.25rem" style={{ color: currentValue === "default" ? "white" : undefined }} />
+                  <IconPointer size="1.25rem" style={{ color: displayValue === "default" ? "white" : undefined }} />
                 </Box>
                 <Text size="xs" c="dimmed">{t("cursorDefault")}</Text>
               </Stack>
@@ -130,7 +122,7 @@ export function CursorTypeControl() {
                     width: "2.5rem",
                     height: "2.5rem",
                     borderRadius: "var(--mantine-radius-sm)",
-                    backgroundColor: currentValue === "pointer" 
+                    backgroundColor: displayValue === "pointer" 
                       ? "var(--mantine-primary-color-filled)" 
                       : "var(--mantine-color-default-hover)",
                     display: "flex",
@@ -140,7 +132,7 @@ export function CursorTypeControl() {
                     transition: "all 150ms ease",
                   }}
                 >
-                  <IconHandFinger size="1.25rem" style={{ color: currentValue === "pointer" ? "white" : undefined }} />
+                  <IconHandFinger size="1.25rem" style={{ color: displayValue === "pointer" ? "white" : undefined }} />
                 </Box>
                 <Text size="xs" c="dimmed">{t("cursorPointer")}</Text>
               </Stack>
@@ -148,7 +140,7 @@ export function CursorTypeControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("apply")}
             </Button>

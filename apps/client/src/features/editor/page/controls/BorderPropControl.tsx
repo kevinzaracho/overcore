@@ -25,7 +25,7 @@ import {
   Text,
   useMantineTheme,
 } from "@mantine/core";
-import { useState, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo } from "react";
 
 export interface BorderPropControlProps {
   label?: string;
@@ -116,10 +116,6 @@ export function BorderPropControl({
   const [localStyle, setLocalStyle] = useState<string>("solid");
   const [localColor, setLocalColor] = useState<string | null>(null);
   const [customColorInput, setCustomColorInput] = useState("");
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const colors = theme.colors ?? DEFAULT_THEME.colors;
   const primaryShade =
@@ -155,10 +151,8 @@ export function BorderPropControl({
   }, [localColor, colors, primaryShade]);
 
   const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
     if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
       // Parse current value and set local state
       const parsed = parseBorderValue(value);
       setLocalWidth(parsed.width);
@@ -166,63 +160,39 @@ export function BorderPropControl({
       setLocalStyle(parsed.style);
       setLocalColor(parsed.color);
       setCustomColorInput(parsed.color || "");
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
     }
-    setPopoverOpened(opened);
   };
 
-  // Helper to apply current border immediately
-  const applyBorderPreview = useCallback((width: number, unit: string, style: string, color: string | null) => {
-    const newValue = buildBorderValue({ width, unit, style, color });
-    onChange(newValue);
-  }, [onChange]);
-
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    const newValue = buildBorderValue({
+      width: localWidth,
+      unit: localUnit,
+      style: localStyle,
+      color: localColor,
+    });
+    onChange(newValue);
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
     onChange(undefined);
     setPopoverOpened(false);
-  };
-
-  const handleWidthChange = (val: number) => {
-    setLocalWidth(val);
-    applyBorderPreview(val, localUnit, localStyle, localColor);
-  };
-
-  const handleUnitChange = (val: string) => {
-    setLocalUnit(val);
-    applyBorderPreview(localWidth, val, localStyle, localColor);
-  };
-
-  const handleStyleChange = (val: string) => {
-    setLocalStyle(val);
-    applyBorderPreview(localWidth, localUnit, val, localColor);
   };
 
   const handleColorSelect = (colorKey: string) => {
     // When selecting a base color, use the current shade if one was selected, otherwise use primary shade
     const currentShade = parsedColor?.shade;
-    let newColor: string;
     if (
       currentShade !== null &&
       currentShade !== undefined &&
       currentShade !== primaryShade
     ) {
-      newColor = `${colorKey}.${currentShade}`;
+      setLocalColor(`${colorKey}.${currentShade}`);
+      setCustomColorInput(`${colorKey}.${currentShade}`);
     } else {
-      newColor = colorKey;
+      setLocalColor(colorKey);
+      setCustomColorInput(colorKey);
     }
-    setLocalColor(newColor);
-    setCustomColorInput(newColor);
-    applyBorderPreview(localWidth, localUnit, localStyle, newColor);
   };
 
   const handleShadeSelect = (shade: number) => {
@@ -236,13 +206,11 @@ export function BorderPropControl({
     }
     setLocalColor(newColor);
     setCustomColorInput(newColor);
-    applyBorderPreview(localWidth, localUnit, localStyle, newColor);
   };
 
   const handleCustomColorChange = (customValue: string) => {
     setCustomColorInput(customValue);
     setLocalColor(customValue || null);
-    applyBorderPreview(localWidth, localUnit, localStyle, customValue || null);
   };
 
   // Calculate display color for the button preview
@@ -282,6 +250,17 @@ export function BorderPropControl({
 
     return localColor;
   }, [localColor, parsedColor, colors, primaryShade]);
+
+  // Check if there are changes to apply
+  const hasChanges = useMemo(() => {
+    const currentParsed = parseBorderValue(value);
+    return (
+      localWidth !== currentParsed.width ||
+      localUnit !== currentParsed.unit ||
+      localStyle !== currentParsed.style ||
+      localColor !== currentParsed.color
+    );
+  }, [value, localWidth, localUnit, localStyle, localColor]);
 
   return (
     <Group justify="space-between">
@@ -344,7 +323,7 @@ export function BorderPropControl({
               <Select
                 size="xs"
                 value={localStyle}
-                onChange={(val) => handleStyleChange(val || "solid")}
+                onChange={(val) => setLocalStyle(val || "solid")}
                 data={BORDER_STYLES.map((s) => ({
                   value: s.value,
                   label: s.label,
@@ -364,7 +343,7 @@ export function BorderPropControl({
                     <NumberInput
                       size="xs"
                       value={localWidth}
-                      onChange={(val) => handleWidthChange(Number(val) || 1)}
+                      onChange={(val) => setLocalWidth(Number(val) || 1)}
                       min={0}
                       step={localUnit === "rem" ? 0.125 : 1}
                       decimalScale={localUnit === "rem" ? 3 : 0}
@@ -373,7 +352,7 @@ export function BorderPropControl({
                     <SegmentedControl
                       size="xs"
                       value={localUnit}
-                      onChange={handleUnitChange}
+                      onChange={setLocalUnit}
                       data={WIDTH_UNITS.map((u) => ({
                         value: u.value,
                         label: u.label,
@@ -486,7 +465,7 @@ export function BorderPropControl({
               >
                 Clear
               </Button>
-              <Button size="xs" onClick={handleApply}>
+              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
                 Apply
               </Button>
             </Group>

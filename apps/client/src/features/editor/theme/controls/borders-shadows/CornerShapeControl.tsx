@@ -12,7 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 
@@ -72,10 +72,6 @@ export function CornerShapeControl() {
 
   const [popoverOpened, setPopoverOpened] = useState(false);
   
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
-  
   // Initialize local state from current value
   const [localState, setLocalState] = useState<CornerShapeState>(() => 
     parseCornerShapeValue(currentValue)
@@ -88,74 +84,46 @@ export function CornerShapeControl() {
     }
   }, [currentValue, popoverOpened]);
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
   const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
     if (opened) {
-      // Save original value when opening
-      originalValueRef.current = currentValue;
-      hasAppliedRef.current = false;
       // Sync state when opening
       setLocalState(parseCornerShapeValue(currentValue));
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          updateTheme((prev) => ({
-            ...prev,
-            cornerShape: originalValueRef.current,
-          } as typeof prev));
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
     }
-    setPopoverOpened(opened);
   };
 
   const handlePresetChange = (value: string) => {
-    let newState: CornerShapeState;
     if (value === "custom") {
-      newState = { preset: "custom", customValue: localState.customValue };
+      setLocalState({ preset: "custom", customValue: localState.customValue });
     } else {
       const preset = value as CornerShapePreset;
-      newState = { 
+      setLocalState({ 
         preset, 
         customValue: presetToSuperellipse[preset] ?? 1 
-      };
-    }
-    setLocalState(newState);
-    
-    // Apply immediately for preview
-    try {
-      const outputValue = newState.preset === "custom" 
-        ? `superellipse(${newState.customValue})` 
-        : newState.preset;
-      updateTheme((prev) => ({
-        ...prev,
-        cornerShape: outputValue,
-      } as typeof prev));
-    } catch (error) {
-      notifications.show({
-        title: t("themeUpdateFailed"),
-        message: error instanceof Error ? error.message : t("unknownError"),
-        color: "red",
       });
     }
   };
 
   const handleSliderChange = (value: number) => {
     setLocalState({ preset: "custom", customValue: value });
-    
-    // Apply immediately for preview
+  };
+
+  const getOutputValue = (): string => {
+    if (localState.preset === "custom") {
+      return `superellipse(${localState.customValue})`;
+    }
+    return localState.preset;
+  };
+
+  const handleApply = async () => {
     try {
+      const value = getOutputValue();
+      // Update theme with custom cornerShape property
       updateTheme((prev) => ({
         ...prev,
-        cornerShape: `superellipse(${value})`,
+        cornerShape: value,
       } as typeof prev));
+      setPopoverOpened(false);
     } catch (error) {
       notifications.show({
         title: t("themeUpdateFailed"),
@@ -164,6 +132,8 @@ export function CornerShapeControl() {
       });
     }
   };
+
+  const hasChanges = getOutputValue() !== currentValue;
 
   const displayLabel = useMemo(() => {
     const parsed = parseCornerShapeValue(currentValue);
@@ -289,7 +259,7 @@ export function CornerShapeControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("saveChanges")}
             </Button>

@@ -11,7 +11,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
-import { useState, useRef } from "react";
+import { useState, useMemo } from "react";
 
 type FlexMode = "preset" | "custom" | "advanced";
 
@@ -112,57 +112,52 @@ export function FlexPropControl({
 }: FlexPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [mode, setMode] = useState<FlexMode>("preset");
+  const [localValue, setLocalValue] = useState<string>("");
   const [customInput, setCustomInput] = useState<string>("");
   const [flexValues, setFlexValues] = useState<FlexValues>({ grow: 0, shrink: 1, basis: "auto" });
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
     if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
       const strValue = value !== undefined ? String(value) : "";
+      setLocalValue(strValue);
       setCustomInput(strValue);
       setFlexValues(parseFlexValue(value));
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
     }
-    setPopoverOpened(opened);
   };
 
+  const hasChanges = useMemo(() => {
+    const currentValue = value !== undefined ? String(value) : "";
+    return localValue !== currentValue;
+  }, [value, localValue]);
+
   const handlePresetClick = (preset: string) => {
+    setLocalValue(preset);
     setCustomInput(preset);
     setFlexValues(parseFlexValue(preset));
-    onChange(preset);  // Apply immediately for preview
   };
 
   const handleCustomChange = (input: string) => {
     setCustomInput(input);
+    setLocalValue(input);
     setFlexValues(parseFlexValue(input));
-    onChange(input || undefined);  // Apply immediately for preview
   };
 
   const handleAdvancedChange = (field: keyof FlexValues, val: number | string) => {
     const newValues = { ...flexValues, [field]: val };
     setFlexValues(newValues);
     const builtValue = buildFlexValue(newValues);
+    setLocalValue(builtValue);
     setCustomInput("");
-    onChange(builtValue);  // Apply immediately for preview
   };
 
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    onChange(localValue || undefined);
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
+    setLocalValue("");
     setCustomInput("");
     setFlexValues({ grow: 0, shrink: 1, basis: "auto" });
     onChange(undefined);
@@ -170,7 +165,7 @@ export function FlexPropControl({
   };
 
   const isSelected = (preset: string): boolean => {
-    return value === preset;
+    return localValue === preset;
   };
 
   const displayValue = value !== undefined ? String(value) : "–";
@@ -328,7 +323,7 @@ export function FlexPropControl({
                 <TextInput
                   size="xs"
                   placeholder="e.g., 1, 0 1 auto, 2 1 100px"
-                  value={customInput || (value ?? "")}
+                  value={customInput || localValue}
                   onChange={(e) => handleCustomChange(e.currentTarget.value)}
                 />
                 <Text size="xs" c="dimmed" mt="xs">
@@ -347,7 +342,7 @@ export function FlexPropControl({
               >
                 Clear
               </Button>
-              <Button size="xs" onClick={handleApply}>
+              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
                 Apply
               </Button>
             </Group>

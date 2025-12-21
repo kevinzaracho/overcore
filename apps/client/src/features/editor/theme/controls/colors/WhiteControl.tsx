@@ -1,8 +1,7 @@
-import { ActionIcon, Button, ColorSwatch, Group, Popover, Stack, Text } from "@mantine/core";
+import { ActionIcon, ColorSwatch, Group, Popover, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { DEFAULT_THEME } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { useState, useRef } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
@@ -50,18 +49,7 @@ export function WhiteControl() {
 
   const currentValue = themeData?.white ?? DEFAULT_THEME.white;
 
-  const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
-
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
-  function handleChange(value: string) {
+  async function handleChange(value: string) {
     try {
       const compressedValue = compressHex(value);
       updateTheme({ white: compressedValue });
@@ -74,22 +62,6 @@ export function WhiteControl() {
     }
   }
 
-  const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalValueRef.current = currentValue;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          updateTheme({ white: originalValueRef.current });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
-    setPopoverOpened(opened);
-  };
-
   return (
     <Group justify="space-between">
       <InputLabelInfoGroup
@@ -97,14 +69,13 @@ export function WhiteControl() {
         info={<Text size="sm">{t("whiteInfo")}</Text>}
       />
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover withArrow>
         <Popover.Target>
           <ActionIcon
             variant="transparent"
             size="lg"
             disabled={isWorking}
             aria-label={t("selectWhiteColor")}
-            onClick={() => setPopoverOpened(true)}
           >
             <ColorSwatch
               size="1.5rem"
@@ -114,20 +85,11 @@ export function WhiteControl() {
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Stack gap="sm">
-            <DropdownInputColor
-              color={currentValue}
-              onChange={handleChange}
-              defaultColor={DEFAULT_THEME.white}
-            />
-            <Button
-              size="xs"
-              onClick={handleApply}
-              disabled={isWorking}
-            >
-              {t("apply")}
-            </Button>
-          </Stack>
+          <DropdownInputColor
+            color={currentValue}
+            onChange={handleChange}
+            defaultColor={DEFAULT_THEME.white}
+          />
         </Popover.Dropdown>
       </Popover>
     </Group>

@@ -13,7 +13,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useState, useRef } from "react";
+import { useState } from "react";
 
 interface IconSizePropControlProps {
   label: string;
@@ -39,46 +39,23 @@ export function IconSizePropControl({
 }: IconSizePropControlProps) {
   const [opened, setOpened] = useState(false);
   const [customValue, setCustomValue] = useState("");
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const currentValue = value || "1rem";
 
-  const handleOpenChange = (newOpened: boolean) => {
-    if (newOpened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
-    }
-    setOpened(newOpened);
-  };
-
   const handleSelectPreset = (size: string) => {
-    onChange(size);  // Apply immediately for preview
-  };
-
-  const handleApply = () => {
-    hasAppliedRef.current = true;
+    onChange(size);
     setOpened(false);
-    setCustomValue("");
   };
 
   const handleApplyCustom = () => {
     if (customValue.trim()) {
-      onChange(customValue.trim());  // Apply immediately for preview
+      onChange(customValue.trim());
+      setOpened(false);
       setCustomValue("");
     }
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
     onChange(undefined);
     setOpened(false);
     setCustomValue("");
@@ -97,7 +74,7 @@ export function IconSizePropControl({
 
       <Popover
         opened={opened}
-        onChange={handleOpenChange}
+        onChange={setOpened}
         width={220}
         position="bottom-end"
         shadow="md"
@@ -160,10 +137,6 @@ export function IconSizePropControl({
               mt="xs"
             >
               Reset to default
-            </Button>
-            
-            <Button size="xs" fullWidth onClick={handleApply}>
-              Apply
             </Button>
           </Stack>
         </Popover.Dropdown>

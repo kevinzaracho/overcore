@@ -20,7 +20,7 @@ import {
   TextInput,
   useMantineTheme,
 } from "@mantine/core";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 
 export interface ColorPropControlProps {
   label?: string;
@@ -40,18 +40,15 @@ export function ColorPropControl({
 }: ColorPropControlProps) {
   const theme = useMantineTheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localColor, setLocalColor] = useState<string | null>(null);
   const [customColorInput, setCustomColorInput] = useState("");
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const colors = theme.colors ?? DEFAULT_THEME.colors;
   const primaryShade = typeof theme.primaryShade === "number" ? theme.primaryShade : 6;
 
   // Parse the selected color to extract base color and shade
   const parsedColor = useMemo(() => {
-    const colorValue = value;
+    const colorValue = localColor ?? value;
     if (!colorValue) return null;
 
     // Check if it's a theme color with shade (e.g., "blue.5")
@@ -71,47 +68,43 @@ export function ColorPropControl({
 
     // It's a custom color (hex, rgb, etc.)
     return { baseColor: null, shade: null, isThemeColor: false, customValue: colorValue };
-  }, [value, colors, primaryShade]);
+  }, [localColor, value, colors, primaryShade]);
 
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    if (localColor !== null) {
+      onChange(localColor);
+    }
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
     onChange(undefined);
+    setLocalColor(null);
     setCustomColorInput("");
     setPopoverOpened(false);
   };
 
   const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
     if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
+      setLocalColor(value ?? null);
       setCustomColorInput(value ?? "");
     } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
+      setLocalColor(null);
       setCustomColorInput("");
     }
-    setPopoverOpened(opened);
   };
 
   const handleColorSelect = (colorKey: string) => {
     // When selecting a base color, use the current shade if one was selected, otherwise use primary shade
     const currentShade = parsedColor?.shade;
-    let newColor: string;
     if (currentShade !== null && currentShade !== undefined && currentShade !== primaryShade) {
-      newColor = `${colorKey}.${currentShade}`;
+      setLocalColor(`${colorKey}.${currentShade}`);
+      setCustomColorInput(`${colorKey}.${currentShade}`);
     } else {
-      newColor = colorKey;
+      setLocalColor(colorKey);
+      setCustomColorInput(colorKey);
     }
-    setCustomColorInput(newColor);
-    onChange(newColor);  // Apply immediately for preview
   };
 
   const handleShadeSelect = (shade: number) => {
@@ -123,16 +116,19 @@ export function ColorPropControl({
     } else {
       newColor = `${parsedColor.baseColor}.${shade}`;
     }
+    setLocalColor(newColor);
     setCustomColorInput(newColor);
-    onChange(newColor);  // Apply immediately for preview
   };
 
   const handleCustomColorChange = (customValue: string) => {
     setCustomColorInput(customValue);
-    onChange(customValue || undefined);  // Apply immediately for preview
+    setLocalColor(customValue || null);
   };
 
-  const selectedColor = value;
+  const selectedColor = localColor ?? value;
+  
+  // Check if there are changes to apply
+  const hasChanges = localColor !== null && localColor !== (value ?? null);
   
   // Calculate display color for the button
   const displayColor = useMemo(() => {
@@ -271,13 +267,14 @@ export function ColorPropControl({
                 size="xs"
                 variant="subtle"
                 onClick={handleClear}
-                disabled={!value}
+                disabled={!value && !localColor}
               >
                 Clear
               </Button>
               <Button
                 size="xs"
                 onClick={handleApply}
+                disabled={!hasChanges}
                 style={{ marginLeft: "auto" }}
               >
                 Apply

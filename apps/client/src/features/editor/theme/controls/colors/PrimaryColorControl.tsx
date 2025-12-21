@@ -12,7 +12,7 @@ import {
   useComputedColorScheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -22,10 +22,7 @@ export function PrimaryColorControl() {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const scheme = useComputedColorScheme();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalColorRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localColor, setLocalColor] = useState<string | null>(null);
 
   const primaryShade = useMemo(() => {
     if (!themeData) return 5;
@@ -41,14 +38,10 @@ export function PrimaryColorControl() {
 
   const primaryColor = themeData?.primaryColor ?? DEFAULT_THEME.primaryColor;
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-  
-  const handleColorSelect = (colorKey: string) => {
+  const handleApply = async () => {
+    if (!localColor) return;
     try {
-      updateTheme({ primaryColor: colorKey });  // Apply immediately for preview
+      updateTheme({ primaryColor: localColor });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdatePrimaryColor"),
@@ -59,26 +52,19 @@ export function PrimaryColorControl() {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value when opening
-      originalColorRef.current = primaryColor;
-      hasAppliedRef.current = false;
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current && originalColorRef.current) {
-        try {
-          updateTheme({ primaryColor: originalColorRef.current });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalColor(primaryColor);
+    } else {
+      setLocalColor(null);
+    }
   };
 
   if (typeof primaryShade !== "number") {
     return null;
   }
+
+  const selectedColor = localColor ?? primaryColor;
 
   return (
     <Group justify="space-between">
@@ -119,14 +105,14 @@ export function PrimaryColorControl() {
               {Object.keys(colors).map((colorKey) => {
                 const colorValue = colors[colorKey]?.[primaryShade];
                 if (!colorValue) return null;
-                const isSelected = colorKey === primaryColor;
+                const isSelected = colorKey === selectedColor;
 
                 return (
                   <ActionIcon
                     key={colorKey}
                     variant="transparent"
                     size="lg"
-                    onClick={() => handleColorSelect(colorKey)}
+                    onClick={() => setLocalColor(colorKey)}
                     disabled={isWorking}
                     style={{
                       outline: isSelected
@@ -144,7 +130,7 @@ export function PrimaryColorControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !localColor || localColor === primaryColor}
             >
               {t("apply")}
             </Button>

@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useState, useRef } from "react";
+import { useState, useMemo } from "react";
 
 export interface SelectPropControlProps {
   label?: string;
@@ -35,39 +35,29 @@ export function SelectPropControl({
   clearable = true,
 }: SelectPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<string>("");
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value ?? "");
+    }
   };
 
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    onChange(localValue || undefined);
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
+    setLocalValue("");
     onChange(undefined);
     setPopoverOpened(false);
   };
-  
-  const handleValueChange = (val: string) => {
-    onChange(val || undefined);  // Apply immediately for preview
-  };
+
+  const hasChanges = useMemo(() => {
+    return localValue !== (value ?? "");
+  }, [localValue, value]);
 
   // Find the label for the current value
   const currentLabel = value
@@ -90,8 +80,8 @@ export function SelectPropControl({
         <Stack gap="sm">
           <SegmentedControl
             size="xs"
-            value={value ?? ""}
-            onChange={handleValueChange}
+            value={localValue}
+            onChange={setLocalValue}
             data={options}
             fullWidth
           />
@@ -104,6 +94,7 @@ export function SelectPropControl({
             <Button
               size="xs"
               onClick={handleApply}
+              disabled={!hasChanges}
               ml={clearable ? undefined : "auto"}
             >
               Apply

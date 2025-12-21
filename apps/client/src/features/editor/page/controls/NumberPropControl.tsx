@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useState, useRef } from "react";
+import { useState } from "react";
 
 export interface NumberPropControlProps {
   label?: string;
@@ -38,41 +38,23 @@ export function NumberPropControl({
 }: NumberPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<number | string>("");
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<number | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value;
-      hasAppliedRef.current = false;
-      setLocalValue(value ?? "");
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value ?? "");
+    }
   };
 
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    onChange(localValue === "" ? undefined : (localValue as number));
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
-    onChange(undefined);
     setLocalValue("");
+    onChange(undefined);
     setPopoverOpened(false);
-  };
-  
-  const handleValueChange = (val: number | string) => {
-    setLocalValue(val);
-    onChange(val === "" ? undefined : (val as number));  // Apply immediately for preview
   };
 
   const displayValue = value !== undefined ? String(value) : "–";
@@ -94,7 +76,7 @@ export function NumberPropControl({
           <NumberInput
             size="xs"
             value={localValue}
-            onChange={handleValueChange}
+            onChange={setLocalValue}
             min={min}
             max={max}
             step={step}
@@ -105,6 +87,7 @@ export function NumberPropControl({
             <Button
               size="xs"
               onClick={handleApply}
+              disabled={localValue === (value ?? "")}
             >
               Apply
             </Button>

@@ -9,7 +9,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -33,20 +33,25 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
   const currentValue = parseBreakpointValue(breakpointValue);
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localValue, setLocalValue] = useState<number | null>(null);
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(currentValue);
+    } else {
+      setLocalValue(null);
+    }
   };
 
-  const handleValueChange = (val: number) => {
+  const displayValue = localValue ?? currentValue;
+
+  const handleApply = async () => {
+    if (localValue === null) return;
     try {
       const newBreakpoints = { ...breakpoints };
-      newBreakpoints[breakpointKey] = `${val}em`;
+      newBreakpoints[breakpointKey] = `${localValue}em`;
+
       updateTheme({ breakpoints: newBreakpoints });
     } catch (error) {
       notifications.show({
@@ -57,23 +62,7 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
     }
   };
 
-  const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalValueRef.current = breakpointValue as string;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalValueRef.current !== null) {
-        try {
-          const newBreakpoints = { ...breakpoints };
-          newBreakpoints[breakpointKey] = originalValueRef.current;
-          updateTheme({ breakpoints: newBreakpoints });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
-    setPopoverOpened(opened);
-  };
+  const hasChanges = localValue !== null && localValue !== currentValue;
 
   return (
     <Popover withArrow width={200} opened={popoverOpened} onChange={handleOpenChange}>
@@ -95,17 +84,17 @@ function BreakpointPopover({ breakpointKey }: { breakpointKey: BreakpointKey }) 
           <Stack gap="sm">
             <NumberInput
               label={t("breakpointLabel", { key: breakpointKey })}
-              value={currentValue}
+              value={displayValue}
               min={0}
               max={200}
               step={1}
-              onChange={(v) => handleValueChange(typeof v === "string" ? parseFloat(v) || 0 : (v ?? 0))}
+              onChange={(v) => setLocalValue(typeof v === "string" ? parseFloat(v) || 0 : v)}
               disabled={isWorking}
             />
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("apply")}
             </Button>

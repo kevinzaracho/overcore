@@ -1,7 +1,7 @@
 import { Button, DEFAULT_THEME, Divider, Group, Popover, Skeleton, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconRefresh } from "@tabler/icons-react";
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -12,10 +12,7 @@ export function HeadingsFontFamilyControl() {
   const { t } = useTranslation("editor");
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalFontRef = useRef<string | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localFont, setLocalFont] = useState<string | null>(null);
 
   const customFont = useMemo(() => {
     if (!themeData?.headings?.fontFamily) return undefined;
@@ -29,19 +26,15 @@ export function HeadingsFontFamilyControl() {
 
   const currentFont = themeData?.headings?.fontFamily ?? DEFAULT_THEME.headings.fontFamily ?? "";
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
-  const handleFontSelect = (fontId: string) => {
+  const handleApply = async () => {
+    if (localFont === null) return;
     try {
       updateTheme({
         headings: {
           ...themeData?.headings,
-          fontFamily: fontId || undefined,
+          fontFamily: localFont || undefined,
         },
-      });  // Apply immediately for preview
+      });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateHeadingsFontFamily"),
@@ -51,7 +44,7 @@ export function HeadingsFontFamilyControl() {
     }
   };
 
-  const handleResetToDefault = () => {
+  const handleResetToDefault = async () => {
     try {
       updateTheme({
         headings: {
@@ -59,6 +52,7 @@ export function HeadingsFontFamilyControl() {
           fontFamily: DEFAULT_THEME.headings.fontFamily ?? undefined,
         },
       });
+      setLocalFont(DEFAULT_THEME.headings.fontFamily ?? "");
     } catch (error) {
       notifications.show({
         title: t("failedToResetHeadingsFontFamily"),
@@ -69,25 +63,15 @@ export function HeadingsFontFamilyControl() {
   };
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      originalFontRef.current = currentFont;
-      hasAppliedRef.current = false;
-    } else {
-      if (!hasAppliedRef.current && originalFontRef.current !== null) {
-        try {
-          updateTheme({
-            headings: {
-              ...themeData?.headings,
-              fontFamily: originalFontRef.current || undefined,
-            },
-          });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      setLocalFont(currentFont);
+    } else {
+      setLocalFont(null);
+    }
   };
+
+  const hasChanges = localFont !== null && localFont !== currentFont;
 
   return (
     <Group justify="space-between">
@@ -122,8 +106,8 @@ export function HeadingsFontFamilyControl() {
         <Popover.Dropdown>
           <Stack gap="sm">
             <FontSearch
-              value={themeData?.headings?.fontFamily}
-              onChange={handleFontSelect}
+              value={localFont ?? currentFont}
+              onChange={setLocalFont}
             />
             <Divider />
             <Group gap="xs">
@@ -139,7 +123,7 @@ export function HeadingsFontFamilyControl() {
               <Button
                 size="xs"
                 onClick={handleApply}
-                disabled={isWorking}
+                disabled={isWorking || !hasChanges}
                 style={{ marginLeft: "auto" }}
               >
                 {t("apply")}

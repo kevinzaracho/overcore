@@ -14,7 +14,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useState, useRef } from "react";
+import { useState, useMemo } from "react";
 
 export interface SpacingPropControlProps {
   label?: string;
@@ -33,52 +33,50 @@ export function SpacingPropControl({
   description,
 }: SpacingPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localValue, setLocalValue] = useState<string>("");
   const [customInput, setCustomInput] = useState<string>("");
-  
-  // Track original value for restore on cancel
-  const originalValueRef = useRef<string | undefined>(undefined);
-  const hasAppliedRef = useRef(false);
 
   const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value when opening
-      originalValueRef.current = value !== undefined ? String(value) : undefined;
-      hasAppliedRef.current = false;
-      setCustomInput(value !== undefined ? String(value) : "");
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current) {
-        onChange(originalValueRef.current);
-      }
-    }
     setPopoverOpened(opened);
+    if (opened) {
+      const strValue = value !== undefined ? String(value) : "";
+      setLocalValue(strValue);
+      setCustomInput(strValue);
+    }
   };
 
   const handleApply = () => {
-    hasAppliedRef.current = true;
+    onChange(localValue || undefined);
     setPopoverOpened(false);
   };
 
   const handleClear = () => {
-    hasAppliedRef.current = true;
+    setLocalValue("");
+    setCustomInput("");
     onChange(undefined);
     setPopoverOpened(false);
   };
 
   const handlePresetClick = (preset: string) => {
+    setLocalValue(preset);
     setCustomInput(preset);
-    onChange(preset);  // Apply immediately for preview
   };
 
   const handleCustomChange = (val: string) => {
     setCustomInput(val);
-    onChange(val || undefined);  // Apply immediately for preview
+    setLocalValue(val);
   };
 
   const displayValue = value !== undefined ? String(value) : "–";
 
+  // Check if there are changes
+  const hasChanges = useMemo(() => {
+    const currentValue = value !== undefined ? String(value) : "";
+    return localValue !== currentValue;
+  }, [value, localValue]);
+
   // Check which value is selected
-  const isSelected = (val: string) => value !== undefined && String(value) === val;
+  const isSelected = (val: string) => localValue === val;
 
   return (
     <Group justify="space-between" wrap="nowrap" gap="md">
@@ -195,7 +193,7 @@ export function SpacingPropControl({
               >
                 Clear
               </Button>
-              <Button size="xs" onClick={handleApply}>
+              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
                 Apply
               </Button>
             </Group>

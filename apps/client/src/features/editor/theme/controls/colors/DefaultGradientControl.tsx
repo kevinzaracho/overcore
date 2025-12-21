@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCircleArrowUp } from "@tabler/icons-react";
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -30,10 +30,7 @@ export function DefaultGradientControl() {
   const gradient = themeData?.defaultGradient ?? DEFAULT_THEME.defaultGradient;
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalGradientRef = useRef<LocalGradient | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localGradient, setLocalGradient] = useState<LocalGradient | null>(null);
 
   const gradientStyle = useMemo(() => {
     const deg = gradient?.deg ?? 45;
@@ -42,42 +39,12 @@ export function DefaultGradientControl() {
     return `linear-gradient(${deg}deg, var(--mantine-color-${from}-filled), var(--mantine-color-${to}-filled))`;
   }, [gradient]);
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
-  };
-
-  const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value when opening
-      originalGradientRef.current = {
-        from: gradient?.from ?? "blue",
-        to: gradient?.to ?? "cyan",
-        deg: gradient?.deg ?? 45,
-      };
-      hasAppliedRef.current = false;
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current && originalGradientRef.current !== null) {
-        try {
-          updateTheme({ defaultGradient: originalGradientRef.current });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
-    setPopoverOpened(opened);
-  };
-
-  const updateGradient = (updates: Partial<LocalGradient>) => {
-    const newGradient = {
-      from: gradient?.from ?? "blue",
-      to: gradient?.to ?? "cyan",
-      deg: gradient?.deg ?? 45,
-      ...updates,
-    };
+  const handleApply = async () => {
+    if (!localGradient) return;
     try {
-      updateTheme({ defaultGradient: newGradient });
+      updateTheme({
+        defaultGradient: localGradient,
+      });
     } catch (error) {
       notifications.show({
         title: t("failedToUpdateGradient"),
@@ -85,6 +52,40 @@ export function DefaultGradientControl() {
         color: "red",
       });
     }
+  };
+
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalGradient({
+        from: gradient?.from ?? "blue",
+        to: gradient?.to ?? "cyan",
+        deg: gradient?.deg ?? 45,
+      });
+    } else {
+      setLocalGradient(null);
+    }
+  };
+
+  const currentGradient = localGradient ?? {
+    from: gradient?.from ?? "blue",
+    to: gradient?.to ?? "cyan",
+    deg: gradient?.deg ?? 45,
+  };
+
+  const hasChanges = localGradient && (
+    localGradient.from !== (gradient?.from ?? "blue") ||
+    localGradient.to !== (gradient?.to ?? "cyan") ||
+    localGradient.deg !== (gradient?.deg ?? 45)
+  );
+
+  const updateLocalGradient = (updates: Partial<LocalGradient>) => {
+    setLocalGradient((prev) => ({
+      from: prev?.from ?? gradient?.from ?? "blue",
+      to: prev?.to ?? gradient?.to ?? "cyan",
+      deg: prev?.deg ?? gradient?.deg ?? 45,
+      ...updates,
+    }));
   };
 
   return (
@@ -136,13 +137,13 @@ export function DefaultGradientControl() {
             >
               {Object.keys(themeData?.colors ?? DEFAULT_THEME.colors).map(
                 (colorKey) => {
-                  const isSelected = (gradient?.from ?? "blue") === colorKey;
+                  const isSelected = currentGradient.from === colorKey;
                   return (
                     <ActionIcon
                       key={colorKey}
                       variant="transparent"
                       size="lg"
-                      onClick={() => updateGradient({ from: colorKey })}
+                      onClick={() => updateLocalGradient({ from: colorKey })}
                       disabled={isWorking}
                       style={{
                         outline: isSelected
@@ -171,13 +172,13 @@ export function DefaultGradientControl() {
             >
               {Object.keys(themeData?.colors ?? DEFAULT_THEME.colors).map(
                 (colorKey) => {
-                  const isSelected = (gradient?.to ?? "cyan") === colorKey;
+                  const isSelected = currentGradient.to === colorKey;
                   return (
                     <ActionIcon
                       key={colorKey}
                       variant="transparent"
                       size="lg"
-                      onClick={() => updateGradient({ to: colorKey })}
+                      onClick={() => updateLocalGradient({ to: colorKey })}
                       disabled={isWorking}
                       style={{
                         outline: isSelected
@@ -205,8 +206,8 @@ export function DefaultGradientControl() {
                 aria-label={t("gradientAngle")}
                 size={50}
                 thumbSize={6}
-                value={gradient?.deg ?? 45}
-                onChange={(value) => updateGradient({ deg: value })}
+                value={currentGradient.deg}
+                onChange={(value) => updateLocalGradient({ deg: value })}
                 disabled={isWorking}
               />
             </Group>
@@ -214,7 +215,7 @@ export function DefaultGradientControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("apply")}
             </Button>

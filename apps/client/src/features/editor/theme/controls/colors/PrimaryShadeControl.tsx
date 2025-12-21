@@ -16,7 +16,7 @@ import {
   IconMoon,
   IconSunHigh,
 } from "@tabler/icons-react";
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -39,10 +39,11 @@ export function PrimaryShadeControl() {
   const primaryColor = themeData?.primaryColor ?? DEFAULT_THEME.primaryColor;
 
   const [popoverOpened, setPopoverOpened] = useState(false);
-  
-  // Track original value for restore on cancel
-  const originalShadeRef = useRef<number | { light: number; dark: number } | null>(null);
-  const hasAppliedRef = useRef(false);
+  const [localState, setLocalState] = useState<LocalShadeState>({
+    light: 6,
+    dark: 8,
+    isLinked: true,
+  });
 
   const isLinked = useMemo(() => {
     return typeof themeData?.primaryShade === "number";
@@ -62,27 +63,24 @@ export function PrimaryShadeControl() {
       : (themeData.primaryShade as MantineColorShade);
   }, [themeData]);
 
-  const handleApply = () => {
-    hasAppliedRef.current = true;
-    setPopoverOpened(false);
+  const handleOpen = () => {
+    setLocalState({
+      light: lightShade,
+      dark: darkShade,
+      isLinked: isLinked,
+    });
+    setPopoverOpened(true);
   };
 
-  const handleShadeChange = (shade: MantineColorShade, mode: 'light' | 'dark' | 'both') => {
+  const handleApply = async () => {
     try {
-      if (mode === 'both' || isLinked) {
-        updateTheme({ primaryShade: shade });
-      } else if (mode === 'light') {
-        updateTheme({
-          primaryShade: {
-            light: shade,
-            dark: darkShade,
-          },
-        });
+      if (localState.isLinked) {
+        updateTheme({ primaryShade: localState.light });
       } else {
         updateTheme({
           primaryShade: {
-            light: lightShade,
-            dark: shade,
+            light: localState.light,
+            dark: localState.dark,
           },
         });
       }
@@ -95,48 +93,10 @@ export function PrimaryShadeControl() {
     }
   };
 
-  const handleLinkedChange = (linked: boolean) => {
-    try {
-      if (linked) {
-        updateTheme({ primaryShade: lightShade });
-      } else {
-        updateTheme({
-          primaryShade: {
-            light: lightShade,
-            dark: darkShade,
-          },
-        });
-      }
-    } catch (error) {
-      notifications.show({
-        title: t("failedToUpdatePrimaryShade"),
-        message: error instanceof Error ? error.message : t("unknownError"),
-        color: "red",
-      });
-    }
-  };
-
-  const handleOpenChange = (opened: boolean) => {
-    if (opened) {
-      // Save original value
-      if (isLinked) {
-        originalShadeRef.current = lightShade;
-      } else {
-        originalShadeRef.current = { light: lightShade, dark: darkShade };
-      }
-      hasAppliedRef.current = false;
-    } else {
-      // Restore if not applied
-      if (!hasAppliedRef.current && originalShadeRef.current !== null) {
-        try {
-          updateTheme({ primaryShade: originalShadeRef.current as any });
-        } catch (error) {
-          // Ignore errors on restore
-        }
-      }
-    }
-    setPopoverOpened(opened);
-  };
+  const hasChanges = 
+    localState.light !== lightShade ||
+    localState.dark !== darkShade ||
+    localState.isLinked !== isLinked;
 
   // Display label for the button
   const displayLabel = isLinked 
@@ -158,14 +118,14 @@ export function PrimaryShadeControl() {
         withArrow 
         width={280} 
         opened={popoverOpened} 
-        onChange={handleOpenChange}
+        onChange={(opened) => !opened && setPopoverOpened(false)}
       >
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
             style={{ cursor: isWorking ? "wait" : "pointer" }}
-            onClick={() => setPopoverOpened(true)}
+            onClick={handleOpen}
           >
             <Group gap="xs">
               <ColorSwatch size="1rem" color={colors[primaryColor]?.[lightShade] ?? "#228be6"} />
@@ -183,9 +143,15 @@ export function PrimaryShadeControl() {
             <SegmentedControl
               size="xs"
               fullWidth
-              value={isLinked ? "linked" : "separate"}
+              value={localState.isLinked ? "linked" : "separate"}
               onChange={(v) => {
-                handleLinkedChange(v === "linked");
+                setLocalState((prev) => {
+                  if (v === "linked") {
+                    return { light: prev.light, dark: prev.light, isLinked: true };
+                  } else {
+                    return { ...prev, isLinked: false };
+                  }
+                });
               }}
               data={[
                 { value: "linked", label: t("unified") },
@@ -201,7 +167,7 @@ export function PrimaryShadeControl() {
               <Group gap="xs">
                 <IconSunHigh size="1rem" />
                 <Text size="sm" fw={500}>
-                  {isLinked ? t("shade") : t("lightMode")}
+                  {localState.isLinked ? t("shade") : t("lightMode")}
                 </Text>
               </Group>
               <Box
@@ -210,7 +176,7 @@ export function PrimaryShadeControl() {
               >
                 {shades.map((shade) => {
                   const shadeColor = colors[primaryColor]?.[shade] ?? "#228be6";
-                  const isSelected = lightShade === shade;
+                  const isSelected = localState.light === shade;
 
                   return (
                     <ActionIcon
@@ -218,7 +184,12 @@ export function PrimaryShadeControl() {
                       variant="transparent"
                       size="lg"
                       onClick={() => {
-                        handleShadeChange(shade, isLinked ? 'both' : 'light');
+                        setLocalState((prev) => {
+                          if (prev.isLinked) {
+                            return { ...prev, light: shade, dark: shade };
+                          }
+                          return { ...prev, light: shade };
+                        });
                       }}
                       disabled={isWorking}
                       style={{
@@ -235,7 +206,7 @@ export function PrimaryShadeControl() {
             </Stack>
 
             {/* Dark shade picker (only when unlinked) */}
-            {!isLinked && (
+            {!localState.isLinked && (
               <>
                 <Divider />
                 <Stack gap="xs">
@@ -249,7 +220,7 @@ export function PrimaryShadeControl() {
                   >
                     {shades.map((shade) => {
                       const shadeColor = colors[primaryColor]?.[shade] ?? "#228be6";
-                      const isSelected = darkShade === shade;
+                      const isSelected = localState.dark === shade;
 
                       return (
                         <ActionIcon
@@ -257,7 +228,7 @@ export function PrimaryShadeControl() {
                           variant="transparent"
                           size="lg"
                           onClick={() => {
-                            handleShadeChange(shade, 'dark');
+                            setLocalState((prev) => ({ ...prev, dark: shade }));
                           }}
                           disabled={isWorking}
                           style={{
@@ -278,7 +249,7 @@ export function PrimaryShadeControl() {
             <Button
               size="xs"
               onClick={handleApply}
-              disabled={isWorking}
+              disabled={isWorking || !hasChanges}
             >
               {t("apply")}
             </Button>
