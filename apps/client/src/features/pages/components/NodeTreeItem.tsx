@@ -28,6 +28,7 @@ import {
 import { modals } from "@mantine/modals";
 import type { PageNode } from "@shared/schemas";
 import {
+  IconAlertTriangle,
   IconChevronDown,
   IconCopy,
   IconDotsVertical,
@@ -55,6 +56,13 @@ import { createNodeWithDefaults } from "../default-props";
 import { DropIndicator, noChildren, useDragDropOptional } from "../dnd";
 import { AddComponentPopup } from "./AddComponentPopup";
 import { getTablerIcon } from "../tabler-icons";
+import {
+  getComponentChildRequirements,
+  isCompoundParent,
+  getRequiredChildren,
+  requiresRefChild,
+  getSuggestedRefChild,
+} from "../safe-wrappers";
 
 // Animation variants
 const childrenVariants = {
@@ -203,6 +211,35 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
       tooltipLabel: reasons.join("\n"),
     };
   }, [node.props, isDarkMode]);
+
+  // Check if node is missing required children
+  const missingChildrenInfo = useMemo(() => {
+    const childTypes = new Set(node.children?.map(c => c.type) ?? []);
+    const reasons: string[] = [];
+    
+    // Check for compound parent requirements (Menu needs MenuTarget + MenuDropdown, etc.)
+    if (isCompoundParent(node.type)) {
+      const requiredChildren = getRequiredChildren(node.type);
+      const missing = requiredChildren.filter(type => !childTypes.has(type));
+      if (missing.length > 0) {
+        reasons.push(...missing);
+      }
+    }
+    
+    // Check for ref child requirements (MenuTarget needs a Button, etc.)
+    if (requiresRefChild(node.type)) {
+      if (!node.children || node.children.length === 0) {
+        const suggested = getSuggestedRefChild(node.type);
+        reasons.push(suggested || "element");
+      }
+    }
+    
+    return {
+      hasMissingChildren: reasons.length > 0,
+      missingChildren: reasons,
+      tooltipLabel: t("componentNeedsChildren", { children: reasons.join(", ") }),
+    };
+  }, [node.type, node.children, t]);
 
   // Drag state
   const isDragging = isDragSource(node.id);
@@ -598,6 +635,23 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
 
             {/* Controls */}
             <Group gap={4} wrap="nowrap">
+              {/* Missing children indicator - show when component needs specific children */}
+              {missingChildrenInfo.hasMissingChildren && (
+                <Tooltip
+                  multiline
+                  label={missingChildrenInfo.tooltipLabel}
+                  styles={{
+                    tooltip: {
+                      whiteSpace: "pre-wrap",
+                    },
+                  }}
+                >
+                  <ThemeIcon size="md" variant="light" color="red">
+                    <IconAlertTriangle size="0.875rem" />
+                  </ThemeIcon>
+                </Tooltip>
+              )}
+
               {/* Hidden indicator - show when node is manually hidden (yellow like responsive) */}
               {isHidden && (
                 <Tooltip label={t("componentHidden")}>

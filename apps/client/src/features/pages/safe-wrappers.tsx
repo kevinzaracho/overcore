@@ -7,6 +7,9 @@
  * Similarly, compound children (like MenuTarget, PopoverTarget) will crash
  * if they're rendered outside their parent context.
  *
+ * Some components (like MenuTarget, Tooltip) REQUIRE a single child element
+ * that accepts refs - fragments, strings, or multiple children will crash.
+ *
  * This module provides validation helpers to check component relationships
  * before rendering to prevent runtime crashes.
  */
@@ -19,6 +22,19 @@ const parentRequiredChildren: Record<string, string[]> = {
   Menu: ["MenuTarget", "MenuDropdown"],
   Popover: ["PopoverTarget", "PopoverDropdown"],
   HoverCard: ["HoverCardTarget", "HoverCardDropdown"],
+  Accordion: ["AccordionItem"],
+  AccordionItem: ["AccordionControl", "AccordionPanel"],
+  Tabs: ["TabsList", "TabsPanel"],
+  TabsList: ["TabsTab"],
+  Grid: ["GridCol"],
+  List: ["ListItem"],
+  Table: ["TableThead", "TableTbody"],
+  TableThead: ["TableTr"],
+  TableTbody: ["TableTr"],
+  TableTr: ["TableTh", "TableTd"],
+  Stepper: ["StepperStep"],
+  Timeline: ["TimelineItem"],
+  RadioGroup: ["Radio"],
 };
 
 /**
@@ -41,6 +57,45 @@ const childValidParents: Record<string, string[]> = {
   AccordionItem: ["Accordion"],
   AccordionControl: ["AccordionItem"],
   AccordionPanel: ["AccordionItem"],
+  GridCol: ["Grid"],
+  ListItem: ["List"],
+  TableThead: ["Table"],
+  TableTbody: ["Table"],
+  TableTr: ["TableThead", "TableTbody"],
+  TableTh: ["TableTr"],
+  TableTd: ["TableTr"],
+  StepperStep: ["Stepper"],
+  TimelineItem: ["Timeline"],
+  Radio: ["RadioGroup"],
+};
+
+/**
+ * Components that REQUIRE a single child element that accepts refs.
+ * These components will crash if they receive:
+ * - No children
+ * - Fragments as children
+ * - Strings/numbers as children
+ * - Multiple children
+ * 
+ * The child must be an element or component that forwards refs.
+ */
+const componentsRequiringRefChild: Set<string> = new Set([
+  "MenuTarget",
+  "PopoverTarget", 
+  "HoverCardTarget",
+  "Tooltip",
+  "Indicator",
+]);
+
+/**
+ * For components requiring ref children, this maps to suggested default children
+ */
+const suggestedRefChildren: Record<string, string> = {
+  MenuTarget: "Button",
+  PopoverTarget: "Button",
+  HoverCardTarget: "Button",
+  Tooltip: "Button",
+  Indicator: "Avatar",
 };
 
 /**
@@ -69,4 +124,33 @@ export function getRequiredChildren(type: string): string[] {
  */
 export function getValidParents(type: string): string[] {
   return childValidParents[type] ?? [];
+}
+
+/**
+ * Check if a component requires a single child that accepts refs
+ */
+export function requiresRefChild(type: string): boolean {
+  return componentsRequiringRefChild.has(type);
+}
+
+/**
+ * Get suggested child type for components requiring ref children
+ */
+export function getSuggestedRefChild(type: string): string | undefined {
+  return suggestedRefChildren[type];
+}
+
+/**
+ * Get all component types that require specific children (for UI indicators)
+ */
+export function getComponentChildRequirements(type: string): {
+  requiresRefChild: boolean;
+  requiredChildren: string[];
+  suggestedChild?: string;
+} {
+  return {
+    requiresRefChild: requiresRefChild(type),
+    requiredChildren: getRequiredChildren(type),
+    suggestedChild: getSuggestedRefChild(type),
+  };
 }

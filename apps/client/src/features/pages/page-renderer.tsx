@@ -9,17 +9,16 @@
 
 import type { ReactNode, ElementType } from "react";
 import { createElement, Fragment } from "react";
-import { Box, Alert, Text } from "@mantine/core";
+import { Box, Alert } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
 import { TablerIcon } from "./components/TablerIcon";
 import { 
-  isCompoundParent, 
   isCompoundChild,
-  getRequiredChildren,
   getValidParents,
+  requiresRefChild,
 } from "./safe-wrappers";
 
 /**
@@ -142,52 +141,6 @@ function renderUnknownComponent(type: string, _nodeId: string): ReactNode {
 }
 
 /**
- * Render a placeholder for incomplete compound parent components
- */
-function renderIncompletePlaceholder(type: string, requiredChildren: string[], nodeId: string, editorMode: boolean): ReactNode {
-  return createElement(
-    Box as ElementType,
-    {
-      p: "xs",
-      ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
-      style: {
-        border: "1px dashed var(--mantine-color-orange-5)",
-        borderRadius: "var(--mantine-radius-sm)",
-        backgroundColor: "var(--mantine-color-orange-0)",
-      },
-    },
-    createElement(
-      Text as ElementType,
-      { size: "xs", c: "orange.7" },
-      `${type} needs: ${requiredChildren.join(" + ")}`
-    )
-  );
-}
-
-/**
- * Render a placeholder for orphaned child compound components
- */
-function renderOrphanedPlaceholder(type: string, validParents: string[], nodeId: string, editorMode: boolean): ReactNode {
-  return createElement(
-    Box as ElementType,
-    {
-      p: "xs",
-      ...(editorMode ? { "data-node-id": nodeId, "data-node-type": type } : {}),
-      style: {
-        border: "1px dashed var(--mantine-color-red-5)",
-        borderRadius: "var(--mantine-radius-sm)",
-        backgroundColor: "var(--mantine-color-red-0)",
-      },
-    },
-    createElement(
-      Text as ElementType,
-      { size: "xs", c: "red" },
-      `${type} must be inside: ${validParents.join(" or ")}`
-    )
-  );
-}
-
-/**
  * Render a single PageNode to a React element
  */
 export function renderPageNode(
@@ -218,27 +171,22 @@ export function renderPageNode(
   }
   
   // Check if this is a compound child that requires a valid parent
+  // Don't render orphaned compound children to prevent crashes
   if (isCompoundChild(node.type)) {
     const validParents = getValidParents(node.type);
     if (parentType && !validParents.includes(parentType)) {
-      // Orphaned child component - render placeholder instead
-      return renderOrphanedPlaceholder(node.type, validParents, node.id, editorMode);
+      return null; // Orphaned - don't render
     }
-    // If parentType is undefined (root level) and this component requires a parent
     if (!parentType && validParents.length > 0) {
-      return renderOrphanedPlaceholder(node.type, validParents, node.id, editorMode);
+      return null; // At root level but requires parent - don't render
     }
   }
   
-  // For compound parent components, check if all required children are present
-  if (isCompoundParent(node.type)) {
-    const requiredChildren = getRequiredChildren(node.type);
-    const childTypes = new Set(node.children?.map(c => c.type) ?? []);
-    const hasAllRequired = requiredChildren.every(type => childTypes.has(type));
-    
-    if (!hasAllRequired) {
-      // Incomplete parent - render placeholder instead
-      return renderIncompletePlaceholder(node.type, requiredChildren, node.id, editorMode);
+  // Check if this component requires a single child that accepts refs (e.g., MenuTarget, Tooltip)
+  // Don't render if missing required child to prevent crashes
+  if (requiresRefChild(node.type)) {
+    if (!node.children || node.children.length === 0) {
+      return null; // Missing required ref child - don't render
     }
   }
 
@@ -293,8 +241,18 @@ export function renderPageNode(
   }
 
   // Render children recursively, passing current node type as parent
+  // For components requiring ref children (MenuTarget, Tooltip, etc.), we need to pass
+  // the child element directly without Fragment wrappers
+  const isRefChildComponent = requiresRefChild(node.type);
+  
   const children = node.children?.map((child, idx) => {
     const rendered = renderPageNode(child, options, node.type);
+    
+    // For ref child components, return the rendered element directly (first child only)
+    if (isRefChildComponent && idx === 0) {
+      return rendered;
+    }
+    
     const key = child.id ?? `${node.type}-child-${idx}`;
     return <Fragment key={key}>{rendered}</Fragment>;
   });
@@ -333,7 +291,12 @@ export function renderPageNode(
 
   // If there are children, add them to props
   if (children && children.length > 0) {
-    processedProps.children = children.length === 1 ? children[0] : children;
+    // For ref child components, pass only the first child directly (no array, no fragment)
+    if (isRefChildComponent) {
+      processedProps.children = children[0];
+    } else {
+      processedProps.children = children.length === 1 ? children[0] : children;
+    }
   }
 
   return createElement(Component, processedProps);

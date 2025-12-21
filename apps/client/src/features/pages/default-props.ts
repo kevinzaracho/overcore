@@ -252,55 +252,8 @@ interface DefaultChildNode {
 
 export function getDefaultChildrenForType(type: string): DefaultChildNode[] {
   switch (type) {
-    // Components that require a valid element child (that accepts ref)
-    case "PopoverTarget":
-      return [{ type: "Button", props: { children: "Click me", variant: "default" } }];
-    case "MenuTarget":
-      return [{ type: "Button", props: { children: "Menu", variant: "default" } }];
-    case "HoverCardTarget":
-      return [{ type: "Button", props: { children: "Hover me", variant: "default" } }];
-    case "TooltipFloating":
-      return [{ type: "Button", props: { children: "Hover me", variant: "default" } }];
-    
-    // TabsList should have at least one tab
-    case "TabsList":
-      return [{ type: "TabsTab", props: { value: "tab-1", children: "Tab 1" } }];
-    
-    // Tabs should have TabsList and TabsPanel
-    case "Tabs":
-      return [
-        { type: "TabsList", props: {} },
-        { type: "TabsPanel", props: { value: "tab-1", children: "Panel content" } },
-      ];
-
-    // Menu should have target and dropdown
-    case "Menu":
-      return [
-        { type: "MenuTarget", props: {} },
-        { type: "MenuDropdown", props: {} },
-      ];
-    
-    // MenuDropdown should have items
-    case "MenuDropdown":
-      return [
-        { type: "MenuItem", props: { children: "Item 1" } },
-        { type: "MenuItem", props: { children: "Item 2" } },
-      ];
-
-    // Popover should have target and dropdown
-    case "Popover":
-      return [
-        { type: "PopoverTarget", props: {} },
-        { type: "PopoverDropdown", props: { children: "Dropdown content" } },
-      ];
-
-    // HoverCard should have target and dropdown
-    case "HoverCard":
-      return [
-        { type: "HoverCardTarget", props: {} },
-        { type: "HoverCardDropdown", props: { children: "Hover card content" } },
-      ];
-
+    // NO auto-create children - user must add them manually
+    // The NodeTreeItem will show an alert indicator for missing required children
     default:
       return [];
   }

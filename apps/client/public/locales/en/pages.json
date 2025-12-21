@@ -57,6 +57,7 @@
   "moveToStart": "Move to start",
   "moveToEnd": "Move to end",
   "componentHidden": "Component hidden",
+  "componentNeedsChildren": "Needs: {{children}}",
   "editComponent": "Edit component",
   "remove": "Remove",
   "removeComponent": "Remove Component",
