@@ -116,6 +116,8 @@ export interface PageRendererOptions {
   onNodeClick?: (nodeId: string, event: React.MouseEvent) => void;
   /** Called when outline should change (canvas click) */
   onNodeOutline?: (nodeId: string | null) => void;
+  /** Called when clicking on empty canvas area (deselect) */
+  onCanvasClick?: () => void;
   /** Currently selected node ID (for highlighting in inspector) */
   selectedNodeId?: string | null;
   /** Currently outlined node ID (for outline visualization) */
@@ -272,19 +274,28 @@ export function renderPageNode(
     }
 
     // Add click handler for selection and outline
+    // Use onClickCapture to handle the event in the CAPTURE phase (before bubbling)
+    // This ensures we intercept the click BEFORE Mantine's internal handlers
+    // (which use cloneElement to override onClick on child components)
     if (onNodeClick || onNodeOutline) {
-      const originalOnClick = processedProps.onClick as
-        | (() => void)
-        | undefined;
-      processedProps.onClick = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (onNodeClick) {
-          onNodeClick(node.id, e);
+      processedProps.onClickCapture = (e: React.MouseEvent) => {
+        // Find the closest element with data-node-id from the actual click target
+        const target = e.target as HTMLElement;
+        const closestNode = target.closest('[data-node-id]');
+        
+        // Only process if this node is the one that was actually clicked
+        // (the closest data-node-id to the click target)
+        if (closestNode && closestNode.getAttribute('data-node-id') === node.id) {
+          e.stopPropagation();
+          e.preventDefault();
+          if (onNodeClick) {
+            onNodeClick(node.id, e);
+          }
+          if (onNodeOutline) {
+            onNodeOutline(node.id);
+          }
         }
-        if (onNodeOutline) {
-          onNodeOutline(node.id);
-        }
-        originalOnClick?.();
+        // If not our node, let the event continue to propagate
       };
     }
   }
@@ -309,8 +320,19 @@ export function renderPage(
   nodes: PageNode[],
   options: PageRendererOptions = {}
 ): ReactNode {
+  const handleCanvasClick = (e: React.MouseEvent) => {
+    // Only trigger if clicking directly on the canvas root, not on a component
+    const target = e.target as HTMLElement;
+    const closestNode = target.closest('[data-node-id]');
+    
+    // If there's no component under the click, it's an empty area
+    if (!closestNode && options.onCanvasClick) {
+      options.onCanvasClick();
+    }
+  };
+
   return (
-    <Box data-page-root>
+    <Box data-page-root onClick={options.editorMode ? handleCanvasClick : undefined}>
       {nodes.map((node) => (
         <Fragment key={node.id}>{renderPageNode(node, options)}</Fragment>
       ))}

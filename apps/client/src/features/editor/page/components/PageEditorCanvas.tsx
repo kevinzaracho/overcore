@@ -23,7 +23,8 @@ export function PageEditorCanvas() {
   };
 
   const handleCanvasClick = () => {
-    // Clear outline when clicking on canvas background
+    // Clear selection and outline when clicking on canvas background
+    selectNode(null);
     setOutlinedNode(null);
   };
 
@@ -57,7 +58,7 @@ export function PageEditorCanvas() {
   };
 
   return (
-    <Box h="100%" onClick={handleCanvasClick}>
+    <Box h="100%">
       <Paper
         h="100%"
         radius={0}
@@ -78,6 +79,7 @@ export function PageEditorCanvas() {
             outlinedNodeId,
             onNodeClick: handleNodeClick,
             onNodeOutline: setOutlinedNode,
+            onCanvasClick: handleCanvasClick,
           })}
         </Box>
       </Paper>
