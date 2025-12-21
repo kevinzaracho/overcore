@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect } from "react";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { PageEditorContext, PageEditorContextValue } from "./PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
@@ -23,6 +23,7 @@ function normalizeNodesJson(nodesJson: unknown): PageNode[] {
 
 export function PageEditorProvider({ children }: { children: ReactNode }) {
   const { pageId, projectId } = useParams<{ pageId: string; projectId: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   
   const { queryPageDetails } = useQueryPageDetails({ pageId: pageId ?? null });
   const updatePageMutation = useMutationUpdatePage();
@@ -38,9 +39,43 @@ export function PageEditorProvider({ children }: { children: ReactNode }) {
         normalizeNodesJson(queryPageDetails.data.nodesJson),
         queryPageDetails.data.settings as PageSettings | null | undefined
       );
+      
+      // After loading page, restore selected node from URL if present
+      const nodeIdFromUrl = searchParams.get('node');
+      if (nodeIdFromUrl) {
+        // Validate that the node exists in the loaded page
+        const nodeExists = store.getNodeById(nodeIdFromUrl);
+        if (nodeExists) {
+          store.selectNode(nodeIdFromUrl);
+        } else {
+          // Node doesn't exist, clean up URL
+          setSearchParams((prev) => {
+            prev.delete('node');
+            return prev;
+          }, { replace: true });
+        }
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryPageDetails.data]);
+
+  // Sync selectedNodeId to URL (but not on initial load)
+  useEffect(() => {
+    const currentNodeInUrl = searchParams.get('node');
+    
+    // Only update URL if it's different from current selection
+    if (store.selectedNodeId !== currentNodeInUrl) {
+      setSearchParams((prev) => {
+        if (store.selectedNodeId) {
+          prev.set('node', store.selectedNodeId);
+        } else {
+          prev.delete('node');
+        }
+        return prev;
+      }, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.selectedNodeId]);
 
   // Clear store on unmount
   useEffect(() => {
