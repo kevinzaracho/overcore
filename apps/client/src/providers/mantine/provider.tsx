@@ -35,15 +35,20 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
   });
 
   // Get theme editor store for live preview (includes preview overrides)
-  const themeEditorStore = useThemeEditorStore();
+  // Use individual selectors to ensure proper reactivity
+  const storeCurrentThemeId = useThemeEditorStore((state) => state.currentThemeId);
+  const storeThemeData = useThemeEditorStore((state) => state.themeData);
+  const storePreviewOverrides = useThemeEditorStore((state) => state.previewOverrides);
+  const getEffectiveThemeData = useThemeEditorStore((state) => state.getEffectiveThemeData);
 
   // Determine which theme data to use
   // Priority: Store effectiveThemeData (with previews) > Store themeData > Query data
+  // Note: storeThemeData and storePreviewOverrides are included to trigger re-render when store changes
   const themeData = useMemo(() => {
     // If we're in theme editor mode (themeId matches store), use store data with preview
-    if (themeId && themeEditorStore.currentThemeId === themeId) {
+    if (themeId && storeCurrentThemeId === themeId) {
       // Use effective theme data which includes preview overrides
-      const effectiveData = themeEditorStore.getEffectiveThemeData();
+      const effectiveData = getEffectiveThemeData();
       if (!effectiveData) return undefined;
       return effectiveData as unknown as MantineTheme;
     }
@@ -59,15 +64,16 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     }
 
     return undefined;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- storeThemeData and storePreviewOverrides are intentionally included to trigger re-render
   }, [
     themeId,
     projectId,
     queryThemeEditor.data?.json,
     queryCurrentTheme.data?.json,
-    themeEditorStore.currentThemeId,
-    themeEditorStore.themeData,
-    themeEditorStore.previewOverrides,
-    themeEditorStore,
+    storeCurrentThemeId,
+    storeThemeData,
+    storePreviewOverrides,
+    getEffectiveThemeData,
   ]);
 
   // Fetch font data for custom fonts

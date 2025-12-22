@@ -125,7 +125,6 @@ function FontList({
 
   const parentRef = useRef(null);
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- Lo que hace esto es: Virtualizar la lista de fuentes para mejorar el rendimiento al renderizar muchas fuentes.
   const rowVirtualizer = useVirtualizer({
     count: filteredFonts.length,
     getScrollElement: () => parentRef.current,

@@ -23,6 +23,9 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
+      // TanStack Virtual's useVirtualizer is not fully compatible with React Compiler
+      // but works correctly - this is just an informational warning
+      'react-hooks/incompatible-library': 'off',
     },
   },
 )
