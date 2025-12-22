@@ -1,8 +1,7 @@
 /**
  * Font Family Prop Control
  * 
- * A control for font-family props that shows a font search popover.
- * Reuses the FontSearch component from the fonts feature.
+ * A control for font-family props that shows a font picker popover.
  * 
  * Provides live preview: clicking fonts applies them immediately in the canvas.
  * Closing without "Apply" restores the original value.
@@ -19,7 +18,8 @@ import {
 } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
 import { useState } from "react";
-import { FontSearch } from "@hooks/fonts/font-search";
+import { useTranslation } from "react-i18next";
+import { FontPicker } from "@hooks/fonts/font-picker";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export interface FontFamilyPropControlProps {
@@ -40,6 +40,7 @@ export function FontFamilyPropControl({
   onPreview,
   onClearPreview,
 }: FontFamilyPropControlProps) {
+  const { t } = useTranslation("editor");
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string | undefined>(undefined);
 
@@ -70,8 +71,9 @@ export function FontFamilyPropControl({
     if (opened) {
       setLocalValue(value);
     } else {
-      // Popover closed without applying - clear preview
+      // Popover closed without applying - clear preview and reset local state
       onClearPreview?.();
+      setLocalValue(undefined);
     }
     setPopoverOpened(opened);
   };
@@ -91,7 +93,7 @@ export function FontFamilyPropControl({
             variant="default"
             onClick={() => setPopoverOpened((o) => !o)}
           >
-            {!value ? "System" : null}
+            {!value ? t("system") : null}
 
             {value ? (
               <>
@@ -103,30 +105,33 @@ export function FontFamilyPropControl({
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Stack gap="sm">
-            <FontSearch
-              value={value}
-              onChange={handleFontSelect}
-            />
-            <Divider />
-            <Group grow>
-              <Button
-                size="xs"
-                onClick={handleApply}
-              >
-                Apply
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                leftSection={<IconRefresh size="0.875rem" />}
-                onClick={handleClear}
-                disabled={!value}
-              >
-                Clear
-              </Button>
-            </Group>
-          </Stack>
+          {popoverOpened && (
+            <Stack gap="sm">
+              <FontPicker
+                value={localValue}
+                appliedValue={value}
+                onChange={handleFontSelect}
+              />
+              <Divider />
+              <Group grow>
+                <Button
+                  size="xs"
+                  onClick={handleApply}
+                >
+                  {t("apply")}
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  leftSection={<IconRefresh size="0.875rem" />}
+                  onClick={handleClear}
+                  disabled={!value}
+                >
+                  {t("clear")}
+                </Button>
+              </Group>
+            </Stack>
+          )}
         </Popover.Dropdown>
       </Popover>
     </Group>

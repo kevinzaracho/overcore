@@ -2,8 +2,25 @@ import { Box, Paper, Center, Loader, DEFAULT_THEME, useMantineTheme } from "@man
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { renderPage } from "@features/pages/page-renderer";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { usePageFonts } from "@hooks/fonts/use-page-fonts";
+
+/**
+ * Extract font IDs from preview props (for live preview of font changes)
+ */
+function extractPreviewFontIds(
+  previewProps: Record<string, Record<string, unknown>> | null
+): string[] {
+  if (!previewProps) return [];
+  const fontIds: string[] = [];
+  for (const nodeProps of Object.values(previewProps)) {
+    const ff = nodeProps.ff;
+    if (typeof ff === "string" && ff.length > 0) {
+      fontIds.push(ff);
+    }
+  }
+  return fontIds;
+}
 
 export function PageEditorCanvas() {
   const { nodesJson, selectedNodeId, outlinedNodeId, selectNode, setOutlinedNode, getParentNode } =
@@ -11,9 +28,15 @@ export function PageEditorCanvas() {
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const previewProps = usePageEditorStore((s) => s.previewProps);
   const theme = useMantineTheme();
+
+  // Extract font IDs from preview props for live preview
+  const previewFontIds = useMemo(
+    () => extractPreviewFontIds(previewProps),
+    [previewProps]
+  );
   
-  // Load and inject fonts used in the page
-  const { fontFamilyMap } = usePageFonts(nodesJson);
+  // Load and inject fonts used in the page (including preview fonts)
+  const { fontFamilyMap } = usePageFonts(nodesJson, previewFontIds);
 
   // Build the ancestor chain from a node up to root
   // Returns array from root to the node: [root, ..., parent, node]

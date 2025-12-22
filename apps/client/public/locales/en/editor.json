@@ -249,5 +249,21 @@
   "cornerShapeNotch": "Sharp inward angular cut",
   "cornerShapeExperimental": "Experimental: Currently supported in Chrome 139+, Edge 139+, Opera 123+. Not yet supported in Firefox or Safari.",
   "customSuperellipse": "Custom Superellipse",
-  "selectCornerShape": "Select Corner Shape"
+  "selectCornerShape": "Select Corner Shape",
+  "searchFonts": "Search fonts...",
+  "clearSearch": "Clear search",
+  "fontCategoryAll": "All",
+  "fontCategorySerif": "Serif",
+  "fontCategorySans": "Sans",
+  "fontCategoryDisplay": "Display",
+  "fontCategoryScript": "Script",
+  "fontCategoryMono": "Mono",
+  "previewText": "Preview text",
+  "resetPreviewText": "Reset preview text",
+  "resetPreviewSize": "Reset preview size",
+  "noFontsFound": "No fonts found",
+  "showingFonts": "Showing {{count}} of {{total}} fonts",
+  "current": "Current",
+  "allFonts": "All Fonts",
+  "recentFonts": "Recent"
 }

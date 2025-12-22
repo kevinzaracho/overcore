@@ -100,13 +100,20 @@ function injectFontFace(font: TypeFontSource, subset: string = "latin") {
 /**
  * Hook to load and inject fonts used in page nodes.
  * Returns a map of font ID -> CSS font-family value (e.g., "'Adlam Display', sans-serif")
+ * 
+ * @param nodes - The page nodes to extract font IDs from
+ * @param additionalFontIds - Additional font IDs to load (e.g., from preview props)
  */
-export function usePageFonts(nodes: PageNode[] | null | undefined) {
-  // Extract unique font IDs from nodes
+export function usePageFonts(
+  nodes: PageNode[] | null | undefined,
+  additionalFontIds?: string[]
+) {
+  // Extract unique font IDs from nodes + additional IDs (e.g., from preview)
   const fontIds = useMemo(() => {
-    if (!nodes) return [];
-    return extractFontIds(nodes);
-  }, [nodes]);
+    const idsFromNodes = nodes ? extractFontIds(nodes) : [];
+    const allIds = new Set([...idsFromNodes, ...(additionalFontIds ?? [])]);
+    return Array.from(allIds);
+  }, [nodes, additionalFontIds]);
 
   // Fetch font data for all font IDs
   const fontQueries = useQueries({

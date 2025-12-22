@@ -203,6 +203,7 @@ function FontLoader({
             }
             fz={"1rem"}
             lh={1}
+            c="var(--mantine-primary-color-filled)"
           >
             {font.family}
           </Anchor>

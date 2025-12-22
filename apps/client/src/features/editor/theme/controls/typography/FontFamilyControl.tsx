@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
-import { FontSearch } from "@hooks/fonts/font-search";
+import { FontPicker } from "@hooks/fonts/font-picker";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 
 export function FontFamilyControl() {
@@ -98,35 +98,38 @@ export function FontFamilyControl() {
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Stack gap="sm">
-            <FontSearch
-              value={localFont ?? themeData?.fontFamily}
-              onChange={(fontId) => {
-                setLocalFont(fontId);
-                previewTheme({ fontFamily: fontId });
-              }}
-            />
-            <Divider />
-            <Group gap="xs">
-              <Button
-                size="xs"
-                variant="subtle"
-                leftSection={<IconRefresh size="0.875rem" />}
-                onClick={handleResetToDefault}
-                disabled={isWorking || themeData?.fontFamily === DEFAULT_THEME.fontFamily}
-              >
-                {t("resetToDefault")}
-              </Button>
-              <Button
-                size="xs"
-                onClick={handleApply}
-                disabled={isWorking || !hasChanges}
-                style={{ marginLeft: "auto" }}
-              >
-                {t("apply")}
-              </Button>
-            </Group>
-          </Stack>
+          {popoverOpened && (
+            <Stack gap="sm">
+              <FontPicker
+                value={localFont ?? themeData?.fontFamily}
+                appliedValue={themeData?.fontFamily}
+                onChange={(fontId) => {
+                  setLocalFont(fontId);
+                  previewTheme({ fontFamily: fontId });
+                }}
+              />
+              <Divider />
+              <Group gap="xs">
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  leftSection={<IconRefresh size="0.875rem" />}
+                  onClick={handleResetToDefault}
+                  disabled={isWorking || themeData?.fontFamily === DEFAULT_THEME.fontFamily}
+                >
+                  {t("resetToDefault")}
+                </Button>
+                <Button
+                  size="xs"
+                  onClick={handleApply}
+                  disabled={isWorking || !hasChanges}
+                  style={{ marginLeft: "auto" }}
+                >
+                  {t("apply")}
+                </Button>
+              </Group>
+            </Stack>
+          )}
         </Popover.Dropdown>
       </Popover>
     </Group>

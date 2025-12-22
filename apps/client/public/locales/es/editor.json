@@ -249,5 +249,21 @@
   "cornerShapeNotch": "Corte angular pronunciado hacia adentro",
   "cornerShapeExperimental": "Experimental: Actualmente soportado en Chrome 139+, Edge 139+, Opera 123+. Aún no soportado en Firefox o Safari.",
   "customSuperellipse": "Superelipse personalizada",
-  "selectCornerShape": "Seleccionar forma de esquinas"
+  "selectCornerShape": "Seleccionar forma de esquinas",
+  "searchFonts": "Buscar fuentes...",
+  "clearSearch": "Limpiar búsqueda",
+  "fontCategoryAll": "Todas",
+  "fontCategorySerif": "Serif",
+  "fontCategorySans": "Sans",
+  "fontCategoryDisplay": "Display",
+  "fontCategoryScript": "Script",
+  "fontCategoryMono": "Mono",
+  "previewText": "Texto de previsualización",
+  "resetPreviewText": "Restablecer texto",
+  "resetPreviewSize": "Restablecer tamaño",
+  "noFontsFound": "No se encontraron fuentes",
+  "showingFonts": "Mostrando {{count}} de {{total}} fuentes",
+  "current": "Actual",
+  "allFonts": "Todas",
+  "recentFonts": "Recientes"
 }
