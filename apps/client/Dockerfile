@@ -24,8 +24,9 @@ COPY apps/client/package.json ./apps/client/
 COPY packages/shared/package.json ./packages/shared/
 
 # Install ALL dependencies (including devDependencies for build)
-# Clean npm cache first to avoid issues with optional dependencies like @rollup/rollup-linux-x64-gnu
-RUN npm cache clean --force && npm ci --include=dev
+# Fix for npm bug with optional dependencies: https://github.com/npm/cli/issues/4828
+# Install rollup's linux-x64 binary explicitly to avoid intermittent failures
+RUN npm ci --include=dev && npm install @rollup/rollup-linux-x64-gnu --no-save
 
 # Copy the rest of the source code
 COPY . .
