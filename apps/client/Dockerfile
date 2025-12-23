@@ -24,9 +24,9 @@ COPY apps/client/package.json ./apps/client/
 COPY packages/shared/package.json ./packages/shared/
 
 # Install ALL dependencies (including devDependencies for build)
-# Force npm to install native binaries for linux/x64 platform
-# This fixes the npm bug with optional dependencies: https://github.com/npm/cli/issues/4828
-RUN npm ci --include=dev --include=optional
+# Delete lock file and reinstall to get correct native binaries for Linux
+# This is needed because npm has a bug with optional deps: https://github.com/npm/cli/issues/4828
+RUN rm -f package-lock.json && npm install --include=dev
 
 # Copy the rest of the source code
 COPY . .
