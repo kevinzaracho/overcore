@@ -18,15 +18,20 @@ FROM node:24-bookworm AS builder
 WORKDIR /app
 
 # Copy package files for dependency installation
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 COPY apps/server/package.json ./apps/server/
 COPY apps/client/package.json ./apps/client/
 COPY packages/shared/package.json ./packages/shared/
 
 # Install ALL dependencies (including devDependencies for build)
-# Delete lock file and reinstall to get correct native binaries for Linux
-# This is needed because npm has a bug with optional deps: https://github.com/npm/cli/issues/4828
-RUN rm -f package-lock.json && npm install --include=dev
+# Fix for npm bug with optional dependencies: https://github.com/npm/cli/issues/4828
+# 1. Use npm ci for reproducible installs from lock file
+# 2. Explicitly install native binaries for linux-x64 platform
+RUN npm ci --include=dev && \
+    npm install --no-save \
+        @rollup/rollup-linux-x64-gnu \
+        @swc/core-linux-x64-gnu \
+        @esbuild/linux-x64
 
 # Copy the rest of the source code
 COPY . .

@@ -1,7 +1,7 @@
 {
   "name": "overcore-monorepo",
   "private": true,
-  "version": "1.63.3",
+  "version": "1.64.0",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
@@ -20,9 +20,9 @@
     "bump": "npx tsx scripts/bump-version.ts"
   },
   "devDependencies": {
-    "node-gyp": "^11.2.0",
-    "turbo": "^2.5.4",
-    "typescript": "~5.9.3"
+    "node-gyp": "11.2.0",
+    "turbo": "2.5.4",
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=24",
