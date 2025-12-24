@@ -1,0 +1,6 @@
+<!ELEMENT svg (path+)>
+<!ATTLIST svg viewBox CDATA #REQUIRED>
+<!ATTLIST svg fill NMTOKEN #REQUIRED>
+<!ELEMENT path EMPTY>
+<!ATTLIST path d CDATA #REQUIRED>
+<!ATTLIST path fill NMTOKEN #FIXED "white">

@@ -1,6 +1,6 @@
 {
   "name": "@overcore/server",
-  "version": "1.64.0",
+  "version": "1.64.1",
   "description": "Overcore Backend Server",
   "main": "server.ts",
   "scripts": {
