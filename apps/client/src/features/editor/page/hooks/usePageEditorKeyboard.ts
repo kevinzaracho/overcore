@@ -120,7 +120,7 @@ export function usePageEditorKeyboard({
       ["delete", handleDelete],
       ["backspace", handleDelete],
     ],
-    [],
-    true // Enable in all elements
+    // Ignore these tags so backspace/delete work normally in form fields
+    ["INPUT", "TEXTAREA", "SELECT"]
   );
 }
