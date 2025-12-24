@@ -54,6 +54,8 @@
   "history": "Historial",
   "undo": "Deshacer",
   "redo": "Rehacer",
+  "undoAction": "Deshacer",
+  "redoAction": "Rehacer",
   "undoShortcut": "Ctrl+Z",
   "redoShortcut": "Ctrl+Shift+Z",
   "viewHistory": "Ver historial",

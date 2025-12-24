@@ -1,7 +1,7 @@
 {
   "name": "overcore-monorepo",
   "private": true,
-  "version": "1.67.0",
+  "version": "1.68.0",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",

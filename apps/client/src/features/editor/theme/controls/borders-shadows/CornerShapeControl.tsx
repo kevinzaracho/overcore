@@ -68,20 +68,32 @@ export function CornerShapeControl() {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();
 
   // Get current value from theme's custom field
-  const currentValue = (themeData as Record<string, unknown>)?.cornerShape as string | undefined ?? "round";
+  const currentValue = useMemo(() => {
+    const cornerShape = (themeData as Record<string, unknown>)?.cornerShape as string | undefined;
+    return cornerShape ?? "round";
+  }, [themeData]);
 
   const [popoverOpened, setPopoverOpened] = useState(false);
   
-  // Initialize local state from current value
-  const [localState, setLocalState] = useState<CornerShapeState>(() => 
-    parseCornerShapeValue(currentValue)
-  );
+  // Local state for the popover - initialized lazily, synced when popover opens
+  const [localState, setLocalState] = useState<CornerShapeState>({ preset: "round", customValue: 1 });
+
+  // Handle opening the popover - sync state with current value
+  const handleOpen = () => {
+    setLocalState(parseCornerShapeValue(currentValue));
+    setPopoverOpened(true);
+  };
+
+  // Handle closing the popover
+  const handleClose = () => {
+    setPopoverOpened(false);
+  };
 
   const handleOpenChange = (opened: boolean) => {
-    setPopoverOpened(opened);
     if (opened) {
-      // Sync state when opening
-      setLocalState(parseCornerShapeValue(currentValue));
+      handleOpen();
+    } else {
+      handleClose();
     }
   };
 
@@ -176,7 +188,7 @@ export function CornerShapeControl() {
             variant="default"
             size="xs"
             style={{ cursor: isWorking ? "wait" : "pointer" }}
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={handleOpen}
           >
             <Text size="xs">{displayLabel}</Text>
           </Button>

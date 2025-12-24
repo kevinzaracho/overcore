@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { MantineThemeOverride } from "@shared/schemas";
 import { notifications } from "@mantine/notifications";
@@ -10,13 +10,51 @@ import { useThemeEditorStore } from "../store/themeEditorStore";
 import { useThemeEditorHistory } from "./useThemeEditorHistory";
 import { useThemeEditorKeyboard } from "./useThemeEditorKeyboard";
 
+/**
+ * Deep merge two objects (for preview overrides)
+ */
+function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial<T>): T {
+  const result = { ...target };
+  for (const key in source) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
+      const sourceValue = source[key];
+      const targetValue = result[key];
+      if (
+        sourceValue &&
+        typeof sourceValue === "object" &&
+        !Array.isArray(sourceValue) &&
+        targetValue &&
+        typeof targetValue === "object" &&
+        !Array.isArray(targetValue)
+      ) {
+        result[key] = deepMerge(
+          targetValue as Record<string, unknown>,
+          sourceValue as Record<string, unknown>
+        ) as T[Extract<keyof T, string>];
+      } else {
+        result[key] = sourceValue as T[Extract<keyof T, string>];
+      }
+    }
+  }
+  return result;
+}
+
 export function useThemeEditorState(themeId: string | undefined) {
   const { t } = useTranslation("editor");
   const { queryThemeEditor } = useQueryThemeEditor({ themeId });
   const { mutationUpdateTheme } = MutationUpdateTheme();
   
-  // Local store for undo/redo and preview
-  const store = useThemeEditorStore();
+  // Local store for undo/redo and preview - use selectors for specific values
+  const currentThemeId = useThemeEditorStore((state) => state.currentThemeId);
+  const themeData = useThemeEditorStore((state) => state.themeData);
+  const previewOverrides = useThemeEditorStore((state) => state.previewOverrides);
+  const isDirty = useThemeEditorStore((state) => state.isDirty);
+  const setCurrentTheme = useThemeEditorStore((state) => state.setCurrentTheme);
+  const updateThemeData = useThemeEditorStore((state) => state.updateThemeData);
+  const clearCurrentTheme = useThemeEditorStore((state) => state.clearCurrentTheme);
+  const markAsSaved = useThemeEditorStore((state) => state.markAsSaved);
+  const setPreviewOverrides = useThemeEditorStore((state) => state.setPreviewOverrides);
+  const clearPreviewOverrides = useThemeEditorStore((state) => state.clearPreviewOverrides);
   
   // Track save state
   const [isSaving, setIsSaving] = useState(false);
@@ -27,14 +65,14 @@ export function useThemeEditorState(themeId: string | undefined) {
 
   // Wrap undo/redo to clear preview first
   const undo = useCallback(() => {
-    store.clearPreviewOverrides();
+    clearPreviewOverrides();
     undoBase();
-  }, [store, undoBase]);
+  }, [clearPreviewOverrides, undoBase]);
 
   const redo = useCallback(() => {
-    store.clearPreviewOverrides();
+    clearPreviewOverrides();
     redoBase();
-  }, [store, redoBase]);
+  }, [clearPreviewOverrides, redoBase]);
 
   // Modal state for JSON editor
   const [jsonModalOpened, { open: openJsonModal, close: closeJsonModal }] =
@@ -50,27 +88,31 @@ export function useThemeEditorState(themeId: string | undefined) {
     if (queryThemeEditor.data && themeId) {
       const serverData = queryThemeEditor.data.json as MantineThemeOverride | null;
       // Only update if this is a new theme or initial load
-      if (store.currentThemeId !== themeId) {
-        store.setCurrentTheme(themeId, serverData);
+      if (currentThemeId !== themeId) {
+        setCurrentTheme(themeId, serverData);
         clearHistory(); // Clear history when switching themes
       }
     }
-  }, [queryThemeEditor.data, themeId, store, clearHistory]);
+  }, [queryThemeEditor.data, themeId, currentThemeId, setCurrentTheme, clearHistory]);
 
   // Clear store when unmounting
   useEffect(() => {
     return () => {
-      store.clearCurrentTheme();
+      clearCurrentTheme();
       clearHistory();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Use local store data (with undo/redo support)
-  const themeData = store.themeData;
   
-  // Effective theme data with preview overrides applied
-  const effectiveThemeData = store.getEffectiveThemeData();
+  // Effective theme data with preview overrides applied - memoized for performance
+  const effectiveThemeData = useMemo(() => {
+    if (!themeData) return null;
+    if (!previewOverrides) return themeData;
+    return deepMerge(
+      themeData as Record<string, unknown>,
+      previewOverrides as Record<string, unknown>
+    ) as MantineThemeOverride;
+  }, [themeData, previewOverrides]);
 
   // Update theme locally only - does NOT sync to server
   // Server sync happens when user clicks Save button
@@ -82,23 +124,23 @@ export function useThemeEditorState(themeId: string | undefined) {
     ) => {
       // Update local store (for undo/redo)
       // This will set isDirty=true in the store
-      store.updateThemeData(updater);
+      updateThemeData(updater);
       // Clear any previous save error when making new changes
       setSaveError(false);
     },
-    [store]
+    [updateThemeData]
   );
 
   // Save theme to server - called when user clicks Save button
   const saveTheme = useCallback(async () => {
-    if (!store.isDirty || isSaving) return;
+    if (!isDirty || isSaving) return;
 
     setIsSaving(true);
     setSaveError(false);
 
     try {
-      await mutationUpdateTheme.mutateAsync({ json: store.themeData });
-      store.markAsSaved();
+      await mutationUpdateTheme.mutateAsync({ json: themeData });
+      markAsSaved();
       clearHistory();
 
       notifications.show({
@@ -116,19 +158,19 @@ export function useThemeEditorState(themeId: string | undefined) {
     } finally {
       setIsSaving(false);
     }
-  }, [store, mutationUpdateTheme, isSaving, clearHistory, t]);
+  }, [isDirty, themeData, mutationUpdateTheme, isSaving, markAsSaved, clearHistory, t]);
 
   // Preview functions - apply changes visually without committing
   const previewTheme = useCallback(
     (overrides: Partial<MantineThemeOverride>) => {
-      store.setPreviewOverrides(overrides);
+      setPreviewOverrides(overrides);
     },
-    [store]
+    [setPreviewOverrides]
   );
 
   const clearPreview = useCallback(() => {
-    store.clearPreviewOverrides();
-  }, [store]);
+    clearPreviewOverrides();
+  }, [clearPreviewOverrides]);
 
   // Register keyboard shortcuts
   useThemeEditorKeyboard({
@@ -137,7 +179,7 @@ export function useThemeEditorState(themeId: string | undefined) {
     saveTheme,
     canUndo,
     canRedo,
-    isDirty: store.isDirty,
+    isDirty,
     isSaving,
   });
 
@@ -180,7 +222,7 @@ export function useThemeEditorState(themeId: string | undefined) {
     isWorking,
     
     // Save state
-    isDirty: store.isDirty,
+    isDirty,
     isSaving,
     saveError,
     

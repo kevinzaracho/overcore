@@ -54,6 +54,8 @@
   "history": "History",
   "undo": "Undo",
   "redo": "Redo",
+  "undoAction": "Undo",
+  "redoAction": "Redo",
   "undoShortcut": "Ctrl+Z",
   "redoShortcut": "Ctrl+Shift+Z",
   "viewHistory": "View history",

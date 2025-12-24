@@ -12,7 +12,7 @@ import {
   useComputedColorScheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
@@ -69,11 +69,14 @@ export function PrimaryColorControl() {
     previewTheme({ primaryColor: colorKey });
   };
 
+  // Memoize color keys to avoid recalculating on each render
+  const colorKeys = useMemo(() => Object.keys(colors), [colors]);
+
+  const selectedColor = localColor ?? primaryColor;
+
   if (typeof primaryShade !== "number") {
     return null;
   }
-
-  const selectedColor = localColor ?? primaryColor;
 
   return (
     <Group justify="space-between">
@@ -111,30 +114,16 @@ export function PrimaryColorControl() {
                 gap: "0.5rem",
               }}
             >
-              {Object.keys(colors).map((colorKey) => {
-                const colorValue = colors[colorKey]?.[primaryShade];
-                if (!colorValue) return null;
-                const isSelected = colorKey === selectedColor;
-
-                return (
-                  <ActionIcon
-                    key={colorKey}
-                    variant="transparent"
-                    size="lg"
-                    onClick={() => handleColorSelect(colorKey)}
-                    disabled={isWorking}
-                    style={{
-                      outline: isSelected
-                        ? `2px solid ${colorValue}`
-                        : undefined,
-                      outlineOffset: isSelected ? "2px" : undefined,
-                      borderRadius: "var(--mantine-radius-sm)",
-                    }}
-                  >
-                    <ColorSwatch size="1.25rem" color={colorValue} />
-                  </ActionIcon>
-                );
-              })}
+              {colorKeys.map((colorKey) => (
+                <ColorOption
+                  key={colorKey}
+                  colorKey={colorKey}
+                  colorValue={colors[colorKey]?.[primaryShade]}
+                  isSelected={colorKey === selectedColor}
+                  isWorking={isWorking}
+                  onSelect={handleColorSelect}
+                />
+              ))}
             </Box>
             <Button
               size="xs"
@@ -149,3 +138,36 @@ export function PrimaryColorControl() {
     </Group>
   );
 }
+
+// Memoized color option to prevent unnecessary re-renders
+const ColorOption = memo(function ColorOption({
+  colorKey,
+  colorValue,
+  isSelected,
+  isWorking,
+  onSelect,
+}: {
+  colorKey: string;
+  colorValue: string | undefined;
+  isSelected: boolean;
+  isWorking: boolean;
+  onSelect: (colorKey: string) => void;
+}) {
+  if (!colorValue) return null;
+
+  return (
+    <ActionIcon
+      variant="transparent"
+      size="lg"
+      onClick={() => onSelect(colorKey)}
+      disabled={isWorking}
+      style={{
+        outline: isSelected ? `2px solid ${colorValue}` : undefined,
+        outlineOffset: isSelected ? "2px" : undefined,
+        borderRadius: "var(--mantine-radius-sm)",
+      }}
+    >
+      <ColorSwatch size="1.25rem" color={colorValue} />
+    </ActionIcon>
+  );
+});
