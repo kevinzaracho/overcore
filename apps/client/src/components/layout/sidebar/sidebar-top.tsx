@@ -102,7 +102,7 @@ export function LogoButton() {
               ff={brandFont.fontFamily}
               fw={"bold"}
             >
-              Studio
+              Overcore
             </Title>
           </Stack>
         </Group>
