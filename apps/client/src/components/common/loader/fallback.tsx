@@ -11,7 +11,7 @@ import {
 import "@mantine/core/styles.css";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { localFonts } from "@hooks/fonts/local-fonts";
+import { brandFont } from "@hooks/fonts/local-fonts";
 import { Favicon } from "@providers/mantine/favicon";
 import DecryptedText from "./decrypted-text";
 
@@ -26,6 +26,52 @@ export function Fallback() {
 function Content() {
   const [showProgressBarRaw, setShowProgressBarRaw] = useState(false);
   const [showProgressBar, setShowProgressBar] = useState(false);
+
+  // Load brand font directly for fallback (no React Query available here)
+  useEffect(() => {
+    const fontId = brandFont.id;
+    const styleId = `fontsource-fallback-${fontId}`;
+    
+    // Skip if already injected
+    if (document.querySelector(`style[data-fontsource="${fontId}"]`) || 
+        document.querySelector(`#${styleId}`)) {
+      return;
+    }
+
+    fetch(`https://api.fontsource.org/v1/fonts/${fontId}`)
+      .then(res => res.json())
+      .then(font => {
+        const style = document.createElement("style");
+        style.id = styleId;
+        style.setAttribute("data-fontsource", fontId);
+        
+        let css = "";
+        for (const [weightKey, weight] of Object.entries(font.variants)) {
+          for (const [styleKey, variant] of Object.entries(weight as Record<string, Record<string, { url?: { woff2?: string } }>>)) {
+            const url = variant?.latin?.url?.woff2;
+            if (!url) continue;
+            
+            css += `
+              @font-face {
+                font-family: '${font.family}';
+                src: url('${url}') format('woff2');
+                font-weight: ${weightKey};
+                font-style: ${styleKey};
+                font-display: swap;
+              }
+            `;
+          }
+        }
+        
+        if (css) {
+          style.textContent = css;
+          document.head.appendChild(style);
+        }
+      })
+      .catch(() => {
+        // Silently fail - app will still work with fallback font
+      });
+  }, []);
 
   useEffect(() => {
     const timer = showProgressBarRaw
@@ -66,7 +112,7 @@ function Content() {
               layout
               key={"overcore"}
               style={{
-                fontFamily: localFonts.dosis.fontFamily,
+                fontFamily: brandFont.fontFamily,
                 fontSize: "2rem",
                 fontWeight: 600,
                 whiteSpace: "nowrap",

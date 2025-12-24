@@ -45,7 +45,7 @@ import { openModalLogout } from "@features/account/components/openModalLogout";
 import { LogoText } from "@features/auth/components/LogoText";
 import { openLicensesModal } from "@features/auth/openLicensesModal";
 import { TermsOrPrivacy } from "@features/auth/TermsOrPrivacy";
-import { localFonts } from "@hooks/fonts/local-fonts";
+import { brandFont } from "@hooks/fonts/local-fonts";
 import {
   supportedLanguages,
   languageNames,
@@ -99,7 +99,7 @@ export function LogoButton() {
             <Title
               order={3}
               fz={"1.5rem"}
-              ff={localFonts.dosis.fontFamily}
+              ff={brandFont.fontFamily}
               fw={"bold"}
             >
               Studio

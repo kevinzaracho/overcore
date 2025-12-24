@@ -8,7 +8,7 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import packageInfo from "../../../../package.json";
-import { localFonts } from "@hooks/fonts/local-fonts";
+import { brandFont } from "@hooks/fonts/local-fonts";
 import { RenderMainFavicon } from "./render-main-favicon";
 
 export function AboutModalContent() {
@@ -53,7 +53,7 @@ export function AboutModalContent() {
           </Box>
 
           <Stack align="center" gap={"sm"}>
-            <Title ff={localFonts.dosis.fontFamily}>{t("overcore")}</Title>
+            <Title ff={brandFont.fontFamily}>{t("overcore")}</Title>
 
             {/* <Badge variant="light" size="xs">
               Demo

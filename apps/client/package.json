@@ -1,7 +1,7 @@
 {
   "name": "@overcore/client",
   "private": true,
-  "version": "1.65.0",
+  "version": "1.66.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
@@ -21,10 +21,6 @@
     "npm": ">=11"
   },
   "dependencies": {
-    "@fontsource/dosis": "5.2.8",
-    "@fontsource/outfit": "5.2.8",
-    "@fontsource/roboto": "5.2.8",
-    "@fontsource/roboto-mono": "5.2.8",
     "@mantine/code-highlight": "8.3.8",
     "@mantine/core": "8.3.8",
     "@mantine/dropzone": "8.3.8",

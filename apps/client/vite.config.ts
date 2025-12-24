@@ -71,13 +71,6 @@ export default defineConfig({
           "react-query": ["@tanstack/react-query"],
           // Separate virtualization
           "virtual": ["@tanstack/react-virtual"],
-          // Separate fonts (Fontsource)
-          "fonts": [
-            "@fontsource/dosis",
-            "@fontsource/outfit",
-            "@fontsource/roboto",
-            "@fontsource/roboto-mono",
-          ],
           // Separate 3D rendering
           "three": ["three", "@react-three/fiber"],
           // Separate Monaco Editor (heavy, only used in specific views)

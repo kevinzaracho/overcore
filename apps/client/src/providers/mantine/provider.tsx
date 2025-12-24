@@ -15,6 +15,7 @@ import { ReactNode, useMemo } from "react";
 import { useParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
+import { useBrandFont } from "@hooks/fonts/use-brand-font";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-subset";
 import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
@@ -75,6 +76,9 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     storePreviewOverrides,
     getEffectiveThemeData,
   ]);
+
+  // Load brand font (Nunito) for UI elements
+  useBrandFont();
 
   // Fetch font data for custom fonts
   const { data: themeFontFamily } = useFontsourceById(

@@ -1,5 +1,5 @@
 import { Box, Group, Stack, Title } from "@mantine/core";
-import { localFonts } from "@hooks/fonts/local-fonts";
+import { brandFont } from "@hooks/fonts/local-fonts";
 import { RenderMainFavicon } from "@components/layout/sidebar/render-main-favicon";
 
 export function LogoText() {
@@ -13,7 +13,7 @@ export function LogoText() {
         <Title
           order={3}
           fz={"1.5rem"}
-          ff={localFonts.dosis.fontFamily}
+          ff={brandFont.fontFamily}
           fw={"bold"}
         >
           Overcore
