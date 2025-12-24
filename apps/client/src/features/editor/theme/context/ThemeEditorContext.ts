@@ -19,11 +19,20 @@ export interface ThemeEditorContextValue {
     unknown
   >;
   isWorking: boolean;
+  /** Update theme data locally (does NOT sync to server) */
   updateTheme: (
     updater:
       | Partial<MantineThemeOverride>
       | ((prev: MantineThemeOverride) => Partial<MantineThemeOverride>)
   ) => void;
+  /** Save theme to server (call when user clicks Save button) */
+  saveTheme: () => Promise<void>;
+  /** True if there are unsaved local changes */
+  isDirty: boolean;
+  /** True while saving to server */
+  isSaving: boolean;
+  /** True if last save attempt failed */
+  saveError: boolean;
   /** Set preview overrides for live preview (does not commit changes) */
   previewTheme: (overrides: Partial<MantineThemeOverride>) => void;
   /** Clear preview overrides (restores to committed state) */

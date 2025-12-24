@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { MantineThemeOverride } from "@shared/schemas";
+import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import { MutationUpdateTheme } from "../api/MutationUpdateTheme";
 import { ALL_THEME_SECTIONS, ThemeSection } from "../types";
 import { useQueryThemeEditor } from "./useQueryThemeEditor";
@@ -9,11 +11,16 @@ import { useThemeEditorHistory } from "./useThemeEditorHistory";
 import { useThemeEditorKeyboard } from "./useThemeEditorKeyboard";
 
 export function useThemeEditorState(themeId: string | undefined) {
+  const { t } = useTranslation("editor");
   const { queryThemeEditor } = useQueryThemeEditor({ themeId });
   const { mutationUpdateTheme } = MutationUpdateTheme();
   
   // Local store for undo/redo and preview
   const store = useThemeEditorStore();
+  
+  // Track save state
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   
   // Undo/redo history
   const { undo: undoBase, redo: redoBase, canUndo, canRedo, clearHistory } = useThemeEditorHistory();
@@ -65,26 +72,51 @@ export function useThemeEditorState(themeId: string | undefined) {
   // Effective theme data with preview overrides applied
   const effectiveThemeData = store.getEffectiveThemeData();
 
+  // Update theme locally only - does NOT sync to server
+  // Server sync happens when user clicks Save button
   const updateTheme = useCallback(
     (
       updater:
         | Partial<MantineThemeOverride>
         | ((prev: MantineThemeOverride) => Partial<MantineThemeOverride>)
     ) => {
-      // Update local store first (for undo/redo)
+      // Update local store (for undo/redo)
+      // This will set isDirty=true in the store
       store.updateThemeData(updater);
-      
-      // Then sync to server
-      const currentData = store.themeData ?? {};
-      const newData =
-        typeof updater === "function"
-          ? { ...currentData, ...updater(currentData as MantineThemeOverride) }
-          : { ...currentData, ...updater };
-
-      mutationUpdateTheme.mutate({ json: newData });
+      // Clear any previous save error when making new changes
+      setSaveError(false);
     },
-    [store, mutationUpdateTheme]
+    [store]
   );
+
+  // Save theme to server - called when user clicks Save button
+  const saveTheme = useCallback(async () => {
+    if (!store.isDirty || isSaving) return;
+
+    setIsSaving(true);
+    setSaveError(false);
+
+    try {
+      await mutationUpdateTheme.mutateAsync({ json: store.themeData });
+      store.markAsSaved();
+      clearHistory();
+
+      notifications.show({
+        title: t("saved"),
+        message: t("themeSavedSuccessfully"),
+        color: "green",
+      });
+    } catch (error) {
+      setSaveError(true);
+      notifications.show({
+        title: t("error"),
+        message: error instanceof Error ? error.message : t("failedToSaveTheme"),
+        color: "red",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  }, [store, mutationUpdateTheme, isSaving, clearHistory, t]);
 
   // Preview functions - apply changes visually without committing
   const previewTheme = useCallback(
@@ -102,8 +134,11 @@ export function useThemeEditorState(themeId: string | undefined) {
   useThemeEditorKeyboard({
     undo,
     redo,
+    saveTheme,
     canUndo,
     canRedo,
+    isDirty: store.isDirty,
+    isSaving,
   });
 
   // Expanded sections state
@@ -141,7 +176,13 @@ export function useThemeEditorState(themeId: string | undefined) {
     themeData,
     effectiveThemeData,
     updateTheme,
+    saveTheme,
     isWorking,
+    
+    // Save state
+    isDirty: store.isDirty,
+    isSaving,
+    saveError,
     
     // Preview functions
     previewTheme,

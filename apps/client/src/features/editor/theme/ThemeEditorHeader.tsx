@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Box,
   Group,
+  Indicator,
   Loader,
   Menu,
   MenuDivider,
@@ -17,6 +18,7 @@ import {
   IconArrowForwardUp,
   IconArrowLeft,
   IconCode,
+  IconDeviceFloppy,
   IconDotsVertical,
   IconPinned,
 } from "@tabler/icons-react";
@@ -48,7 +50,18 @@ export function ThemeEditorHeader({
   onCollapseAll,
 }: ThemeEditorHeaderProps) {
   const { t } = useTranslation("editor");
-  const { queryThemeEditor, openJsonModal, undo, redo, canUndo, canRedo } = useThemeEditorContext();
+  const { 
+    queryThemeEditor, 
+    openJsonModal, 
+    undo, 
+    redo, 
+    canUndo, 
+    canRedo,
+    saveTheme,
+    isDirty,
+    isSaving,
+    saveError,
+  } = useThemeEditorContext();
   const { queryProjectDetails } = useQueryProjectDetails();
   const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
 
@@ -142,6 +155,37 @@ export function ThemeEditorHeader({
             </ActionIcon>
           </Tooltip>
         )}
+
+        {/* Save button */}
+        <Tooltip label={isDirty ? t("saveChanges") : t("allChangesSaved")}>
+          <Indicator
+            size={8}
+            offset={4}
+            position="bottom-end"
+            color={
+              saveError
+                ? "red"
+                : isSaving
+                  ? "yellow"
+                  : isDirty
+                    ? "yellow"
+                    : "green"
+            }
+            processing={isSaving}
+            disabled={!isDirty && !isSaving && !saveError}
+          >
+            <ActionIcon
+              size="md"
+              variant="default"
+              onClick={() => void saveTheme()}
+              disabled={!isDirty || isSaving || queryThemeEditor.isPending}
+              loading={isSaving}
+              aria-label={t("saveChanges")}
+            >
+              <IconDeviceFloppy size={16} />
+            </ActionIcon>
+          </Indicator>
+        </Tooltip>
 
         {/* History panel */}
         <ThemeHistoryPanel themeId={themeId} projectId={projectId} />
