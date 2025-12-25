@@ -6,6 +6,8 @@ interface ResizeHandleProps {
   side: "left" | "right";
   /** Handler for starting the resize */
   onMouseDown: (e: React.MouseEvent) => void;
+  /** Handler for resetting to default width */
+  onDoubleClick?: () => void;
   /** Whether currently resizing */
   isResizing?: boolean;
 }
@@ -16,6 +18,7 @@ interface ResizeHandleProps {
 export function ResizeHandle({
   side,
   onMouseDown,
+  onDoubleClick,
   isResizing,
 }: ResizeHandleProps) {
   const id = useId().replace(/:/g, "");
@@ -25,6 +28,7 @@ export function ResizeHandle({
   return (
     <Box
       onMouseDown={onMouseDown}
+      onDoubleClick={onDoubleClick}
       pos="absolute"
       top={0}
       bottom={0}

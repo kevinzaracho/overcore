@@ -36,6 +36,7 @@ export function Shell({
     width: leftPanelWidth,
     isResizing: isResizingLeft,
     startResizing: startResizingLeft,
+    resetWidth: resetLeftWidth,
   } = useResizablePanel({
     minWidth: MIN_PANEL_WIDTH,
     maxWidth: MAX_PANEL_WIDTH,
@@ -48,6 +49,7 @@ export function Shell({
     width: rightPanelWidth,
     isResizing: isResizingRight,
     startResizing: startResizingRight,
+    resetWidth: resetRightWidth,
   } = useResizablePanel({
     minWidth: MIN_PANEL_WIDTH,
     maxWidth: MAX_PANEL_WIDTH,
@@ -140,6 +142,7 @@ export function Shell({
           <ResizeHandle
             side="right"
             onMouseDown={startResizingLeft}
+            onDoubleClick={resetLeftWidth}
             isResizing={isResizingLeft}
           />
         )}
@@ -173,6 +176,7 @@ export function Shell({
               <ResizeHandle
                 side="left"
                 onMouseDown={startResizingRight}
+                onDoubleClick={resetRightWidth}
                 isResizing={isResizingRight}
               />
             )}
