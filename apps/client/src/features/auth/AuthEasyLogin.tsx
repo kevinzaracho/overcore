@@ -17,6 +17,7 @@ import { IconAlertCircle, IconLock } from "@tabler/icons-react";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useQueryEasdySignIn } from "./hooks/useQueryEasySignIn";
+import { useGuestMode } from "./hooks/useGuestMode";
 import { apiPost } from "@lib/api/api-client";
 import type { EasySignInAvailableResponse, EasySignInUnavailableReason } from "@shared/types";
 
@@ -32,6 +33,7 @@ export function AuthEasyLogin() {
   const usernameParam = searchParams.get("username");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { disableGuestMode } = useGuestMode();
 
   // Track if we've already triggered the login to prevent double-execution
   const hasTriggeredLogin = useRef(false);
@@ -81,7 +83,8 @@ export function AuthEasyLogin() {
         return;
       }
 
-      // Login successful - refetch auth status
+      // Login successful - disable guest mode and refetch auth status
+      disableGuestMode();
       await queryAuthChecker.refetch();
       navigate(redirectUrl ?? "/");
     },

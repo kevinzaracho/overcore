@@ -17,6 +17,11 @@ export interface PageEditorContextValue {
   isSaving: boolean;
   saveError: boolean;  // True if last save failed
   
+  // Loading state (for local projects)
+  isLoading?: boolean;
+  isError?: boolean;
+  error?: Error | null;
+  
   // Undo/Redo state
   canUndo: boolean;
   canRedo: boolean;

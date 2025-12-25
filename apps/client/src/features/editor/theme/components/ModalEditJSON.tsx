@@ -12,21 +12,16 @@ import {
 import { notifications } from "@mantine/notifications";
 import { Editor } from "@monaco-editor/react";
 import { IconCode } from "@tabler/icons-react";
-import { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MantineThemeOverride } from "@shared/schemas";
+import { ThemeMutationResult } from "../context/ThemeEditorContext";
 
 interface ModalEditJSONProps {
   opened: boolean;
   onClose: () => void;
   themeData: MantineThemeOverride | null;
-  mutationUpdateTheme: UseMutationResult<
-    unknown,
-    Error,
-    { json: unknown },
-    unknown
-  >;
+  mutationUpdateTheme: ThemeMutationResult;
 }
 
 export function ModalEditJSON({
@@ -75,12 +70,7 @@ function ModalEditJSONContent({
   onClose,
 }: {
   themeData: MantineThemeOverride;
-  mutationUpdateTheme: UseMutationResult<
-    unknown,
-    Error,
-    { json: unknown },
-    unknown
-  >;
+  mutationUpdateTheme: ThemeMutationResult;
   isSaving: boolean;
   setIsSaving: (value: boolean) => void;
   onClose: () => void;

@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Badge,
   Group,
   Loader,
   Menu,
@@ -18,21 +19,42 @@ import {
   IconComponents,
   IconDotsVertical,
 } from "@tabler/icons-react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { GuestWarningBanner } from "@components/layout/sidebar/GuestWarningBanner";
 import { Delete } from "./Delete";
+import { DeleteLocal } from "./DeleteLocal";
 import { ProjectMembers } from "./ProjectMembers";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 import { Rename } from "./Rename";
+import { RenameLocal } from "./RenameLocal";
 import { Themes } from "./Themes";
+import { ThemesLocal } from "./ThemesLocal";
 import { PagesSidebar } from "@features/pages/components/pages-sidebar";
+import { PagesSidebarLocal } from "@features/pages/components/pages-sidebar-local";
+import { useQueryLocalProject } from "@lib/storage";
 import { isOwner } from "@shared/roles";
 
 export function ProjectSidebar() {
   const { t } = useTranslation("projects");
   const { projectId } = useParams();
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
 
+  // Use local or remote data based on project type
   const { queryProjectDetails } = useQueryProjectDetails();
+  const { data: localProject, isPending: isLocalPending } = useQueryLocalProject(
+    isLocalProject ? projectId ?? null : null
+  );
+
+  // Determine which data to use
+  const isLoading = isLocalProject ? isLocalPending : queryProjectDetails.isPending;
+  const projectName = isLocalProject 
+    ? localProject?.name 
+    : queryProjectDetails.data?.name;
+  const canManage = isLocalProject 
+    ? true // Local projects are always manageable
+    : isOwner(queryProjectDetails.data?.yourRole);
 
   return (
     <ScrollArea w={"100%"} h={"100%"}>
@@ -47,29 +69,39 @@ export function ProjectSidebar() {
             </ActionIcon>
           </Tooltip>
 
-          <Skeleton w={"fit-content"} visible={queryProjectDetails.isPending}>
-            <Tooltip
-              label={queryProjectDetails.data?.name || t("untitledProject")}
-              openDelay={500}
-              disabled={!queryProjectDetails.data}
-            >
-              <Title
-                style={{
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                }}
-                order={3}
+          <Group gap="xs" style={{ overflow: "hidden" }}>
+            <Skeleton w={"fit-content"} visible={isLoading}>
+              <Tooltip
+                label={projectName || t("untitledProject")}
+                openDelay={500}
+                disabled={!projectName}
               >
-                {queryProjectDetails.data?.name || t("untitledProject")}
-              </Title>
-            </Tooltip>
-          </Skeleton>
+                <Title
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                  order={3}
+                >
+                  {projectName || t("untitledProject")}
+                </Title>
+              </Tooltip>
+            </Skeleton>
+
+            {isLocalProject && (
+              <Badge size="xs" color="orange" variant="light">
+                local
+              </Badge>
+            )}
+          </Group>
 
           <Group gap={"xs"}>
-            {queryProjectDetails.isRefetching ? <Loader size={"xs"} /> : null}
+            {queryProjectDetails.isRefetching && !isLocalProject ? (
+              <Loader size={"xs"} />
+            ) : null}
 
-            {isOwner(queryProjectDetails.data?.yourRole) ? (
+            {canManage ? (
               <Menu>
                 <MenuTarget>
                   <Tooltip label={t("moreOptions")}>
@@ -80,26 +112,46 @@ export function ProjectSidebar() {
                 </MenuTarget>
 
                 <MenuDropdown>
-                  <Rename
-                    projectId={projectId!}
-                    currentName={queryProjectDetails.data?.name}
-                  />
-
-                  <Delete
-                    projectId={projectId!}
-                    projectName={queryProjectDetails.data?.name}
-                  />
+                  {isLocalProject ? (
+                    <>
+                      <RenameLocal
+                        projectId={projectId!}
+                        currentName={projectName}
+                      />
+                      <DeleteLocal
+                        projectId={projectId!}
+                        projectName={projectName}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Rename
+                        projectId={projectId!}
+                        currentName={projectName}
+                      />
+                      <Delete
+                        projectId={projectId!}
+                        projectName={projectName}
+                      />
+                    </>
+                  )}
                 </MenuDropdown>
               </Menu>
             ) : null}
           </Group>
         </Group>
 
-        <ProjectMembers />
+        {/* Show guest warning for local projects */}
+        {isLocalProject && <GuestWarningBanner />}
 
-        <Themes />
+        {/* Only show members for remote projects */}
+        {!isLocalProject && <ProjectMembers />}
 
-        <PagesSidebar />
+        {/* Themes section */}
+        {isLocalProject ? <ThemesLocal /> : <Themes />}
+
+        {/* Pages section */}
+        {isLocalProject ? <PagesSidebarLocal /> : <PagesSidebar />}
 
         <Group gap={"xs"}>
           <ThemeIcon variant="transparent" size={"md"}>

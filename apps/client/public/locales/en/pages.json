@@ -62,5 +62,10 @@
   "editComponent": "Edit component",
   "remove": "Remove",
   "removeComponent": "Remove Component",
-  "removeComponentConfirm": "Are you sure you want to remove \"{{name}}\"?"
+  "removeComponentConfirm": "Are you sure you want to remove \"{{name}}\"?",
+  "areYouSureDeletePage": "Are you sure you want to delete the page \"{{name}}\"?",
+  "success": "Success",
+  "pageCreationFailed": "Failed to create page",
+  "renameFailed": "Failed to rename",
+  "create": "Create"
 }

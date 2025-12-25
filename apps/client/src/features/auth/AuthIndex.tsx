@@ -1,6 +1,7 @@
 import {
   Anchor,
   Button,
+  Divider,
   FocusTrap,
   Paper,
   Stack,
@@ -9,17 +10,19 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { modals } from "@mantine/modals";
-import { IconLogin2, IconPlus } from "@tabler/icons-react";
+import { IconLogin2, IconPlus, IconUserQuestion } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { EasySignInOptions } from "./components/EasySignInOptions";
 import { LogoText } from "./components/LogoText";
 import { openLicensesModal } from "./openLicensesModal";
 import { TermsOrPrivacy } from "./TermsOrPrivacy";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
+import { useGuestMode } from "./hooks/useGuestMode";
 
 export function AuthIndex() {
   const { t } = useTranslation("auth");
   const { getAuthPath, getRedirectUrl } = useAuthRedirect();
+  const { enableGuestMode } = useGuestMode();
 
   return (
     <Paper p={{ base: "md", md: "xl" }} shadow="xl" w={320}>
@@ -50,6 +53,22 @@ export function AuthIndex() {
               {t("alreadyHaveAccount")}
             </Button>
           </Stack>
+
+          {/* Guest mode option */}
+          <Divider label={t("orContinueAsGuest")} labelPosition="center" />
+
+          <Button
+            variant="subtle"
+            color="orange"
+            leftSection={<IconUserQuestion size={"1.25rem"} />}
+            onClick={enableGuestMode}
+          >
+            {t("continueAsGuest")}
+          </Button>
+
+          <Text size="xs" c="orange" ta={"center"}>
+            {t("guestModeWarning")}
+          </Text>
 
           <Text size="xs" c="dimmed" ta={"center"}>
             {t("byAgreeing")} <br />{" "}

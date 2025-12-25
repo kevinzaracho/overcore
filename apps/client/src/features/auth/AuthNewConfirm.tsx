@@ -17,6 +17,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
+import { useGuestMode } from "./hooks/useGuestMode";
 
 interface VerificationStatusResponse {
   success?: boolean;
@@ -50,6 +51,7 @@ export function AuthNewConfirm() {
   const email = searchParams.get("email");
 
   const { queryAuthChecker } = useQueryAuthChecker();
+  const { disableGuestMode } = useGuestMode();
 
   const navigate = useNavigate();
   const [pin, setPin] = useState("");
@@ -201,6 +203,8 @@ export function AuthNewConfirm() {
         throw new Error("Failed to confirm code");
       }
 
+      // Disable guest mode now that user is registered and logged in
+      disableGuestMode();
       queryAuthChecker.refetch();
       navigate(getRedirectUrl());
     },

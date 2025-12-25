@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
+import { useGuestMode } from "./hooks/useGuestMode";
 import { isPasswordResetRequired } from "@lib/api/api-errors";
 
 interface SignInResponse {
@@ -43,6 +44,7 @@ export function AuthLogin() {
   const { getAuthPath, getRedirectUrl, getRedirectParam } = useAuthRedirect();
   const redirectParam = getRedirectParam();
   const { t } = useTranslation("auth");
+  const { disableGuestMode } = useGuestMode();
 
   // Get pre-filled identifier from URL (used when redirected from failed easy sign-in)
   const prefilledIdentifier = searchParams.get("identifier") ?? "";
@@ -114,6 +116,9 @@ export function AuthLogin() {
       
       // Only navigate if we confirmed authentication
       if (refetchResult.data === "authenticated") {
+        // Disable guest mode now that user is logged in
+        // Local projects will remain in IndexedDB and can be accessed later
+        disableGuestMode();
         navigate(getRedirectUrl());
       } else {
         // Cookie may not have been saved - show error

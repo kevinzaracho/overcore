@@ -1,12 +1,15 @@
 import { Box, Center, Group, Paper, Skeleton, Stack, Text, useComputedColorScheme } from "@mantine/core";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { PageEditorProvider } from "./context/PageEditorProvider";
+import { PageEditorProviderLocal } from "./context/PageEditorProviderLocal";
 import { PageEditorCanvas } from "./components/PageEditorCanvas";
 import { PageEditorSidebar } from "./components/PageEditorSidebar";
+import { PageEditorSidebarLocal } from "./components/PageEditorSidebarLocal";
 import { PageEditorInspector } from "./components/PageEditorInspector";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
+import { useQueryLocalPage } from "@lib/storage";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { Shell } from "@components/layout/shell/Shell";
 
@@ -49,19 +52,33 @@ function PageEditorError({ message }: { message: string }) {
 
 function PageEditorContent() {
   const { t } = useTranslation("editor");
-  const { pageId } = useParams<{ pageId: string }>();
-  const { queryPageDetails } = useQueryPageDetails({ pageId: pageId ?? null });
+  const { pageId, projectId } = useParams<{ pageId: string; projectId: string }>();
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
 
-  if (queryPageDetails.isPending) {
+  // Use the appropriate query based on project type
+  const { queryPageDetails } = useQueryPageDetails({ 
+    pageId: isLocalProject ? null : (pageId ?? null) 
+  });
+  const localPageQuery = useQueryLocalPage(
+    isLocalProject ? (projectId ?? null) : null,
+    isLocalProject ? (pageId ?? null) : null
+  );
+
+  const isPending = isLocalProject ? localPageQuery.isPending : queryPageDetails.isPending;
+  const isError = isLocalProject ? localPageQuery.isError : queryPageDetails.isError;
+  const error = isLocalProject ? localPageQuery.error : queryPageDetails.error;
+
+  if (isPending) {
     return <PageEditorLoading />;
   }
 
-  if (queryPageDetails.isError) {
+  if (isError) {
     return (
       <PageEditorError
         message={
-          queryPageDetails.error instanceof Error
-            ? queryPageDetails.error.message
+          error instanceof Error
+            ? error.message
             : t("unknownError")
         }
       />
@@ -92,6 +109,17 @@ export function PageEditor() {
  * Use this when you need the complete editor experience
  */
 export function PageEditorLayout() {
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
+
+  if (isLocalProject) {
+    return (
+      <PageEditorProviderLocal>
+        <PageEditorLayoutContentLocal />
+      </PageEditorProviderLocal>
+    );
+  }
+
   return (
     <PageEditorProvider>
       <PageEditorLayoutContent />
@@ -130,6 +158,38 @@ function PageEditorLayoutContent() {
 
   return (
     <Shell sidebar={<PageEditorSidebar />} aside={<PageEditorInspector />}>
+      <PageEditorContent />
+    </Shell>
+  );
+}
+
+/**
+ * Inner component for local projects
+ */
+function PageEditorLayoutContentLocal() {
+  const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
+
+  const handleGlobalClick = useCallback((e: MouseEvent) => {
+    const target = e.target as HTMLElement;
+    
+    const isRadioIndicator = target.closest('[data-outline-toggle]');
+    if (isRadioIndicator) return;
+    
+    const isCanvasNode = target.closest('[data-node-id]');
+    if (isCanvasNode) return;
+    
+    setOutlinedNode(null);
+  }, [setOutlinedNode]);
+
+  useEffect(() => {
+    document.addEventListener('click', handleGlobalClick, true);
+    return () => {
+      document.removeEventListener('click', handleGlobalClick, true);
+    };
+  }, [handleGlobalClick]);
+
+  return (
+    <Shell sidebar={<PageEditorSidebarLocal />} aside={<PageEditorInspector />}>
       <PageEditorContent />
     </Shell>
   );

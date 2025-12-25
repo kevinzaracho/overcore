@@ -114,5 +114,22 @@
   "deletingActiveThemeWarning": "Deleting this theme will leave your project without an active theme. You'll need to set another theme as active after deletion.",
   "areYouSureDeleteTheme": "Are you sure you want to delete the theme {{name}}? This action cannot be undone.",
   "noPermissionChangeActiveTheme": "You don't have permission to change the active theme",
-  "updated": "Updated {{time}}"
+  "updated": "Updated {{time}}",
+  "typeProjectNameToConfirm": "To confirm, type \"{{name}}\" below:",
+  "success": "Success",
+  "error": "Error",
+  "failedToRename": "Failed to rename",
+  "failedToDelete": "Failed to delete",
+  "cancel": "Cancel",
+  "rename": "Rename",
+  "delete": "Delete",
+  "renameTheme": "Rename Theme",
+  "themeRenamed": "Theme renamed",
+  "themeDeleted": "Theme deleted",
+  "edit": "Edit",
+  "create": "Create",
+  "next": "Next",
+  "back": "Back",
+  "invalidJson": "Invalid JSON",
+  "customJsonName": "Custom JSON"
 }

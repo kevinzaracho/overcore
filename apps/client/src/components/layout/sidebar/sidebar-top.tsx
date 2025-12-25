@@ -17,11 +17,13 @@ import {
   MenuSubTarget,
   MenuTarget,
   Stack,
+  Text,
   Title,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import {
+  IconAlertTriangle,
   IconCheck,
   IconDevices,
   IconDotsVertical,
@@ -34,7 +36,7 @@ import {
   IconPhotoCircle,
   IconScript,
   IconTrash,
-  IconUserX,
+  IconUserQuestion,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -43,6 +45,7 @@ import { openManageEasyLogin } from "@features/account/components/ManageEasyLogi
 import { openModalChangeAvatar } from "@features/account/components/ModalChangeAvatar";
 import { openModalLogout } from "@features/account/components/openModalLogout";
 import { LogoText } from "@features/auth/components/LogoText";
+import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { openLicensesModal } from "@features/auth/openLicensesModal";
 import { TermsOrPrivacy } from "@features/auth/TermsOrPrivacy";
 import { brandFont } from "@hooks/fonts/local-fonts";
@@ -57,6 +60,7 @@ import { AboutModalContent } from "./about";
 import { RenderMainFavicon } from "./render-main-favicon";
 import { useQuerySessionUser } from "./useQuerySessionUser";
 import { OperationsIndicators } from "./OperationsIndicators";
+import { ConnectionStatusIndicator } from "./ConnectionStatusIndicator";
 import { UpdateIndicator } from "./UpdateIndicator";
 
 export function SidebarTop() {
@@ -65,6 +69,8 @@ export function SidebarTop() {
       <LogoButton />
 
       <Group gap={"xs"}>
+        <ConnectionStatusIndicator />
+
         <OperationsIndicators />
 
         <UpdateIndicator />
@@ -113,110 +119,160 @@ export function LogoButton() {
 
 function ButtonAccount() {
   const { querySessionUser } = useQuerySessionUser();
+  const { isGuestMode, isAuthenticated } = useGuestMode();
   const { t } = useTranslation(["sidebar", "auth", "common"]);
   const currentLanguage = getCurrentLanguage();
-  const isAuthenticated = !!querySessionUser.data?.username;
 
   const handleLanguageChange = (lng: SupportedLanguage) => {
     // Save to server if user is authenticated
     changeLanguage(lng, isAuthenticated);
   };
 
+  // Determine indicator color based on auth state
+  const indicatorColor = isAuthenticated ? "green" : isGuestMode ? "orange" : "gray";
+
   return (
     <Menu>
       <MenuTarget>
-        <ActionIcon w={32} h={32} variant="transparent" radius={"100%"}>
-          <Indicator color="green" withBorder>
-            <Box w={32} h={32}>
-              {querySessionUser.isPending ? (
-                <Avatar variant="default" size={32}>
-                  <Loader size={"xs"} />
-                </Avatar>
-              ) : querySessionUser.data?.avatarUrl ? (
-                <Avatar size={32} src={querySessionUser.data.avatarUrl} />
-              ) : querySessionUser.data?.username ? (
-                <Avatar
-                  variant="gradient"
-                  size={32}
-                  name={querySessionUser.data.username}
-                  color="initials"
-                />
-              ) : (
-                <Avatar variant="default" size={32}>
-                  <IconUserX size={"1rem"} />
-                </Avatar>
-              )}
-            </Box>
-          </Indicator>
-        </ActionIcon>
+        <Tooltip 
+          label={isGuestMode ? t("sidebar:guestModeTitle") : undefined}
+          disabled={!isGuestMode}
+          position="bottom"
+        >
+          <ActionIcon w={32} h={32} variant="transparent" radius={"100%"}>
+            <Indicator color={indicatorColor} withBorder>
+              <Box w={32} h={32}>
+                {querySessionUser.isPending ? (
+                  <Avatar variant="default" size={32}>
+                    <Loader size={"xs"} />
+                  </Avatar>
+                ) : querySessionUser.data?.avatarUrl ? (
+                  <Avatar size={32} src={querySessionUser.data.avatarUrl} />
+                ) : querySessionUser.data?.username ? (
+                  <Avatar
+                    variant="gradient"
+                    size={32}
+                    name={querySessionUser.data.username}
+                    color="initials"
+                  />
+                ) : (
+                  <Avatar variant="light" color="orange" size={32}>
+                    <IconUserQuestion size={"1rem"} />
+                  </Avatar>
+                )}
+              </Box>
+            </Indicator>
+          </ActionIcon>
+        </Tooltip>
       </MenuTarget>
 
       <MenuDropdown>
-        {!querySessionUser.data?.username ? (
-          <MenuLabel>{t("sidebar:account")}</MenuLabel>
-        ) : (
-          <MenuLabel>{querySessionUser.data.username}</MenuLabel>
-        )}
-
-        {querySessionUser.isPending ? (
-          <MenuItem disabled leftSection={<Loader size={"1rem"} />}>
-            {t("common:waitMoment")}
-          </MenuItem>
-        ) : querySessionUser.data?.username ? (
+        {/* Guest mode header with warning */}
+        {isGuestMode && !isAuthenticated ? (
           <>
+            <Box px="sm" py="xs">
+              <Stack gap="xs">
+                <Group gap="xs">
+                  <IconAlertTriangle size="1rem" color="var(--mantine-color-orange-6)" />
+                  <Text size="sm" fw={600} c="orange">
+                    {t("sidebar:guestModeTitle")}
+                  </Text>
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {t("sidebar:guestModeDescription")}
+                </Text>
+              </Stack>
+            </Box>
+            <MenuDivider />
             <MenuItem
-              onClick={() => {
-                openModalChangeAvatar();
-              }}
-              leftSection={<IconPhotoCircle size={"1rem"} />}
+              component={Link}
+              to="/auth"
+              leftSection={<IconLogin2 size={"1rem"} />}
+              color="blue"
             >
-              {t("sidebar:changeAvatar")}
+              {t("auth:login")}
             </MenuItem>
-
             <MenuItem
-              onClick={() => {
-                openModalLogout();
-              }}
-              color="red"
-              leftSection={<IconLogout size={"1rem"} />}
+              component={Link}
+              to="/auth/new"
+              leftSection={<IconLogin2 size={"1rem"} />}
             >
-              {t("auth:logout")}
+              {t("auth:createAccount")}
             </MenuItem>
-
-            <MenuSub>
-              <MenuSubTarget>
-                <MenuSubItem leftSection={<IconDotsVertical size={"1rem"} />}>
-                  {t("sidebar:more")}
-                </MenuSubItem>
-              </MenuSubTarget>
-
-              <MenuSubDropdown>
-                <MenuItem
-                  onClick={() => {
-                    openManageEasyLogin();
-                  }}
-                  leftSection={<IconDevices size={"1rem"} />}
-                >
-                  {t("sidebar:devices")}
-                </MenuItem>
-
-                <MenuItem
-                  onClick={() => {
-                    openChangePassword();
-                  }}
-                  leftSection={<IconLock size={"1rem"} />}
-                >
-                  {t("sidebar:changePassword")}
-                </MenuItem>
-
-                <MenuItem color="red" leftSection={<IconTrash size={"1rem"} />}>
-                  {t("sidebar:deleteAccount")}
-                </MenuItem>
-              </MenuSubDropdown>
-            </MenuSub>
+          </>
+        ) : !querySessionUser.data?.username ? (
+          <>
+            <MenuLabel>{t("sidebar:account")}</MenuLabel>
+            <MenuItem
+              component={Link}
+              to="/auth"
+              leftSection={<IconLogin2 size={"1rem"} />}
+            >
+              {t("auth:login")}
+            </MenuItem>
           </>
         ) : (
-          <MenuItem leftSection={<IconLogin2 size={"1rem"} />}>{t("auth:login")}</MenuItem>
+          <>
+            <MenuLabel>{querySessionUser.data.username}</MenuLabel>
+            {querySessionUser.isPending ? (
+              <MenuItem disabled leftSection={<Loader size={"1rem"} />}>
+                {t("common:waitMoment")}
+              </MenuItem>
+            ) : (
+              <>
+                <MenuItem
+                  onClick={() => {
+                    openModalChangeAvatar();
+                  }}
+                  leftSection={<IconPhotoCircle size={"1rem"} />}
+                >
+                  {t("sidebar:changeAvatar")}
+                </MenuItem>
+
+                <MenuItem
+                  onClick={() => {
+                    openModalLogout();
+                  }}
+                  color="red"
+                  leftSection={<IconLogout size={"1rem"} />}
+                >
+                  {t("auth:logout")}
+                </MenuItem>
+
+                <MenuSub>
+                  <MenuSubTarget>
+                    <MenuSubItem leftSection={<IconDotsVertical size={"1rem"} />}>
+                      {t("sidebar:more")}
+                    </MenuSubItem>
+                  </MenuSubTarget>
+
+                  <MenuSubDropdown>
+                    <MenuItem
+                      onClick={() => {
+                        openManageEasyLogin();
+                      }}
+                      leftSection={<IconDevices size={"1rem"} />}
+                    >
+                      {t("sidebar:devices")}
+                    </MenuItem>
+
+                    <MenuItem
+                      onClick={() => {
+                        openChangePassword();
+                      }}
+                      leftSection={<IconLock size={"1rem"} />}
+                    >
+                      {t("sidebar:changePassword")}
+                    </MenuItem>
+
+                    <MenuItem color="red" leftSection={<IconTrash size={"1rem"} />}>
+                      {t("sidebar:deleteAccount")}
+                    </MenuItem>
+                  </MenuSubDropdown>
+                </MenuSub>
+              </>
+            )}
+          </>
         )}
 
         <MenuDivider />

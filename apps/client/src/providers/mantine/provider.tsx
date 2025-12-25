@@ -12,7 +12,7 @@ import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
 import { ReactNode, useMemo } from "react";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
 import { useBrandFont } from "@hooks/fonts/use-brand-font";
@@ -20,20 +20,38 @@ import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-subset";
 import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
 import { useQueryCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
+import { useQueryLocalTheme, useQueryLocalCurrentTheme } from "@lib/storage";
 
 export function ProviderMantine({ children }: { children?: ReactNode }) {
   const { themeId, projectId } = useParams<{
     themeId: string;
     projectId: string;
   }>();
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
 
-  // Priority 1: Use themeId from params if available
-  const { queryThemeEditor } = useQueryThemeEditor({ themeId });
-
-  // Priority 2: If no themeId but projectId exists, fetch current theme from project
-  const { queryCurrentTheme } = useQueryCurrentTheme({
-    projectId: !themeId && projectId ? projectId : "",
+  // === SERVER-BASED THEME QUERIES ===
+  // Priority 1: Use themeId from params if available (server)
+  const { queryThemeEditor } = useQueryThemeEditor({ 
+    themeId: isLocalProject ? undefined : themeId 
   });
+
+  // Priority 2: If no themeId but projectId exists, fetch current theme from project (server)
+  const { queryCurrentTheme } = useQueryCurrentTheme({
+    projectId: !isLocalProject && !themeId && projectId ? projectId : "",
+  });
+
+  // === LOCAL THEME QUERIES (for guest mode) ===
+  // Query local theme when editing a local theme
+  const queryLocalTheme = useQueryLocalTheme(
+    isLocalProject && themeId ? projectId ?? null : null,
+    isLocalProject ? themeId ?? null : null
+  );
+
+  // Query current local theme when viewing a local project
+  const queryLocalCurrentTheme = useQueryLocalCurrentTheme(
+    isLocalProject && !themeId && projectId ? projectId : null
+  );
 
   // Get theme editor store for live preview (includes preview overrides)
   // Use individual selectors to ensure proper reactivity
@@ -54,6 +72,22 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
       return effectiveData as unknown as MantineTheme;
     }
 
+    // === LOCAL PROJECT THEMES ===
+    if (isLocalProject) {
+      // Priority 1: Theme from local themeId param
+      if (themeId && queryLocalTheme.data?.json) {
+        return queryLocalTheme.data.json as unknown as MantineTheme | undefined;
+      }
+
+      // Priority 2: Current local theme from project
+      if (!themeId && projectId && queryLocalCurrentTheme.data?.json) {
+        return queryLocalCurrentTheme.data.json as unknown as MantineTheme | undefined;
+      }
+
+      return undefined;
+    }
+
+    // === SERVER PROJECT THEMES ===
     // Priority 1: Theme from themeId param (query)
     if (themeId && queryThemeEditor.data?.json) {
       return queryThemeEditor.data.json as unknown as MantineTheme | undefined;
@@ -69,8 +103,11 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
   }, [
     themeId,
     projectId,
+    isLocalProject,
     queryThemeEditor.data?.json,
     queryCurrentTheme.data?.json,
+    queryLocalTheme.data?.json,
+    queryLocalCurrentTheme.data?.json,
     storeCurrentThemeId,
     storeThemeData,
     storePreviewOverrides,

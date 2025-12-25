@@ -114,5 +114,22 @@
   "deletingActiveThemeWarning": "Eliminar este tema dejará tu proyecto sin un tema activo. Vas a necesitar establecer otro tema como activo después de la eliminación.",
   "areYouSureDeleteTheme": "¿Estás seguro de que querés eliminar el tema {{name}}? Esta acción no se puede deshacer.",
   "noPermissionChangeActiveTheme": "No tenés permiso para cambiar el tema activo",
-  "updated": "Actualizado {{time}}"
+  "updated": "Actualizado {{time}}",
+  "typeProjectNameToConfirm": "Para confirmar, escribí \"{{name}}\" abajo:",
+  "success": "Éxito",
+  "error": "Error",
+  "failedToRename": "Error al renombrar",
+  "failedToDelete": "Error al eliminar",
+  "cancel": "Cancelar",
+  "rename": "Renombrar",
+  "delete": "Eliminar",
+  "renameTheme": "Renombrar tema",
+  "themeRenamed": "Tema renombrado",
+  "themeDeleted": "Tema eliminado",
+  "edit": "Editar",
+  "create": "Crear",
+  "next": "Siguiente",
+  "back": "Volver",
+  "invalidJson": "JSON inválido",
+  "customJsonName": "JSON personalizado"
 }

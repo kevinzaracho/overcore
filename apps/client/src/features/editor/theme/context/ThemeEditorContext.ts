@@ -1,23 +1,36 @@
 import { createContext, useContext } from "react";
-import { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { MantineThemeOverride } from "@shared/schemas";
 import { ThemeSection } from "../types";
+
+/**
+ * Minimal query result type for theme editor.
+ * Supports both React Query results and local storage results.
+ */
+export interface ThemeQueryResult {
+  data?: { name: string; json: MantineThemeOverride | null } | undefined;
+  isPending: boolean;
+  isError: boolean;
+  error: Error | null;
+  isFetching: boolean;
+  isRefetching: boolean;
+}
+
+/**
+ * Minimal mutation result type for theme editor.
+ * Supports both React Query mutations and local storage mutations.
+ */
+export interface ThemeMutationResult {
+  mutateAsync: (params: { json: unknown }) => Promise<unknown>;
+  isPending: boolean;
+}
 
 export interface ThemeEditorContextValue {
   themeId: string | undefined;
   themeData: MantineThemeOverride | null;
   /** Effective theme data with preview overrides applied (for visual rendering) */
   effectiveThemeData: MantineThemeOverride | null;
-  queryThemeEditor: UseQueryResult<
-    { name: string; json: MantineThemeOverride | null },
-    Error
-  >;
-  mutationUpdateTheme: UseMutationResult<
-    unknown,
-    Error,
-    { json: unknown },
-    unknown
-  >;
+  queryThemeEditor: ThemeQueryResult;
+  mutationUpdateTheme: ThemeMutationResult;
   isWorking: boolean;
   /** Update theme data locally (does NOT sync to server) */
   updateTheme: (

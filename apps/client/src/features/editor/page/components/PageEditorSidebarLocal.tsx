@@ -1,0 +1,345 @@
+/**
+ * Page Editor Sidebar for LOCAL projects (guest mode)
+ * Uses local storage instead of server APIs
+ */
+
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Indicator,
+  Menu,
+  ScrollArea,
+  Skeleton,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+  Tooltip,
+} from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
+import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconArrowLeft,
+  IconDeviceFloppy,
+  IconDotsVertical,
+  IconPencil,
+  IconTrash,
+} from "@tabler/icons-react";
+import { useCallback } from "react";
+import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { usePageEditorContext } from "../context/PageEditorContext";
+import { useQueryLocalProject, useMutationDeleteLocalPage, useMutationUpdateLocalPage } from "@lib/storage";
+import { PageNodeTree } from "@features/pages/components/PageNodeTree";
+import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
+import { createNodeWithDefaults } from "@features/pages/default-props";
+
+export function PageEditorSidebarLocal() {
+  const { t } = useTranslation("editor");
+  const navigate = useNavigate();
+  const {
+    pageId,
+    pageName,
+    projectId,
+    isDirty,
+    isSaving,
+    saveError,
+    savePage,
+    addNode,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = usePageEditorContext();
+
+  const { data: project, isPending: isProjectPending } = useQueryLocalProject(projectId);
+  const deletePageMutation = useMutationDeleteLocalPage();
+  const updatePageMutation = useMutationUpdateLocalPage();
+
+  const handleSave = () => {
+    savePage();
+  };
+
+  const handleAddRootComponent = useCallback(
+    (type: string) => {
+      const newNode = createNodeWithDefaults(type);
+      addNode(null, newNode);
+    },
+    [addNode]
+  );
+
+  const handleRename = () => {
+    let newName = pageName;
+
+    modals.open({
+      modalId: "rename-page",
+      title: t("renamePage"),
+      children: (
+        <Stack>
+          <TextInput
+            label={t("pageName")}
+            defaultValue={pageName}
+            onChange={(e) => {
+              newName = e.currentTarget.value;
+            }}
+            data-autofocus
+          />
+          <Group justify="flex-end">
+            <Button
+              variant="default"
+              onClick={() => modals.close("rename-page")}
+            >
+              {t("cancel")}
+            </Button>
+            <Button
+              onClick={async () => {
+                if (newName.trim() && newName !== pageName) {
+                  try {
+                    await updatePageMutation.mutateAsync({
+                      projectId,
+                      pageId,
+                      data: { name: newName.trim() },
+                    });
+                    notifications.show({
+                      title: t("pageRenamed"),
+                      message: t("pageRenamedMessage", {
+                        name: newName.trim(),
+                      }),
+                      color: "green",
+                    });
+                  } catch (error) {
+                    notifications.show({
+                      title: t("error"),
+                      message:
+                        error instanceof Error
+                          ? error.message
+                          : t("pageRenameFailed"),
+                      color: "red",
+                    });
+                  }
+                }
+                modals.close("rename-page");
+              }}
+            >
+              {t("rename")}
+            </Button>
+          </Group>
+        </Stack>
+      ),
+    });
+  };
+
+  const handleDelete = () => {
+    modals.openConfirmModal({
+      title: t("deletePage"),
+      children: (
+        <Text size="sm">{t("deletePageConfirm", { name: pageName })}</Text>
+      ),
+      labels: { confirm: t("delete"), cancel: t("cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: async () => {
+        try {
+          await deletePageMutation.mutateAsync({ projectId, pageId });
+          notifications.show({
+            title: t("pageDeleted"),
+            message: t("pageDeletedMessage", { name: pageName }),
+            color: "green",
+          });
+          navigate(`/project/${projectId}?local=true`);
+        } catch (error) {
+          notifications.show({
+            title: t("error"),
+            message:
+              error instanceof Error ? error.message : t("pageDeletionFailed"),
+            color: "red",
+          });
+        }
+      },
+    });
+  };
+
+  return (
+    <Box
+      h="100%"
+      display="grid"
+      style={{ gridTemplateRows: "auto auto 1fr auto auto" }}
+    >
+      {/* Header - fixed */}
+      <Box p="md">
+        <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
+          {/* Back button - with ?local=true */}
+          <Tooltip label={t("backToProject")}>
+            <ActionIcon
+              component={Link}
+              to={`/project/${projectId}?local=true`}
+              size="md"
+              variant="subtle"
+            >
+              <IconArrowLeft size="1rem" />
+            </ActionIcon>
+          </Tooltip>
+
+          {/* Project name + Page name */}
+          <Box>
+            <Skeleton w="fit-content" visible={isProjectPending}>
+              <Tooltip
+                label={project?.name || t("untitledProject")}
+                openDelay={500}
+                disabled={!project}
+              >
+                <Title
+                  c="dimmed"
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                  order={6}
+                >
+                  {project?.name || t("untitledProject")}
+                </Title>
+              </Tooltip>
+            </Skeleton>
+
+            <Skeleton w="fit-content" visible={false}>
+              <Tooltip label={pageName || t("untitledPage")} openDelay={500}>
+                <Title
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                  order={3}
+                >
+                  {pageName || t("untitledPage")}
+                </Title>
+              </Tooltip>
+            </Skeleton>
+          </Box>
+
+          {/* Actions */}
+          <Group gap="xs">
+            {/* Undo/Redo buttons */}
+            {canUndo && (
+              <Tooltip label={`${t("undo")} (${t("undoShortcut")})`}>
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  onClick={undo}
+                >
+                  <IconArrowBackUp size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            )}
+
+            {canRedo && (
+              <Tooltip label={`${t("redo")} (${t("redoShortcut")})`}>
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  onClick={redo}
+                >
+                  <IconArrowForwardUp size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            )}
+
+            {/* Save button with indicator */}
+            <Tooltip
+              label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}
+            >
+              <Indicator
+                size={10}
+                color={
+                  saveError
+                    ? "red"
+                    : isSaving
+                      ? "yellow"
+                      : isDirty
+                        ? "yellow"
+                        : "green"
+                }
+                processing={isSaving}
+                disabled={!isDirty && !isSaving && !saveError}
+              >
+                <ActionIcon
+                  size="md"
+                  variant="subtle"
+                  onClick={handleSave}
+                  disabled={!isDirty || isSaving}
+                  loading={isSaving}
+                >
+                  <IconDeviceFloppy size="1rem" />
+                </ActionIcon>
+              </Indicator>
+            </Tooltip>
+
+            {/* Menu - simplified for local (no history) */}
+            <Menu position="bottom-end">
+              <Menu.Target>
+                <Tooltip label={t("moreOptions")}>
+                  <ActionIcon size="md" variant="subtle">
+                    <IconDotsVertical size="1rem" />
+                  </ActionIcon>
+                </Tooltip>
+              </Menu.Target>
+
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<IconPencil size="0.875rem" />}
+                  onClick={handleRename}
+                >
+                  {t("rename")}
+                </Menu.Item>
+
+                <Menu.Divider />
+
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size="0.875rem" />}
+                  onClick={handleDelete}
+                >
+                  {t("delete")}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          </Group>
+        </Group>
+      </Box>
+
+      {/* Divider */}
+      <Divider />
+
+      {/* Scrollable Component Tree */}
+      <ScrollArea
+        w="100%"
+        h="100%"
+        overscrollBehavior="contain"
+        type="hover"
+        offsetScrollbars
+      >
+        <Box p={"md"} style={{ minWidth: "max-content" }}>
+          <PageNodeTree showAddButton={false} />
+        </Box>
+      </ScrollArea>
+
+      {/* Divider */}
+      <Divider />
+
+      {/* Add Component - fixed */}
+      <Box p="md">
+        <AddComponentPopup
+          onSelect={handleAddRootComponent}
+          buttonVariant="button"
+          buttonLabel={t("addComponent")}
+          fullWidth
+        />
+      </Box>
+    </Box>
+  );
+}

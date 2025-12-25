@@ -1,13 +1,15 @@
 import { Alert, ScrollArea, Stack } from "@mantine/core";
 import { useMemo } from "react";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ModalEditJSON } from "./components/ModalEditJSON";
 import { ThemeEditorHeader } from "./ThemeEditorHeader";
+import { ThemeEditorHeaderLocal } from "./ThemeEditorHeaderLocal";
 import { ThemeEditorPanel } from "./ThemeEditorPanel";
 import { ThemeEditorProvider } from "./context/ThemeEditorProvider";
 import { ThemeEditorSkeleton } from "./ThemeEditorSkeleton";
 import { useThemeEditorState } from "./hooks/useThemeEditorState";
+import { useLocalThemeEditorState } from "./hooks/useLocalThemeEditorState";
 
 export function ThemeEditorSidebar() {
   const { t } = useTranslation("editor");
@@ -15,6 +17,15 @@ export function ThemeEditorSidebar() {
     projectId: string;
     themeId: string;
   }>();
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
+
+  // Use the appropriate hook based on project type
+  const serverState = useThemeEditorState(isLocalProject ? undefined : themeId);
+  const localState = useLocalThemeEditorState(
+    isLocalProject ? projectId : undefined,
+    isLocalProject ? themeId : undefined
+  );
 
   const {
     queryThemeEditor,
@@ -41,7 +52,7 @@ export function ThemeEditorSidebar() {
     redo,
     canUndo,
     canRedo,
-  } = useThemeEditorState(themeId);
+  } = isLocalProject ? localState : serverState;
 
   const panel = useMemo(() => {
     if (!themeId) {
@@ -131,13 +142,23 @@ export function ThemeEditorSidebar() {
     <ThemeEditorProvider value={contextValue}>
       <ScrollArea w="100%" h="100%" overscrollBehavior="contain">
         <Stack p="md" gap="md">
-          <ThemeEditorHeader
-            projectId={projectId!}
-            themeId={themeId!}
-            expandedSections={expandedSections}
-            onExpandAll={expandAll}
-            onCollapseAll={collapseAll}
-          />
+          {isLocalProject ? (
+            <ThemeEditorHeaderLocal
+              projectId={projectId!}
+              themeId={themeId!}
+              expandedSections={expandedSections}
+              onExpandAll={expandAll}
+              onCollapseAll={collapseAll}
+            />
+          ) : (
+            <ThemeEditorHeader
+              projectId={projectId!}
+              themeId={themeId!}
+              expandedSections={expandedSections}
+              onExpandAll={expandAll}
+              onCollapseAll={collapseAll}
+            />
+          )}
 
           {panel}
         </Stack>

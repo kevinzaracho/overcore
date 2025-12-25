@@ -26,5 +26,13 @@
   "licensesDescription": "Esta aplicación está construida con los siguientes paquetes de código abierto. Estamos agradecidos a todos los mantenedores y contribuidores.",
   "searchPackagesOrLicenses": "Buscar paquetes o licencias...",
   "showingResults": "Mostrando {{count}} de {{total}} paquetes",
-  "copyLicenseText": "Copiar texto de licencia"
+  "copyLicenseText": "Copiar texto de licencia",
+  "guestMode": "Modo invitado",
+  "guestModeTitle": "Che, no iniciaste sesión",
+  "guestModeDescription": "Tus datos están guardados solo en este navegador",
+  "guestWarning": "Si limpiás el navegador o cambiás de dispositivo, podés perder todo",
+  "guestWarningShort": "Datos solo locales",
+  "localProject": "Proyecto local",
+  "signInToSync": "Iniciá sesión para sincronizar",
+  "whySignIn": "¿Por qué registrarse?"
 }

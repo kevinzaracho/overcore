@@ -43,6 +43,8 @@
   "colorScheme": "Tema de color",
   "pendingQueries": "Consultas pendientes",
   "pendingMutations": "Mutaciones pendientes",
+  "serverOffline": "Sin conexión con el servidor. Hacé clic para reintentar.",
+  "serverOfflineShort": "Sin conexión",
   "exampleComponents": "Componentes de ejemplo",
   "exampleComponentsDescription": "Explorá los componentes para previsualizar el tema en sus variantes.",
   "exampleComponentsGlobalTheme": "Todos los estilos siguen el tema global.",

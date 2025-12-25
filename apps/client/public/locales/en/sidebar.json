@@ -26,5 +26,13 @@
   "licensesDescription": "This application is built with the following open source packages. We are grateful to all the maintainers and contributors.",
   "searchPackagesOrLicenses": "Search packages or licenses...",
   "showingResults": "Showing {{count}} of {{total}} packages",
-  "copyLicenseText": "Copy license text"
+  "copyLicenseText": "Copy license text",
+  "guestMode": "Guest mode",
+  "guestModeTitle": "Hey, you're not signed in",
+  "guestModeDescription": "Your data is only saved in this browser",
+  "guestWarning": "If you clear your browser or switch devices, you may lose everything",
+  "guestWarningShort": "Local data only",
+  "localProject": "Local project",
+  "signInToSync": "Sign in to sync",
+  "whySignIn": "Why sign up?"
 }

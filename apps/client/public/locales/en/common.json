@@ -43,6 +43,8 @@
   "colorScheme": "Color scheme",
   "pendingQueries": "Pending queries",
   "pendingMutations": "Pending mutations",
+  "serverOffline": "Server offline. Click to retry.",
+  "serverOfflineShort": "Offline",
   "exampleComponents": "Example components",
   "exampleComponentsDescription": "Explore the components to preview the theme across variants.",
   "exampleComponentsGlobalTheme": "All styles follow the global theme.",
