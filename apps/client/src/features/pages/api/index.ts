@@ -7,3 +7,15 @@ export { useMutationCreatePage, useMutationUpdatePage, useMutationRenamePage, us
 export { useQueryPageDetails } from "./queryPageDetails";
 export { useQueryPages } from "./queryPages";
 export { useQueryPageHistory, useMutationRestorePageHistory } from "./historyApi";
+export { 
+  useMutationCreatePreview, 
+  useMutationCreatePreviewFromNodes, 
+  useQueryPreviewsByPage, 
+  useQueryMyPreviews, 
+  useMutationDeletePreview, 
+  useMutationUpdatePreview,
+  getPreviewUrl,
+  type PreviewCreateResponse,
+  type PreviewListItem,
+  type PreviewListResponse,
+} from "./previewApi";

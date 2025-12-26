@@ -72,3 +72,8 @@ export type PageHistory = Prisma.PageHistoryModel
  * 
  */
 export type ThemeHistory = Prisma.ThemeHistoryModel
+/**
+ * Model PagePreview
+ * 
+ */
+export type PagePreview = Prisma.PagePreviewModel

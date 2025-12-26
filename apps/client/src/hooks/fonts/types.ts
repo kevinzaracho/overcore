@@ -1,42 +1,8 @@
-export interface TypeFontFromList {
-  id: string;
-  family: string;
-  subsets: string[];
-  weights: number[];
-  styles: string[];
-  defSubset: string;
-  variable: boolean;
-  lastModified: string;
-  category: string;
-  license: string;
-  type: string;
-}
+/**
+ * Font Types
+ *
+ * Re-exports from @overcore/renderer package.
+ * This file is kept for backwards compatibility with existing imports.
+ */
 
-type FontVariantURL = {
-  woff2?: string;
-};
-
-type FontVariant = {
-  url: FontVariantURL;
-};
-
-type StyleVariant = {
-  [subset: string]: FontVariant;
-};
-
-type WeightVariants = {
-  [style: string]: StyleVariant;
-};
-
-export interface TypeFontSource {
-  id: string;
-  category: string;
-  family: string;
-  subsets: string[];
-  weights: number[];
-  styles: string[];
-  variants: {
-    [weight: string]: WeightVariants;
-  };
-  unicodeRange?: Record<string, string>;
-}
+export type { TypeFontSource, TypeFontFromList } from "@renderer/fonts/types";

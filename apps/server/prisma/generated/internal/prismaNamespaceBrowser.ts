@@ -61,7 +61,8 @@ export const ModelName = {
   Theme: 'Theme',
   Page: 'Page',
   PageHistory: 'PageHistory',
-  ThemeHistory: 'ThemeHistory'
+  ThemeHistory: 'ThemeHistory',
+  PagePreview: 'PagePreview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -222,6 +223,24 @@ export const ThemeHistoryScalarFieldEnum = {
 } as const
 
 export type ThemeHistoryScalarFieldEnum = (typeof ThemeHistoryScalarFieldEnum)[keyof typeof ThemeHistoryScalarFieldEnum]
+
+
+export const PagePreviewScalarFieldEnum = {
+  id: 'id',
+  nodesJson: 'nodesJson',
+  settings: 'settings',
+  themeJson: 'themeJson',
+  pageName: 'pageName',
+  sourcePageId: 'sourcePageId',
+  sourceProjectId: 'sourceProjectId',
+  createdById: 'createdById',
+  expiresAt: 'expiresAt',
+  isPublic: 'isPublic',
+  viewCount: 'viewCount',
+  createdAt: 'createdAt'
+} as const
+
+export type PagePreviewScalarFieldEnum = (typeof PagePreviewScalarFieldEnum)[keyof typeof PagePreviewScalarFieldEnum]
 
 
 export const SortOrder = {

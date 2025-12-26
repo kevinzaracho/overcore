@@ -218,6 +218,7 @@ export type UserWhereInput = {
   projectMemberships?: Prisma.ProjectUserMemberListRelationFilter
   pageHistories?: Prisma.PageHistoryListRelationFilter
   themeHistories?: Prisma.ThemeHistoryListRelationFilter
+  createdPreviews?: Prisma.PagePreviewListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -234,6 +235,7 @@ export type UserOrderByWithRelationInput = {
   projectMemberships?: Prisma.ProjectUserMemberOrderByRelationAggregateInput
   pageHistories?: Prisma.PageHistoryOrderByRelationAggregateInput
   themeHistories?: Prisma.ThemeHistoryOrderByRelationAggregateInput
+  createdPreviews?: Prisma.PagePreviewOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -253,6 +255,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   projectMemberships?: Prisma.ProjectUserMemberListRelationFilter
   pageHistories?: Prisma.PageHistoryListRelationFilter
   themeHistories?: Prisma.ThemeHistoryListRelationFilter
+  createdPreviews?: Prisma.PagePreviewListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -299,6 +302,7 @@ export type UserCreateInput = {
   projectMemberships?: Prisma.ProjectUserMemberCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -315,6 +319,7 @@ export type UserUncheckedCreateInput = {
   projectMemberships?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryUncheckedCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -331,6 +336,7 @@ export type UserUpdateInput = {
   projectMemberships?: Prisma.ProjectUserMemberUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -347,6 +353,7 @@ export type UserUncheckedUpdateInput = {
   projectMemberships?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUncheckedUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUncheckedUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -507,6 +514,22 @@ export type UserUpdateOneWithoutThemeHistoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutThemeHistoriesInput, Prisma.UserUpdateWithoutThemeHistoriesInput>, Prisma.UserUncheckedUpdateWithoutThemeHistoriesInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedPreviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPreviewsInput, Prisma.UserUncheckedCreateWithoutCreatedPreviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPreviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedPreviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPreviewsInput, Prisma.UserUncheckedCreateWithoutCreatedPreviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPreviewsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedPreviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedPreviewsInput, Prisma.UserUpdateWithoutCreatedPreviewsInput>, Prisma.UserUncheckedUpdateWithoutCreatedPreviewsInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   username: string
@@ -520,6 +543,7 @@ export type UserCreateWithoutSessionsInput = {
   projectMemberships?: Prisma.ProjectUserMemberCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -535,6 +559,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   projectMemberships?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryUncheckedCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -566,6 +591,7 @@ export type UserUpdateWithoutSessionsInput = {
   projectMemberships?: Prisma.ProjectUserMemberUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -581,6 +607,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   projectMemberships?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUncheckedUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUncheckedUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutProjectMembershipsInput = {
@@ -596,6 +623,7 @@ export type UserCreateWithoutProjectMembershipsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembershipsInput = {
@@ -611,6 +639,7 @@ export type UserUncheckedCreateWithoutProjectMembershipsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryUncheckedCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembershipsInput = {
@@ -642,6 +671,7 @@ export type UserUpdateWithoutProjectMembershipsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -657,6 +687,7 @@ export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUncheckedUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUncheckedUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPageHistoriesInput = {
@@ -672,6 +703,7 @@ export type UserCreateWithoutPageHistoriesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectUserMemberCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPageHistoriesInput = {
@@ -687,6 +719,7 @@ export type UserUncheckedCreateWithoutPageHistoriesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutUserInput
   themeHistories?: Prisma.ThemeHistoryUncheckedCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPageHistoriesInput = {
@@ -718,6 +751,7 @@ export type UserUpdateWithoutPageHistoriesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectUserMemberUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPageHistoriesInput = {
@@ -733,6 +767,7 @@ export type UserUncheckedUpdateWithoutPageHistoriesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutUserNestedInput
   themeHistories?: Prisma.ThemeHistoryUncheckedUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutThemeHistoriesInput = {
@@ -748,6 +783,7 @@ export type UserCreateWithoutThemeHistoriesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectUserMemberCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutThemeHistoriesInput = {
@@ -763,6 +799,7 @@ export type UserUncheckedCreateWithoutThemeHistoriesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutUserInput
   pageHistories?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutUserInput
+  createdPreviews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutThemeHistoriesInput = {
@@ -794,6 +831,7 @@ export type UserUpdateWithoutThemeHistoriesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectUserMemberUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThemeHistoriesInput = {
@@ -809,6 +847,87 @@ export type UserUncheckedUpdateWithoutThemeHistoriesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutUserNestedInput
   pageHistories?: Prisma.PageHistoryUncheckedUpdateManyWithoutUserNestedInput
+  createdPreviews?: Prisma.PagePreviewUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutCreatedPreviewsInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  avatarFilename?: string | null
+  locale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectUserMemberCreateNestedManyWithoutUserInput
+  pageHistories?: Prisma.PageHistoryCreateNestedManyWithoutUserInput
+  themeHistories?: Prisma.ThemeHistoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedPreviewsInput = {
+  id?: string
+  username: string
+  email: string
+  password: string
+  avatarFilename?: string | null
+  locale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectUserMemberUncheckedCreateNestedManyWithoutUserInput
+  pageHistories?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutUserInput
+  themeHistories?: Prisma.ThemeHistoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedPreviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPreviewsInput, Prisma.UserUncheckedCreateWithoutCreatedPreviewsInput>
+}
+
+export type UserUpsertWithoutCreatedPreviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPreviewsInput, Prisma.UserUncheckedUpdateWithoutCreatedPreviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPreviewsInput, Prisma.UserUncheckedCreateWithoutCreatedPreviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedPreviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPreviewsInput, Prisma.UserUncheckedUpdateWithoutCreatedPreviewsInput>
+}
+
+export type UserUpdateWithoutCreatedPreviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectUserMemberUpdateManyWithoutUserNestedInput
+  pageHistories?: Prisma.PageHistoryUpdateManyWithoutUserNestedInput
+  themeHistories?: Prisma.ThemeHistoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedPreviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectUserMemberUncheckedUpdateManyWithoutUserNestedInput
+  pageHistories?: Prisma.PageHistoryUncheckedUpdateManyWithoutUserNestedInput
+  themeHistories?: Prisma.ThemeHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -821,6 +940,7 @@ export type UserCountOutputType = {
   projectMemberships: number
   pageHistories: number
   themeHistories: number
+  createdPreviews: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -828,6 +948,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   projectMemberships?: boolean | UserCountOutputTypeCountProjectMembershipsArgs
   pageHistories?: boolean | UserCountOutputTypeCountPageHistoriesArgs
   themeHistories?: boolean | UserCountOutputTypeCountThemeHistoriesArgs
+  createdPreviews?: boolean | UserCountOutputTypeCountCreatedPreviewsArgs
 }
 
 /**
@@ -868,6 +989,13 @@ export type UserCountOutputTypeCountThemeHistoriesArgs<ExtArgs extends runtime.T
   where?: Prisma.ThemeHistoryWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedPreviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PagePreviewWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -883,6 +1011,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
   pageHistories?: boolean | Prisma.User$pageHistoriesArgs<ExtArgs>
   themeHistories?: boolean | Prisma.User$themeHistoriesArgs<ExtArgs>
+  createdPreviews?: boolean | Prisma.User$createdPreviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -928,6 +1057,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
   pageHistories?: boolean | Prisma.User$pageHistoriesArgs<ExtArgs>
   themeHistories?: boolean | Prisma.User$themeHistoriesArgs<ExtArgs>
+  createdPreviews?: boolean | Prisma.User$createdPreviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -940,6 +1070,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     projectMemberships: Prisma.$ProjectUserMemberPayload<ExtArgs>[]
     pageHistories: Prisma.$PageHistoryPayload<ExtArgs>[]
     themeHistories: Prisma.$ThemeHistoryPayload<ExtArgs>[]
+    createdPreviews: Prisma.$PagePreviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1349,6 +1480,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   projectMemberships<T extends Prisma.User$projectMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectUserMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pageHistories<T extends Prisma.User$pageHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pageHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   themeHistories<T extends Prisma.User$themeHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$themeHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ThemeHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdPreviews<T extends Prisma.User$createdPreviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdPreviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagePreviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1868,6 +2000,30 @@ export type User$themeHistoriesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ThemeHistoryScalarFieldEnum | Prisma.ThemeHistoryScalarFieldEnum[]
+}
+
+/**
+ * User.createdPreviews
+ */
+export type User$createdPreviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PagePreview
+   */
+  select?: Prisma.PagePreviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PagePreview
+   */
+  omit?: Prisma.PagePreviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PagePreviewInclude<ExtArgs> | null
+  where?: Prisma.PagePreviewWhereInput
+  orderBy?: Prisma.PagePreviewOrderByWithRelationInput | Prisma.PagePreviewOrderByWithRelationInput[]
+  cursor?: Prisma.PagePreviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PagePreviewScalarFieldEnum | Prisma.PagePreviewScalarFieldEnum[]
 }
 
 /**

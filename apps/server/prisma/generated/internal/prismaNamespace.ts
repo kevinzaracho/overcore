@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.0.1
- * Query Engine version: f09f2815f091dbba658cdcd2264306d88bb5bda6
+ * Prisma Client JS version: 7.0.0
+ * Query Engine version: 0c19ccc313cf9911a90d99d2ac2eb0280c76c513
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.0.1",
-  engine: "f09f2815f091dbba658cdcd2264306d88bb5bda6"
+  client: "7.0.0",
+  engine: "0c19ccc313cf9911a90d99d2ac2eb0280c76c513"
 }
 
 /**
@@ -394,7 +394,8 @@ export const ModelName = {
   Theme: 'Theme',
   Page: 'Page',
   PageHistory: 'PageHistory',
-  ThemeHistory: 'ThemeHistory'
+  ThemeHistory: 'ThemeHistory',
+  PagePreview: 'PagePreview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory"
+    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1228,6 +1229,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PagePreview: {
+      payload: Prisma.$PagePreviewPayload<ExtArgs>
+      fields: Prisma.PagePreviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PagePreviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PagePreviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        findFirst: {
+          args: Prisma.PagePreviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PagePreviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        findMany: {
+          args: Prisma.PagePreviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>[]
+        }
+        create: {
+          args: Prisma.PagePreviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        createMany: {
+          args: Prisma.PagePreviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PagePreviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>[]
+        }
+        delete: {
+          args: Prisma.PagePreviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        update: {
+          args: Prisma.PagePreviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.PagePreviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PagePreviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PagePreviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.PagePreviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagePreviewPayload>
+        }
+        aggregate: {
+          args: Prisma.PagePreviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePagePreview>
+        }
+        groupBy: {
+          args: Prisma.PagePreviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PagePreviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PagePreviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PagePreviewCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1409,6 +1484,24 @@ export const ThemeHistoryScalarFieldEnum = {
 } as const
 
 export type ThemeHistoryScalarFieldEnum = (typeof ThemeHistoryScalarFieldEnum)[keyof typeof ThemeHistoryScalarFieldEnum]
+
+
+export const PagePreviewScalarFieldEnum = {
+  id: 'id',
+  nodesJson: 'nodesJson',
+  settings: 'settings',
+  themeJson: 'themeJson',
+  pageName: 'pageName',
+  sourcePageId: 'sourcePageId',
+  sourceProjectId: 'sourceProjectId',
+  createdById: 'createdById',
+  expiresAt: 'expiresAt',
+  isPublic: 'isPublic',
+  viewCount: 'viewCount',
+  createdAt: 'createdAt'
+} as const
+
+export type PagePreviewScalarFieldEnum = (typeof PagePreviewScalarFieldEnum)[keyof typeof PagePreviewScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1631,6 +1724,7 @@ export type GlobalOmitConfig = {
   page?: Prisma.PageOmit
   pageHistory?: Prisma.PageHistoryOmit
   themeHistory?: Prisma.ThemeHistoryOmit
+  pagePreview?: Prisma.PagePreviewOmit
 }
 
 /* Types for Logging */

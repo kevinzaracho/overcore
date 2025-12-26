@@ -24,7 +24,8 @@
       "@components/*": ["src/components/*"],
       "@features/*": ["src/features/*"],
       "@providers/*": ["src/providers/*"],
-      "@shared/*": ["../../packages/shared/src/*"]
+      "@shared/*": ["../../packages/shared/src/*"],
+      "@renderer/*": ["../../packages/renderer/src/*"]
     },
     
     // Additional linting
@@ -32,5 +33,5 @@
     "noUnusedParameters": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "../../packages/shared/src"]
+  "include": ["src", "../../packages/shared/src", "../../packages/renderer/src"]
 }

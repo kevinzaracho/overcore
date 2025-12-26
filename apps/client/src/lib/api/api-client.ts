@@ -124,6 +124,17 @@ export function apiPut<T>(
 }
 
 /**
+ * PATCH request helper
+ */
+export function apiPatch<T>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiClientOptions, "method" | "body">
+): Promise<T> {
+  return apiClient<T>(path, { ...options, method: "PATCH", body });
+}
+
+/**
  * DELETE request helper
  */
 export function apiDelete<T = void>(

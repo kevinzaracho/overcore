@@ -200,6 +200,7 @@ export type PageWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"Page"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   history?: Prisma.PageHistoryListRelationFilter
+  previews?: Prisma.PagePreviewListRelationFilter
 }
 
 export type PageOrderByWithRelationInput = {
@@ -213,6 +214,7 @@ export type PageOrderByWithRelationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   history?: Prisma.PageHistoryOrderByRelationAggregateInput
+  previews?: Prisma.PagePreviewOrderByRelationAggregateInput
 }
 
 export type PageWhereUniqueInput = Prisma.AtLeast<{
@@ -229,6 +231,7 @@ export type PageWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"Page"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   history?: Prisma.PageHistoryListRelationFilter
+  previews?: Prisma.PagePreviewListRelationFilter
 }, "id">
 
 export type PageOrderByWithAggregationInput = {
@@ -269,6 +272,7 @@ export type PageCreateInput = {
   deletedAt?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutPagesInput
   history?: Prisma.PageHistoryCreateNestedManyWithoutPageInput
+  previews?: Prisma.PagePreviewCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageUncheckedCreateInput = {
@@ -281,6 +285,7 @@ export type PageUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   history?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutPageInput
+  previews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageUpdateInput = {
@@ -293,6 +298,7 @@ export type PageUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutPagesNestedInput
   history?: Prisma.PageHistoryUpdateManyWithoutPageNestedInput
+  previews?: Prisma.PagePreviewUpdateManyWithoutSourcePageNestedInput
 }
 
 export type PageUncheckedUpdateInput = {
@@ -305,6 +311,7 @@ export type PageUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   history?: Prisma.PageHistoryUncheckedUpdateManyWithoutPageNestedInput
+  previews?: Prisma.PagePreviewUncheckedUpdateManyWithoutSourcePageNestedInput
 }
 
 export type PageCreateManyInput = {
@@ -383,6 +390,11 @@ export type PageScalarRelationFilter = {
   isNot?: Prisma.PageWhereInput
 }
 
+export type PageNullableScalarRelationFilter = {
+  is?: Prisma.PageWhereInput | null
+  isNot?: Prisma.PageWhereInput | null
+}
+
 export type PageCreateNestedManyWithoutProjectInput = {
   create?: Prisma.XOR<Prisma.PageCreateWithoutProjectInput, Prisma.PageUncheckedCreateWithoutProjectInput> | Prisma.PageCreateWithoutProjectInput[] | Prisma.PageUncheckedCreateWithoutProjectInput[]
   connectOrCreate?: Prisma.PageCreateOrConnectWithoutProjectInput | Prisma.PageCreateOrConnectWithoutProjectInput[]
@@ -439,6 +451,22 @@ export type PageUpdateOneRequiredWithoutHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PageUpdateToOneWithWhereWithoutHistoryInput, Prisma.PageUpdateWithoutHistoryInput>, Prisma.PageUncheckedUpdateWithoutHistoryInput>
 }
 
+export type PageCreateNestedOneWithoutPreviewsInput = {
+  create?: Prisma.XOR<Prisma.PageCreateWithoutPreviewsInput, Prisma.PageUncheckedCreateWithoutPreviewsInput>
+  connectOrCreate?: Prisma.PageCreateOrConnectWithoutPreviewsInput
+  connect?: Prisma.PageWhereUniqueInput
+}
+
+export type PageUpdateOneWithoutPreviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.PageCreateWithoutPreviewsInput, Prisma.PageUncheckedCreateWithoutPreviewsInput>
+  connectOrCreate?: Prisma.PageCreateOrConnectWithoutPreviewsInput
+  upsert?: Prisma.PageUpsertWithoutPreviewsInput
+  disconnect?: Prisma.PageWhereInput | boolean
+  delete?: Prisma.PageWhereInput | boolean
+  connect?: Prisma.PageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PageUpdateToOneWithWhereWithoutPreviewsInput, Prisma.PageUpdateWithoutPreviewsInput>, Prisma.PageUncheckedUpdateWithoutPreviewsInput>
+}
+
 export type PageCreateWithoutProjectInput = {
   id?: string
   name: string
@@ -448,6 +476,7 @@ export type PageCreateWithoutProjectInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   history?: Prisma.PageHistoryCreateNestedManyWithoutPageInput
+  previews?: Prisma.PagePreviewCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageUncheckedCreateWithoutProjectInput = {
@@ -459,6 +488,7 @@ export type PageUncheckedCreateWithoutProjectInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   history?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutPageInput
+  previews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageCreateOrConnectWithoutProjectInput = {
@@ -510,6 +540,7 @@ export type PageCreateWithoutHistoryInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutPagesInput
+  previews?: Prisma.PagePreviewCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageUncheckedCreateWithoutHistoryInput = {
@@ -521,6 +552,7 @@ export type PageUncheckedCreateWithoutHistoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  previews?: Prisma.PagePreviewUncheckedCreateNestedManyWithoutSourcePageInput
 }
 
 export type PageCreateOrConnectWithoutHistoryInput = {
@@ -548,6 +580,7 @@ export type PageUpdateWithoutHistoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutPagesNestedInput
+  previews?: Prisma.PagePreviewUpdateManyWithoutSourcePageNestedInput
 }
 
 export type PageUncheckedUpdateWithoutHistoryInput = {
@@ -559,6 +592,71 @@ export type PageUncheckedUpdateWithoutHistoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previews?: Prisma.PagePreviewUncheckedUpdateManyWithoutSourcePageNestedInput
+}
+
+export type PageCreateWithoutPreviewsInput = {
+  id?: string
+  name: string
+  nodesJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  project: Prisma.ProjectCreateNestedOneWithoutPagesInput
+  history?: Prisma.PageHistoryCreateNestedManyWithoutPageInput
+}
+
+export type PageUncheckedCreateWithoutPreviewsInput = {
+  id?: string
+  name: string
+  projectId: string
+  nodesJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  history?: Prisma.PageHistoryUncheckedCreateNestedManyWithoutPageInput
+}
+
+export type PageCreateOrConnectWithoutPreviewsInput = {
+  where: Prisma.PageWhereUniqueInput
+  create: Prisma.XOR<Prisma.PageCreateWithoutPreviewsInput, Prisma.PageUncheckedCreateWithoutPreviewsInput>
+}
+
+export type PageUpsertWithoutPreviewsInput = {
+  update: Prisma.XOR<Prisma.PageUpdateWithoutPreviewsInput, Prisma.PageUncheckedUpdateWithoutPreviewsInput>
+  create: Prisma.XOR<Prisma.PageCreateWithoutPreviewsInput, Prisma.PageUncheckedCreateWithoutPreviewsInput>
+  where?: Prisma.PageWhereInput
+}
+
+export type PageUpdateToOneWithWhereWithoutPreviewsInput = {
+  where?: Prisma.PageWhereInput
+  data: Prisma.XOR<Prisma.PageUpdateWithoutPreviewsInput, Prisma.PageUncheckedUpdateWithoutPreviewsInput>
+}
+
+export type PageUpdateWithoutPreviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nodesJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  project?: Prisma.ProjectUpdateOneRequiredWithoutPagesNestedInput
+  history?: Prisma.PageHistoryUpdateManyWithoutPageNestedInput
+}
+
+export type PageUncheckedUpdateWithoutPreviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  nodesJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  history?: Prisma.PageHistoryUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type PageCreateManyProjectInput = {
@@ -580,6 +678,7 @@ export type PageUpdateWithoutProjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   history?: Prisma.PageHistoryUpdateManyWithoutPageNestedInput
+  previews?: Prisma.PagePreviewUpdateManyWithoutSourcePageNestedInput
 }
 
 export type PageUncheckedUpdateWithoutProjectInput = {
@@ -591,6 +690,7 @@ export type PageUncheckedUpdateWithoutProjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   history?: Prisma.PageHistoryUncheckedUpdateManyWithoutPageNestedInput
+  previews?: Prisma.PagePreviewUncheckedUpdateManyWithoutSourcePageNestedInput
 }
 
 export type PageUncheckedUpdateManyWithoutProjectInput = {
@@ -610,10 +710,12 @@ export type PageUncheckedUpdateManyWithoutProjectInput = {
 
 export type PageCountOutputType = {
   history: number
+  previews: number
 }
 
 export type PageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   history?: boolean | PageCountOutputTypeCountHistoryArgs
+  previews?: boolean | PageCountOutputTypeCountPreviewsArgs
 }
 
 /**
@@ -633,6 +735,13 @@ export type PageCountOutputTypeCountHistoryArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.PageHistoryWhereInput
 }
 
+/**
+ * PageCountOutputType without action
+ */
+export type PageCountOutputTypeCountPreviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PagePreviewWhereInput
+}
+
 
 export type PageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -645,6 +754,7 @@ export type PageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   deletedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   history?: boolean | Prisma.Page$historyArgs<ExtArgs>
+  previews?: boolean | Prisma.Page$previewsArgs<ExtArgs>
   _count?: boolean | Prisma.PageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["page"]>
 
@@ -687,6 +797,7 @@ export type PageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type PageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   history?: boolean | Prisma.Page$historyArgs<ExtArgs>
+  previews?: boolean | Prisma.Page$previewsArgs<ExtArgs>
   _count?: boolean | Prisma.PageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -701,6 +812,7 @@ export type $PagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     project: Prisma.$ProjectPayload<ExtArgs>
     history: Prisma.$PageHistoryPayload<ExtArgs>[]
+    previews: Prisma.$PagePreviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1107,6 +1219,7 @@ export interface Prisma__PageClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   history<T extends Prisma.Page$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Page$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  previews<T extends Prisma.Page$previewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Page$previewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagePreviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1561,6 +1674,30 @@ export type Page$historyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.PageHistoryScalarFieldEnum | Prisma.PageHistoryScalarFieldEnum[]
+}
+
+/**
+ * Page.previews
+ */
+export type Page$previewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PagePreview
+   */
+  select?: Prisma.PagePreviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PagePreview
+   */
+  omit?: Prisma.PagePreviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PagePreviewInclude<ExtArgs> | null
+  where?: Prisma.PagePreviewWhereInput
+  orderBy?: Prisma.PagePreviewOrderByWithRelationInput | Prisma.PagePreviewOrderByWithRelationInput[]
+  cursor?: Prisma.PagePreviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PagePreviewScalarFieldEnum | Prisma.PagePreviewScalarFieldEnum[]
 }
 
 /**

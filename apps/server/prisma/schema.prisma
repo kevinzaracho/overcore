@@ -28,6 +28,7 @@ model User {
   projectMemberships ProjectUserMember[]
   pageHistories      PageHistory[]
   themeHistories     ThemeHistory[]
+  createdPreviews    PagePreview[]
 
   @@index([email])
   @@index([deletedAt]) // For filtering soft-deleted records
@@ -100,9 +101,10 @@ model Project {
   currentTheme   Theme?  @relation("CurrentTheme", fields: [currentThemeId], references: [id], onDelete: SetNull)
   currentThemeId String?
 
-  themes  Theme[]
-  pages   Page[]
-  members ProjectUserMember[]
+  themes   Theme[]
+  pages    Page[]
+  members  ProjectUserMember[]
+  previews PagePreview[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -163,7 +165,8 @@ model Page {
   nodesJson Json  // Árbol completo de nodos PageNode
   settings  Json? // Canvas settings (backgroundColor, etc.)
 
-  history PageHistory[]
+  history  PageHistory[]
+  previews PagePreview[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -220,4 +223,40 @@ model ThemeHistory {
 
   @@index([themeId, createdAt(sort: Desc)])
   @@index([userId])
+}
+
+// Page Preview - immutable snapshot for sharing/previewing pages
+model PagePreview {
+  id String @id @default(cuid())
+
+  // Snapshot data (immutable copy from the source page)
+  nodesJson Json  // Complete nodes tree at creation time
+  settings  Json? // Canvas settings at creation time
+  themeJson Json? // Theme snapshot for consistent rendering
+
+  // Metadata
+  pageName String // Name of the page at creation time
+
+  // Source references (nullable - page/project could be deleted)
+  sourcePage      Page?    @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourcePageId    String?
+  sourceProject   Project? @relation(fields: [sourceProjectId], references: [id], onDelete: SetNull)
+  sourceProjectId String?
+
+  // Creator reference
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+
+  // Preview settings
+  expiresAt DateTime? // Optional expiration date
+  isPublic  Boolean   @default(true) // Whether publicly accessible
+  viewCount Int       @default(0) // Track views for analytics
+
+  createdAt DateTime @default(now())
+
+  @@index([sourcePageId])
+  @@index([sourceProjectId])
+  @@index([createdById])
+  @@index([isPublic, expiresAt])
+  @@index([createdAt(sort: Desc)])
 }

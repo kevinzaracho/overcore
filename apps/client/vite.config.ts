@@ -99,6 +99,7 @@ export default defineConfig({
       "@features": path.resolve(__dirname, "src/features"),
       "@providers": path.resolve(__dirname, "src/providers"),
       "@shared": path.resolve(__dirname, "../../packages/shared/src"),
+      "@renderer": path.resolve(__dirname, "../../packages/renderer/src"),
     },
   },
   server: {

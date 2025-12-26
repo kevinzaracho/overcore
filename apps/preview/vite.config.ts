@@ -1,0 +1,62 @@
+import "dotenv/config";
+import react from "@vitejs/plugin-react-swc";
+import { defineConfig } from "vite";
+import fs from "fs";
+import path from "path";
+
+const DEV_HOST = process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "localhost";
+const DEV_PORT = Number(process.env.VITE_PREVIEW_DEV_PORT ?? process.env.PREVIEW_DEV_PORT ?? 5300);
+const DEV_CERT_PATH = process.env.VITE_DEV_HTTPS_CERT ?? process.env.DEV_HTTPS_CERT;
+const DEV_KEY_PATH = process.env.VITE_DEV_HTTPS_KEY ?? process.env.DEV_HTTPS_KEY;
+const HTTPS_CONFIG =
+  DEV_CERT_PATH && DEV_KEY_PATH
+    ? {
+        cert: fs.readFileSync(DEV_CERT_PATH),
+        key: fs.readFileSync(DEV_KEY_PATH),
+      }
+    : undefined;
+const DEV_ORIGIN =
+  process.env.VITE_PREVIEW_DEV_ORIGIN ??
+  process.env.PREVIEW_DEV_ORIGIN ??
+  `${HTTPS_CONFIG ? "https" : "http"}://${DEV_HOST}:${DEV_PORT}`;
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  define: {
+    __APP_VERSION__: JSON.stringify("1.0.0"),
+    __BUILD_TIME__: JSON.stringify(Date.now()),
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Separate Tabler icons into their own chunk
+          "tabler-icons": ["@tabler/icons-react"],
+          // Separate Mantine core components
+          "mantine-core": ["@mantine/core", "@mantine/hooks"],
+          // Separate React Query
+          "react-query": ["@tanstack/react-query"],
+          // Separate 3D rendering
+          "three": ["three", "@react-three/fiber"],
+          // Separate i18n
+          "i18n": ["i18next", "react-i18next", "i18next-browser-languagedetector"],
+        },
+      },
+    },
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "src"),
+      "@shared": path.resolve(__dirname, "../../packages/shared/src"),
+      "@renderer": path.resolve(__dirname, "../../packages/renderer/src"),
+    },
+  },
+  server: {
+    host: DEV_HOST,
+    port: DEV_PORT,
+    strictPort: true,
+    origin: DEV_ORIGIN,
+    https: HTTPS_CONFIG,
+  },
+});

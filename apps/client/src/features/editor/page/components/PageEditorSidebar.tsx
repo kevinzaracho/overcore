@@ -52,6 +52,7 @@ import {
   useMutationDeletePage,
   useMutationRenamePage,
 } from "@features/pages/api/mutationsPages";
+import { PreviewPanel } from "./PreviewPanel";
 
 export function PageEditorSidebar() {
   const { t } = useTranslation("editor");
@@ -186,7 +187,7 @@ export function PageEditorSidebar() {
     <Box
       h="100%"
       display="grid"
-      style={{ gridTemplateRows: "auto auto 1fr auto auto" }}
+      style={{ gridTemplateRows: "auto auto 1fr auto auto auto auto" }}
     >
       {/* Header - fixed */}
       <Box p="md">
@@ -361,6 +362,12 @@ export function PageEditorSidebar() {
           <PageNodeTree showAddButton={false} />
         </Box>
       </ScrollArea>
+
+      {/* Divider */}
+      <Divider />
+
+      {/* Preview Panel */}
+      <PreviewPanel pageId={pageId} />
 
       {/* Divider */}
       <Divider />
