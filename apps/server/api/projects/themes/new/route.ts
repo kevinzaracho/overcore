@@ -52,14 +52,16 @@ export const POST = withProjectOwner(
       );
     }
 
-    const themeJson = JSON.stringify(json ?? DEFAULT_THEME_SUPPORT);
+    // Use the provided json or default theme - Prisma handles JSON serialization
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const themeData = json ?? DEFAULT_THEME_SUPPORT as any;
 
     const [themeErr, theme] = await to(
       prisma.theme.create({
         data: {
           name,
           projectId,
-          json: themeJson,
+          json: themeData,
         },
         select: {
           id: true,

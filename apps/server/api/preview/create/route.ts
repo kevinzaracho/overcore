@@ -41,19 +41,25 @@ export const POST = withAuth(async ({ request, auth }) => {
       }
     }
 
+    // Build data object dynamically to avoid undefined properties
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const createData: any = {
+      nodesJson: nodesJson,
+      pageName,
+      sourcePageId: sourcePageId ?? null,
+      sourceProjectId: sourceProjectId ?? null,
+      createdById: auth.userId,
+      expiresAt: expiresAt ? new Date(expiresAt) : null,
+      isPublic: isPublic ?? true,
+    };
+    if (settings) createData.settings = settings;
+    if (themeJson) {
+      createData.themeJson = typeof themeJson === "string" ? JSON.parse(themeJson) : themeJson;
+    }
+
     const [createErr, preview] = await to(
       prisma.pagePreview.create({
-        data: {
-          nodesJson: JSON.parse(JSON.stringify(nodesJson)),
-          settings: settings ? JSON.parse(JSON.stringify(settings)) : null,
-          themeJson: themeJson ? JSON.parse(JSON.stringify(themeJson)) : null,
-          pageName,
-          sourcePageId: sourcePageId ?? null,
-          sourceProjectId: sourceProjectId ?? null,
-          createdById: auth.userId,
-          expiresAt: expiresAt ? new Date(expiresAt) : null,
-          isPublic: isPublic ?? true,
-        },
+        data: createData,
         select: {
           id: true,
           pageName: true,
@@ -145,22 +151,26 @@ export const POST = withAuth(async ({ request, auth }) => {
     );
   }
 
-  // Create the preview snapshot
+  // Create the preview snapshot - build data object dynamically
+  const themeData = page.project.currentTheme?.json;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const createData: any = {
+    nodesJson: page.nodesJson,
+    pageName: page.name,
+    sourcePageId: page.id,
+    sourceProjectId: page.projectId,
+    createdById: auth.userId,
+    expiresAt: expiresAt ? new Date(expiresAt) : null,
+    isPublic: isPublic ?? true,
+  };
+  if (page.settings) createData.settings = page.settings;
+  if (themeData) {
+    createData.themeJson = typeof themeData === "string" ? JSON.parse(themeData) : themeData;
+  }
+  
   const [createErr, preview] = await to(
     prisma.pagePreview.create({
-      data: {
-        nodesJson: JSON.parse(JSON.stringify(page.nodesJson)),
-        settings: page.settings ? JSON.parse(JSON.stringify(page.settings)) : null,
-        themeJson: page.project.currentTheme?.json 
-          ? JSON.parse(JSON.stringify(page.project.currentTheme.json)) 
-          : null,
-        pageName: page.name,
-        sourcePageId: page.id,
-        sourceProjectId: page.projectId,
-        createdById: auth.userId,
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
-        isPublic: isPublic ?? true,
-      },
+      data: createData,
       select: {
         id: true,
         pageName: true,

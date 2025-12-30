@@ -1,6 +1,6 @@
 import { Box, Center, Group, Paper, Skeleton, Stack, Text, useComputedColorScheme } from "@mantine/core";
 import { useParams, useSearchParams } from "react-router";
-import { useEffect, useCallback, useState } from "react";
+import { useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { PageEditorProvider } from "./context/PageEditorProvider";
 import { PageEditorProviderLocal } from "./context/PageEditorProviderLocal";
@@ -8,7 +8,6 @@ import { PageEditorCanvas } from "./components/PageEditorCanvas";
 import { PageEditorSidebar } from "./components/PageEditorSidebar";
 import { PageEditorSidebarLocal } from "./components/PageEditorSidebarLocal";
 import { PageEditorInspector } from "./components/PageEditorInspector";
-import { EditorPreviewAffix } from "./components/EditorPreviewAffix";
 import { PreviewModeWrapper } from "./components/PreviewModeWrapper";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { useQueryLocalPage } from "@lib/storage";
@@ -134,7 +133,8 @@ export function PageEditorLayout() {
  */
 function PageEditorLayoutContent() {
   const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
-  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const isPreviewMode = usePageEditorStore((s) => s.isPreviewMode);
+  const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
 
   // Global click handler to clear outline
   const handleGlobalClick = useCallback((e: MouseEvent) => {
@@ -161,13 +161,12 @@ function PageEditorLayoutContent() {
 
   // Preview mode - full screen without sidebar/inspector
   if (isPreviewMode) {
-    return <PreviewModeWrapper onExit={() => setIsPreviewMode(false)} />;
+    return <PreviewModeWrapper onExit={() => setPreviewMode(false)} />;
   }
 
   return (
     <Shell sidebar={<PageEditorSidebar />} aside={<PageEditorInspector />}>
       <PageEditorContent />
-      <EditorPreviewAffix onPreviewModeToggle={() => setIsPreviewMode(true)} />
     </Shell>
   );
 }
@@ -177,7 +176,8 @@ function PageEditorLayoutContent() {
  */
 function PageEditorLayoutContentLocal() {
   const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
-  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const isPreviewMode = usePageEditorStore((s) => s.isPreviewMode);
+  const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
 
   const handleGlobalClick = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
@@ -200,13 +200,12 @@ function PageEditorLayoutContentLocal() {
 
   // Preview mode - full screen without sidebar/inspector
   if (isPreviewMode) {
-    return <PreviewModeWrapper onExit={() => setIsPreviewMode(false)} />;
+    return <PreviewModeWrapper onExit={() => setPreviewMode(false)} />;
   }
 
   return (
     <Shell sidebar={<PageEditorSidebarLocal />} aside={<PageEditorInspector />}>
       <PageEditorContent />
-      <EditorPreviewAffix onPreviewModeToggle={() => setIsPreviewMode(true)} />
     </Shell>
   );
 }

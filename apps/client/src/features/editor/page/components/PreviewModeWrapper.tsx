@@ -14,7 +14,7 @@ import {
   Paper,
   Group,
   Text,
-  Transition,
+  Affix,
 } from "@mantine/core";
 import { IconX, IconEye } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -43,51 +43,43 @@ export function PreviewModeWrapper({ onExit }: PreviewModeWrapperProps) {
         overflow: "auto",
       }}
     >
-      {/* Preview Mode Header Bar */}
-      <Transition mounted={true} transition="slide-down" duration={200}>
-        {(styles) => (
-          <Paper
-            style={{
-              ...styles,
-              position: "fixed",
-              top: 12,
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 1000,
-            }}
-            shadow="md"
-            radius="xl"
-            p="xs"
-            px="md"
-            withBorder
-          >
-            <Group gap="sm">
-              <IconEye size={18} />
-              <Text size="sm" fw={500}>
-                {t("previewMode", "Preview Mode")}
-                {currentPageName && ` - ${currentPageName}`}
-              </Text>
-              <Tooltip label={t("exitPreview", "Exit Preview")} withArrow>
-                <ActionIcon
-                  size="sm"
-                  variant="subtle"
-                  color="red"
-                  onClick={onExit}
-                >
-                  <IconX size={16} />
-                </ActionIcon>
-              </Tooltip>
-            </Group>
-          </Paper>
-        )}
-      </Transition>
+      {/* Preview Mode Header Bar - Using Affix for proper fixed positioning */}
+      <Affix position={{ top: 12, left: "50%" }} zIndex={1000}>
+        <Paper
+          style={{
+            transform: "translateX(-50%)",
+          }}
+          shadow="md"
+          radius="xl"
+          p="xs"
+          px="md"
+          withBorder
+        >
+          <Group gap="sm">
+            <IconEye size={18} />
+            <Text size="sm" fw={500}>
+              {t("previewMode", "Preview Mode")}
+              {currentPageName && ` - ${currentPageName}`}
+            </Text>
+            <Tooltip label={t("exitPreview", "Exit Preview")} withArrow>
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                color="red"
+                onClick={onExit}
+              >
+                <IconX size={16} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
+        </Paper>
+      </Affix>
 
       {/* Page Content - Read Only */}
       <Box
         style={{
           width: "100%",
           minHeight: "100%",
-          paddingTop: 60, // Space for header bar
           backgroundColor: canvasSettings?.backgroundColor || undefined,
         }}
       >

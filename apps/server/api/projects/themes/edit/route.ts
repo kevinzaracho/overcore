@@ -143,14 +143,16 @@ export const PUT = withAuth(async ({ request, auth }) => {
     );
   }
 
-  const data: { name?: string; json?: string } = {};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const data: { name?: string; json?: any } = {};
 
   if (typeof name === "string") {
     data.name = name;
   }
 
   if (json !== undefined) {
-    data.json = JSON.stringify(json);
+    // Prisma handles JSON serialization - don't stringify manually
+    data.json = json;
   }
 
   // Determine if this is a content change (json changed)

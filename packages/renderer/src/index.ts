@@ -72,3 +72,6 @@ export { TablerIcon, type TablerIconProps } from "./components/TablerIcon";
 // Font utilities
 export { usePageFonts } from "./fonts/use-page-fonts";
 export type { TypeFontSource, TypeFontFromList } from "./fonts/types";
+
+// Theme utilities
+export { useInjectCornerShape } from "./theme/use-inject-corner-shape";

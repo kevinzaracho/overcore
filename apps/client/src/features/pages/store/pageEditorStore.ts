@@ -148,6 +148,9 @@ export interface PageEditorState {
    * Structure: { [nodeId]: { [propName]: value } }
    */
   previewProps: Record<string, Record<string, unknown>> | null;
+  
+  /** True when inline preview mode is active (fullscreen preview) */
+  isPreviewMode: boolean;
 }
 
 /**
@@ -301,6 +304,9 @@ export interface PageEditorActions {
   getNodeSiblings: (nodeId: string) => PageNode[];
   /** Get slot info for a node (returns slot name and parent id if node is inside a slot prop) */
   getSlotInfo: (nodeId: string) => { slotName: string; parentId: string } | null;
+  
+  /** Set the inline preview mode state */
+  setPreviewMode: (isPreviewMode: boolean) => void;
 }
 
 /**
@@ -590,6 +596,7 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       isSaving: false,
       saveError: false,
       previewProps: null,
+      isPreviewMode: false,
     
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
@@ -934,6 +941,12 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
       if (!preview) return node.props;
       
       return { ...node.props, ...preview };
+    },
+    
+    setPreviewMode: (isPreviewMode) => {
+      set((state) => {
+        state.isPreviewMode = isPreviewMode;
+      });
     },
   })),
       // Temporal middleware options for undo/redo

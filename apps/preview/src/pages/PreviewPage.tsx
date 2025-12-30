@@ -1,4 +1,5 @@
 import { useParams } from "react-router";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Box,
@@ -11,9 +12,10 @@ import {
   MantineProvider,
   createTheme,
 } from "@mantine/core";
-import type { MantineColorsTuple, MantineColorShade } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { renderPage } from "@renderer/page-renderer";
+import { usePageFonts } from "@renderer/fonts/use-page-fonts";
+import { useInjectCornerShape } from "@renderer/theme/use-inject-corner-shape";
 import type { PageNode } from "@shared/schemas";
 
 // API base URL from environment
@@ -54,86 +56,56 @@ async function fetchPreview(previewId: string): Promise<PreviewData> {
 }
 
 // Convert theme JSON to Mantine theme - handles partial/invalid themes gracefully
-function createMantineTheme(themeJson: Record<string, unknown> | null) {
+// This mirrors how the client's MantineProvider handles themes
+function createMantineTheme(
+  themeJson: Record<string, unknown> | null,
+  fontFamilyMap: Record<string, string> = {}
+) {
   if (!themeJson || typeof themeJson !== "object") {
     return createTheme({});
   }
 
+  // Helper to resolve font ID to CSS font-family
+  const resolveFontFamily = (fontId: unknown): string | undefined => {
+    if (typeof fontId !== "string" || !fontId) return undefined;
+    // If it's in the map, use the resolved CSS value
+    if (fontFamilyMap[fontId]) return fontFamilyMap[fontId];
+    // Otherwise return as-is (might be a system font or already CSS)
+    return fontId;
+  };
+
   try {
-    // Extract and validate colors if present
-    const colors: Partial<Record<string, MantineColorsTuple>> = {};
-    if (
-      themeJson.colors &&
-      typeof themeJson.colors === "object" &&
-      themeJson.colors !== null
-    ) {
-      for (const [key, value] of Object.entries(
-        themeJson.colors as Record<string, unknown>
-      )) {
-        if (
-          Array.isArray(value) &&
-          value.length === 10 &&
-          value.every((v) => typeof v === "string")
-        ) {
-          colors[key] = value as unknown as MantineColorsTuple;
-        }
-      }
+    // Resolve font families from IDs to CSS values
+    const fontFamily = resolveFontFamily(themeJson.fontFamily);
+    const headingsFontFamily = resolveFontFamily(
+      (themeJson.headings as { fontFamily?: string } | undefined)?.fontFamily
+    );
+    const fontFamilyMonospace = resolveFontFamily(themeJson.fontFamilyMonospace);
+
+    // Build font overrides - only override fonts that need resolving
+    const fontOverrides: Record<string, unknown> = {};
+    
+    if (fontFamily) {
+      fontOverrides.fontFamily = fontFamily;
+    }
+    
+    if (fontFamilyMonospace) {
+      fontOverrides.fontFamilyMonospace = fontFamilyMonospace;
+    }
+    
+    // For headings, preserve all original properties and only override fontFamily
+    if (headingsFontFamily && themeJson.headings) {
+      fontOverrides.headings = {
+        ...(themeJson.headings as object),
+        fontFamily: headingsFontFamily,
+      };
     }
 
-    // Parse primaryShade
-    let primaryShade: MantineColorShade | undefined;
-    if (
-      typeof themeJson.primaryShade === "number" &&
-      themeJson.primaryShade >= 0 &&
-      themeJson.primaryShade <= 9
-    ) {
-      primaryShade = themeJson.primaryShade as MantineColorShade;
-    }
-
-    // Only set primaryColor if it's a valid string and we have that color defined
-    let primaryColor: string | undefined;
-    if (typeof themeJson.primaryColor === "string" && themeJson.primaryColor) {
-      // Only use primaryColor if it exists in our colors or is a default Mantine color
-      const defaultColors = [
-        "dark",
-        "gray",
-        "red",
-        "pink",
-        "grape",
-        "violet",
-        "indigo",
-        "blue",
-        "cyan",
-        "teal",
-        "green",
-        "lime",
-        "yellow",
-        "orange",
-      ];
-      if (
-        defaultColors.includes(themeJson.primaryColor) ||
-        colors[themeJson.primaryColor]
-      ) {
-        primaryColor = themeJson.primaryColor;
-      }
-    }
-
+    // Pass the entire themeJson to createTheme, overriding only resolved fonts
+    // This ensures all properties like headings.fontWeight are preserved
     return createTheme({
-      primaryColor,
-      primaryShade,
-      colors: Object.keys(colors).length > 0 ? colors : undefined,
-      fontFamily:
-        typeof themeJson.fontFamily === "string"
-          ? themeJson.fontFamily
-          : undefined,
-      headings:
-        themeJson.headings && typeof themeJson.headings === "object"
-          ? (themeJson.headings as { fontFamily?: string })
-          : undefined,
-      defaultRadius:
-        typeof themeJson.defaultRadius === "string"
-          ? themeJson.defaultRadius
-          : undefined,
+      ...(themeJson as Parameters<typeof createTheme>[0]),
+      ...fontOverrides,
     });
   } catch (err) {
     console.error("[PreviewPage] Error creating theme from JSON:", err);
@@ -156,6 +128,56 @@ export function PreviewPage() {
     staleTime: 1000 * 60 * 10, // 10 minutes - previews are immutable
   });
 
+  // Parse themeJson if it came as a string (shouldn't happen but handle it)
+  const parsedThemeJson = useMemo(() => {
+    if (!preview?.themeJson) return null;
+    if (typeof preview.themeJson === "string") {
+      try {
+        return JSON.parse(preview.themeJson);
+      } catch {
+        console.error("[PreviewPage] Failed to parse themeJson string");
+        return null;
+      }
+    }
+    return preview.themeJson;
+  }, [preview?.themeJson]);
+
+  // Extract theme font IDs for loading
+  const themeFontIds = useMemo(() => {
+    const ids: string[] = [];
+    if (parsedThemeJson) {
+      if (typeof parsedThemeJson.fontFamily === "string") {
+        ids.push(parsedThemeJson.fontFamily);
+      }
+      if (typeof parsedThemeJson.headings?.fontFamily === "string") {
+        ids.push(parsedThemeJson.headings.fontFamily);
+      }
+      if (typeof parsedThemeJson.fontFamilyMonospace === "string") {
+        ids.push(parsedThemeJson.fontFamilyMonospace);
+      }
+    }
+    return ids;
+  }, [parsedThemeJson]);
+
+  // Load fonts from nodes and theme - MUST be called before any early returns
+  const { fontFamilyMap, isLoading: fontsLoading } = usePageFonts(
+    preview?.nodesJson ?? null,
+    themeFontIds
+  );
+
+  const previewTheme = useMemo(
+    () => createMantineTheme(parsedThemeJson, fontFamilyMap),
+    [parsedThemeJson, fontFamilyMap]
+  );
+
+  // Extract and apply cornerShape from theme (custom extension)
+  const cornerShape = parsedThemeJson?.cornerShape as string | undefined;
+  useInjectCornerShape(cornerShape);
+
+  const backgroundColor =
+    preview?.settings?.canvas?.backgroundColor || "transparent";
+
+  // Early returns AFTER all hooks
   if (isLoading) {
     return (
       <Center h="100vh">
@@ -206,9 +228,17 @@ export function PreviewPage() {
     );
   }
 
-  const previewTheme = createMantineTheme(preview.themeJson);
-  const backgroundColor =
-    preview.settings?.canvas?.backgroundColor || "transparent";
+  // Show loading while fonts are loading
+  if (fontsLoading) {
+    return (
+      <Center h="100vh">
+        <Stack align="center" gap="md">
+          <Loader size="lg" />
+          <Text c="dimmed">Loading fonts...</Text>
+        </Stack>
+      </Center>
+    );
+  }
 
   return (
     <MantineProvider theme={previewTheme} defaultColorScheme="auto">
@@ -218,7 +248,7 @@ export function PreviewPage() {
           backgroundColor,
         }}
       >
-        {renderPage(preview.nodesJson)}
+        {renderPage(preview.nodesJson, { fontFamilyMap })}
       </Box>
     </MantineProvider>
   );

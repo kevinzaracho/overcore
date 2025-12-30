@@ -195,6 +195,6 @@ export function useMutationUpdatePreview() {
  * Get the preview URL for a given preview ID
  */
 export function getPreviewUrl(previewId: string): string {
-  const previewBase = import.meta.env.VITE_PREVIEW_URL || `${window.location.origin.replace('app.', 'preview.')}`;
+  const previewBase = import.meta.env.VITE_PREVIEW_URL || `${window.location.origin.replace('dashboard.', 'preview.')}`;
   return `${previewBase}/${previewId}`;
 }

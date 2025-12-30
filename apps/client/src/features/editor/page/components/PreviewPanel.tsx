@@ -2,6 +2,7 @@
  * Preview Panel for Sidebar
  *
  * Shows existing previews for the current page with options to:
+ * - View preview inline (fullscreen in editor)
  * - View preview in new tab
  * - Copy share link
  * - Delete preview
@@ -19,6 +20,7 @@ import {
   Skeleton,
   Button,
   Collapse,
+  Divider,
 } from "@mantine/core";
 import {
   IconExternalLink,
@@ -28,6 +30,7 @@ import {
   IconChevronRight,
   IconEye,
   IconPlus,
+  IconPlayerPlay,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
@@ -38,6 +41,7 @@ import {
   useMutationCreatePreview,
   getPreviewUrl,
 } from "@features/pages/api";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 
 interface PreviewPanelProps {
   /** Page ID to show previews for */
@@ -68,10 +72,15 @@ function isExpired(expiresAt: string | null): boolean {
 export function PreviewPanel({ pageId }: PreviewPanelProps) {
   const { t } = useTranslation("editor");
   const [opened, { toggle }] = useDisclosure(false);
+  const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
   
   const { data: previews, isLoading, error } = useQueryPreviewsByPage(pageId);
   const deleteMutation = useMutationDeletePreview();
   const createMutation = useMutationCreatePreview();
+
+  const handlePreviewInline = () => {
+    setPreviewMode(true);
+  };
 
   const handleOpenPreview = (previewId: string) => {
     const url = getPreviewUrl(previewId);
@@ -132,6 +141,7 @@ export function PreviewPanel({ pageId }: PreviewPanelProps) {
       <Button
         variant="subtle"
         fullWidth
+        radius={0}
         onClick={toggle}
         justify="space-between"
         rightSection={
@@ -155,7 +165,20 @@ export function PreviewPanel({ pageId }: PreviewPanelProps) {
 
       <Collapse in={opened}>
         <Stack gap="xs" p="xs">
-          {/* Create New Button */}
+          {/* Preview Inline Button */}
+          <Button
+            variant="default"
+            size="xs"
+            leftSection={<IconPlayerPlay size={14} />}
+            onClick={handlePreviewInline}
+            fullWidth
+          >
+            {t("previewInline", "Preview Inline")}
+          </Button>
+
+          <Divider label={t("shareableLinks", "Shareable Links")} labelPosition="center" />
+
+          {/* Create New Shareable Preview */}
           <Button
             variant="light"
             size="xs"
