@@ -4,10 +4,10 @@ import { defineConfig } from "vite";
 import fs from "fs";
 import path from "path";
 
-const DEV_HOST = process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "localhost";
+const DEV_HOST = process.env.VITE_PREVIEW_DEV_HOST ?? process.env.PREVIEW_DEV_HOST ?? "preview.mantinestudio.test";
 const DEV_PORT = Number(process.env.VITE_PREVIEW_DEV_PORT ?? process.env.PREVIEW_DEV_PORT ?? 5300);
-const DEV_CERT_PATH = process.env.VITE_DEV_HTTPS_CERT ?? process.env.DEV_HTTPS_CERT;
-const DEV_KEY_PATH = process.env.VITE_DEV_HTTPS_KEY ?? process.env.DEV_HTTPS_KEY;
+const DEV_CERT_PATH = process.env.VITE_PREVIEW_DEV_HTTPS_CERT ?? process.env.PREVIEW_DEV_HTTPS_CERT ?? "./certs/_wildcard.mantinestudio.test.pem";
+const DEV_KEY_PATH = process.env.VITE_PREVIEW_DEV_HTTPS_KEY ?? process.env.PREVIEW_DEV_HTTPS_KEY ?? "./certs/_wildcard.mantinestudio.test-key.pem";
 const HTTPS_CONFIG =
   DEV_CERT_PATH && DEV_KEY_PATH
     ? {
