@@ -1,23 +1,42 @@
 import {
   Alert,
+  Badge,
   Box,
   Button,
+  Card,
   DEFAULT_THEME,
   Divider,
   Group,
   Paper,
-  Radio,
-  RadioGroup,
   ScrollAreaAutosize,
+  SimpleGrid,
   Stack,
   Switch,
   Text,
   TextInput,
   ThemeIcon,
+  UnstyledButton,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconCheck, IconPalette, IconCode, IconX } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconCheck,
+  IconPalette,
+  IconCode,
+  IconX,
+  IconWaveSine,
+  IconMoon,
+  IconLeaf,
+  IconSunset,
+  IconFlower,
+  IconBuilding,
+  IconLayoutGrid,
+  IconCandy,
+  IconPlant,
+  IconSnowflake,
+  type Icon,
+} from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -27,10 +46,41 @@ import { MantineThemeOverrideSchema } from "@shared/schemas";
 import type { CreateThemeResponse } from "@shared/types";
 import { CustomTheme } from "./CustomTheme";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
-import classes from "./ThemeCreateContent.module.css";
+import { themeTemplates, type ThemeTemplate } from "../templates";
 
-// Theme type values for the radio buttons
-type ThemeTypeValue = "DEFAULT_THEME" | "CUSTOM_JSON";
+// Map template icon strings to actual icons
+const templateIcons: Record<string, Icon> = {
+  IconPalette: IconPalette,
+  IconCode: IconCode,
+  IconWaveSine: IconWaveSine,
+  IconMoon: IconMoon,
+  IconLeaf: IconLeaf,
+  IconSunset: IconSunset,
+  IconFlower: IconFlower,
+  IconBuilding: IconBuilding,
+  IconLayoutGrid: IconLayoutGrid,
+  IconCandy: IconCandy,
+  IconPlant: IconPlant,
+  IconSnowflake: IconSnowflake,
+};
+
+// Category colors
+const categoryColors: Record<ThemeTemplate["category"], string> = {
+  default: "blue",
+  modern: "cyan",
+  classic: "gray",
+  vibrant: "pink",
+  custom: "violet",
+};
+
+// Category label keys
+const categoryLabelKeys: Record<ThemeTemplate["category"], string> = {
+  default: "categoryDefault",
+  modern: "categoryModern",
+  classic: "categoryClassic",
+  vibrant: "categoryVibrant",
+  custom: "categoryCustom",
+};
 
 const {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -51,9 +101,92 @@ const NewThemeSchema = z.object({
   setAsCurrentTheme: z.boolean().optional(),
 });
 
+function ThemeTemplateCard({
+  template,
+  isSelected,
+  onSelect,
+  disabled,
+}: {
+  template: ThemeTemplate;
+  isSelected: boolean;
+  onSelect: () => void;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation("projects");
+  const IconComponent = templateIcons[template.icon] || IconPalette;
+
+  return (
+    <UnstyledButton onClick={onSelect} w="100%" h="100%" disabled={disabled}>
+      <Card
+        padding="md"
+        radius="md"
+        h="100%"
+        style={{
+          outline: isSelected
+            ? "2px solid var(--mantine-color-blue-6)"
+            : "1px solid var(--mantine-color-default-border)",
+          outlineOffset: "-1px",
+          transition: "outline 150ms ease, opacity 150ms ease",
+          cursor: disabled ? "not-allowed" : "pointer",
+          opacity: disabled ? 0.6 : 1,
+        }}
+      >
+        <Stack gap="xs" h="100%" justify="space-between">
+          <Stack gap="xs">
+            <Group justify="space-between" align="flex-start">
+              <Group gap="xs">
+                {/* Color preview circles */}
+                <Box
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "var(--mantine-radius-md)",
+                    background: template.preview.primaryColor,
+                    border: "2px solid var(--mantine-color-default-border)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconComponent size="1rem" color="white" />
+                </Box>
+              </Group>
+              {isSelected && (
+                <ThemeIcon size="sm" radius="xl" color="blue">
+                  <IconCheck size="0.75rem" />
+                </ThemeIcon>
+              )}
+            </Group>
+            <Box>
+              <Text fw={600} size="sm" mb={2}>
+                {template.id === "mantine-default"
+                  ? t("mantineDefault")
+                  : template.id === "custom"
+                    ? t("customTheme")
+                    : template.name}
+              </Text>
+              <Text size="xs" c="dimmed" lineClamp={2}>
+                {template.description}
+              </Text>
+            </Box>
+          </Stack>
+          <Badge
+            size="xs"
+            variant="light"
+            color={categoryColors[template.category]}
+          >
+            {t(categoryLabelKeys[template.category])}
+          </Badge>
+        </Stack>
+      </Card>
+    </UnstyledButton>
+  );
+}
+
 export function ThemeCreateContent({ projectId }: { projectId: string }) {
   const { t } = useTranslation("projects");
-  const [value, setValue] = useState<ThemeTypeValue>("DEFAULT_THEME");
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<string>("mantine-default");
 
   const [editorValue, setEditorValue] = useState(() =>
     JSON.stringify(DEFAULT_THEME_SUPPORT, null, 2)
@@ -106,7 +239,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     },
     onError(error) {
       console.error("Error creating theme:", error);
-      
+
       notifications.show({
         title: t("themeCreationFailed"),
         message: getErrorMessage(error),
@@ -140,9 +273,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
               {t("themeCreatedMessage", { name })}
             </Alert>
 
-            <Text>
-              {t("customizeLater")}
-            </Text>
+            <Text>{t("customizeLater")}</Text>
           </Stack>
         ),
         labels: { cancel: t("backToProject"), confirm: t("openInEditor") },
@@ -185,49 +316,24 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     },
   });
 
-  const radioButtonsTranslated = [
-    {
-      name: t("defaultTheme"),
-      value: "DEFAULT_THEME",
-      icon: IconPalette,
-      description: t("defaultThemeDescription"),
-    },
-    {
-      name: t("customJsonName"),
-      value: "CUSTOM_JSON",
-      icon: IconCode,
-      description: t("importThemeDescription"),
-    },
-  ] as const;
-
-  const cards = radioButtonsTranslated.map((item) => (
-    <Radio.Card
-      className={classes.root}
-      radius="md"
-      value={item.value}
-      key={item.value}
-      disabled={mutationCreateTheme.isPending}
-    >
-      <Group wrap="nowrap" align="flex-start">
-        <Radio.Indicator />
-        <Box>
-          <Group gap="xs" mb={4}>
-            <ThemeIcon size="sm" variant="light" color="gray">
-              <item.icon size="0.875rem" />
-            </ThemeIcon>
-            <Text className={classes.label}>{item.name}</Text>
-          </Group>
-          <Text className={classes.description}>{item.description}</Text>
-        </Box>
-      </Group>
-    </Radio.Card>
-  ));
-
   async function checkBeforeSubmit() {
+    const template = themeTemplates.find((t) => t.id === selectedTemplate);
+
+    let themeJson: Record<string, unknown> | undefined;
+
+    if (selectedTemplate === "custom") {
+      // Custom: use editor value
+      themeJson = JSON.parse(editorValue);
+    } else if (template?.theme) {
+      // Template with theme: use template theme
+      themeJson = template.theme as Record<string, unknown>;
+    }
+    // else: mantine-default, no json needed
+
     const parseResult = NewThemeSchema.safeParse({
       projectId: projectId,
       name: themeName,
-      json: value === "CUSTOM_JSON" ? JSON.parse(editorValue) : undefined,
+      json: themeJson,
       setAsCurrentTheme: setAsCurrentTheme || undefined,
     });
 
@@ -239,7 +345,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     await mutationCreateTheme.mutateAsync(parseResult.data);
   }
 
-  // Step 2: JSON Editor with summary
+  // Step 2: JSON Editor with summary (only for custom template)
   if (step === "json") {
     return (
       <form
@@ -269,10 +375,16 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
                   variant="light"
                   color={setAsCurrentTheme ? "green" : "gray"}
                 >
-                  {setAsCurrentTheme ? <IconCheck size="0.875rem" /> : <IconX size="0.875rem" />}
+                  {setAsCurrentTheme ? (
+                    <IconCheck size="0.875rem" />
+                  ) : (
+                    <IconX size="0.875rem" />
+                  )}
                 </ThemeIcon>
                 <Text size="sm" c={setAsCurrentTheme ? undefined : "dimmed"}>
-                  {setAsCurrentTheme ? t("willBeProjectTheme") : t("wontBeProjectTheme")}
+                  {setAsCurrentTheme
+                    ? t("willBeProjectTheme")
+                    : t("wontBeProjectTheme")}
                 </Text>
               </Group>
             </Group>
@@ -308,7 +420,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     );
   }
 
-  // Step 1: Configuration
+  // Step 1: Configuration with template selection
   return (
     <form
       onSubmit={(e) => {
@@ -316,8 +428,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
 
         if (mutationCreateTheme.isPending) return;
 
-        // If Custom JSON, go to step 2
-        if (value === "CUSTOM_JSON") {
+        // If Custom template, go to JSON editor step
+        if (selectedTemplate === "custom") {
           setStep("json");
           return;
         }
@@ -344,26 +456,32 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             label={t("setAsProjectTheme")}
             description={t("setAsActiveDescription")}
             checked={setAsCurrentTheme}
-            onChange={(event) => setSetAsCurrentTheme(event.currentTarget.checked)}
+            onChange={(event) =>
+              setSetAsCurrentTheme(event.currentTarget.checked)
+            }
             disabled={mutationCreateTheme.isPending}
           />
         </Stack>
 
         <Divider />
 
-        {/* Base Theme Section */}
-        <RadioGroup
-          value={value}
-          onChange={(val) => {
-            setValue(val as typeof value);
-          }}
-          label={t("baseTheme")}
-          description={t("baseThemeDescription")}
-        >
-          <Stack mt="xs" gap="xs">
-            {cards}
-          </Stack>
-        </RadioGroup>
+        {/* Template Selection */}
+        <Box>
+          <Text size="sm" fw={500} mb="xs">
+            {t("chooseThemeTemplate")}
+          </Text>
+          <SimpleGrid cols={3} spacing="sm">
+            {themeTemplates.map((template) => (
+              <ThemeTemplateCard
+                key={template.id}
+                template={template}
+                isSelected={selectedTemplate === template.id}
+                onSelect={() => setSelectedTemplate(template.id)}
+                disabled={mutationCreateTheme.isPending}
+              />
+            ))}
+          </SimpleGrid>
+        </Box>
 
         {/* Actions */}
         <Group justify="end">
@@ -375,7 +493,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             loading={mutationCreateTheme.isPending}
             type="submit"
           >
-            {value === "CUSTOM_JSON" ? t("next") : t("createTheme")}
+            {selectedTemplate === "custom" ? t("next") : t("createTheme")}
           </Button>
         </Group>
       </Stack>
