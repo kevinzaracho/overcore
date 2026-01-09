@@ -8,13 +8,16 @@ const DEV_HOST = process.env.VITE_PREVIEW_DEV_HOST ?? process.env.PREVIEW_DEV_HO
 const DEV_PORT = Number(process.env.VITE_PREVIEW_DEV_PORT ?? process.env.PREVIEW_DEV_PORT ?? 5300);
 const DEV_CERT_PATH = process.env.VITE_PREVIEW_DEV_HTTPS_CERT ?? process.env.PREVIEW_DEV_HTTPS_CERT ?? "./certs/_wildcard.mantinestudio.test.pem";
 const DEV_KEY_PATH = process.env.VITE_PREVIEW_DEV_HTTPS_KEY ?? process.env.PREVIEW_DEV_HTTPS_KEY ?? "./certs/_wildcard.mantinestudio.test-key.pem";
-const HTTPS_CONFIG =
-  DEV_CERT_PATH && DEV_KEY_PATH
-    ? {
-        cert: fs.readFileSync(DEV_CERT_PATH),
-        key: fs.readFileSync(DEV_KEY_PATH),
-      }
-    : undefined;
+
+// Only load HTTPS config if cert files exist (dev environment)
+const certsExist = fs.existsSync(DEV_CERT_PATH) && fs.existsSync(DEV_KEY_PATH);
+const HTTPS_CONFIG = certsExist
+  ? {
+      cert: fs.readFileSync(DEV_CERT_PATH),
+      key: fs.readFileSync(DEV_KEY_PATH),
+    }
+  : undefined;
+
 const DEV_ORIGIN =
   process.env.VITE_PREVIEW_DEV_ORIGIN ??
   process.env.PREVIEW_DEV_ORIGIN ??
