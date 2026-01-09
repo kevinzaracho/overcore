@@ -27,12 +27,14 @@ COPY packages/renderer/package.json ./packages/renderer/
 
 # Install ALL dependencies (including devDependencies for build)
 # Fix for npm bug with optional dependencies: https://github.com/npm/cli/issues/4828
-RUN npm ci --include=dev && \
-    npm install --no-save \
+# Force NODE_ENV=development to ensure devDependencies are installed
+ENV NODE_ENV=development
+RUN npm ci && \
+    npm install --no-save --ignore-scripts \
         @rollup/rollup-linux-x64-gnu \
         @swc/core-linux-x64-gnu \
-        @esbuild/linux-x64 \
-        typescript
+        @esbuild/linux-x64
+ENV NODE_ENV=production
 
 # Copy the rest of the source code
 COPY . .
