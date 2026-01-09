@@ -20,6 +20,7 @@ WORKDIR /app
 # Copy package files for dependency installation
 COPY package.json package-lock.json .npmrc ./
 COPY apps/server/package.json ./apps/server/
+COPY apps/client/package.json ./apps/client/
 COPY apps/preview/package.json ./apps/preview/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/renderer/package.json ./packages/renderer/
@@ -30,7 +31,8 @@ RUN npm ci --include=dev && \
     npm install --no-save \
         @rollup/rollup-linux-x64-gnu \
         @swc/core-linux-x64-gnu \
-        @esbuild/linux-x64
+        @esbuild/linux-x64 \
+        typescript
 
 # Copy the rest of the source code
 COPY . .
