@@ -1,0 +1,115 @@
+# Docker Compose for Overcore (Monorepo)
+# =======================================
+# Deploy all 3 services with a single push to GitHub
+#
+# COOLIFY CONFIGURATION:
+# ----------------------
+# Build Pack: Docker Compose
+# Docker Compose Location: docker-compose.yml (default)
+# 
+# After deployment, assign domains in Coolify UI:
+# - client  → https://mantine-studio.kevinzaracho.com
+# - server  → https://mantine-studio-api.kevinzaracho.com:3000
+# - preview → https://mantine-studio-preview.kevinzaracho.com
+
+services:
+  # ==========================================================================
+  # SERVER (API Backend)
+  # ==========================================================================
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    environment:
+      # Core
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=${PORT:-3000}
+      - SERVER_HOST=${SERVER_HOST:-0.0.0.0}
+      - PUBLIC_SERVER_HOST=${PUBLIC_SERVER_HOST}
+      
+      # Database
+      - DATABASE_URL=${DATABASE_URL:?}
+      - DATABASE_SSL=${DATABASE_SSL:-false}
+      - DATABASE_ALLOW_SELF_SIGNED_CERT=${DATABASE_ALLOW_SELF_SIGNED_CERT:-false}
+      
+      # CORS & Cookies (multi-origin for client + preview)
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:?}
+      - COOKIE_DOMAIN=${COOKIE_DOMAIN:?}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - COOKIE_SAMESITE=${COOKIE_SAMESITE:-None}
+      - SESSION_COOKIE_DOMAIN=${SESSION_COOKIE_DOMAIN}
+      - EASY_SIGNIN_COOKIE_DOMAIN=${EASY_SIGNIN_COOKIE_DOMAIN}
+      
+      # MinIO (S3 compatible storage)
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:?}
+      - MINIO_PORT=${MINIO_PORT:-443}
+      - MINIO_USE_SSL=${MINIO_USE_SSL:-true}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:?}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:?}
+      - MINIO_BUCKETS=${MINIO_BUCKETS:-avatar}
+      - MINIO_CONNECT_DELAY_MS=${MINIO_CONNECT_DELAY_MS:-2000}
+      - MINIO_CONNECT_RETRIES=${MINIO_CONNECT_RETRIES:-5}
+      
+      # SMTP (Email)
+      - SMTP_HOST=${SMTP_HOST:?}
+      - SMTP_PORT=${SMTP_PORT:?}
+      - SMTP_SECURE=${SMTP_SECURE:-true}
+      - SMTP_USER=${SMTP_USER:?}
+      - SMTP_PASS=${SMTP_PASS:?}
+      - SMTP_FROM=${SMTP_FROM:?}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # ==========================================================================
+  # CLIENT (Frontend SPA)
+  # ==========================================================================
+  client:
+    build:
+      context: .
+      dockerfile: apps/client/Dockerfile
+      args:
+        # Build-time variables (baked into the JS bundle)
+        - VITE_API_URL=${VITE_API_URL:?}
+        - VITE_PREVIEW_URL=${VITE_PREVIEW_URL:?}
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+
+  # ==========================================================================
+  # PREVIEW (Preview SPA for sharing pages)
+  # ==========================================================================
+  preview:
+    build:
+      context: .
+      dockerfile: apps/preview/Dockerfile
+      args:
+        # Build-time variables (baked into the JS bundle)
+        - VITE_API_URL=${VITE_API_URL:?}
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy

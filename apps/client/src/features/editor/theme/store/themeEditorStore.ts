@@ -12,6 +12,8 @@ import { immer } from "zustand/middleware/immer";
 import { subscribeWithSelector } from "zustand/middleware";
 import { temporal } from "zundo";
 import type { MantineThemeOverride } from "@shared/schemas";
+import { DEFAULT_THEME } from "@lib/storage/storage.presets";
+import { deepMerge } from "@lib/utils/deep-merge";
 
 /**
  * State tracked in undo/redo history
@@ -85,8 +87,9 @@ function areThemesEqual(a: MantineThemeOverride | null, b: MantineThemeOverride 
 
 /**
  * Deep merge two objects (for preview overrides)
+ * Named differently to avoid conflict with the imported deepMerge
  */
-function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial<T>): T {
+function deepMergePreview<T extends Record<string, unknown>>(target: T, source: Partial<T>): T {
   const result = { ...target };
   for (const key in source) {
     if (Object.prototype.hasOwnProperty.call(source, key)) {
@@ -100,7 +103,7 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial
         typeof targetValue === "object" &&
         !Array.isArray(targetValue)
       ) {
-        result[key] = deepMerge(
+        result[key] = deepMergePreview(
           targetValue as Record<string, unknown>,
           sourceValue as Record<string, unknown>
         ) as T[Extract<keyof T, string>];
@@ -133,8 +136,13 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
         setCurrentTheme: (themeId, data) => {
           set((state) => {
             state.currentThemeId = themeId;
-            state.themeData = data;
-            state.savedThemeData = data ? JSON.parse(JSON.stringify(data)) : null;
+            // Deep merge with DEFAULT_THEME to ensure all properties exist
+            // This prevents "Error loading X" issues when theme only has partial properties
+            const mergedData = data 
+              ? deepMerge({ ...DEFAULT_THEME }, { ...data }) as MantineThemeOverride
+              : null;
+            state.themeData = mergedData;
+            state.savedThemeData = mergedData ? JSON.parse(JSON.stringify(mergedData)) : null;
             state.isDirty = false;
             state.isSyncing = false;
             state.previewOverrides = null;
@@ -220,7 +228,7 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
           const state = get();
           if (!state.themeData) return null;
           if (!state.previewOverrides) return state.themeData;
-          return deepMerge(
+          return deepMergePreview(
             state.themeData as Record<string, unknown>,
             state.previewOverrides as Record<string, unknown>
           ) as MantineThemeOverride;

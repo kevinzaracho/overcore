@@ -35,6 +35,10 @@ RUN npm ci --include=dev && \
 # Copy the rest of the source code
 COPY . .
 
+# Build-time environment variables (passed from docker-compose)
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+
 # Build the preview app
 WORKDIR /app/apps/preview
 RUN npm run build
