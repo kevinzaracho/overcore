@@ -66,33 +66,33 @@ Todas las variables se configuran en **un solo lugar** en Coolify (Environment V
 NODE_ENV=production
 PORT=3000
 SERVER_HOST=0.0.0.0
-PUBLIC_SERVER_HOST=mantine-studio-api.kevinzaracho.com
+PUBLIC_SERVER_HOST=your-api-domain.com
 
 # =============================================================================
 # DATABASE
 # =============================================================================
-DATABASE_URL=postgres://postgres:Q42fu9v1NNLjJBhJb1VjVaN6IoyEcv9Miak9J6ySGrLQRSm508cmFyApZb4XXO7H@63.250.47.30:5438/postgres
+DATABASE_URL=postgres://user:password@host:5432/dbname
 DATABASE_SSL=false
 DATABASE_ALLOW_SELF_SIGNED_CERT=true
 
 # =============================================================================
 # CORS & COOKIES
 # =============================================================================
-CORS_ALLOWED_ORIGINS=https://mantine-studio.kevinzaracho.com,https://mantine-studio-preview.kevinzaracho.com
-COOKIE_DOMAIN=.kevinzaracho.com
+CORS_ALLOWED_ORIGINS=https://your-app.com,https://your-preview.com
+COOKIE_DOMAIN=.yourdomain.com
 COOKIE_SECURE=true
 COOKIE_SAMESITE=None
-SESSION_COOKIE_DOMAIN=.kevinzaracho.com
-EASY_SIGNIN_COOKIE_DOMAIN=.kevinzaracho.com
+SESSION_COOKIE_DOMAIN=.yourdomain.com
+EASY_SIGNIN_COOKIE_DOMAIN=.yourdomain.com
 
 # =============================================================================
 # MINIO (S3 Storage)
 # =============================================================================
-MINIO_ENDPOINT=minio-nskwow404kg484cw8w8o8go8.kevinzaracho.com
+MINIO_ENDPOINT=your-minio.com
 MINIO_PORT=443
 MINIO_USE_SSL=true
-MINIO_ACCESS_KEY=sA1n8CCsVUtViOhZ
-MINIO_SECRET_KEY=rF4nnaLDiAlDSinj9Dy7F32wTl1YGMrR
+MINIO_ACCESS_KEY=your-access-key
+MINIO_SECRET_KEY=your-secret-key
 MINIO_BUCKETS=avatar
 MINIO_CONNECT_DELAY_MS=2000
 MINIO_CONNECT_RETRIES=5
@@ -100,18 +100,18 @@ MINIO_CONNECT_RETRIES=5
 # =============================================================================
 # SMTP (Email)
 # =============================================================================
-SMTP_HOST=smtp.zoho.com
+SMTP_HOST=smtp.example.com
 SMTP_PORT=465
 SMTP_SECURE=true
-SMTP_USER=no-reply@kevinzaracho.com
-SMTP_PASS=snHaw6Bvq8qg
-SMTP_FROM=no-reply@kevinzaracho.com
+SMTP_USER=your-smtp-user
+SMTP_PASS=your-smtp-password
+SMTP_FROM=no-reply@yourdomain.com
 
 # =============================================================================
 # FRONTEND BUILD ARGS (se pasan al build de Vite)
 # =============================================================================
-VITE_API_URL=https://mantine-studio-api.kevinzaracho.com/api
-VITE_PREVIEW_URL=https://mantine-studio-preview.kevinzaracho.com
+VITE_API_URL=https://your-api-domain.com/api
+VITE_PREVIEW_URL=https://your-preview-domain.com
 ```
 
 ---
