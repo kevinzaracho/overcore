@@ -1,6 +1,6 @@
 {
   "name": "@overcore/renderer",
-  "version": "1.75.3",
+  "version": "1.75.4",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

@@ -19,7 +19,7 @@ import { useInjectCornerShape } from "@renderer/theme/use-inject-corner-shape";
 import type { PageNode } from "@shared/schemas";
 
 // API base URL from environment
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 interface PreviewData {
   id: string;
@@ -39,7 +39,7 @@ interface PreviewData {
 
 async function fetchPreview(previewId: string): Promise<PreviewData> {
   const response = await fetch(
-    `${API_BASE}/api/preview/get?previewId=${previewId}`,
+    `${API_BASE}/preview/get?previewId=${previewId}`,
     {
       credentials: "include",
     }
