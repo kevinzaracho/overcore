@@ -1,54 +1,55 @@
 import {
+  Anchor,
+  Badge,
   Box,
   Container,
   Group,
+  Stack,
   Text,
   Title,
-  Anchor,
   Tooltip,
-  Stack,
-  Badge,
-  Image,
-  Button,
 } from "@mantine/core";
-import { IconBrandGithub } from "@tabler/icons-react";
+import type { Icon } from "@tabler/icons-react";
+import {
+  IconBrandMantine,
+  IconBrandNodejs,
+  IconBrandPrisma,
+  IconBrandReact,
+  IconBrandTypescript,
+  IconBrandVite,
+} from "@tabler/icons-react";
 import { motion } from "framer-motion";
 
-const technologies = [
+const technologies: { name: string; icon: Icon; url: string }[] = [
   {
-    name: "React 19",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+    name: "React",
+    icon: IconBrandReact,
     url: "https://react.dev",
   },
   {
-    name: "Mantine 8",
-    logo: "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/public/favicon.svg",
+    name: "Mantine",
+    icon: IconBrandMantine,
     url: "https://mantine.dev",
   },
   {
     name: "Vite",
-    logo: "https://vitejs.dev/logo.svg",
+    icon: IconBrandVite,
     url: "https://vitejs.dev",
   },
   {
     name: "TypeScript",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
+    icon: IconBrandTypescript,
     url: "https://typescriptlang.org",
   },
   {
     name: "Node.js",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+    icon: IconBrandNodejs,
     url: "https://nodejs.org",
   },
   {
     name: "Prisma",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prisma/prisma-original.svg",
+    icon: IconBrandPrisma,
     url: "https://prisma.io",
-  },
-  {
-    name: "PostgreSQL",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
-    url: "https://postgresql.org",
   },
 ];
 
@@ -67,7 +68,11 @@ const itemVariants = {
 
 export function TechStack() {
   return (
-    <Box component="section" py={80} bg="dark.8">
+    <Box
+      component="section"
+      py={80}
+      bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
+    >
       <Container size="lg">
         <Stack align="center" gap="xl" mb={60}>
           <Badge
@@ -91,8 +96,7 @@ export function TechStack() {
             </Text>
           </Title>
           <Text size="lg" c="dimmed" ta="center" maw={600}>
-            Built with the tools you already know and love. Self-hostable. No
-            vendor lock-in.
+            Built with the tools you already know and love.
           </Text>
         </Stack>
 
@@ -105,40 +109,17 @@ export function TechStack() {
           <Group justify="center" gap="lg" mb="xl">
             {technologies.map((tech) => (
               <motion.div key={tech.name} variants={itemVariants}>
-                <Tooltip label={tech.name}>
-                  <Anchor href={tech.url} target="_blank">
-                    <Image
-                      src={tech.logo}
-                      alt={tech.name}
-                      w={48}
-                      h={48}
-                      fit="contain"
-                    />
+                <Tooltip label={tech.name} offset={16 * 2.5}>
+                  <Anchor
+                    href={tech.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <tech.icon size={48} stroke={1.5} />
                   </Anchor>
                 </Tooltip>
               </motion.div>
             ))}
-          </Group>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          viewport={{ once: true }}
-        >
-          <Group justify="center">
-            <Button
-              component="a"
-              href="https://github.com/kvnzrch/overcore"
-              target="_blank"
-              variant="default"
-              leftSection={<IconBrandGithub size={20} />}
-              radius="xl"
-              size="lg"
-            >
-              View on GitHub
-            </Button>
           </Group>
         </motion.div>
       </Container>

@@ -1,17 +1,17 @@
 import {
+  Badge,
   Box,
   Button,
+  Center,
   Container,
   Group,
-  Text,
-  Title,
-  Stack,
-  Badge,
   Paper,
   Skeleton,
-  Center,
+  Stack,
+  Text,
+  Title,
 } from "@mantine/core";
-import { IconArrowRight, IconPlayerPlay } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
@@ -22,7 +22,8 @@ export function Hero() {
       component="section"
       py={120}
       style={{
-        background: "linear-gradient(180deg, var(--mantine-color-dark-8) 0%, var(--mantine-color-dark-9) 100%)",
+        background:
+          "linear-gradient(180deg, light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8)) 0%, light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-9)) 100%)",
         position: "relative",
         overflow: "hidden",
       }}
@@ -92,14 +93,17 @@ export function Hero() {
                 Start Building
               </Button>
               <Button
-                component="a"
-                href="#features"
                 size="xl"
                 variant="default"
-                leftSection={<IconPlayerPlay size={20} />}
+                leftSection={<IconArrowDown size={20} />}
                 radius="xl"
+                onClick={() => {
+                  document
+                    .getElementById("demo")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
               >
-                See Features
+                Playground
               </Button>
             </Group>
           </motion.div>
@@ -117,7 +121,8 @@ export function Hero() {
               mt="xl"
               style={{
                 overflow: "hidden",
-                border: "1px solid var(--mantine-color-dark-4)",
+                border:
+                  "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4))",
               }}
             >
               {/* Browser Chrome */}
@@ -125,19 +130,37 @@ export function Hero() {
                 gap="xs"
                 px="md"
                 py="sm"
-                bg="dark.7"
-                style={{ borderBottom: "1px solid var(--mantine-color-dark-5)" }}
+                bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))"
+                style={{
+                  borderBottom:
+                    "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+                }}
               >
                 <Group gap={6}>
-                  <Box w={12} h={12} bg="red.6" style={{ borderRadius: "50%" }} />
-                  <Box w={12} h={12} bg="yellow.6" style={{ borderRadius: "50%" }} />
-                  <Box w={12} h={12} bg="green.6" style={{ borderRadius: "50%" }} />
+                  <Box
+                    w={12}
+                    h={12}
+                    bg="red.6"
+                    style={{ borderRadius: "50%" }}
+                  />
+                  <Box
+                    w={12}
+                    h={12}
+                    bg="yellow.6"
+                    style={{ borderRadius: "50%" }}
+                  />
+                  <Box
+                    w={12}
+                    h={12}
+                    bg="green.6"
+                    style={{ borderRadius: "50%" }}
+                  />
                 </Group>
                 <Center
                   mx="auto"
                   px="lg"
                   py={4}
-                  bg="dark.6"
+                  bg="light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6))"
                   style={{ borderRadius: "var(--mantine-radius-sm)" }}
                 >
                   <Text size="xs" c="dimmed">
@@ -153,8 +176,11 @@ export function Hero() {
                   gap="xs"
                   p="sm"
                   w={60}
-                  bg="dark.8"
-                  style={{ borderRight: "1px solid var(--mantine-color-dark-5)" }}
+                  bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
+                  style={{
+                    borderRight:
+                      "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+                  }}
                 >
                   <Skeleton w={40} h={40} radius="md" animate={false} />
                   <Skeleton w={40} h={40} radius="md" animate={false} />
@@ -163,7 +189,11 @@ export function Hero() {
                 </Stack>
 
                 {/* Main Canvas */}
-                <Box flex={1} p="md" bg="dark.7">
+                <Box
+                  flex={1}
+                  p="md"
+                  bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))"
+                >
                   <Stack gap="md" h="100%">
                     {/* Toolbar */}
                     <Group gap="xs">
@@ -173,7 +203,12 @@ export function Hero() {
                     </Group>
 
                     {/* Canvas Content - Card Preview */}
-                    <Paper p="lg" radius="md" bg="dark.6" flex={1}>
+                    <Paper
+                      p="lg"
+                      radius="md"
+                      bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6))"
+                      flex={1}
+                    >
                       <Stack gap="sm">
                         <Skeleton w="60%" h={20} radius="sm" animate={false} />
                         <Skeleton w="80%" h={14} radius="sm" animate={false} />
@@ -184,10 +219,16 @@ export function Hero() {
                             py={6}
                             style={{
                               borderRadius: "var(--mantine-radius-xl)",
-                              background: "linear-gradient(90deg, var(--mantine-color-blue-6), var(--mantine-color-cyan-6))",
+                              background:
+                                "linear-gradient(90deg, var(--mantine-color-blue-6), var(--mantine-color-cyan-6))",
                             }}
                           >
-                            <Skeleton w={50} h={14} radius="sm" animate={false} />
+                            <Skeleton
+                              w={50}
+                              h={14}
+                              radius="sm"
+                              animate={false}
+                            />
                           </Box>
                           <Skeleton w={80} h={28} radius="xl" animate={false} />
                         </Group>
@@ -201,19 +242,42 @@ export function Hero() {
                   gap="sm"
                   p="md"
                   w={180}
-                  bg="dark.8"
-                  style={{ borderLeft: "1px solid var(--mantine-color-dark-5)" }}
+                  bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
+                  style={{
+                    borderLeft:
+                      "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+                  }}
                 >
                   <Skeleton w="100%" h={16} radius="sm" animate={false} />
                   <Skeleton w="100%" h={32} radius="sm" animate={false} />
                   <Skeleton w="100%" h={32} radius="sm" animate={false} />
                   <Skeleton w="100%" h={32} radius="sm" animate={false} />
                   <Group gap={6} mt="xs">
-                    <Box w={24} h={24} bg="blue.6" style={{ borderRadius: 4 }} />
-                    <Box w={24} h={24} bg="green.6" style={{ borderRadius: 4 }} />
-                    <Box w={24} h={24} bg="yellow.6" style={{ borderRadius: 4 }} />
+                    <Box
+                      w={24}
+                      h={24}
+                      bg="blue.6"
+                      style={{ borderRadius: 4 }}
+                    />
+                    <Box
+                      w={24}
+                      h={24}
+                      bg="green.6"
+                      style={{ borderRadius: 4 }}
+                    />
+                    <Box
+                      w={24}
+                      h={24}
+                      bg="yellow.6"
+                      style={{ borderRadius: 4 }}
+                    />
                     <Box w={24} h={24} bg="red.6" style={{ borderRadius: 4 }} />
-                    <Box w={24} h={24} bg="grape.6" style={{ borderRadius: 4 }} />
+                    <Box
+                      w={24}
+                      h={24}
+                      bg="grape.6"
+                      style={{ borderRadius: 4 }}
+                    />
                   </Group>
                 </Stack>
               </Group>

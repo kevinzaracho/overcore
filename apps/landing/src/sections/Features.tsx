@@ -79,7 +79,7 @@ const itemVariants = {
 
 export function Features() {
   return (
-    <Box component="section" id="features" py={80} bg="dark.9">
+    <Box component="section" id="features" py={80} bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))">
       <Container size="lg">
         <Stack align="center" gap="xl" mb={60}>
           <Badge
@@ -117,7 +117,7 @@ export function Features() {
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="xl">
             {features.map((feature) => (
               <motion.div key={feature.title} variants={itemVariants}>
-                <Paper p="xl" radius="md" bg="dark.7" h="100%">
+                <Paper p="xl" radius="md" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))" h="100%">
                   <Stack gap="md">
                     <ThemeIcon
                       size={48}

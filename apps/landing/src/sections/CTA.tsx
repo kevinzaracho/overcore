@@ -10,7 +10,7 @@ export function CTA() {
       component="section"
       py={100}
       style={{
-        background: "linear-gradient(180deg, var(--mantine-color-dark-9) 0%, var(--mantine-color-dark-8) 100%)",
+        background: "linear-gradient(180deg, light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9)) 0%, light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8)) 100%)",
       }}
     >
       <Container size="sm">

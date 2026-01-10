@@ -31,7 +31,7 @@ function openLegalModal(type: "terms" | "privacy") {
 
 export function Footer() {
   return (
-    <Box component="footer" py="xl" bg="dark.8">
+    <Box component="footer" py="xl" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
       <Container size="lg">
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="xl">
           <Stack gap="md" maw={300}>
@@ -107,7 +107,7 @@ export function Footer() {
           </Group>
         </Group>
 
-        <Box mt="xl" pt="xl" style={{ borderTop: "1px solid var(--mantine-color-dark-5)" }}>
+        <Box mt="xl" pt="xl" style={{ borderTop: "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))" }}>
           <Text size="xs" c="dimmed" ta="center">
             © {new Date().getFullYear()} Overcore. All rights reserved.
           </Text>

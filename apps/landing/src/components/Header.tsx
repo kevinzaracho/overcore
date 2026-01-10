@@ -3,26 +3,17 @@ import {
   Container,
   Group,
   Title,
-  Burger,
-  Drawer,
-  Stack,
-  Anchor,
   Paper,
+  ActionIcon,
 } from "@mantine/core";
-import { useDisclosure, useWindowScroll } from "@mantine/hooks";
+import { useWindowScroll } from "@mantine/hooks";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Logo } from "./Logo";
 import { ColorSchemeMenu } from "./ColorSchemeMenu";
 
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
 
-const links = [
-  { label: "Features", href: "#features" },
-  { label: "Components", href: "#components" },
-];
-
 export function Header() {
-  const [opened, { toggle, close }] = useDisclosure(false);
   const [scroll] = useWindowScroll();
   const scrolled = scroll.y > 20;
 
@@ -37,33 +28,27 @@ export function Header() {
       style={{
         zIndex: 100,
         backgroundColor: scrolled ? "var(--mantine-color-body)" : "transparent",
-        borderBottom: scrolled ? "1px solid var(--mantine-color-dark-4)" : "none",
-        transition: "background-color 0.2s, border-bottom 0.2s",
+        borderBottom: `1px solid ${scrolled ? "light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4))" : "transparent"}`,
+        transition: "background-color 0.2s, border-color 0.2s",
       }}
     >
       <Container size="lg" py="md">
         <Group justify="space-between">
-          <Group gap="xs">
+          <Group
+            gap="xs"
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              history.replaceState(null, "", window.location.pathname);
+            }}
+          >
             <Logo size={32} />
-            <Title order={3} fz="1.5rem" ff="'Nunito', sans-serif" fw="bold">
+            <Title order={3} fz="1.5rem" ff="'Nunito', sans-serif" fw="bold" visibleFrom="xs">
               Overcore
             </Title>
           </Group>
 
-          <Group gap="xl" visibleFrom="sm">
-            {links.map((link) => (
-              <Anchor
-                key={link.label}
-                href={link.href}
-                c="dimmed"
-                size="sm"
-                underline="hover"
-              >
-                {link.label}
-              </Anchor>
-            ))}
-          </Group>
-
+          {/* Desktop */}
           <Group gap="sm" visibleFrom="sm">
             <ColorSchemeMenu />
             <Button
@@ -78,58 +63,23 @@ export function Header() {
             </Button>
           </Group>
 
-          <Burger
-            opened={opened}
-            onClick={toggle}
-            hiddenFrom="sm"
-            size="sm"
-          />
+          {/* Mobile */}
+          <Group gap="xs" hiddenFrom="sm">
+            <ColorSchemeMenu />
+            <Button
+              component="a"
+              href={APP_URL}
+              variant="gradient"
+              gradient={{ from: "blue", to: "cyan", deg: 90 }}
+              rightSection={<IconArrowRight size={14} />}
+              radius="xl"
+              size="xs"
+            >
+              Open App
+            </Button>
+          </Group>
         </Group>
       </Container>
-
-      <Drawer
-        opened={opened}
-        onClose={close}
-        size="100%"
-        padding="md"
-        title={
-          <Group gap="xs">
-            <Logo size={28} />
-            <Title order={4} ff="'Nunito', sans-serif" fw="bold">
-              Overcore
-            </Title>
-          </Group>
-        }
-        hiddenFrom="sm"
-      >
-        <Stack gap="lg" mt="xl">
-          {links.map((link) => (
-            <Anchor
-              key={link.label}
-              href={link.href}
-              size="lg"
-              c="dimmed"
-              onClick={close}
-            >
-              {link.label}
-            </Anchor>
-          ))}
-          <Group justify="space-between" align="center">
-            <ColorSchemeMenu />
-          </Group>
-          <Button
-            component="a"
-            href={APP_URL}
-            variant="gradient"
-            gradient={{ from: "blue", to: "cyan", deg: 90 }}
-            rightSection={<IconArrowRight size={16} />}
-            radius="xl"
-            fullWidth
-          >
-            Open App
-          </Button>
-        </Stack>
-      </Drawer>
     </Paper>
   );
 }

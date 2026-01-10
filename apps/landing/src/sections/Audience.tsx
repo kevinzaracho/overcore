@@ -64,7 +64,7 @@ const itemVariants = {
 
 export function Audience() {
   return (
-    <Box component="section" py={80} bg="dark.9">
+    <Box component="section" py={80} bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))">
       <Container size="lg">
         <Stack align="center" gap="xl" mb={60}>
           <Badge
@@ -102,7 +102,7 @@ export function Audience() {
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing="xl">
             {audiences.map((audience) => (
               <motion.div key={audience.title} variants={itemVariants}>
-                <Paper p="xl" radius="md" bg="dark.7" h="100%">
+                <Paper p="xl" radius="md" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))" h="100%">
                   <Stack gap="lg">
                     <ThemeIcon
                       size={56}

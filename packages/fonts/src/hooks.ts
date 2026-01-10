@@ -132,13 +132,16 @@ export function useTemplateFont(fontId: string | undefined) {
   const { family, isLoading } = useFont(fontId);
 
   const fontFamilyCss = useMemo(() => {
+    // If no fontId is provided, always use system fonts (for default Mantine theme)
+    if (!fontId) return "system-ui, -apple-system, sans-serif";
+    // If fontId is provided but font not loaded yet, use system fonts as fallback
     if (!family) return "system-ui, -apple-system, sans-serif";
     return `'${family}', system-ui, -apple-system, sans-serif`;
-  }, [family]);
+  }, [fontId, family]);
 
   return {
-    fontFamily: family,
+    fontFamily: fontId ? family : null,
     fontFamilyCss,
-    isLoading,
+    isLoading: fontId ? isLoading : false,
   };
 }

@@ -66,7 +66,7 @@ export function App() {
   const theme = buildTheme(activeTemplate, fontFamilyCss);
 
   return (
-    <MantineProvider defaultColorScheme="dark" theme={theme}>
+    <MantineProvider defaultColorScheme="auto" theme={theme}>
       <ModalsProvider>
         <Header />
         <main>

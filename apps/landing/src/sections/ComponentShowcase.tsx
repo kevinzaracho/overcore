@@ -14,24 +14,145 @@ import {
   Tabs,
   Slider,
   Avatar,
-  Tooltip,
   Divider,
   ThemeIcon,
   Box,
   Alert,
+  SimpleGrid,
+  Tooltip,
 } from "@mantine/core";
 import {
   IconCode,
   IconSettings,
   IconAlertCircle,
   IconCheck,
+  IconArrowRight,
 } from "@tabler/icons-react";
 import type { ThemeTemplate } from "@overcore/templates";
+import { useFontById } from "@overcore/fonts";
+
+const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
+
+function CreateYourOwnCard() {
+  return (
+    <Paper
+      component="a"
+      href={APP_URL}
+      p="sm"
+      radius="md"
+      style={{
+        cursor: "pointer",
+        background: "linear-gradient(135deg, var(--mantine-color-blue-6), var(--mantine-color-cyan-6))",
+        border: "2px solid transparent",
+        transition: "all 0.2s ease",
+        textDecoration: "none",
+      }}
+    >
+      <Group gap="sm" wrap="nowrap">
+        <Box
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.2)",
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <IconArrowRight size={16} color="white" stroke={2.5} />
+        </Box>
+        <Stack gap={2} style={{ minWidth: 0 }}>
+          <Text size="sm" fw={600} c="white" truncate>
+            Create yours
+          </Text>
+          <Text size="xs" c="rgba(255,255,255,0.7)" truncate>
+            Start building
+          </Text>
+        </Stack>
+      </Group>
+    </Paper>
+  );
+}
+
+interface ThemeCardProps {
+  template: ThemeTemplate;
+  isActive: boolean;
+  onClick: () => void;
+}
+
+function ThemeCard({ template, isActive, onClick }: ThemeCardProps) {
+  const fontId = typeof template.theme?.fontFamily === "string" 
+    ? template.theme.fontFamily 
+    : undefined;
+  const { data: fontData } = useFontById(fontId);
+  
+  const fontName = fontData?.family ?? (fontId ? null : "System");
+  const primaryColor = template.preview.primaryColor;
+  
+  // Create a subtle background from the primary color
+  const bgColor = `${primaryColor}15`; // 15 = ~8% opacity in hex
+  
+  return (
+    <Paper
+      p="sm"
+      radius="md"
+      onClick={onClick}
+      style={{
+        cursor: "pointer",
+        background: isActive ? bgColor : "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))",
+        border: isActive 
+          ? `2px solid ${primaryColor}` 
+          : "2px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+        transition: "all 0.2s ease",
+      }}
+    >
+      <Group gap="sm" wrap="nowrap">
+        {/* Color swatch */}
+        <Box
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: "50%",
+            background: primaryColor,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {isActive && <IconCheck size={16} color="white" stroke={3} />}
+        </Box>
+        
+        {/* Theme info */}
+        <Stack gap={2} style={{ minWidth: 0 }}>
+          <Text size="sm" fw={600} truncate>
+            {template.name}
+          </Text>
+          <Text size="xs" c="dimmed" truncate>
+            {fontName ?? "Loading..."}
+          </Text>
+        </Stack>
+      </Group>
+    </Paper>
+  );
+}
 
 interface ComponentShowcaseProps {
   templates: ThemeTemplate[];
   activeTemplateId: string;
   onTemplateChange: (templateId: string) => void;
+}
+
+/**
+ * Calculate optimal columns for even distribution
+ * Given N items and max M columns, returns columns that minimize empty cells in last row
+ */
+function getBalancedCols(count: number, max: number): number {
+  if (count <= max) return count;
+  const rows = Math.ceil(count / max);
+  return Math.ceil(count / rows);
 }
 
 export function ComponentShowcase({
@@ -40,9 +161,18 @@ export function ComponentShowcase({
   onTemplateChange,
 }: ComponentShowcaseProps) {
   const activeTemplate = templates.find((t) => t.id === activeTemplateId);
+  
+  // Calculate balanced columns for each breakpoint (+1 for CTA card)
+  const count = templates.length + 1;
+  const cols = {
+    base: getBalancedCols(count, 2),
+    xs: getBalancedCols(count, 3),
+    sm: getBalancedCols(count, 4),
+    md: getBalancedCols(count, 6),
+  };
 
   return (
-    <Box py={80} id="demo" style={{ background: "var(--mantine-color-dark-8)" }}>
+    <Box py={80} id="demo" style={{ background: "light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))" }}>
       <Container size="lg">
         <Stack gap="xl" align="center">
           <motion.div
@@ -65,48 +195,22 @@ export function ComponentShowcase({
           </motion.div>
 
           {/* Theme Template Selector */}
-          <Group gap="sm" wrap="wrap" justify="center">
+          <SimpleGrid cols={cols} spacing="sm" w="100%">
             {templates.map((template) => (
-              <Tooltip key={template.id} label={template.name} withArrow>
-                <Box
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    cursor: "pointer",
-                    background: template.preview.primaryColor,
-                    border:
-                      activeTemplateId === template.id
-                        ? "3px solid white"
-                        : "3px solid transparent",
-                    boxShadow:
-                      activeTemplateId === template.id
-                        ? `0 0 12px ${template.preview.primaryColor}`
-                        : "none",
-                    transition: "all 0.2s ease",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  onClick={() => onTemplateChange(template.id)}
-                >
-                  {activeTemplateId === template.id && (
-                    <IconCheck size={18} color="white" stroke={3} />
-                  )}
-                </Box>
-              </Tooltip>
+              <ThemeCard
+                key={template.id}
+                template={template}
+                isActive={activeTemplateId === template.id}
+                onClick={() => onTemplateChange(template.id)}
+              />
             ))}
-          </Group>
+            <CreateYourOwnCard />
+          </SimpleGrid>
 
-          {/* Active Template Info */}
-          <Stack gap={4} align="center">
-            <Text fw={700} size="xl">
-              {activeTemplate?.name ?? "Default"}
-            </Text>
-            <Text c="dimmed" size="sm" ta="center" maw={400}>
-              {activeTemplate?.description}
-            </Text>
-          </Stack>
+          {/* Active Template Description */}
+          <Text c="dimmed" size="sm" ta="center" maw={500}>
+            {activeTemplate?.description}
+          </Text>
 
           {/* Component Demo */}
           <motion.div
@@ -120,7 +224,7 @@ export function ComponentShowcase({
               shadow="xl"
               radius="lg"
               p="xl"
-              style={{ background: "var(--mantine-color-dark-7)" }}
+              style={{ background: "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))" }}
             >
               <Tabs defaultValue="overview">
                 <Tabs.List grow mb="lg">
