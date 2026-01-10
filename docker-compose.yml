@@ -91,13 +91,6 @@ services:
       server:
         condition: service_healthy
 
-# ==========================================================================
-# NETWORKS - Connect to Coolify's internal network for DB access
-# ==========================================================================
-networks:
-  default:
-    external: true
-    name: coolify
   # ==========================================================================
   # PREVIEW (Preview SPA for sharing pages)
   # ==========================================================================
@@ -120,3 +113,11 @@ networks:
     depends_on:
       server:
         condition: service_healthy
+
+# ==========================================================================
+# NETWORKS - Connect to Coolify's internal network for DB access
+# ==========================================================================
+networks:
+  default:
+    external: true
+    name: coolify
