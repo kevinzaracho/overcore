@@ -1,5 +1,6 @@
 import { canEditProject, isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
@@ -23,7 +24,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
   if (memberErr) {
-    console.error("[themes/current GET] Error checking membership:", memberErr);
+    logger.error("[themes/current GET] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -54,7 +55,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (projectErr) {
-    console.error("[themes/current GET] Error fetching project:", projectErr);
+    logger.error("[themes/current GET] Error fetching project:", projectErr);
     return Response.json(
       { error: true, message: "Unable to fetch project" },
       { status: 500 }
@@ -97,7 +98,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   const [canEditErr, canEdit] = await to(canEditProject(auth.userId, projectId));
 
   if (canEditErr) {
-    console.error("[themes/current POST] Error checking edit permission:", canEditErr);
+    logger.error("[themes/current POST] Error checking edit permission:", canEditErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -123,7 +124,7 @@ export const POST = withAuth(async ({ request, auth }) => {
     );
 
     if (themeErr) {
-      console.error("[themes/current POST] Error fetching theme:", themeErr);
+      logger.error("[themes/current POST] Error fetching theme:", themeErr);
       return Response.json(
         { error: true, message: "Unable to verify theme" },
         { status: 500 }
@@ -147,7 +148,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (updateErr) {
-    console.error("[themes/current POST] Error updating project:", updateErr);
+    logger.error("[themes/current POST] Error updating project:", updateErr);
     return Response.json(
       { error: true, message: "Unable to update current theme" },
       { status: 500 }

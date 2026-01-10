@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -40,7 +41,7 @@ export const PATCH = withAuth(async ({ request, auth }) => {
   );
 
   if (previewErr) {
-    console.error("[preview/update] Error fetching preview:", previewErr);
+    logger.error("[preview/update] Error fetching preview:", previewErr);
     return Response.json(
       { error: true, message: "Unable to fetch preview" },
       { status: 500 }
@@ -89,7 +90,7 @@ export const PATCH = withAuth(async ({ request, auth }) => {
   );
 
   if (updateErr || !updated) {
-    console.error("[preview/update] Error updating preview:", updateErr);
+    logger.error("[preview/update] Error updating preview:", updateErr);
     return Response.json(
       { error: true, message: "Unable to update preview" },
       { status: 500 }

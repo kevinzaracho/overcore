@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -57,7 +58,7 @@ export const GET = withAuth(async ({ request, auth }) => {
     );
 
     if (previewsErr) {
-      console.error("[preview/list] Error fetching user previews:", previewsErr);
+      logger.error("[preview/list] Error fetching user previews:", previewsErr);
       return Response.json(
         { error: true, message: "Unable to fetch previews" },
         { status: 500 }
@@ -101,7 +102,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[preview/list] Error fetching page:", pageErr);
+    logger.error("[preview/list] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to fetch page" },
       { status: 500 }
@@ -121,7 +122,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (memberErr) {
-    console.error("[preview/list] Error checking membership:", memberErr);
+    logger.error("[preview/list] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -153,7 +154,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (previewsErr) {
-    console.error("[preview/list] Error fetching previews:", previewsErr);
+    logger.error("[preview/list] Error fetching previews:", previewsErr);
     return Response.json(
       { error: true, message: "Unable to fetch previews" },
       { status: 500 }

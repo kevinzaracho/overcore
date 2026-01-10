@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import { minioClient } from "@/lib/minioClient";
@@ -27,7 +28,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
   if (memberErr) {
-    console.error("[projects/details] Error checking membership:", memberErr);
+    logger.error("[projects/details] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -74,7 +75,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (projectErr) {
-    console.error("[projects/details] Error fetching project:", projectErr);
+    logger.error("[projects/details] Error fetching project:", projectErr);
     return Response.json(
       { error: true, message: "Unable to fetch project" },
       { status: 500 }

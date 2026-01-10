@@ -1,4 +1,5 @@
 import { withProjectAuth } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { ListPagesSchema } from "@shared/schemas";
@@ -36,7 +37,7 @@ export const GET = withProjectAuth(
     );
 
     if (projectErr) {
-      console.error("[pages/list] Error fetching pages:", projectErr);
+      logger.error("[pages/list] Error fetching pages:", projectErr);
       return Response.json(
         { error: true, message: "Unable to fetch pages" },
         { status: 500 }

@@ -1,7 +1,7 @@
 import { Box, Paper, Center, Loader, DEFAULT_THEME, useMantineTheme } from "@mantine/core";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { renderPage } from "@features/pages/page-renderer";
+import { renderPage } from "@renderer/page-renderer";
 import { useCallback, useMemo } from "react";
 import { usePageFonts } from "@hooks/fonts/use-page-fonts";
 

@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth-middleware";
 import { isMemberOfProject } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import { minioClient } from "@/lib/minioClient";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -38,7 +39,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[pages/history GET] Error fetching page:", pageErr);
+    logger.error("[pages/history GET] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to fetch history" },
       { status: 500 }
@@ -56,7 +57,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, page.projectId));
 
   if (memberErr) {
-    console.error("[pages/history GET] Error checking membership:", memberErr);
+    logger.error("[pages/history GET] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -101,7 +102,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (historyErr || !historyEntries) {
-    console.error("[pages/history GET] Error fetching history:", historyErr);
+    logger.error("[pages/history GET] Error fetching history:", historyErr);
     return Response.json(
       { error: true, message: "Unable to fetch history" },
       { status: 500 }

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { buildSessionCookie, COOKIE_NAMES } from "@/lib/cookieConfig";
 import { ZodError, treeifyError } from "zod";
 import { EasySignInUseSchema, type EasySignInUseData } from "@shared/schemas";
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   );
 
   if (tokenErr) {
-    console.error("[easysignin/use] Error fetching token:", tokenErr);
+    logger.error("[easysignin/use] Error fetching token:", tokenErr);
     return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
   );
 
   if (usersErr) {
-    console.error("[easysignin/use] Error fetching users:", usersErr);
+    logger.error("[easysignin/use] Error fetching users:", usersErr);
     return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
   );
 
   if (sessionErr || !session) {
-    console.error("[easysignin/use] Error creating session:", sessionErr);
+    logger.error("[easysignin/use] Error creating session:", sessionErr);
     return Response.json(
       { error: true, message: "Unable to create session" },
       { status: 500 }

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { buildSessionRemoval, COOKIE_NAMES } from "@/lib/cookieConfig";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   );
 
   if (sessionErr) {
-    console.error("[check] Error fetching session:", sessionErr);
+    logger.error("[check] Error fetching session:", sessionErr);
     return Response.json(
       { error: true, message: "Unable to verify session" },
       { status: 500 }
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
   );
 
   if (userErr) {
-    console.error("[check] Error fetching user:", userErr);
+    logger.error("[check] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to verify session" },
       { status: 500 }

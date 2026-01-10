@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -34,7 +35,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (projectErr || !project) {
-    console.error("[projects/new] Error creating project:", projectErr);
+    logger.error("[projects/new] Error creating project:", projectErr);
     return Response.json(
       { error: true, message: "Failed to create project" },
       { status: 500 }

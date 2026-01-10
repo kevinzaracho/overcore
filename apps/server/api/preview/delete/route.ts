@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -32,7 +33,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (previewErr) {
-    console.error("[preview/delete] Error fetching preview:", previewErr);
+    logger.error("[preview/delete] Error fetching preview:", previewErr);
     return Response.json(
       { error: true, message: "Unable to fetch preview" },
       { status: 500 }
@@ -62,7 +63,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (deleteErr) {
-    console.error("[preview/delete] Error deleting preview:", deleteErr);
+    logger.error("[preview/delete] Error deleting preview:", deleteErr);
     return Response.json(
       { error: true, message: "Unable to delete preview" },
       { status: 500 }

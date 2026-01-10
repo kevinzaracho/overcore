@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth-middleware";
 import { isMemberOfProject } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { GetPageSchema } from "@shared/schemas";
@@ -34,7 +35,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[pages/get] Error fetching page:", pageErr);
+    logger.error("[pages/get] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to fetch page" },
       { status: 500 }
@@ -54,7 +55,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (memberErr) {
-    console.error("[pages/get] Error checking membership:", memberErr);
+    logger.error("[pages/get] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }

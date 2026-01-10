@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import z, { ZodError } from "zod";
 import prisma from "../../../../../lib/prisma";
 import { hashPassword } from "../../../../../lib/password";
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
   );
 
   if (findUserErr) {
-    console.error("[recovery/confirm] Error finding user:", findUserErr);
+    logger.error("[recovery/confirm] Error finding user:", findUserErr);
     return Response.json(
       { error: true, message: "Unable to verify code" },
       { status: 500 }
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
   );
 
   if (codeErr) {
-    console.error("[recovery/confirm] Error fetching code:", codeErr);
+    logger.error("[recovery/confirm] Error fetching code:", codeErr);
     return Response.json(
       { error: true, message: "Unable to verify code" },
       { status: 500 }
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
   );
 
   if (transactionErr) {
-    console.error("[recovery/confirm] Transaction error:", transactionErr);
+    logger.error("[recovery/confirm] Transaction error:", transactionErr);
     return Response.json(
       { error: true, message: "Unable to update password" },
       { status: 500 }

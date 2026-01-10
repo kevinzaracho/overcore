@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { ZodError } from "zod";
 import z from "zod";
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
   );
 
   if (codeErr) {
-    console.error("[resend-code] Error fetching code:", codeErr);
+    logger.error("[resend-code] Error fetching code:", codeErr);
     return Response.json(
       { error: true, message: "Unable to process request" },
       { status: 500 }
@@ -138,7 +139,7 @@ export async function POST(request: Request) {
   );
 
   if (updateErr || !updatedCode) {
-    console.error("[resend-code] Error updating code:", updateErr);
+    logger.error("[resend-code] Error updating code:", updateErr);
     return Response.json(
       { error: true, message: "Unable to generate new code" },
       { status: 500 }
@@ -157,7 +158,7 @@ export async function POST(request: Request) {
   );
 
   if (mailErr) {
-    console.error("[resend-code] Error sending email:", mailErr);
+    logger.error("[resend-code] Error sending email:", mailErr);
     
     // Mark email as failed
     await prisma.registeredCode.update({

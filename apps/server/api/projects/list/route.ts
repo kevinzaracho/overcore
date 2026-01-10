@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -41,7 +42,7 @@ export const GET = withAuth(async ({ auth }) => {
   );
 
   if (projectsErr) {
-    console.error("[projects/list] Error fetching projects:", projectsErr);
+    logger.error("[projects/list] Error fetching projects:", projectsErr);
     return Response.json(
       { error: true, message: "Unable to fetch projects" },
       { status: 500 }

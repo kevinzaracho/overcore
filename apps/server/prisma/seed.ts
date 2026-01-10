@@ -1,7 +1,6 @@
 import { PrismaClient } from "./generated/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { getBooleanEnvVar, getRequiredEnvVar } from "../lib/env.ts";
-import { DEFAULT_THEME } from "@mantine/core";
 
 const connectionString = getRequiredEnvVar("DATABASE_URL");
 const useSsl = getBooleanEnvVar("DATABASE_SSL", true);

@@ -1,5 +1,6 @@
 import { isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { ListProjectThemesSchema } from "@shared/schemas";
@@ -22,7 +23,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, projectId));
 
   if (memberErr) {
-    console.error("[themes/list] Error checking membership:", memberErr);
+    logger.error("[themes/list] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -58,7 +59,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (projectErr) {
-    console.error("[themes/list] Error fetching themes:", projectErr);
+    logger.error("[themes/list] Error fetching themes:", projectErr);
     return Response.json(
       { error: true, message: "Unable to fetch themes" },
       { status: 500 }

@@ -5,43 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
 import { DropdownInputColor } from "../../components/DropdownInputColor";
-
-/**
- * Compresses a HEX/HEXA color to its shortest form.
- */
-function compressHex(input: string): string {
-  const hex = input.trim().toLowerCase();
-  if (!hex.startsWith("#")) return input;
-  const raw = hex.slice(1);
-  if (![3, 4, 6, 8].includes(raw.length)) return hex;
-
-  const toPairs = (str: string) =>
-    str.length % 2 === 0 ? str.match(/../g)! : str.split("");
-
-  const pairs = toPairs(raw);
-
-  switch (raw.length) {
-    case 3:
-      return hex;
-    case 4: {
-      const [r, g, b, a] = pairs;
-      if (a === "f") return `#${r}${g}${b}`;
-      return hex;
-    }
-    case 6: {
-      const short = pairs.every((p) => p[0] === p[1]);
-      return short ? `#${pairs.map((p) => p[0]).join("")}` : hex;
-    }
-    case 8: {
-      const [r, g, b, a] = pairs;
-      if (a === "ff") return compressHex(`#${r}${g}${b}`);
-      const short = pairs.every((p) => p[0] === p[1]);
-      return short ? `#${pairs.map((p) => p[0]).join("")}` : hex;
-    }
-    default:
-      return hex;
-  }
-}
+import { compressHex } from "@lib/utils";
 
 export function WhiteControl() {
   const { t } = useTranslation("editor");

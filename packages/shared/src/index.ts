@@ -8,6 +8,8 @@
  * - Roles and permissions
  * - Constants
  * - Utility functions
+ * - React hooks
+ * - React components
  */
 
 // Schemas
@@ -27,3 +29,6 @@ export * from './utils';
 
 // React hooks
 export * from './hooks';
+
+// React components
+export * from './components';

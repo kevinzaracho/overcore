@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { getBooleanEnvVar, getNumberEnvVar, getRequiredEnvVar } from "./env.ts";
+import { logger } from "./logger.ts";
 
 const SMTP_HOST = getRequiredEnvVar("SMTP_HOST");
 const SMTP_PORT = getNumberEnvVar("SMTP_PORT");
@@ -22,7 +23,7 @@ const formatFromAddress = (from: string): string => {
   return from;
 };
 
-console.log("[email] SMTP Configuration:", {
+logger.info("[email] SMTP Configuration:", {
   host: SMTP_HOST,
   port: SMTP_PORT,
   secure: SMTP_SECURE,
@@ -44,9 +45,9 @@ export const emailTransporter = nodemailer.createTransport({
 // Verify SMTP connection on startup
 emailTransporter.verify((error, success) => {
   if (error) {
-    console.error("[email] SMTP verification FAILED:", error);
+    logger.error("[email] SMTP verification FAILED:", error);
   } else {
-    console.log("[email] SMTP server is ready to send emails");
+    logger.info("[email] SMTP server is ready to send emails");
   }
 });
 

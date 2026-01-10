@@ -1,5 +1,6 @@
 import type { ZodError } from "zod";
 import { treeifyError } from "zod";
+import { logger } from "./logger.ts";
 
 const JSON_HEADERS = { "Content-Type": "application/json" } as const;
 
@@ -115,7 +116,7 @@ export class ApiError extends Error {
  * Convert any error to a standardized API response
  */
 export function handleError(err: unknown): Response {
-  console.error("[API Error]", err);
+  logger.error("[API Error]", err);
 
   if (err instanceof ApiError) {
     return new Response(

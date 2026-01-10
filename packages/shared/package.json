@@ -1,6 +1,6 @@
 {
   "name": "@overcore/shared",
-  "version": "1.81.1",
+  "version": "1.82.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -25,6 +25,8 @@
   },
   "peerDependencies": {
     "@mantine/core": ">=7",
+    "@mantine/hooks": ">=7",
+    "@tabler/icons-react": ">=3",
     "react": ">=18",
     "react-dom": ">=18"
   }

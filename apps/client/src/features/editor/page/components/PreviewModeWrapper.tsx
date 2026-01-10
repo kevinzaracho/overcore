@@ -19,7 +19,7 @@ import {
 import { IconX, IconEye } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { renderPage } from "@features/pages/page-renderer";
+import { renderPage } from "@renderer/page-renderer";
 
 interface PreviewModeWrapperProps {
   /** Callback when user exits preview mode */

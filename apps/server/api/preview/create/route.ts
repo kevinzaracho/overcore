@@ -1,4 +1,5 @@
 import { withAuth } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { CreatePreviewSchema, CreatePreviewFromNodesSchema } from "@shared/schemas";
@@ -71,7 +72,7 @@ export const POST = withAuth(async ({ request, auth }) => {
     );
 
     if (createErr || !preview) {
-      console.error("[preview/create] Error creating preview from nodes:", createErr);
+      logger.error("[preview/create] Error creating preview from nodes:", createErr);
       return Response.json(
         { error: true, message: "Unable to create preview" },
         { status: 500 }
@@ -117,7 +118,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[preview/create] Error fetching page:", pageErr);
+    logger.error("[preview/create] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to fetch page" },
       { status: 500 }
@@ -137,7 +138,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (memberErr) {
-    console.error("[preview/create] Error checking membership:", memberErr);
+    logger.error("[preview/create] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -182,7 +183,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (createErr || !preview) {
-    console.error("[preview/create] Error creating preview:", createErr);
+    logger.error("[preview/create] Error creating preview:", createErr);
     return Response.json(
       { error: true, message: "Unable to create preview" },
       { status: 500 }

@@ -1,4 +1,5 @@
 import { withProjectEditor } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
@@ -25,7 +26,7 @@ export const POST = withProjectEditor(
     );
 
     if (projectErr) {
-      console.error("[pages/new] Error checking project:", projectErr);
+      logger.error("[pages/new] Error checking project:", projectErr);
       return Response.json(
         { error: true, message: "Unable to create page" },
         { status: 500 }
@@ -67,7 +68,7 @@ export const POST = withProjectEditor(
     );
 
     if (txErr || !result) {
-      console.error("[pages/new] Transaction error:", txErr);
+      logger.error("[pages/new] Transaction error:", txErr);
       return Response.json(
         { error: true, message: "Unable to create page" },
         { status: 500 }

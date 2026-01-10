@@ -1,4 +1,5 @@
 import { getAuth } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import prisma from "../../../lib/prisma";
 import { to } from "@/lib/to";
 import { z } from "zod";
@@ -45,7 +46,7 @@ export async function PUT(request: Request) {
   );
 
   if (updateErr) {
-    console.error("[locale] Error updating user locale:", updateErr);
+    logger.error("[locale] Error updating user locale:", updateErr);
     return Response.json(
       { error: true, message: "Unable to update locale" },
       { status: 500 }
@@ -73,7 +74,7 @@ export async function GET(request: Request) {
   );
 
   if (userErr) {
-    console.error("[locale] Error fetching user locale:", userErr);
+    logger.error("[locale] Error fetching user locale:", userErr);
     return Response.json(
       { error: true, message: "Unable to fetch locale" },
       { status: 500 }

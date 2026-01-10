@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withProjectOwner } from "@/lib/auth-middleware";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
@@ -25,7 +26,7 @@ export const PUT = withProjectOwner(
     );
 
     if (projectErr) {
-      console.error("[projects/rename] Error fetching project:", projectErr);
+      logger.error("[projects/rename] Error fetching project:", projectErr);
       return Response.json(
         { error: true, message: "Unable to fetch project" },
         { status: 500 }
@@ -52,7 +53,7 @@ export const PUT = withProjectOwner(
     );
 
     if (updateErr || !updatedProject) {
-      console.error("[projects/rename] Error updating project:", updateErr);
+      logger.error("[projects/rename] Error updating project:", updateErr);
       return Response.json(
         { error: true, message: "Unable to rename project" },
         { status: 500 }

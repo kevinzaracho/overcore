@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { ZodError } from "zod";
 import z from "zod";
 import { getAuth } from "@/lib/auth";
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
   );
 
   if (sessionErr) {
-    console.error("[revoke] Error fetching session:", sessionErr);
+    logger.error("[revoke] Error fetching session:", sessionErr);
     return Response.json(
       { error: true, message: "Unable to find session" },
       { status: 500 }
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   );
 
   if (deleteErr) {
-    console.error("[revoke] Error deleting session:", deleteErr);
+    logger.error("[revoke] Error deleting session:", deleteErr);
     return Response.json(
       { error: true, message: "Unable to revoke session" },
       { status: 500 }

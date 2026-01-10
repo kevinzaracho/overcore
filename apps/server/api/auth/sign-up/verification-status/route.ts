@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { ZodError } from "zod";
 import z from "zod";
 import prisma from "../../../../lib/prisma";
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
   );
 
   if (codeErr) {
-    console.error("[verification-status] Error fetching code:", codeErr);
+    logger.error("[verification-status] Error fetching code:", codeErr);
     return Response.json(
       { error: true, message: "Unable to process request" },
       { status: 500 }

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import { canEditProject } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -29,7 +30,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[pages/delete] Error fetching page:", pageErr);
+    logger.error("[pages/delete] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to delete page" },
       { status: 500 }
@@ -49,7 +50,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (canEditErr) {
-    console.error("[pages/delete] Error checking permissions:", canEditErr);
+    logger.error("[pages/delete] Error checking permissions:", canEditErr);
     return Response.json(
       { error: true, message: "Unable to verify permissions" },
       { status: 500 }
@@ -71,7 +72,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (deleteErr) {
-    console.error("[pages/delete] Delete error:", deleteErr);
+    logger.error("[pages/delete] Delete error:", deleteErr);
     return Response.json(
       { error: true, message: "Unable to delete page" },
       { status: 500 }
@@ -87,7 +88,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (updateErr) {
-    console.error("[pages/delete] Project update error:", updateErr);
+    logger.error("[pages/delete] Project update error:", updateErr);
     // Page was deleted, just log the error but don't fail the request
   }
 

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { COOKIE_NAMES } from "@/lib/cookieConfig";
 import { getAuth } from "@/lib/auth";
 import { UAParser } from "ua-parser-js";
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   );
 
   if (userErr) {
-    console.error("[sessions] Error fetching user:", userErr);
+    logger.error("[sessions] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to fetch user data" },
       { status: 500 }
@@ -56,7 +57,7 @@ export async function GET(request: Request) {
   );
 
   if (sessionsErr) {
-    console.error("[sessions] Error fetching sessions:", sessionsErr);
+    logger.error("[sessions] Error fetching sessions:", sessionsErr);
     return Response.json(
       { error: true, message: "Unable to fetch sessions" },
       { status: 500 }
@@ -100,7 +101,7 @@ export async function GET(request: Request) {
   );
 
   if (easySignInErr) {
-    console.error("[sessions] Error fetching easy sign-ins:", easySignInErr);
+    logger.error("[sessions] Error fetching easy sign-ins:", easySignInErr);
     return Response.json(
       { error: true, message: "Unable to fetch easy sign-in data" },
       { status: 500 }

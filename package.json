@@ -1,7 +1,7 @@
 {
   "name": "overcore-monorepo",
   "private": true,
-  "version": "1.81.1",
+  "version": "1.82.0",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
@@ -25,6 +25,17 @@
     "node-gyp": "11.2.0",
     "turbo": "2.5.4",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "three": "0.181.1",
+    "dotenv": "17.2.3",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "eslint-plugin-react-refresh": "0.4.24",
+    "typescript-eslint": "8.47.0",
+    "@types/react": "19.2.5",
+    "@types/react-dom": "19.2.3"
   },
   "engines": {
     "node": ">=24",

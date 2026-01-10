@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { buildSessionRemoval, COOKIE_NAMES } from "@/lib/cookieConfig";
 import { parseCookies } from "../../../lib/parseCookies";
 import prisma from "../../../lib/prisma";
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   );
 
   if (deleteErr) {
-    console.error("[logout] Error deleting session:", deleteErr);
+    logger.error("[logout] Error deleting session:", deleteErr);
     // Still clear the cookie even if DB delete fails
     return respondAndClear({ success: true });
   }

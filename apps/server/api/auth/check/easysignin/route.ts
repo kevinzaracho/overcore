@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { COOKIE_NAMES } from "@/lib/cookieConfig";
 import { minioClient } from "../../../../lib/minioClient";
 import { parseCookies } from "../../../../lib/parseCookies";
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
   );
 
   if (tokenErr) {
-    console.error("[check/easysignin] Error fetching token:", tokenErr);
+    logger.error("[check/easysignin] Error fetching token:", tokenErr);
     return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   );
 
   if (usersErr) {
-    console.error("[check/easysignin] Error fetching users:", usersErr);
+    logger.error("[check/easysignin] Error fetching users:", usersErr);
     return Response.json({ easySignInAvailable: false, reason: "error" as EasySignInUnavailableReason }, { status: 200 });
   }
 

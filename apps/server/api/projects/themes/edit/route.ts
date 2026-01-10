@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { isMemberOfProject, isProjectOwner } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
 import { GetThemeSchema, UpdateThemeSchema, DeleteThemeSchema } from "@shared/schemas";
@@ -47,7 +48,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   );
 
   if (themeErr) {
-    console.error("[themes/edit GET] Error fetching theme:", themeErr);
+    logger.error("[themes/edit GET] Error fetching theme:", themeErr);
     return Response.json(
       { error: true, message: "Unable to fetch theme" },
       { status: 500 }
@@ -65,7 +66,7 @@ export const GET = withAuth(async ({ request, auth }) => {
   const [memberErr, isMember] = await to(isMemberOfProject(auth.userId, theme.projectId));
 
   if (memberErr) {
-    console.error("[themes/edit GET] Error checking membership:", memberErr);
+    logger.error("[themes/edit GET] Error checking membership:", memberErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -112,7 +113,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   );
 
   if (themeErr) {
-    console.error("[themes/edit PUT] Error fetching theme:", themeErr);
+    logger.error("[themes/edit PUT] Error fetching theme:", themeErr);
     return Response.json(
       { error: true, message: "Unable to fetch theme" },
       { status: 500 }
@@ -129,7 +130,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   const [ownerErr, isOwner] = await to(isProjectOwner(auth.userId, theme.projectId));
 
   if (ownerErr) {
-    console.error("[themes/edit PUT] Error checking ownership:", ownerErr);
+    logger.error("[themes/edit PUT] Error checking ownership:", ownerErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -195,7 +196,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   );
 
   if (txErr || !updatedTheme) {
-    console.error("[themes/edit PUT] Error updating theme:", txErr);
+    logger.error("[themes/edit PUT] Error updating theme:", txErr);
     return Response.json(
       { error: true, message: "Unable to update theme" },
       { status: 500 }
@@ -231,7 +232,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (themeErr) {
-    console.error("[themes/edit DELETE] Error fetching theme:", themeErr);
+    logger.error("[themes/edit DELETE] Error fetching theme:", themeErr);
     return Response.json(
       { error: true, message: "Unable to fetch theme" },
       { status: 500 }
@@ -248,7 +249,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   const [ownerErr, isOwner] = await to(isProjectOwner(auth.userId, theme.projectId));
 
   if (ownerErr) {
-    console.error("[themes/edit DELETE] Error checking ownership:", ownerErr);
+    logger.error("[themes/edit DELETE] Error checking ownership:", ownerErr);
     return Response.json(
       { error: true, message: "Unable to verify access" },
       { status: 500 }
@@ -269,7 +270,7 @@ export const DELETE = withAuth(async ({ request, auth }) => {
   );
 
   if (deleteErr) {
-    console.error("[themes/edit DELETE] Error deleting theme:", deleteErr);
+    logger.error("[themes/edit DELETE] Error deleting theme:", deleteErr);
     return Response.json(
       { error: true, message: "Unable to delete theme" },
       { status: 500 }

@@ -1,15 +1,21 @@
-// Función 1: extraer el número de un string tipo calc(...)
-export function extractNumberFromCalc(input: string): number {
+/**
+ * Extracts the numeric value (in rem) from a calc() string or returns the number directly.
+ * Supports formats: "calc(0.5rem * var(--mantine-scale))", "0.5rem", or plain number
+ */
+export function extractNumberFromCalc(input: string | number): number {
+  if (typeof input === "number") return input;
   const match = input.match(/calc\(\s*([0-9.]+)rem/i);
   if (!match) {
-    throw new Error(
-      `Formato inválido, no se encontró un número en el string: ${input}`
-    );
+    const plainMatch = input.match(/([0-9.]+)rem/i);
+    if (plainMatch) return parseFloat(plainMatch[1]);
+    return 0;
   }
   return parseFloat(match[1]);
 }
 
-// Función 2: generar el string calc(...) a partir del número
+/**
+ * Generates a calc() string for Mantine scale from a rem value.
+ */
 export function generateCalcString(value: number): string {
   return `calc(${value}rem * var(--mantine-scale))`;
 }

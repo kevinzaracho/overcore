@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Card,
-  DEFAULT_THEME,
   Divider,
   Group,
   Paper,
@@ -43,6 +42,7 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { MantineThemeOverrideSchema } from "@shared/schemas";
+import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
 import type { CreateThemeResponse } from "@shared/types";
 import { CustomTheme } from "./CustomTheme";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
@@ -81,20 +81,6 @@ const categoryLabelKeys: Record<ThemeTemplate["category"], string> = {
   vibrant: "categoryVibrant",
   custom: "categoryCustom",
 };
-
-const {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  activeClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  focusClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  other,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  components,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  variantColorResolver,
-  ...DEFAULT_THEME_SUPPORT
-} = DEFAULT_THEME;
 
 const NewThemeSchema = z.object({
   projectId: z.cuid(),
@@ -191,7 +177,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     useState<string>("mantine-default");
 
   const [editorValue, setEditorValue] = useState(() =>
-    JSON.stringify(DEFAULT_THEME_SUPPORT, null, 2)
+    JSON.stringify(DEFAULT_THEME_SERIALIZABLE, null, 2)
   );
 
   const [setAsCurrentTheme, setSetAsCurrentTheme] = useState(false);

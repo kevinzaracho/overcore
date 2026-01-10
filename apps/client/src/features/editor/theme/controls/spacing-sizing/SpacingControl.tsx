@@ -12,25 +12,10 @@ import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useThemeEditorContext } from "../../hooks/useThemeEditorContext";
 import { InputLabelInfoGroup } from "../../components/InputLabelInfoGroup";
+import { extractNumberFromCalc, generateCalcString } from "@lib/utils";
 
 const SPACING_KEYS = ["xs", "sm", "md", "lg", "xl"] as const;
 type SpacingKey = (typeof SPACING_KEYS)[number];
-
-function extractNumberFromCalc(input: string | number): number {
-  if (typeof input === "number") return input;
-  const match = input.match(/calc\(\s*([0-9.]+)rem/i);
-  if (!match) {
-    // Try to parse as plain number with rem
-    const plainMatch = input.match(/([0-9.]+)rem/i);
-    if (plainMatch) return parseFloat(plainMatch[1]);
-    return 0;
-  }
-  return parseFloat(match[1]);
-}
-
-function generateCalcString(value: number): string {
-  return `calc(${value}rem * var(--mantine-scale))`;
-}
 
 function SpacingPopover({ spacingKey }: { spacingKey: SpacingKey }) {
   const { themeData, updateTheme, isWorking } = useThemeEditorContext();

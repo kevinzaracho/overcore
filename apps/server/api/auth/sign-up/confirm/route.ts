@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { buildSessionCookie } from "@/lib/cookieConfig";
 import { ZodError } from "zod";
 import z from "zod";
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
   );
 
   if (userErr) {
-    console.error("[confirm] Error fetching user:", userErr);
+    logger.error("[confirm] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to verify code" },
       { status: 500 }
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
   );
 
   if (codeErr) {
-    console.error("[confirm] Error fetching code:", codeErr);
+    logger.error("[confirm] Error fetching code:", codeErr);
     return Response.json(
       { error: true, message: "Unable to verify code" },
       { status: 500 }
@@ -129,7 +130,7 @@ export async function POST(request: Request) {
   );
 
   if (transactionErr || !session) {
-    console.error("[confirm] Transaction error:", transactionErr);
+    logger.error("[confirm] Transaction error:", transactionErr);
     return Response.json(
       { error: true, message: "Unable to complete verification" },
       { status: 500 }

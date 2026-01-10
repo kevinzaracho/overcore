@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth-middleware";
 import { canEditProject } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
@@ -31,7 +32,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[pages/history/restore POST] Error fetching page:", pageErr);
+    logger.error("[pages/history/restore POST] Error fetching page:", pageErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }
@@ -49,7 +50,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   const [canEditErr, canEdit] = await to(canEditProject(auth.userId, page.projectId));
 
   if (canEditErr) {
-    console.error("[pages/history/restore POST] Error checking permissions:", canEditErr);
+    logger.error("[pages/history/restore POST] Error checking permissions:", canEditErr);
     return Response.json(
       { error: true, message: "Unable to verify permissions" },
       { status: 500 }
@@ -77,7 +78,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (historyErr) {
-    console.error("[pages/history/restore POST] Error fetching history entry:", historyErr);
+    logger.error("[pages/history/restore POST] Error fetching history entry:", historyErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }
@@ -145,7 +146,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (txErr || !result) {
-    console.error("[pages/history/restore POST] Transaction error:", txErr);
+    logger.error("[pages/history/restore POST] Transaction error:", txErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }

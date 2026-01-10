@@ -2,7 +2,6 @@ import {
   ActionIcon,
   Box,
   Button,
-  DEFAULT_THEME,
   Group,
   Loader,
   Menu,
@@ -34,23 +33,8 @@ import {
   type LocalThemeSummary 
 } from "@lib/storage";
 import { formatRelativeDate } from "@shared/utils";
+import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
 import { CustomTheme } from "./CustomTheme";
-
-// Get serializable parts of DEFAULT_THEME
-// Exclude functions and non-serializable properties
-const {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  activeClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  focusClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  other,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  components,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  variantColorResolver,
-  ...DEFAULT_THEME_SERIALIZABLE
-} = DEFAULT_THEME;
 
 export function ThemesLocal() {
   const { t } = useTranslation("projects");

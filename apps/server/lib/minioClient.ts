@@ -1,5 +1,6 @@
 import * as Minio from "minio";
 import { getBooleanEnvVar, getNumberEnvVar, getRequiredEnvVar } from "./env.ts";
+import { logger } from "./logger.ts";
 
 const MINIO_ENDPOINT = getRequiredEnvVar("MINIO_ENDPOINT");
 const MINIO_PORT = getNumberEnvVar("MINIO_PORT", 443);
@@ -34,7 +35,7 @@ async function ensureBucketExists() {
 
     if (!exists) {
       await minioClient.makeBucket(bucket);
-      console.log(`Bucket ${bucket} created`);
+      logger.info(`[minio] Bucket ${bucket} created`);
     }
   }
 }
@@ -43,18 +44,18 @@ export async function ensureMinioConnection() {
   for (let attempt = 1; attempt <= MINIO_CONNECT_RETRIES; attempt++) {
     try {
       if (attempt === 1) {
-        console.info("[minio] Connecting to server...");
+        logger.info("[minio] Connecting to server...");
       } else {
-        console.info(`[minio] Attempt ${attempt}/${MINIO_CONNECT_RETRIES} to reach server...`);
+        logger.info(`[minio] Attempt ${attempt}/${MINIO_CONNECT_RETRIES} to reach server...`);
       }
       await minioClient.listBuckets();
 
       await ensureBucketExists();
 
-      console.info("[minio] Connection established.");
+      logger.info("[minio] Connection established.");
       return;
     } catch (error) {
-      console.error(`[minio] Attempt ${attempt} failed.`, error);
+      logger.error(`[minio] Attempt ${attempt} failed.`, error);
       if (attempt === MINIO_CONNECT_RETRIES) {
         throw new Error("Unable to connect to MinIO after multiple attempts.");
       }

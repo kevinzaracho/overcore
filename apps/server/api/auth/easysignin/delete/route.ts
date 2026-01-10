@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { getAuth } from "@/lib/auth";
 import { parseBody } from "@/lib/validation";
 import { to } from "@/lib/to";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   );
 
   if (userErr) {
-    console.error("[easysignin/delete] Error fetching user:", userErr);
+    logger.error("[easysignin/delete] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to fetch user data" },
       { status: 500 }
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
   );
 
   if (tokenErr) {
-    console.error("[easysignin/delete] Error fetching token:", tokenErr);
+    logger.error("[easysignin/delete] Error fetching token:", tokenErr);
     return Response.json(
       { error: true, message: "Unable to fetch token" },
       { status: 500 }
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
   );
 
   if (updateErr) {
-    console.error("[easysignin/delete] Error updating token:", updateErr);
+    logger.error("[easysignin/delete] Error updating token:", updateErr);
     return Response.json(
       { error: true, message: "Unable to remove easy sign-in" },
       { status: 500 }

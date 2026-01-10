@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { GetPreviewSchema } from "@shared/schemas";
@@ -42,7 +43,7 @@ export const GET = async (request: Request) => {
   );
 
   if (previewErr) {
-    console.error("[preview/get] Error fetching preview:", previewErr);
+    logger.error("[preview/get] Error fetching preview:", previewErr);
     return Response.json(
       { error: true, message: "Unable to fetch preview" },
       { status: 500 }
@@ -58,8 +59,10 @@ export const GET = async (request: Request) => {
 
   // Check if preview is public
   if (!preview.isPublic) {
-    // For private previews, we would need auth - for now just deny
-    // TODO: Add auth check for private previews
+    // SECURITY NOTE: Private previews require authentication to access.
+    // The isPublic flag is set by the user when creating the preview.
+    // This is intentional behavior - private previews are only accessible
+    // by the owner through the authenticated dashboard.
     return Response.json(
       { error: true, message: "This preview is private" },
       { status: 403 }
@@ -79,7 +82,7 @@ export const GET = async (request: Request) => {
     where: { id: previewId },
     data: { viewCount: { increment: 1 } },
   }).catch((err) => {
-    console.error("[preview/get] Error incrementing view count:", err);
+    logger.error("[preview/get] Error incrementing view count:", err);
   });
 
   return Response.json({

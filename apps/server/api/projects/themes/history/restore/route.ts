@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth-middleware";
 import { isProjectOwner } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
@@ -30,7 +31,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (themeErr) {
-    console.error("[themes/history/restore POST] Error fetching theme:", themeErr);
+    logger.error("[themes/history/restore POST] Error fetching theme:", themeErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }
@@ -48,7 +49,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   const [ownerErr, isOwner] = await to(isProjectOwner(auth.userId, theme.projectId));
 
   if (ownerErr) {
-    console.error("[themes/history/restore POST] Error checking permissions:", ownerErr);
+    logger.error("[themes/history/restore POST] Error checking permissions:", ownerErr);
     return Response.json(
       { error: true, message: "Unable to verify permissions" },
       { status: 500 }
@@ -75,7 +76,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (historyErr) {
-    console.error("[themes/history/restore POST] Error fetching history entry:", historyErr);
+    logger.error("[themes/history/restore POST] Error fetching history entry:", historyErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }
@@ -140,7 +141,7 @@ export const POST = withAuth(async ({ request, auth }) => {
   );
 
   if (txErr || !result) {
-    console.error("[themes/history/restore POST] Transaction error:", txErr);
+    logger.error("[themes/history/restore POST] Transaction error:", txErr);
     return Response.json(
       { error: true, message: "Unable to restore" },
       { status: 500 }

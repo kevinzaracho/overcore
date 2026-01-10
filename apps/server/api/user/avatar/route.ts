@@ -1,4 +1,5 @@
 import { getAuth } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import { Jimp } from "jimp";
 import { nanoid } from "nanoid";
 import { minioClient } from "../../../lib/minioClient";
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   );
 
   if (userErr) {
-    console.error("[avatar] Error fetching user:", userErr);
+    logger.error("[avatar] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to fetch user data" },
       { status: 500 }
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
   );
 
   if (processErr || !processedAvatar) {
-    console.error("[avatar] Error processing image:", processErr);
+    logger.error("[avatar] Error processing image:", processErr);
     return Response.json(
       { error: true, message: "Unable to process image" },
       { status: 500 }
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
   );
 
   if (uploadErr) {
-    console.error("[avatar] Error uploading to storage:", uploadErr);
+    logger.error("[avatar] Error uploading to storage:", uploadErr);
     return Response.json(
       { error: true, message: "Unable to upload avatar" },
       { status: 500 }
@@ -104,7 +105,7 @@ export async function POST(request: Request) {
   if (user.avatarFilename) {
     const [deleteErr] = await to(minioClient.removeObject(bucket, user.avatarFilename));
     if (deleteErr) {
-      console.error("[avatar] Error deleting old avatar:", deleteErr);
+      logger.error("[avatar] Error deleting old avatar:", deleteErr);
       // Continue - non-critical
     }
   }
@@ -118,7 +119,7 @@ export async function POST(request: Request) {
   );
 
   if (updateErr) {
-    console.error("[avatar] Error updating user:", updateErr);
+    logger.error("[avatar] Error updating user:", updateErr);
     return Response.json(
       { error: true, message: "Unable to save avatar" },
       { status: 500 }

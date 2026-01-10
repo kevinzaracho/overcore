@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { buildEasySignInCookie, buildSessionCookie, COOKIE_NAMES } from "@/lib/cookieConfig";
 import { RATE_LIMITS, withRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { ZodError } from "zod";
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   );
 
   if (userErr) {
-    console.error("[sign-in] Error fetching user:", userErr);
+    logger.error("[sign-in] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to process login" },
       { status: 500 }
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
   );
 
   if (verifyErr) {
-    console.error("[sign-in] Error verifying password:", verifyErr);
+    logger.error("[sign-in] Error verifying password:", verifyErr);
     return Response.json(
       { error: true, message: "Unable to process login" },
       { status: 500 }
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
   );
 
   if (codeErr) {
-    console.error("[sign-in] Error checking verification status:", codeErr);
+    logger.error("[sign-in] Error checking verification status:", codeErr);
     return Response.json(
       { error: true, message: "Unable to check verification status" },
       { status: 500 }
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
   );
 
   if (sessionErr || !session) {
-    console.error("[sign-in] Error creating session:", sessionErr);
+    logger.error("[sign-in] Error creating session:", sessionErr);
     return Response.json(
       { error: true, message: "Unable to create session" },
       { status: 500 }
@@ -170,7 +171,7 @@ export async function POST(request: Request) {
       : [null, null];
 
     if (easySignInErr) {
-      console.error("[sign-in] Error fetching easy sign-in:", easySignInErr);
+      logger.error("[sign-in] Error fetching easy sign-in:", easySignInErr);
       // Continue without easy sign-in - non-critical
     } else if (!savedEasySignIn) {
       // Create new easy sign-in
@@ -185,7 +186,7 @@ export async function POST(request: Request) {
         })
       );
       if (createErr) {
-        console.error("[sign-in] Error creating easy sign-in:", createErr);
+        logger.error("[sign-in] Error creating easy sign-in:", createErr);
       } else {
         response.cookies.set(
           buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)
@@ -208,7 +209,7 @@ export async function POST(request: Request) {
         })
       );
       if (updateErr) {
-        console.error("[sign-in] Error updating easy sign-in:", updateErr);
+        logger.error("[sign-in] Error updating easy sign-in:", updateErr);
       } else {
         response.cookies.set(
           buildEasySignInCookie(token, expiresIn30Days, EASY_SIGNIN_DURATION_SECONDS)

@@ -1,23 +1,10 @@
 import { withProjectOwner } from "@/lib/auth-middleware";
+import { logger } from "@/lib/logger";
 import { NewThemeSchema } from "@shared/schemas";
+import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
-import { DEFAULT_THEME } from "@mantine/core";
-
-const {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  activeClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  focusClassName,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  other,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  components,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  variantColorResolver,
-  ...DEFAULT_THEME_SUPPORT
-} = DEFAULT_THEME;
 
 export const POST = withProjectOwner(
   async ({ request, projectId }) => {
@@ -40,7 +27,7 @@ export const POST = withProjectOwner(
     );
 
     if (projectErr) {
-      console.error("[themes/new] Error fetching project:", projectErr);
+      logger.error("[themes/new] Error fetching project:", projectErr);
       return Response.json(
         { error: true, message: "Unable to fetch project" },
         { status: 500 }
@@ -57,7 +44,7 @@ export const POST = withProjectOwner(
     // Use the provided json or default theme
     // Sanitize by serializing and parsing to remove any functions
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rawThemeData = json ?? DEFAULT_THEME_SUPPORT as any;
+    const rawThemeData = json ?? DEFAULT_THEME_SERIALIZABLE as any;
     const themeData = JSON.parse(JSON.stringify(rawThemeData));
 
     const [themeErr, theme] = await to(
@@ -75,7 +62,7 @@ export const POST = withProjectOwner(
     );
 
     if (themeErr || !theme) {
-      console.error("[themes/new] Error creating theme:", themeErr);
+      logger.error("[themes/new] Error creating theme:", themeErr);
       return Response.json(
         { error: true, message: "Unable to create theme" },
         { status: 500 }
@@ -93,7 +80,7 @@ export const POST = withProjectOwner(
     );
 
     if (updateErr) {
-      console.error("[themes/new] Error updating project:", updateErr);
+      logger.error("[themes/new] Error updating project:", updateErr);
       // Theme was created, so we continue
     }
 

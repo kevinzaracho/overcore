@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { getAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { minioClient } from "../../../lib/minioClient";
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
   );
 
   if (userErr) {
-    console.error("[session] Error fetching user:", userErr);
+    logger.error("[session] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to fetch user data" },
       { status: 500 }
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
       minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
     );
     if (avatarErr) {
-      console.error("[session] Error getting avatar URL:", avatarErr);
+      logger.error("[session] Error getting avatar URL:", avatarErr);
     } else {
       avatarUrl = url;
     }

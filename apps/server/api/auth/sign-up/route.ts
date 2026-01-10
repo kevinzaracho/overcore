@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { z, ZodError } from "zod";
 import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../lib/email";
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   );
 
   if (existingUserErr) {
-    console.error("[sign-up] Error checking existing user:", existingUserErr);
+    logger.error("[sign-up] Error checking existing user:", existingUserErr);
     return Response.json(
       { error: true, message: "Unable to process registration" },
       { status: 500 }
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
   );
 
   if (pendingErr) {
-    console.error("[sign-up] Error checking pending registration:", pendingErr);
+    logger.error("[sign-up] Error checking pending registration:", pendingErr);
     return Response.json(
       { error: true, message: "Unable to process registration" },
       { status: 500 }
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
       );
 
       if (updateErr) {
-        console.error("[sign-up] Error updating expired code:", updateErr);
+        logger.error("[sign-up] Error updating expired code:", updateErr);
         return Response.json(
           { error: true, message: "Unable to process registration" },
           { status: 500 }
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
       );
 
       if (mailErr) {
-        console.error("[sign-up] Error sending email for expired code:", mailErr);
+        logger.error("[sign-up] Error sending email for expired code:", mailErr);
         return Response.json(
           { error: true, message: "Unable to send verification email" },
           { status: 500 }
@@ -150,7 +151,7 @@ export async function POST(request: Request) {
   );
 
   if (usernameErr) {
-    console.error("[sign-up] Error checking username:", usernameErr);
+    logger.error("[sign-up] Error checking username:", usernameErr);
     return Response.json(
       { error: true, message: "Unable to process registration" },
       { status: 500 }
@@ -203,7 +204,7 @@ export async function POST(request: Request) {
   );
 
   if (transactionErr || !result) {
-    console.error("[sign-up] Transaction error:", transactionErr);
+    logger.error("[sign-up] Transaction error:", transactionErr);
 
     // Check for unique constraint violations
     const errorStr = String(transactionErr);
@@ -254,7 +255,7 @@ export async function POST(request: Request) {
   );
 
   if (mailErr) {
-    console.error("[sign-up] Error sending verification email:", mailErr);
+    logger.error("[sign-up] Error sending verification email:", mailErr);
     
     // Mark email as failed so the user knows they need to resend
     await prisma.registeredCode.update({

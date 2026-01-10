@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { ZodError } from "zod";
 import z from "zod";
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
   console.log("[recovery/email] User lookup result:", user ? "FOUND" : "NOT FOUND");
 
   if (userErr) {
-    console.error("[recovery/email] Error fetching user:", userErr);
+    logger.error("[recovery/email] Error fetching user:", userErr);
     return Response.json(
       { error: true, message: "Unable to process request" },
       { status: 500 }
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
   );
 
   if (transactionErr || !recoveryCode) {
-    console.error("[recovery/email] Transaction error:", transactionErr);
+    logger.error("[recovery/email] Transaction error:", transactionErr);
     return Response.json(
       { error: true, message: "Unable to process request" },
       { status: 500 }
@@ -120,8 +121,8 @@ export async function POST(request: Request) {
   );
 
   if (mailErr) {
-    console.error("[recovery/email] Error sending email:", mailErr);
-    console.error("[recovery/email] Error details:", JSON.stringify(mailErr, null, 2));
+    logger.error("[recovery/email] Error sending email:", mailErr);
+    logger.error("[recovery/email] Error details:", JSON.stringify(mailErr, null, 2));
     return Response.json(
       { error: true, message: "Unable to send recovery email" },
       { status: 500 }

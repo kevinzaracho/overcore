@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
 import { canEditProject } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -31,7 +32,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   );
 
   if (pageErr) {
-    console.error("[pages/update] Error fetching page:", pageErr);
+    logger.error("[pages/update] Error fetching page:", pageErr);
     return Response.json({ error: true, message: "Unable to update page" }, { status: 500 });
   }
 
@@ -43,7 +44,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   const [canEditErr, canEdit] = await to(canEditProject(auth.userId, page.projectId));
 
   if (canEditErr) {
-    console.error("[pages/update] Error checking permissions:", canEditErr);
+    logger.error("[pages/update] Error checking permissions:", canEditErr);
     return Response.json({ error: true, message: "Unable to verify permissions" }, { status: 500 });
   }
 
@@ -113,7 +114,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
   );
 
   if (txErr || !updatedPage) {
-    console.error("[pages/update] Transaction error:", txErr);
+    logger.error("[pages/update] Transaction error:", txErr);
     return Response.json({ error: true, message: "Unable to update page" }, { status: 500 });
   }
 
