@@ -24,7 +24,7 @@ import {
   IconSunHigh,
 } from "@tabler/icons-react";
 import { useModeAnimation } from "../hooks/use-mode-animation";
-import { useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 /**
  * Translation strings for the ColorSchemeMenu
@@ -59,9 +59,27 @@ export function ColorSchemeMenu({
     getInitialValueInEffect: false,
   });
 
-  const { ref, setColorScheme } = useModeAnimation();
+  const { ref: animationRef, setColorScheme } = useModeAnimation();
   const { colorScheme } = useMantineColorScheme();
-  const [menuOpened, setMenuOpened] = useState(false);
+  
+  // Local ref that we control, sync to animation ref
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  
+  useEffect(() => {
+    if (buttonRef.current) {
+      (animationRef as React.MutableRefObject<HTMLButtonElement | null>).current = buttonRef.current;
+    }
+  });
+
+  const handleToggle = useCallback(() => {
+    // If currently on auto, switch to the opposite of computed scheme
+    // If on light or dark, go back to auto
+    if (colorScheme === "auto") {
+      setColorScheme(computedColorScheme === "dark" ? "light" : "dark");
+    } else {
+      setColorScheme("auto");
+    }
+  }, [colorScheme, computedColorScheme, setColorScheme]);
 
   useHotkeys(
     enableHotkey
@@ -70,23 +88,23 @@ export function ColorSchemeMenu({
             "mod+J",
             (e) => {
               e.preventDefault();
-              setColorScheme(colorScheme === "dark" ? "light" : "dark");
+              handleToggle();
             },
           ],
         ]
       : [],
-    [],
+    [handleToggle],
     true
   );
 
   return (
-    <Menu opened={menuOpened} onChange={setMenuOpened} withArrow>
+    <Menu withArrow>
       <MenuTarget>
-        <Tooltip label={t.colorScheme} disabled={menuOpened}>
+        <Tooltip label={t.colorScheme}>
           <ActionIcon
             variant="subtle"
             color="default"
-            ref={!menuOpened ? (ref as RefObject<HTMLButtonElement>) : null}
+            ref={buttonRef}
           >
             {computedColorScheme === "light" ? (
               <IconSunHigh size="1.25rem" />
@@ -97,7 +115,7 @@ export function ColorSchemeMenu({
         </Tooltip>
       </MenuTarget>
 
-      <MenuDropdown ref={menuOpened ? (ref as RefObject<HTMLDivElement>) : null}>
+      <MenuDropdown>
         <MenuLabel>{t.colorScheme}</MenuLabel>
 
         <MenuItem

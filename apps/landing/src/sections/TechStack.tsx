@@ -77,7 +77,6 @@ export function TechStack() {
         <Stack align="center" gap="xl" mb={60}>
           <Badge
             variant="gradient"
-            gradient={{ from: "blue", to: "cyan" }}
             size="lg"
             radius="xl"
             px="md"
@@ -90,7 +89,6 @@ export function TechStack() {
               component="span"
               inherit
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
             >
               modern stack
             </Text>

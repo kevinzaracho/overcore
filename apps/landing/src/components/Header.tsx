@@ -55,7 +55,6 @@ export function Header() {
               component="a"
               href={APP_URL}
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
               rightSection={<IconArrowRight size={16} />}
               radius="xl"
             >
@@ -63,14 +62,13 @@ export function Header() {
             </Button>
           </Group>
 
-          {/* Mobile */}
+          {/* Mobile - no hotkey, desktop handles it */}
           <Group gap="xs" hiddenFrom="sm">
-            <ColorSchemeMenu />
+            <ColorSchemeMenu disableHotkey />
             <Button
               component="a"
               href={APP_URL}
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
               rightSection={<IconArrowRight size={14} />}
               radius="xl"
               size="xs"

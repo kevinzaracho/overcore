@@ -69,7 +69,6 @@ export function Audience() {
         <Stack align="center" gap="xl" mb={60}>
           <Badge
             variant="gradient"
-            gradient={{ from: "blue", to: "cyan" }}
             size="lg"
             radius="xl"
             px="md"
@@ -82,7 +81,6 @@ export function Audience() {
               component="span"
               inherit
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
             >
               A real tool.
             </Text>
@@ -108,7 +106,6 @@ export function Audience() {
                       size={56}
                       radius="md"
                       variant="gradient"
-                      gradient={{ from: "blue", to: "cyan" }}
                     >
                       <audience.icon size={28} stroke={1.5} />
                     </ThemeIcon>

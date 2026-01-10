@@ -7,6 +7,10 @@
 
 import { ColorSchemeMenu as SharedColorSchemeMenu } from "@overcore/shared";
 
-export function ColorSchemeMenu() {
-  return <SharedColorSchemeMenu enableHotkey />;
+interface ColorSchemeMenuProps {
+  disableHotkey?: boolean;
+}
+
+export function ColorSchemeMenu({ disableHotkey }: ColorSchemeMenuProps = {}) {
+  return <SharedColorSchemeMenu enableHotkey={!disableHotkey} />;
 }

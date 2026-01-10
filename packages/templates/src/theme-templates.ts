@@ -253,6 +253,11 @@ const nordTemplate: ThemeTemplate = {
       fontFamily: "inter",
       fontWeight: "700",
     },
+    defaultGradient: {
+      from: "cyan",
+      to: "blue",
+      deg: 45,
+    },
   },
 };
 
@@ -473,6 +478,11 @@ const draculaTemplate: ThemeTemplate = {
       lg: "0 10px 15px rgba(189, 147, 249, 0.12)",
       xl: "0 20px 25px rgba(189, 147, 249, 0.12)",
     },
+    defaultGradient: {
+      from: "violet",
+      to: "pink",
+      deg: 135,
+    },
   },
 };
 
@@ -685,6 +695,11 @@ const catppuccinTemplate: ThemeTemplate = {
     headings: {
       fontFamily: "nunito",
       fontWeight: "700",
+    },
+    defaultGradient: {
+      from: "teal",
+      to: "green",
+      deg: 45,
     },
   },
 };
@@ -899,6 +914,11 @@ const solarizedTemplate: ThemeTemplate = {
       fontFamily: "poppins",
       fontWeight: "700",
     },
+    defaultGradient: {
+      from: "orange",
+      to: "yellow",
+      deg: 45,
+    },
   },
 };
 
@@ -1111,6 +1131,11 @@ const tokyoNightTemplate: ThemeTemplate = {
     headings: {
       fontFamily: "quicksand",
       fontWeight: "600",
+    },
+    defaultGradient: {
+      from: "pink",
+      to: "violet",
+      deg: 135,
     },
   },
 };
@@ -1332,6 +1357,11 @@ const oneDarkProTemplate: ThemeTemplate = {
       lg: "0 10px 15px rgba(0, 0, 0, 0.07)",
       xl: "0 20px 25px rgba(0, 0, 0, 0.07)",
     },
+    defaultGradient: {
+      from: "blue",
+      to: "cyan",
+      deg: 45,
+    },
   },
 };
 
@@ -1544,6 +1574,11 @@ const gruvboxTemplate: ThemeTemplate = {
     headings: {
       fontFamily: "inter",
       fontWeight: "500",
+    },
+    defaultGradient: {
+      from: "orange",
+      to: "yellow",
+      deg: 45,
     },
   },
 };
@@ -1765,6 +1800,11 @@ const synthwaveTemplate: ThemeTemplate = {
       lg: "1.5rem",
       xl: "2rem",
     },
+    defaultGradient: {
+      from: "pink",
+      to: "cyan",
+      deg: 135,
+    },
   },
 };
 
@@ -1978,6 +2018,11 @@ const monokaiTemplate: ThemeTemplate = {
       fontFamily: "merriweather",
       fontWeight: "600",
     },
+    defaultGradient: {
+      from: "yellow",
+      to: "orange",
+      deg: 45,
+    },
   },
 };
 
@@ -2190,6 +2235,11 @@ const palenightTemplate: ThemeTemplate = {
     headings: {
       fontFamily: "open-sans",
       fontWeight: "600",
+    },
+    defaultGradient: {
+      from: "violet",
+      to: "cyan",
+      deg: 135,
     },
   },
 };

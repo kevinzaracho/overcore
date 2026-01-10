@@ -27,7 +27,6 @@ export function CTA() {
                 component="span"
                 inherit
                 variant="gradient"
-                gradient={{ from: "blue", to: "cyan", deg: 90 }}
               >
                 Start building.
               </Text>
@@ -43,7 +42,6 @@ export function CTA() {
               href={APP_URL}
               size="xl"
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
               rightSection={<IconArrowRight size={20} />}
               radius="xl"
             >

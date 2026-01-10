@@ -20,6 +20,9 @@ import {
   Alert,
   SimpleGrid,
   Tooltip,
+  useMantineTheme,
+  getGradient,
+  useComputedColorScheme,
 } from "@mantine/core";
 import {
   IconCode,
@@ -29,11 +32,14 @@ import {
   IconArrowRight,
 } from "@tabler/icons-react";
 import type { ThemeTemplate } from "@overcore/templates";
-import { useFontById } from "@overcore/fonts";
+import { useFontById, useTemplateFont } from "@overcore/fonts";
 
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
 
 function CreateYourOwnCard() {
+  const theme = useMantineTheme();
+  const gradientStyle = getGradient(theme.defaultGradient, theme);
+
   return (
     <Paper
       component="a"
@@ -42,10 +48,11 @@ function CreateYourOwnCard() {
       radius="md"
       style={{
         cursor: "pointer",
-        background: "linear-gradient(135deg, var(--mantine-color-blue-6), var(--mantine-color-cyan-6))",
+        background: gradientStyle,
         border: "2px solid transparent",
         transition: "all 0.2s ease",
         textDecoration: "none",
+        fontFamily: "'Nunito', sans-serif",
       }}
     >
       <Group gap="sm" wrap="nowrap">
@@ -83,16 +90,38 @@ interface ThemeCardProps {
 }
 
 function ThemeCard({ template, isActive, onClick }: ThemeCardProps) {
+  const colorScheme = useComputedColorScheme("light");
+  const isDark = colorScheme === "dark";
+  
+  // Load the theme's font
   const fontId = typeof template.theme?.fontFamily === "string" 
     ? template.theme.fontFamily 
     : undefined;
+  const { fontFamilyCss } = useTemplateFont(fontId);
   const { data: fontData } = useFontById(fontId);
   
   const fontName = fontData?.family ?? (fontId ? null : "System");
   const primaryColor = template.preview.primaryColor;
   
-  // Create a subtle background from the primary color
-  const bgColor = `${primaryColor}15`; // 15 = ~8% opacity in hex
+  // Get background and text colors based on color scheme
+  // Use theme's colors array: gray[0] for light, dark[7] for dark
+  // This ensures consistency regardless of whether the theme is "dark-first" or "light-first"
+  const darkColors = template.theme?.colors?.dark;
+  const grayColors = template.theme?.colors?.gray;
+  
+  const bgColor = isDark
+    ? (darkColors?.[7] ?? "#1A1B1E") // dark[7] = body background in dark mode
+    : (grayColors?.[0] ?? darkColors?.[0] ?? "#F8F9FA"); // gray[0] or dark[0] = lightest color
+  
+  const textColor = isDark
+    ? (darkColors?.[0] ?? "#C1C2C5") // dark[0] = text color in dark mode (light)
+    : (darkColors?.[9] ?? grayColors?.[9] ?? "#212529"); // dark[9] or gray[9] = darkest color for text
+  
+  // Get gradient from template or use primary color
+  const gradient = template.theme?.defaultGradient;
+  const gradientStyle = gradient 
+    ? `linear-gradient(${gradient.deg ?? 45}deg, ${gradient.from}, ${gradient.to})`
+    : primaryColor;
   
   return (
     <Paper
@@ -101,21 +130,20 @@ function ThemeCard({ template, isActive, onClick }: ThemeCardProps) {
       onClick={onClick}
       style={{
         cursor: "pointer",
-        background: isActive ? bgColor : "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))",
-        border: isActive 
-          ? `2px solid ${primaryColor}` 
-          : "2px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+        background: bgColor,
+        border: `2px solid ${isActive ? primaryColor : `${primaryColor}40`}`,
         transition: "all 0.2s ease",
+        fontFamily: fontFamilyCss,
       }}
     >
       <Group gap="sm" wrap="nowrap">
-        {/* Color swatch */}
+        {/* Gradient swatch */}
         <Box
           style={{
             width: 32,
             height: 32,
             borderRadius: "50%",
-            background: primaryColor,
+            background: gradientStyle,
             flexShrink: 0,
             display: "flex",
             alignItems: "center",
@@ -127,10 +155,24 @@ function ThemeCard({ template, isActive, onClick }: ThemeCardProps) {
         
         {/* Theme info */}
         <Stack gap={2} style={{ minWidth: 0 }}>
-          <Text size="sm" fw={600} truncate>
+          <Text 
+            size="sm" 
+            fw={600} 
+            truncate 
+            ff={fontFamilyCss}
+            style={{ color: textColor }}
+          >
             {template.name}
           </Text>
-          <Text size="xs" c="dimmed" truncate>
+          <Text 
+            size="xs" 
+            truncate
+            ff={fontFamilyCss}
+            style={{ 
+              color: textColor,
+              opacity: 0.6,
+            }}
+          >
             {fontName ?? "Loading..."}
           </Text>
         </Stack>

@@ -10,6 +10,8 @@ import {
   Stack,
   Text,
   Title,
+  useMantineTheme,
+  getGradient,
 } from "@mantine/core";
 import { IconArrowDown, IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
@@ -17,6 +19,9 @@ import { motion } from "framer-motion";
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
 
 export function Hero() {
+  const theme = useMantineTheme();
+  const gradientStyle = getGradient(theme.defaultGradient, theme);
+
   return (
     <Box
       component="section"
@@ -37,7 +42,6 @@ export function Hero() {
           >
             <Badge
               variant="gradient"
-              gradient={{ from: "blue", to: "cyan" }}
               size="lg"
               radius="xl"
               px="md"
@@ -57,7 +61,6 @@ export function Hero() {
                 component="span"
                 inherit
                 variant="gradient"
-                gradient={{ from: "blue", to: "cyan", deg: 90 }}
               >
                 you can see.
               </Text>
@@ -86,7 +89,6 @@ export function Hero() {
                 href={APP_URL}
                 size="xl"
                 variant="gradient"
-                gradient={{ from: "blue", to: "cyan", deg: 90 }}
                 rightSection={<IconArrowRight size={20} />}
                 radius="xl"
               >
@@ -219,8 +221,7 @@ export function Hero() {
                             py={6}
                             style={{
                               borderRadius: "var(--mantine-radius-xl)",
-                              background:
-                                "linear-gradient(90deg, var(--mantine-color-blue-6), var(--mantine-color-cyan-6))",
+                              background: gradientStyle,
                             }}
                           >
                             <Skeleton
