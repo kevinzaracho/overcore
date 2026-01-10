@@ -14,7 +14,7 @@ import { useTemplateFont } from "@overcore/fonts";
 import { Header } from "./components/Header";
 import { Hero } from "./sections/Hero";
 import { Features } from "./sections/Features";
-import { ComponentShowcase } from "./sections/ComponentShowcase";
+import { Playground } from "./sections/playground";
 import { Audience } from "./sections/Audience";
 import { TechStack } from "./sections/TechStack";
 import { CTA } from "./sections/CTA";
@@ -72,7 +72,7 @@ export function App() {
         <main>
           <Hero />
           <Features />
-          <ComponentShowcase
+          <Playground
             templates={landingTemplates}
             activeTemplateId={activeTemplateId}
             onTemplateChange={setActiveTemplateId}

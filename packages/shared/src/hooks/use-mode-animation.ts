@@ -1,6 +1,6 @@
 import type { MantineColorScheme } from "@mantine/core";
 import { useMantineColorScheme } from "@mantine/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
 
 const isBrowser = typeof window !== "undefined";

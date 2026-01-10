@@ -770,7 +770,7 @@ export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
         const parent = findParentNode(state.nodesJson, nodeId);
         const parentId = parent?.id ?? null;
         const siblings = parent?.children ?? state.nodesJson;
-        const currentIndex = siblings.findIndex((n) => n.id === nodeId);
+        const currentIndex = siblings.findIndex((n: PageNode) => n.id === nodeId);
         
         // Clone node with new IDs
         const newNode = cloneNodeWithNewIds(node);

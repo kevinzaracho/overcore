@@ -129,18 +129,19 @@ export function PreviewPage() {
   });
 
   // Parse themeJson if it came as a string (shouldn't happen but handle it)
+  const themeJson = preview?.themeJson;
   const parsedThemeJson = useMemo(() => {
-    if (!preview?.themeJson) return null;
-    if (typeof preview.themeJson === "string") {
+    if (!themeJson) return null;
+    if (typeof themeJson === "string") {
       try {
-        return JSON.parse(preview.themeJson);
+        return JSON.parse(themeJson);
       } catch {
         console.error("[PreviewPage] Failed to parse themeJson string");
         return null;
       }
     }
-    return preview.themeJson;
-  }, [preview?.themeJson]);
+    return themeJson;
+  }, [themeJson]);
 
   // Extract theme font IDs for loading
   const themeFontIds = useMemo(() => {

@@ -4,7 +4,6 @@ import {
   Group,
   Title,
   Paper,
-  ActionIcon,
 } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
 import { IconArrowRight } from "@tabler/icons-react";

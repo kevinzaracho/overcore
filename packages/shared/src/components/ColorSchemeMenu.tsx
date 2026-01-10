@@ -93,7 +93,7 @@ export function ColorSchemeMenu({
           ],
         ]
       : [],
-    [handleToggle],
+    [],
     true
   );
 
