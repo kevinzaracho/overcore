@@ -24,7 +24,7 @@ function versionPlugin(): Plugin {
 }
 
 const DEV_HOST =
-  process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "dashboard.overcore.test";
+  process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "app.overcore.test";
 const DEV_PORT = Number(
   process.env.VITE_DEV_PORT ?? process.env.DEV_PORT ?? 5200
 );

@@ -94,9 +94,9 @@ Crear `apps/client/.env` con:
 
 ```env
 VITE_API_URL=https://api.overcore.dev
-VITE_DEV_HOST=dashboard.overcore.test
+VITE_DEV_HOST=app.overcore.test
 VITE_DEV_PORT=5200
-VITE_DEV_ORIGIN=https://dashboard.overcore.test:5200
+VITE_DEV_ORIGIN=https://app.overcore.test:5200
 VITE_DEV_HTTPS_CERT=./certs/_wildcard.overcore.test.pem
 VITE_DEV_HTTPS_KEY=./certs/_wildcard.overcore.test-key.pem
 ```
