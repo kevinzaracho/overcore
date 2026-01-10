@@ -1,11 +1,9 @@
-import { create } from "zustand";
+import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { subscribeWithSelector } from "zustand/middleware";
-import { temporal } from "zundo";
+import { temporal, type TemporalState } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { WritableDraft } from "immer";
 
 /**
  * State to track in undo/redo history
@@ -580,7 +578,26 @@ function areNodesDeepEqual(a: PageNode[], b: PageNode[]): boolean {
  * Uses temporal middleware from zundo for undo/redo functionality.
  * Only tracks nodesJson and canvasSettings in history.
  */
-export const usePageEditorStore = create<PageEditorState & PageEditorActions>()(
+type PageEditorStore = UseBoundStore<
+  Omit<
+    Omit<
+      Omit<StoreApi<PageEditorState & PageEditorActions>, "subscribe"> & {
+        subscribe: {
+          (listener: (selectedState: PageEditorState & PageEditorActions, previousSelectedState: PageEditorState & PageEditorActions) => void): () => void;
+          <U>(selector: (state: PageEditorState & PageEditorActions) => U, listener: (selectedState: U, previousSelectedState: U) => void, options?: { equalityFn?: ((a: U, b: U) => boolean); fireImmediately?: boolean }): () => void;
+        };
+      },
+      "temporal"
+    > & {
+      temporal: StoreApi<TemporalState<TrackedPageEditorState>>;
+    },
+    "setState"
+  > & {
+    setState(nextStateOrUpdater: (PageEditorState & PageEditorActions) | Partial<PageEditorState & PageEditorActions> | ((state: PageEditorState & PageEditorActions) => (PageEditorState & PageEditorActions) | Partial<PageEditorState & PageEditorActions>), shouldReplace?: boolean): void;
+  }
+>;
+
+export const usePageEditorStore: PageEditorStore = create<PageEditorState & PageEditorActions>()(
   subscribeWithSelector(
     temporal(
       immer((set, get) => ({

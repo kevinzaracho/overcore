@@ -1,14 +1,14 @@
 {
   "name": "@overcore/client",
   "private": true,
-  "version": "1.85.1",
+  "version": "1.86.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
     "predev": "npm run generate-licenses",
     "dev": "vite",
     "prebuild": "npm run generate-licenses",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b --noEmit && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
