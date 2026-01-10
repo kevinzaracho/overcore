@@ -1,7 +1,17 @@
-import { Box, Container, SimpleGrid, Text, ThemeIcon, Title } from "@mantine/core";
-import { IconCode, IconBrush, IconRocket } from "@tabler/icons-react";
+import {
+  Box,
+  Container,
+  SimpleGrid,
+  Text,
+  ThemeIcon,
+  Title,
+  Stack,
+  Badge,
+  Paper,
+  List,
+} from "@mantine/core";
+import { IconCode, IconBrush, IconRocket, IconCheck } from "@tabler/icons-react";
 import { motion } from "framer-motion";
-import classes from "./Audience.module.css";
 
 const audiences = [
   {
@@ -43,32 +53,30 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
+    transition: { staggerChildren: 0.15 },
   },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
 export function Audience() {
   return (
-    <Box component="section" className={classes.wrapper}>
+    <Box component="section" py={80} bg="dark.9">
       <Container size="lg">
-        <div className={classes.header}>
-          <Text component="span" size="sm" fw={500} className={classes.badge}>
+        <Stack align="center" gap="xl" mb={60}>
+          <Badge
+            variant="gradient"
+            gradient={{ from: "blue", to: "cyan" }}
+            size="lg"
+            radius="xl"
+            px="md"
+          >
             Built for Builders
-          </Text>
-          <Title order={2} className={classes.title}>
+          </Badge>
+          <Title order={2} ta="center">
             Not a toy.{" "}
             <Text
               component="span"
@@ -79,11 +87,11 @@ export function Audience() {
               A real tool.
             </Text>
           </Title>
-          <Text size="lg" c="dimmed" className={classes.description}>
+          <Text size="lg" c="dimmed" ta="center" maw={600}>
             Overcore is for people who ship. If you understand component
             architecture and want visual control, this is for you.
           </Text>
-        </div>
+        </Stack>
 
         <motion.div
           variants={containerVariants}
@@ -93,35 +101,39 @@ export function Audience() {
         >
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing="xl">
             {audiences.map((audience) => (
-              <motion.div
-                key={audience.title}
-                variants={itemVariants}
-                className={classes.audienceCard}
-              >
-                <ThemeIcon
-                  size={56}
-                  radius="md"
-                  variant="gradient"
-                  gradient={{ from: "blue", to: "cyan" }}
-                  mb="lg"
-                >
-                  <audience.icon size={28} stroke={1.5} />
-                </ThemeIcon>
-                <Text fw={700} size="xl" c="white" mb="xs">
-                  {audience.title}
-                </Text>
-                <Text size="sm" c="dimmed" mb="lg" lh={1.6}>
-                  {audience.description}
-                </Text>
-                <ul className={classes.points}>
-                  {audience.points.map((point) => (
-                    <li key={point}>
-                      <Text size="sm" c="dimmed">
-                        {point}
-                      </Text>
-                    </li>
-                  ))}
-                </ul>
+              <motion.div key={audience.title} variants={itemVariants}>
+                <Paper p="xl" radius="md" bg="dark.7" h="100%">
+                  <Stack gap="lg">
+                    <ThemeIcon
+                      size={56}
+                      radius="md"
+                      variant="gradient"
+                      gradient={{ from: "blue", to: "cyan" }}
+                    >
+                      <audience.icon size={28} stroke={1.5} />
+                    </ThemeIcon>
+                    <Text fw={700} size="xl">
+                      {audience.title}
+                    </Text>
+                    <Text size="sm" c="dimmed" lh={1.6}>
+                      {audience.description}
+                    </Text>
+                    <List
+                      spacing="xs"
+                      size="sm"
+                      c="dimmed"
+                      icon={
+                        <ThemeIcon size={20} radius="xl" variant="light">
+                          <IconCheck size={12} />
+                        </ThemeIcon>
+                      }
+                    >
+                      {audience.points.map((point) => (
+                        <List.Item key={point}>{point}</List.Item>
+                      ))}
+                    </List>
+                  </Stack>
+                </Paper>
               </motion.div>
             ))}
           </SimpleGrid>

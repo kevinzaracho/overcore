@@ -1,7 +1,18 @@
-import { Box, Container, Group, Text, Title, Anchor, Tooltip } from "@mantine/core";
+import {
+  Box,
+  Container,
+  Group,
+  Text,
+  Title,
+  Anchor,
+  Tooltip,
+  Stack,
+  Badge,
+  Image,
+  Button,
+} from "@mantine/core";
 import { IconBrandGithub } from "@tabler/icons-react";
 import { motion } from "framer-motion";
-import classes from "./TechStack.module.css";
 
 const technologies = [
   {
@@ -45,32 +56,30 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-    },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.8 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: {
-      duration: 0.3,
-    },
-  },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.3 } },
 };
 
 export function TechStack() {
   return (
-    <Box component="section" className={classes.wrapper}>
+    <Box component="section" py={80} bg="dark.8">
       <Container size="lg">
-        <div className={classes.header}>
-          <Text component="span" size="sm" fw={500} className={classes.badge}>
-            Open Source
-          </Text>
-          <Title order={2} className={classes.title}>
+        <Stack align="center" gap="xl" mb={60}>
+          <Badge
+            variant="gradient"
+            gradient={{ from: "blue", to: "cyan" }}
+            size="lg"
+            radius="xl"
+            px="md"
+          >
+            Tech Stack
+          </Badge>
+          <Title order={2} ta="center">
             Powered by{" "}
             <Text
               component="span"
@@ -81,11 +90,11 @@ export function TechStack() {
               modern stack
             </Text>
           </Title>
-          <Text size="lg" c="dimmed" className={classes.description}>
+          <Text size="lg" c="dimmed" ta="center" maw={600}>
             Built with the tools you already know and love. Self-hostable. No
             vendor lock-in.
           </Text>
-        </div>
+        </Stack>
 
         <motion.div
           variants={containerVariants}
@@ -93,20 +102,17 @@ export function TechStack() {
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
         >
-          <Group justify="center" gap="lg" className={classes.logos}>
+          <Group justify="center" gap="lg" mb="xl">
             {technologies.map((tech) => (
               <motion.div key={tech.name} variants={itemVariants}>
                 <Tooltip label={tech.name}>
-                  <Anchor
-                    href={tech.url}
-                    target="_blank"
-                    className={classes.techItem}
-                  >
-                    <img
+                  <Anchor href={tech.url} target="_blank">
+                    <Image
                       src={tech.logo}
                       alt={tech.name}
-                      width={48}
-                      height={48}
+                      w={48}
+                      h={48}
+                      fit="contain"
                     />
                   </Anchor>
                 </Tooltip>
@@ -120,18 +126,20 @@ export function TechStack() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
           viewport={{ once: true }}
-          className={classes.github}
         >
-          <Anchor
-            href="https://github.com/kvnzrch/overcore"
-            target="_blank"
-            className={classes.githubLink}
-          >
-            <Group gap="sm">
-              <IconBrandGithub size={24} />
-              <Text fw={500}>View on GitHub</Text>
-            </Group>
-          </Anchor>
+          <Group justify="center">
+            <Button
+              component="a"
+              href="https://github.com/kvnzrch/overcore"
+              target="_blank"
+              variant="default"
+              leftSection={<IconBrandGithub size={20} />}
+              radius="xl"
+              size="lg"
+            >
+              View on GitHub
+            </Button>
+          </Group>
         </motion.div>
       </Container>
     </Box>

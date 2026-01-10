@@ -5,7 +5,9 @@ import {
   Text,
   ThemeIcon,
   Title,
-  Group,
+  Stack,
+  Badge,
+  Paper,
 } from "@mantine/core";
 import {
   IconPalette,
@@ -16,7 +18,6 @@ import {
   IconHistory,
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
-import classes from "./Features.module.css";
 
 const features = [
   {
@@ -67,37 +68,30 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
+    transition: { staggerChildren: 0.1 },
   },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
 export function Features() {
   return (
-    <Box component="section" id="features" className={classes.wrapper}>
+    <Box component="section" id="features" py={80} bg="dark.9">
       <Container size="lg">
-        <div className={classes.header}>
-          <Text
-            component="span"
-            size="sm"
-            fw={500}
-            className={classes.badge}
+        <Stack align="center" gap="xl" mb={60}>
+          <Badge
+            variant="gradient"
+            gradient={{ from: "blue", to: "cyan" }}
+            size="lg"
+            radius="xl"
+            px="md"
           >
             Features
-          </Text>
-          <Title order={2} className={classes.title}>
+          </Badge>
+          <Title order={2} ta="center">
             Everything you need to build{" "}
             <Text
               component="span"
@@ -108,11 +102,11 @@ export function Features() {
               design systems
             </Text>
           </Title>
-          <Text size="lg" c="dimmed" className={classes.description}>
+          <Text size="lg" c="dimmed" ta="center" maw={600}>
             Stop editing JSON files. See your theme applied to real components.
             Build pages visually. Export everything.
           </Text>
-        </div>
+        </Stack>
 
         <motion.div
           variants={containerVariants}
@@ -120,32 +114,27 @@ export function Features() {
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
         >
-          <SimpleGrid
-            cols={{ base: 1, sm: 2, lg: 3 }}
-            spacing={{ base: "lg", md: "xl" }}
-          >
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="xl">
             {features.map((feature) => (
-              <motion.div
-                key={feature.title}
-                variants={itemVariants}
-                className={classes.feature}
-              >
-                <Group gap="md" mb="md">
-                  <ThemeIcon
-                    size={48}
-                    radius="md"
-                    variant="gradient"
-                    gradient={feature.gradient}
-                  >
-                    <feature.icon size={26} stroke={1.5} />
-                  </ThemeIcon>
-                </Group>
-                <Text fw={600} size="lg" mb="xs" c="white">
-                  {feature.title}
-                </Text>
-                <Text size="sm" c="dimmed" lh={1.6}>
-                  {feature.description}
-                </Text>
+              <motion.div key={feature.title} variants={itemVariants}>
+                <Paper p="xl" radius="md" bg="dark.7" h="100%">
+                  <Stack gap="md">
+                    <ThemeIcon
+                      size={48}
+                      radius="md"
+                      variant="gradient"
+                      gradient={feature.gradient}
+                    >
+                      <feature.icon size={26} stroke={1.5} />
+                    </ThemeIcon>
+                    <Text fw={600} size="lg">
+                      {feature.title}
+                    </Text>
+                    <Text size="sm" c="dimmed" lh={1.6}>
+                      {feature.description}
+                    </Text>
+                  </Stack>
+                </Paper>
               </motion.div>
             ))}
           </SimpleGrid>

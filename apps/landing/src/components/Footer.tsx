@@ -1,7 +1,8 @@
-import { Box, Container, Group, Stack, Text, Anchor } from "@mantine/core";
-import { IconBrandGithub, IconBrandTwitter } from "@tabler/icons-react";
+import { Box, Container, Group, Stack, Text, Anchor, Title } from "@mantine/core";
+import { IconBrandGithub, IconBrandX } from "@tabler/icons-react";
+import { modals } from "@mantine/modals";
 import { Logo } from "./Logo";
-import classes from "./Footer.module.css";
+import { LegalContent } from "./LegalContent";
 
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
 
@@ -11,38 +12,44 @@ const footerLinks = {
     { label: "Components", href: "#components" },
     { label: "Open App", href: APP_URL },
   ],
-  resources: [
-    { label: "Documentation", href: "https://github.com/kvnzrch/overcore" },
-    { label: "GitHub", href: "https://github.com/kvnzrch/overcore" },
-  ],
-  legal: [
-    { label: "Terms", href: `${APP_URL}/terms` },
-    { label: "Privacy", href: `${APP_URL}/privacy` },
-  ],
 };
+
+function openLegalModal(type: "terms" | "privacy") {
+  modals.open({
+    title: (
+      <Group gap="xs">
+        <Logo size={28} />
+        <Title order={4} ff="'Nunito', sans-serif" fw="bold">
+          Overcore
+        </Title>
+      </Group>
+    ),
+    size: "xl",
+    children: <LegalContent type={type} />,
+  });
+}
 
 export function Footer() {
   return (
-    <Box component="footer" className={classes.footer}>
+    <Box component="footer" py="xl" bg="dark.8">
       <Container size="lg">
-        <div className={classes.inner}>
-          <div className={classes.brand}>
-            <Group gap="xs" mb="md">
-              <Logo size={24} />
-              <Text fw={600} size="lg" c="white">
-                overcore
-              </Text>
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="xl">
+          <Stack gap="md" maw={300}>
+            <Group gap="xs">
+              <Logo size={28} />
+              <Title order={4} ff="'Nunito', sans-serif" fw="bold">
+                Overcore
+              </Title>
             </Group>
-            <Text size="sm" c="dimmed" maw={300}>
-              Visual design system editor for Mantine. Build themes, construct
-              pages, and ship production-ready UI.
+            <Text size="sm" c="dimmed">
+              Visual editor for Mantine. Build themes, construct pages, and ship
+              production-ready UI.
             </Text>
-            <Group gap="md" mt="lg">
+            <Group gap="md">
               <Anchor
                 href="https://github.com/kvnzrch/overcore"
                 target="_blank"
                 c="dimmed"
-                className={classes.socialLink}
               >
                 <IconBrandGithub size={20} />
               </Anchor>
@@ -50,16 +57,15 @@ export function Footer() {
                 href="https://x.com/kvnzrch"
                 target="_blank"
                 c="dimmed"
-                className={classes.socialLink}
               >
-                <IconBrandTwitter size={20} />
+                <IconBrandX size={20} />
               </Anchor>
             </Group>
-          </div>
+          </Stack>
 
-          <div className={classes.groups}>
+          <Group gap={60} align="flex-start">
             <Stack gap="xs">
-              <Text fw={600} size="sm" c="white" mb="xs">
+              <Text fw={600} size="sm" mb="xs">
                 Product
               </Text>
               {footerLinks.product.map((link) => (
@@ -68,7 +74,7 @@ export function Footer() {
                   href={link.href}
                   size="sm"
                   c="dimmed"
-                  className={classes.link}
+                  underline="hover"
                 >
                   {link.label}
                 </Anchor>
@@ -76,45 +82,34 @@ export function Footer() {
             </Stack>
 
             <Stack gap="xs">
-              <Text fw={600} size="sm" c="white" mb="xs">
-                Resources
-              </Text>
-              {footerLinks.resources.map((link) => (
-                <Anchor
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  size="sm"
-                  c="dimmed"
-                  className={classes.link}
-                >
-                  {link.label}
-                </Anchor>
-              ))}
-            </Stack>
-
-            <Stack gap="xs">
-              <Text fw={600} size="sm" c="white" mb="xs">
+              <Text fw={600} size="sm" mb="xs">
                 Legal
               </Text>
-              {footerLinks.legal.map((link) => (
-                <Anchor
-                  key={link.label}
-                  href={link.href}
-                  size="sm"
-                  c="dimmed"
-                  className={classes.link}
-                >
-                  {link.label}
-                </Anchor>
-              ))}
+              <Anchor
+                component="button"
+                size="sm"
+                c="dimmed"
+                underline="hover"
+                onClick={() => openLegalModal("terms")}
+              >
+                Terms
+              </Anchor>
+              <Anchor
+                component="button"
+                size="sm"
+                c="dimmed"
+                underline="hover"
+                onClick={() => openLegalModal("privacy")}
+              >
+                Privacy
+              </Anchor>
             </Stack>
-          </div>
-        </div>
+          </Group>
+        </Group>
 
-        <Box className={classes.bottom}>
-          <Text size="xs" c="dimmed">
-            © {new Date().getFullYear()} Kevin Zaracho. MIT License.
+        <Box mt="xl" pt="xl" style={{ borderTop: "1px solid var(--mantine-color-dark-5)" }}>
+          <Text size="xs" c="dimmed" ta="center">
+            © {new Date().getFullYear()} Overcore. All rights reserved.
           </Text>
         </Box>
       </Container>

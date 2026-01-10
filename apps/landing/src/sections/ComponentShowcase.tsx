@@ -1,289 +1,258 @@
-import { useState } from "react";
+import { motion } from "framer-motion";
 import {
-  Box,
   Container,
-  SimpleGrid,
-  Text,
   Title,
-  Button,
-  Card,
-  Badge,
+  Text,
+  Paper,
+  Stack,
   Group,
-  Progress,
-  Avatar,
+  Button,
   TextInput,
   Switch,
+  Progress,
+  Badge,
   Tabs,
-  Alert,
-  Tooltip,
-  ActionIcon,
   Slider,
-  Stack,
+  Avatar,
+  Tooltip,
+  Divider,
+  ThemeIcon,
+  Box,
+  Alert,
 } from "@mantine/core";
 import {
-  IconSearch,
-  IconBell,
+  IconCode,
   IconSettings,
-  IconUser,
-  IconHeart,
-  IconStar,
-  IconInfoCircle,
+  IconAlertCircle,
+  IconCheck,
 } from "@tabler/icons-react";
-import { motion } from "framer-motion";
-import classes from "./ComponentShowcase.module.css";
+import type { ThemeTemplate } from "@overcore/templates";
 
-const themes = [
-  { name: "Ocean", primary: "#228be6", gradient: "linear-gradient(135deg, #228be6, #22d3ee)" },
-  { name: "Forest", primary: "#40c057", gradient: "linear-gradient(135deg, #40c057, #82c91e)" },
-  { name: "Sunset", primary: "#fd7e14", gradient: "linear-gradient(135deg, #fd7e14, #fab005)" },
-  { name: "Berry", primary: "#be4bdb", gradient: "linear-gradient(135deg, #be4bdb, #f06595)" },
-  { name: "Slate", primary: "#495057", gradient: "linear-gradient(135deg, #495057, #868e96)" },
-];
+interface ComponentShowcaseProps {
+  templates: ThemeTemplate[];
+  activeTemplateId: string;
+  onTemplateChange: (templateId: string) => void;
+}
 
-export function ComponentShowcase() {
-  const [activeTheme, setActiveTheme] = useState(0);
-  const theme = themes[activeTheme];
+export function ComponentShowcase({
+  templates,
+  activeTemplateId,
+  onTemplateChange,
+}: ComponentShowcaseProps) {
+  const activeTemplate = templates.find((t) => t.id === activeTemplateId);
 
   return (
-    <Box component="section" id="components" className={classes.wrapper}>
+    <Box py={80} id="demo" style={{ background: "var(--mantine-color-dark-8)" }}>
       <Container size="lg">
-        <div className={classes.header}>
-          <Text component="span" size="sm" fw={500} className={classes.badge}>
-            Live Preview
-          </Text>
-          <Title order={2} className={classes.title}>
-            See your theme applied to{" "}
-            <Text
-              component="span"
-              inherit
-              variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
-            >
-              real components
-            </Text>
-          </Title>
-          <Text size="lg" c="dimmed" className={classes.description}>
-            Every Mantine component responds to your theme. Toggle between
-            presets to see instant changes.
-          </Text>
-        </div>
+        <Stack gap="xl" align="center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+          >
+            <Stack gap="sm" align="center" ta="center">
+              <Badge variant="light" size="lg" radius="xl">
+                Live Preview
+              </Badge>
+              <Title order={2} size="h1">
+                See It in Action
+              </Title>
+              <Text c="dimmed" size="lg" maw={600}>
+                Switch between theme templates and watch the components transform instantly
+              </Text>
+            </Stack>
+          </motion.div>
 
-        {/* Theme Switcher */}
-        <Group justify="center" gap="xs" mb="xl">
-          {themes.map((t, index) => (
-            <Tooltip key={t.name} label={t.name}>
-              <ActionIcon
-                size="lg"
-                radius="xl"
-                variant={activeTheme === index ? "filled" : "default"}
-                style={{
-                  background: activeTheme === index ? t.gradient : undefined,
-                  borderColor: activeTheme === index ? "transparent" : undefined,
-                }}
-                onClick={() => setActiveTheme(index)}
-              >
+          {/* Theme Template Selector */}
+          <Group gap="sm" wrap="wrap" justify="center">
+            {templates.map((template) => (
+              <Tooltip key={template.id} label={template.name} withArrow>
                 <Box
-                  w={16}
-                  h={16}
                   style={{
+                    width: 40,
+                    height: 40,
                     borderRadius: "50%",
-                    background: t.primary,
+                    cursor: "pointer",
+                    background: template.preview.primaryColor,
+                    border:
+                      activeTemplateId === template.id
+                        ? "3px solid white"
+                        : "3px solid transparent",
+                    boxShadow:
+                      activeTemplateId === template.id
+                        ? `0 0 12px ${template.preview.primaryColor}`
+                        : "none",
+                    transition: "all 0.2s ease",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
-                />
-              </ActionIcon>
-            </Tooltip>
-          ))}
-        </Group>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className={classes.showcase}
-          style={{ "--theme-primary": theme.primary, "--theme-gradient": theme.gradient } as React.CSSProperties}
-        >
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
-            {/* Card Example */}
-            <Card padding="lg" radius="md" className={classes.card}>
-              <Group justify="space-between" mb="xs">
-                <Text fw={600} c="white">
-                  Project Dashboard
-                </Text>
-                <Badge
-                  variant="light"
-                  style={{ backgroundColor: `${theme.primary}22`, color: theme.primary }}
+                  onClick={() => onTemplateChange(template.id)}
                 >
-                  Active
-                </Badge>
-              </Group>
-              <Text size="sm" c="dimmed" mb="md">
-                Track your design system progress and team activity.
-              </Text>
-              <Progress
-                value={68}
-                size="sm"
-                radius="xl"
-                mb="md"
-                color={theme.primary}
-              />
-              <Group justify="space-between">
-                <Group gap="xs">
-                  <Avatar size="sm" color={theme.primary}>KZ</Avatar>
-                  <Avatar size="sm" color="gray">JD</Avatar>
-                  <Avatar size="sm" color="gray">+3</Avatar>
-                </Group>
-                <Button
-                  size="xs"
-                  radius="xl"
-                  style={{ background: theme.gradient }}
-                >
-                  View Details
-                </Button>
-              </Group>
-            </Card>
-
-            {/* Form Example */}
-            <Card padding="lg" radius="md" className={classes.card}>
-              <Text fw={600} c="white" mb="md">
-                Quick Settings
-              </Text>
-              <Stack gap="md">
-                <TextInput
-                  placeholder="Search..."
-                  leftSection={<IconSearch size={16} />}
-                  radius="md"
-                  styles={{
-                    input: {
-                      backgroundColor: "rgba(255,255,255,0.05)",
-                      borderColor: "rgba(255,255,255,0.1)",
-                      "&:focus": { borderColor: theme.primary },
-                    },
-                  }}
-                />
-                <Group justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    Enable notifications
-                  </Text>
-                  <Switch color={theme.primary} defaultChecked />
-                </Group>
-                <Group justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    Auto-save changes
-                  </Text>
-                  <Switch color={theme.primary} />
-                </Group>
-                <Box>
-                  <Text size="sm" c="dimmed" mb="xs">
-                    Theme opacity
-                  </Text>
-                  <Slider
-                    defaultValue={40}
-                    color={theme.primary}
-                    marks={[
-                      { value: 0, label: "0%" },
-                      { value: 50, label: "50%" },
-                      { value: 100, label: "100%" },
-                    ]}
-                  />
+                  {activeTemplateId === template.id && (
+                    <IconCheck size={18} color="white" stroke={3} />
+                  )}
                 </Box>
-              </Stack>
-            </Card>
+              </Tooltip>
+            ))}
+          </Group>
 
-            {/* Tabs Example */}
-            <Card padding="lg" radius="md" className={classes.card}>
-              <Tabs defaultValue="overview" color={theme.primary}>
-                <Tabs.List mb="md">
-                  <Tabs.Tab value="overview" leftSection={<IconUser size={14} />}>
+          {/* Active Template Info */}
+          <Stack gap={4} align="center">
+            <Text fw={700} size="xl">
+              {activeTemplate?.name ?? "Default"}
+            </Text>
+            <Text c="dimmed" size="sm" ta="center" maw={400}>
+              {activeTemplate?.description}
+            </Text>
+          </Stack>
+
+          {/* Component Demo */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            viewport={{ once: true }}
+            style={{ width: "100%" }}
+          >
+            <Paper
+              shadow="xl"
+              radius="lg"
+              p="xl"
+              style={{ background: "var(--mantine-color-dark-7)" }}
+            >
+              <Tabs defaultValue="overview">
+                <Tabs.List grow mb="lg">
+                  <Tabs.Tab value="overview" leftSection={<IconCode size={16} />}>
                     Overview
                   </Tabs.Tab>
-                  <Tabs.Tab value="settings" leftSection={<IconSettings size={14} />}>
+                  <Tabs.Tab value="settings" leftSection={<IconSettings size={16} />}>
                     Settings
                   </Tabs.Tab>
-                  <Tabs.Tab value="notifications" leftSection={<IconBell size={14} />}>
+                  <Tabs.Tab value="alerts" leftSection={<IconAlertCircle size={16} />}>
                     Alerts
                   </Tabs.Tab>
                 </Tabs.List>
 
                 <Tabs.Panel value="overview">
-                  <Group gap="xs" mb="sm">
-                    <Text size="sm" c="dimmed">
-                      Project views this week
-                    </Text>
-                  </Group>
-                  <Title order={2} c="white">
-                    1,234
-                  </Title>
-                  <Text size="xs" c="dimmed">
-                    +12.5% from last week
-                  </Text>
+                  <Stack gap="lg">
+                    <Group justify="space-between" wrap="wrap">
+                      <Group>
+                        <Avatar color="primary" radius="xl">
+                          OV
+                        </Avatar>
+                        <Stack gap={0}>
+                          <Text fw={500}>Overcore Project</Text>
+                          <Text size="sm" c="dimmed">
+                            Landing page demo
+                          </Text>
+                        </Stack>
+                      </Group>
+                      <Group>
+                        <Badge variant="filled">Published</Badge>
+                        <Badge variant="light" color="gray">
+                          v1.0.0
+                        </Badge>
+                      </Group>
+                    </Group>
+                    <Divider />
+                    <Progress.Root size="xl" radius="xl">
+                      <Tooltip label="Components">
+                        <Progress.Section value={40} color="primary">
+                          <Progress.Label>40%</Progress.Label>
+                        </Progress.Section>
+                      </Tooltip>
+                      <Tooltip label="Theming">
+                        <Progress.Section value={25} color="cyan">
+                          <Progress.Label>25%</Progress.Label>
+                        </Progress.Section>
+                      </Tooltip>
+                      <Tooltip label="Testing">
+                        <Progress.Section value={15} color="orange">
+                          <Progress.Label>15%</Progress.Label>
+                        </Progress.Section>
+                      </Tooltip>
+                    </Progress.Root>
+                    <Group grow wrap="wrap">
+                      <Button>Primary Action</Button>
+                      <Button variant="light">Secondary</Button>
+                      <Button variant="outline">Outline</Button>
+                    </Group>
+                  </Stack>
+                </Tabs.Panel>
+
+                <Tabs.Panel value="settings">
+                  <Stack gap="lg">
+                    <TextInput
+                      label="Project Name"
+                      placeholder="Enter project name"
+                      defaultValue="My Awesome Project"
+                    />
+                    <Group justify="space-between">
+                      <Text>Enable dark mode</Text>
+                      <Switch defaultChecked />
+                    </Group>
+                    <Group justify="space-between">
+                      <Text>Show notifications</Text>
+                      <Switch />
+                    </Group>
+                    <Divider />
+                    <Stack gap="xs">
+                      <Text size="sm" fw={500}>
+                        Animation Speed
+                      </Text>
+                      <Slider
+                        defaultValue={50}
+                        marks={[
+                          { value: 0, label: "Slow" },
+                          { value: 50, label: "Normal" },
+                          { value: 100, label: "Fast" },
+                        ]}
+                      />
+                    </Stack>
+                    <Group justify="flex-end" mt="md">
+                      <Button variant="subtle">Cancel</Button>
+                      <Button>Save Changes</Button>
+                    </Group>
+                  </Stack>
+                </Tabs.Panel>
+
+                <Tabs.Panel value="alerts">
+                  <Stack gap="md">
+                    <Alert
+                      icon={<ThemeIcon color="green" variant="light" radius="xl"><IconCheck size={16} /></ThemeIcon>}
+                      title="Success"
+                      color="green"
+                      radius="md"
+                    >
+                      Your changes have been saved successfully!
+                    </Alert>
+                    <Alert
+                      icon={<ThemeIcon color="blue" variant="light" radius="xl"><IconAlertCircle size={16} /></ThemeIcon>}
+                      title="Information"
+                      color="blue"
+                      radius="md"
+                    >
+                      A new version of the editor is available.
+                    </Alert>
+                    <Alert
+                      icon={<ThemeIcon color="orange" variant="light" radius="xl"><IconAlertCircle size={16} /></ThemeIcon>}
+                      title="Warning"
+                      color="orange"
+                      radius="md"
+                    >
+                      Your session will expire in 5 minutes.
+                    </Alert>
+                    <Group justify="flex-end" mt="md">
+                      <Button variant="light">Dismiss All</Button>
+                    </Group>
+                  </Stack>
                 </Tabs.Panel>
               </Tabs>
-            </Card>
-
-            {/* Actions Example */}
-            <Card padding="lg" radius="md" className={classes.card}>
-              <Text fw={600} c="white" mb="md">
-                Quick Actions
-              </Text>
-              <Group gap="sm" mb="md">
-                <Button
-                  variant="filled"
-                  radius="xl"
-                  style={{ background: theme.gradient }}
-                >
-                  Primary
-                </Button>
-                <Button
-                  variant="light"
-                  radius="xl"
-                  style={{ backgroundColor: `${theme.primary}22`, color: theme.primary }}
-                >
-                  Secondary
-                </Button>
-                <Button variant="default" radius="xl">
-                  Default
-                </Button>
-              </Group>
-              <Group gap="sm" mb="md">
-                <Tooltip label="Like">
-                  <ActionIcon
-                    variant="light"
-                    size="lg"
-                    radius="xl"
-                    style={{ backgroundColor: `${theme.primary}22`, color: theme.primary }}
-                  >
-                    <IconHeart size={18} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip label="Favorite">
-                  <ActionIcon
-                    variant="light"
-                    size="lg"
-                    radius="xl"
-                    style={{ backgroundColor: `${theme.primary}22`, color: theme.primary }}
-                  >
-                    <IconStar size={18} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip label="Settings">
-                  <ActionIcon variant="default" size="lg" radius="xl">
-                    <IconSettings size={18} />
-                  </ActionIcon>
-                </Tooltip>
-              </Group>
-              <Alert
-                icon={<IconInfoCircle size={16} />}
-                title="Tip"
-                color={theme.primary}
-                variant="light"
-                radius="md"
-              >
-                Click the color swatches above to change the theme.
-              </Alert>
-            </Card>
-          </SimpleGrid>
-        </motion.div>
+            </Paper>
+          </motion.div>
+        </Stack>
       </Container>
     </Box>
   );

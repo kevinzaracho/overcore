@@ -46,7 +46,7 @@ import { MantineThemeOverrideSchema } from "@shared/schemas";
 import type { CreateThemeResponse } from "@shared/types";
 import { CustomTheme } from "./CustomTheme";
 import { isApiError, getErrorMessage } from "@lib/api/api-errors";
-import { themeTemplates, type ThemeTemplate } from "../templates";
+import { themeTemplates, type ThemeTemplate } from "@overcore/templates";
 
 // Map template icon strings to actual icons
 const templateIcons: Record<string, Icon> = {
