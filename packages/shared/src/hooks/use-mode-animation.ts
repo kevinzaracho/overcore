@@ -1,4 +1,5 @@
-import { MantineColorScheme, useMantineColorScheme } from "@mantine/core";
+import type { MantineColorScheme } from "@mantine/core";
+import { useMantineColorScheme } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -22,6 +23,10 @@ const injectBaseStyles = () => {
   }
 };
 
+/**
+ * Hook for animating color scheme transitions with a circular reveal effect.
+ * Uses the View Transitions API for smooth theme switching animations.
+ */
 export const useModeAnimation = () => {
   const [animating, setAnimating] = useState(false);
 
@@ -49,7 +54,7 @@ export const useModeAnimation = () => {
       return;
     }
 
-    setAnimating(true); // Start animation state
+    setAnimating(true);
 
     const { top, left, width, height } = ref.current.getBoundingClientRect();
     const x = left + width / 2;
@@ -78,7 +83,7 @@ export const useModeAnimation = () => {
         pseudoElement: "::view-transition-new(root)",
       }
     ).onfinish = () => {
-      setAnimating(false); // End animation state
+      setAnimating(false);
     };
   };
 

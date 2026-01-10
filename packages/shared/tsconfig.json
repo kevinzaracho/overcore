@@ -8,6 +8,9 @@
     // Module settings for shared package
     "moduleResolution": "node",
     
+    // Include DOM types for browser hooks
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    
     // Output declarations
     "declaration": true,
     "declarationMap": true,

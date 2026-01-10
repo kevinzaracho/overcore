@@ -16,9 +16,9 @@ import {
   IconMoon,
   IconSunHigh,
 } from "@tabler/icons-react";
+import { useModeAnimation } from "@overcore/shared";
 import { RefObject, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useModeAnimation } from "./use-shortcut-darkmode";
 
 export function ColorSchemeMenu() {
   const { t } = useTranslation("common");

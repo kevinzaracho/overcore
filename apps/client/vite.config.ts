@@ -24,21 +24,23 @@ function versionPlugin(): Plugin {
 }
 
 const DEV_HOST =
-  process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "localhost";
+  process.env.VITE_DEV_HOST ?? process.env.DEV_HOST ?? "dashboard.overcore.test";
 const DEV_PORT = Number(
   process.env.VITE_DEV_PORT ?? process.env.DEV_PORT ?? 5200
 );
 const DEV_CERT_PATH =
-  process.env.VITE_DEV_HTTPS_CERT ?? process.env.DEV_HTTPS_CERT;
+  process.env.VITE_DEV_HTTPS_CERT ?? process.env.DEV_HTTPS_CERT ?? "./certs/_wildcard.overcore.test.pem";
 const DEV_KEY_PATH =
-  process.env.VITE_DEV_HTTPS_KEY ?? process.env.DEV_HTTPS_KEY;
-const HTTPS_CONFIG =
-  DEV_CERT_PATH && DEV_KEY_PATH
-    ? {
-        cert: fs.readFileSync(DEV_CERT_PATH),
-        key: fs.readFileSync(DEV_KEY_PATH),
-      }
-    : undefined;
+  process.env.VITE_DEV_HTTPS_KEY ?? process.env.DEV_HTTPS_KEY ?? "./certs/_wildcard.overcore.test-key.pem";
+
+// Only load HTTPS config if cert files exist (dev environment)
+const certsExist = fs.existsSync(DEV_CERT_PATH) && fs.existsSync(DEV_KEY_PATH);
+const HTTPS_CONFIG = certsExist
+  ? {
+      cert: fs.readFileSync(DEV_CERT_PATH),
+      key: fs.readFileSync(DEV_KEY_PATH),
+    }
+  : undefined;
 const DEV_ORIGIN =
   process.env.VITE_DEV_ORIGIN ??
   process.env.DEV_ORIGIN ??

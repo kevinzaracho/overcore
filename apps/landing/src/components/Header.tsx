@@ -12,6 +12,7 @@ import {
 import { useDisclosure, useWindowScroll } from "@mantine/hooks";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Logo } from "./Logo";
+import { ColorSchemeMenu } from "./ColorSchemeMenu";
 
 const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
 
@@ -64,6 +65,7 @@ export function Header() {
           </Group>
 
           <Group gap="sm" visibleFrom="sm">
+            <ColorSchemeMenu />
             <Button
               component="a"
               href={APP_URL}
@@ -112,6 +114,9 @@ export function Header() {
               {link.label}
             </Anchor>
           ))}
+          <Group justify="space-between" align="center">
+            <ColorSchemeMenu />
+          </Group>
           <Button
             component="a"
             href={APP_URL}

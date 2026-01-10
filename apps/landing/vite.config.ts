@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 import fs from "fs";
 import path from "path";
 
-const DEV_HOST = process.env.VITE_LANDING_DEV_HOST ?? "localhost";
+const DEV_HOST = process.env.VITE_LANDING_DEV_HOST ?? "landing.overcore.test";
 const DEV_PORT = Number(process.env.VITE_LANDING_DEV_PORT ?? 5400);
 const DEV_CERT_PATH = process.env.VITE_LANDING_DEV_HTTPS_CERT ?? "./certs/_wildcard.overcore.test.pem";
 const DEV_KEY_PATH = process.env.VITE_LANDING_DEV_HTTPS_KEY ?? "./certs/_wildcard.overcore.test-key.pem";

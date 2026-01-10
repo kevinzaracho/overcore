@@ -51,7 +51,7 @@ function buildTheme(template: ThemeTemplate, fontFamilyCss: string) {
 }
 
 export function App() {
-  const [activeTemplateId, setActiveTemplateId] = useState("nord");
+  const [activeTemplateId, setActiveTemplateId] = useState("mantine-default");
   const activeTemplate =
     landingTemplates.find((t) => t.id === activeTemplateId) ?? landingTemplates[0];
 
