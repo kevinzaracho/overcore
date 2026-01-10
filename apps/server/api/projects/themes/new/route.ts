@@ -14,6 +14,8 @@ const {
   other,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   components,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  variantColorResolver,
   ...DEFAULT_THEME_SUPPORT
 } = DEFAULT_THEME;
 
@@ -52,9 +54,11 @@ export const POST = withProjectOwner(
       );
     }
 
-    // Use the provided json or default theme - Prisma handles JSON serialization
+    // Use the provided json or default theme
+    // Sanitize by serializing and parsing to remove any functions
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const themeData = json ?? DEFAULT_THEME_SUPPORT as any;
+    const rawThemeData = json ?? DEFAULT_THEME_SUPPORT as any;
+    const themeData = JSON.parse(JSON.stringify(rawThemeData));
 
     const [themeErr, theme] = await to(
       prisma.theme.create({

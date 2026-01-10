@@ -91,6 +91,8 @@ const {
   other,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   components,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  variantColorResolver,
   ...DEFAULT_THEME_SUPPORT
 } = DEFAULT_THEME;
 
