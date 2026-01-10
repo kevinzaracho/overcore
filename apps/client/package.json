@@ -8,7 +8,7 @@
     "predev": "npm run generate-licenses",
     "dev": "vite",
     "prebuild": "npm run generate-licenses",
-    "build": "tsc -b --noEmit && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
