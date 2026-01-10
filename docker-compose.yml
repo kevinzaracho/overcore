@@ -8,9 +8,9 @@
 # Docker Compose Location: docker-compose.yml (default)
 # 
 # After deployment, assign domains in Coolify UI:
-# - client  → https://mantine-studio.kevinzaracho.com
-# - server  → https://mantine-studio-api.kevinzaracho.com:3000
-# - preview → https://mantine-studio-preview.kevinzaracho.com
+# - client  → https://overcore.kevinzaracho.com
+# - server  → https://overcore-api.kevinzaracho.com:3000
+# - preview → https://overcore-preview.kevinzaracho.com
 
 services:
   # ==========================================================================
@@ -91,6 +91,13 @@ services:
       server:
         condition: service_healthy
 
+# ==========================================================================
+# NETWORKS - Connect to Coolify's internal network for DB access
+# ==========================================================================
+networks:
+  default:
+    external: true
+    name: coolify
   # ==========================================================================
   # PREVIEW (Preview SPA for sharing pages)
   # ==========================================================================

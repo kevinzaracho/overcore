@@ -17,7 +17,7 @@ Este proyecto usa **Docker Compose** para el build y deploy en Coolify. Un solo 
 │  └──────┬──────┘    └──────┬──────┘    └─────────────┬───────────────┘  │
 │         │                  │                         │                   │
 │         ▼                  ▼                         ▼                   │
-│  mantine-studio     mantine-studio-preview    mantine-studio-api        │
+│  overcore           overcore-preview          overcore-api              │
 │  .kevinzaracho.com  .kevinzaracho.com         .kevinzaracho.com         │
 │                                                                          │
 │                            ┌──────────────┐                              │
@@ -45,9 +45,9 @@ Después del primer deploy, en la pestaña de cada servicio asigna el dominio:
 
 | Servicio | Dominio | Puerto interno |
 |----------|---------|----------------|
-| `client` | `https://mantine-studio.kevinzaracho.com` | 80 |
-| `server` | `https://mantine-studio-api.kevinzaracho.com:3000` | 3000 |
-| `preview` | `https://mantine-studio-preview.kevinzaracho.com` | 80 |
+| `client` | `https://overcore.kevinzaracho.com` | 80 |
+| `server` | `https://overcore-api.kevinzaracho.com:3000` | 3000 |
+| `preview` | `https://overcore-preview.kevinzaracho.com` | 80 |
 
 > **Nota**: En el dominio del server, el `:3000` le dice a Coolify a qué puerto interno del container enviar el tráfico. Externamente sigue siendo puerto 443 (HTTPS).
 
