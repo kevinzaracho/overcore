@@ -4,6 +4,8 @@ import { subscribeWithSelector } from "zustand/middleware";
 import { temporal } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import type { WritableDraft } from "immer";
 
 /**
  * State to track in undo/redo history
