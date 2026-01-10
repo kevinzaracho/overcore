@@ -1,6 +1,6 @@
 # Docker Compose for Overcore (Monorepo)
 # =======================================
-# Deploy all 3 services with a single push to GitHub
+# Deploy all 4 services with a single push to GitHub
 #
 # COOLIFY CONFIGURATION:
 # ----------------------
@@ -8,9 +8,10 @@
 # Docker Compose Location: docker-compose.yml (default)
 # 
 # After deployment, assign domains in Coolify UI:
-# - client  → https://overcore.kevinzaracho.com
-# - server  → https://overcore-api.kevinzaracho.com:3000
-# - preview → https://overcore-preview.kevinzaracho.com
+# - landing → https://overcore.dev
+# - client  → https://app.overcore.dev
+# - server  → https://api.overcore.dev:3000
+# - preview → https://preview.overcore.dev
 
 services:
   # ==========================================================================
@@ -113,6 +114,26 @@ services:
     depends_on:
       server:
         condition: service_healthy
+
+  # ==========================================================================
+  # LANDING (Marketing landing page)
+  # ==========================================================================
+  landing:
+    build:
+      context: .
+      dockerfile: apps/landing/Dockerfile
+      args:
+        # Build-time variables (baked into the JS bundle)
+        - VITE_APP_URL=${VITE_APP_URL:-https://app.overcore.dev}
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
 
 # ==========================================================================
 # NETWORKS - Connect to Coolify's internal network for DB access

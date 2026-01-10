@@ -9,16 +9,16 @@ Este proyecto usa **Docker Compose** para el build y deploy en Coolify. Un solo 
 │                    Coolify - 1 Service Stack                             │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────────────────────┐  │
-│  │   client    │    │   preview   │    │          server             │  │
-│  │  (frontend) │    │  (preview)  │    │          (API)              │  │
-│  │ nginx:alpine│    │ nginx:alpine│    │   node:24-bookworm-slim     │  │
-│  │  Port: 80   │    │  Port: 80   │    │       Port: 3000            │  │
-│  └──────┬──────┘    └──────┬──────┘    └─────────────┬───────────────┘  │
-│         │                  │                         │                   │
-│         ▼                  ▼                         ▼                   │
-│  overcore           overcore-preview          overcore-api              │
-│  .kevinzaracho.com  .kevinzaracho.com         .kevinzaracho.com         │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌───────────────┐   │
+│  │   landing   │  │   client    │  │   preview   │  │    server     │   │
+│  │ (marketing) │  │  (app SPA)  │  │  (preview)  │  │    (API)      │   │
+│  │ nginx:alpine│  │ nginx:alpine│  │ nginx:alpine│  │ node:24-slim  │   │
+│  │  Port: 80   │  │  Port: 80   │  │  Port: 80   │  │  Port: 3000   │   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └───────┬───────┘   │
+│         │                │                │                  │           │
+│         ▼                ▼                ▼                  ▼           │
+│  overcore.dev     app.overcore.dev  preview.overcore.dev  api.overcore  │
+│                                                             .dev        │
 │                                                                          │
 │                            ┌──────────────┐                              │
 │                            │  PostgreSQL  │                              │
@@ -45,9 +45,10 @@ Después del primer deploy, en la pestaña de cada servicio asigna el dominio:
 
 | Servicio | Dominio | Puerto interno |
 |----------|---------|----------------|
-| `client` | `https://overcore.kevinzaracho.com` | 80 |
-| `server` | `https://overcore-api.kevinzaracho.com:3000` | 3000 |
-| `preview` | `https://overcore-preview.kevinzaracho.com` | 80 |
+| `landing` | `https://overcore.dev` | 80 |
+| `client` | `https://app.overcore.dev` | 80 |
+| `server` | `https://api.overcore.dev:3000` | 3000 |
+| `preview` | `https://preview.overcore.dev` | 80 |
 
 > **Nota**: En el dominio del server, el `:3000` le dice a Coolify a qué puerto interno del container enviar el tráfico. Externamente sigue siendo puerto 443 (HTTPS).
 
@@ -110,8 +111,9 @@ SMTP_FROM=no-reply@yourdomain.com
 # =============================================================================
 # FRONTEND BUILD ARGS (se pasan al build de Vite)
 # =============================================================================
-VITE_API_URL=https://your-api-domain.com/api
-VITE_PREVIEW_URL=https://your-preview-domain.com
+VITE_API_URL=https://api.overcore.dev
+VITE_PREVIEW_URL=https://preview.overcore.dev
+VITE_APP_URL=https://app.overcore.dev
 ```
 
 ---
@@ -140,12 +142,13 @@ Coolify clona el repo (1 vez)
     │
     ▼
 Docker Compose build
-    ├── server (Dockerfile)
-    ├── client (Dockerfile + VITE_* args)
-    └── preview (Dockerfile + VITE_* args)
+    ├── server  (Dockerfile)
+    ├── client  (Dockerfile + VITE_* args)
+    ├── preview (Dockerfile + VITE_* args)
+    └── landing (Dockerfile + VITE_APP_URL)
     │
     ▼
-Deploy 3 containers
+Deploy 4 containers
     │
     ▼
 Healthchecks pasan
@@ -161,6 +164,7 @@ Healthchecks pasan
 - **Server**: `curl -f http://localhost:3000/api/health`
 - **Client**: `wget --spider http://localhost:80/`
 - **Preview**: `wget --spider http://localhost:80/`
+- **Landing**: `wget --spider http://localhost:80/`
 
 ---
 

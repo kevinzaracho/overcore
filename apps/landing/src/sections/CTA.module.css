@@ -1,0 +1,71 @@
+.wrapper {
+  position: relative;
+  padding: 8rem 0;
+  overflow: hidden;
+}
+
+.gradient {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(34, 139, 230, 0.12) 0%,
+    rgba(34, 211, 238, 0.04) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.gridPattern {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+.content {
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+
+.description {
+  max-width: 450px;
+  margin: 0 auto 2rem;
+  line-height: 1.6;
+}
+
+.button {
+  font-weight: 600;
+  box-shadow: 
+    0 0 60px rgba(34, 139, 230, 0.4),
+    0 0 100px rgba(34, 211, 238, 0.2);
+  transition: all 0.2s ease;
+}
+
+.button:hover {
+  box-shadow: 
+    0 0 80px rgba(34, 139, 230, 0.5),
+    0 0 120px rgba(34, 211, 238, 0.3);
+  transform: translateY(-2px);
+}
