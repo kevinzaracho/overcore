@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useMediaQuery, useWindowScroll } from "@mantine/hooks";
 import { useMemo } from "react";
 import { AutoScrollExamples } from "./AutoScrollExamples";
 
@@ -18,6 +18,12 @@ export function ExamplesBackground() {
 
     return 1;
   }, [isLg, isMd]);
+
+  // Use scroll position to determine if the hero section is still visible
+  // When scrolled past the viewport height, the fixed background is no longer visible
+  const [scroll] = useWindowScroll();
+  const isAnimating =
+    typeof window !== "undefined" ? scroll.y < window.innerHeight : true;
 
   return (
     <Box
@@ -54,7 +60,7 @@ export function ExamplesBackground() {
               transform: "translateX(50%) scale(2)",
             }}
           >
-            <AutoScrollExamples />
+            <AutoScrollExamples isAnimating={isAnimating} />
           </Box>
         </Box>
       ) : null}
@@ -86,7 +92,7 @@ export function ExamplesBackground() {
             w={"100%"}
             h={"100%"}
           >
-            <AutoScrollExamples startFrom="bottom" />
+            <AutoScrollExamples startFrom="bottom" isAnimating={isAnimating} />
           </Box>
 
           <Box
@@ -100,7 +106,7 @@ export function ExamplesBackground() {
             w={"100%"}
             h={"100%"}
           >
-            <AutoScrollExamples />
+            <AutoScrollExamples isAnimating={isAnimating} />
           </Box>
         </Box>
       ) : null}
@@ -132,7 +138,7 @@ export function ExamplesBackground() {
             w={"100%"}
             h={"100%"}
           >
-            <AutoScrollExamples startFrom="bottom" />
+            <AutoScrollExamples startFrom="bottom" isAnimating={isAnimating} />
           </Box>
 
           <Box
@@ -146,7 +152,7 @@ export function ExamplesBackground() {
             w={"100%"}
             h={"100%"}
           >
-            <AutoScrollExamples />
+            <AutoScrollExamples isAnimating={isAnimating} />
           </Box>
 
           <Box
@@ -161,7 +167,7 @@ export function ExamplesBackground() {
             w={"100%"}
             h={"100%"}
           >
-            <AutoScrollExamples startFrom="middle" />
+            <AutoScrollExamples startFrom="middle" isAnimating={isAnimating} />
           </Box>
         </Box>
       ) : null}

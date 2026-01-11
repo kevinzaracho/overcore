@@ -4,8 +4,10 @@ import { Examples } from "./Examples";
 
 export function AutoScrollExamples({
   startFrom = "top",
+  isAnimating = true,
 }: {
   startFrom?: "top" | "bottom" | "middle";
+  isAnimating?: boolean;
 }) {
   const refExamples = useRef<HTMLDivElement>(null);
 
@@ -71,7 +73,7 @@ export function AutoScrollExamples({
     let currentPosition = el.scrollTop;
 
     const autoScroll = (timestamp: number) => {
-      if (!el) return;
+      if (!el || !isAnimating) return;
 
       if (lastTimestamp === null) {
         lastTimestamp = timestamp;
@@ -104,7 +106,7 @@ export function AutoScrollExamples({
     return () => {
       if (animationFrame) cancelAnimationFrame(animationFrame);
     };
-  }, [startFrom]);
+  }, [startFrom, isAnimating]);
 
   return (
     <Box

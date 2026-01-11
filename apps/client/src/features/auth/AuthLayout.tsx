@@ -6,7 +6,7 @@ import {
   useComputedColorScheme,
 } from "@mantine/core";
 import { Outlet } from "react-router";
-import { AuthBackground } from "./components/AuthBackground";
+import { ExamplesBackground } from "@overcore/examples";
 import { LanguageSelector } from "@components/common/LanguageSelector";
 
 export function AuthLayout() {
@@ -24,7 +24,7 @@ export function AuthLayout() {
         overflow: "hidden",
       }}
     >
-      <AuthBackground />
+      <ExamplesBackground />
 
       {/* Language selector in top right corner */}
       <Box
