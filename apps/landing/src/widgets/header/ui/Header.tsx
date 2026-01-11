@@ -33,10 +33,11 @@ export function Header() {
         <Group justify="space-between">
           {/* Left side - Logo */}
           <Paper
-            px="sm"
-            py={6}
+            px={"sm"}
+            /* h={36} */
+            py={"xs"}
             radius="xl"
-            shadow={scrolled ? undefined : "md"}
+            shadow={scrolled ? undefined : "sm"}
             style={{
               cursor: "pointer",
               backgroundColor: scrolled ? "transparent" : undefined,
@@ -47,7 +48,7 @@ export function Header() {
               history.replaceState(null, "", window.location.pathname);
             }}
           >
-            <Group gap="xs">
+            <Group gap="xs" align="center" h={"100%"}>
               <Logo size={28} />
               <Title
                 order={3}
@@ -63,10 +64,9 @@ export function Header() {
 
           {/* Desktop - Right side */}
           <Paper
-            px="xs"
-            py={4}
+            pl={"sm"}
             radius="xl"
-            shadow={scrolled ? undefined : "md"}
+            shadow={scrolled ? undefined : "sm"}
             visibleFrom="sm"
             style={{
               backgroundColor: scrolled ? "transparent" : undefined,
@@ -75,6 +75,7 @@ export function Header() {
           >
             <Group gap="xs">
               <ColorSchemeMenu />
+
               <Button
                 component="a"
                 href={APP_URL}
@@ -90,10 +91,9 @@ export function Header() {
 
           {/* Mobile - Right side */}
           <Paper
-            px="xs"
-            py={4}
+            pl={"sm"}
             radius="xl"
-            shadow={scrolled ? undefined : "md"}
+            shadow={scrolled ? undefined : "sm"}
             hiddenFrom="sm"
             style={{
               backgroundColor: scrolled ? "transparent" : undefined,
