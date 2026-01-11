@@ -143,6 +143,15 @@ function PropControl({ prop, value, onChange }: PropControlProps) {
     case "select":
     case "size":
     case "spacing":
+      // Special handling for numeric props like "order"
+      const handleSelectChange = (v: string | null) => {
+        if (prop.name === "order" && v) {
+          onChange(Number(v));
+        } else {
+          onChange(v);
+        }
+      };
+      
       if (prop.options && prop.options.length <= 6) {
         return (
           <Stack gap={4}>
@@ -152,7 +161,7 @@ function PropControl({ prop, value, onChange }: PropControlProps) {
               fullWidth
               data={prop.options}
               value={String(value ?? "")}
-              onChange={(v) => onChange(v)}
+              onChange={handleSelectChange}
             />
           </Stack>
         );
@@ -164,7 +173,7 @@ function PropControl({ prop, value, onChange }: PropControlProps) {
             size="xs"
             data={prop.options ?? []}
             value={String(value ?? "")}
-            onChange={(v) => onChange(v)}
+            onChange={handleSelectChange}
             clearable
           />
         </Stack>
