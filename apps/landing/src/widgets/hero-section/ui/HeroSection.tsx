@@ -12,6 +12,7 @@ import {
   Box,
   Button,
   darken,
+  Group,
   Paper,
   Stack,
   Text,
@@ -28,13 +29,7 @@ export function HeroSection() {
   });
 
   return (
-    <Box
-      component="section"
-      pos="relative"
-      w="100%"
-      h="100dvh"
-      mih={600}
-    >
+    <Box component="section" pos="relative" w="100%" h="100dvh" mih={600}>
       {/* Background Container - Fixed to viewport */}
       <Box
         pos="fixed"
@@ -84,12 +79,7 @@ export function HeroSection() {
       </Box>
 
       {/* Centered Content */}
-      <Box
-        pos="relative"
-        w="100%"
-        h="100%"
-        display="grid"
-      >
+      <Box pos="relative" w="100%" h="100%" display="grid">
         <Stack
           p={{ base: "md", md: "xl" }}
           justify="center"
@@ -97,7 +87,7 @@ export function HeroSection() {
           w="100%"
           h="100%"
         >
-          <Paper p={{ base: "lg", md: "xl" }} shadow="xl" maw={500} w="100%">
+          <Paper p={{ base: "lg", md: "xl" }} shadow="xl" maw={700} w="100%">
             <Stack gap="lg" align="center">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -105,7 +95,7 @@ export function HeroSection() {
                 transition={{ duration: 0.5 }}
               >
                 <Badge variant="gradient" size="lg" radius="xl" px="md">
-                  Visual Design System Editor
+                  Built for real Mantine apps
                 </Badge>
               </motion.div>
 
@@ -115,9 +105,9 @@ export function HeroSection() {
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
                 <Title order={1} ta="center" fz={{ base: 32, sm: 40, md: 48 }}>
-                  Design systems{" "}
+                  Build Mantine UI visually{" "}
                   <Text component="span" inherit variant="gradient">
-                    you can see.
+                    without losing control.
                   </Text>
                 </Title>
               </motion.div>
@@ -128,8 +118,9 @@ export function HeroSection() {
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
                 <Text size="lg" c="dimmed" ta="center">
-                  Visual editor for Mantine. Build themes, construct pages, and
-                  ship production-ready UI — all from a visual workspace.
+                  Overcore is a visual workspace to design themes, compose
+                  pages, and ship production-ready Mantine UI — powered by real
+                  components and real JSON.
                 </Text>
               </motion.div>
 
@@ -139,18 +130,17 @@ export function HeroSection() {
                 transition={{ duration: 0.5, delay: 0.3 }}
                 style={{ width: "100%" }}
               >
-                <Stack gap="md" pt="md">
+                <Group justify="center" pt="md">
                   <Button
                     component="a"
                     href={APP_URL}
                     size="lg"
                     variant="gradient"
                     rightSection={<IconArrowRight size={"1.25rem"} />}
-                    fullWidth
                   >
-                    Start Building
+                    Get Started Free
                   </Button>
-                </Stack>
+                </Group>
               </motion.div>
             </Stack>
           </Paper>
@@ -172,7 +162,7 @@ export function HeroSection() {
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              See Playground
+              See it in Action
             </Button>
           </motion.div>
         </Stack>

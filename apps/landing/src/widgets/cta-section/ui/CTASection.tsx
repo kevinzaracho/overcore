@@ -25,19 +25,19 @@ export function CTASection() {
         >
           <Stack align="center" gap="xl">
             <Title order={2} ta="center">
-              Stop editing JSON.{" "}
+              Stop wiring UI by hand.{" "}
               <Text
                 component="span"
                 inherit
                 variant="gradient"
               >
-                Start building.
+                Start shipping visually.
               </Text>
             </Title>
 
             <Text size="lg" c="dimmed" ta="center" maw={500}>
-              Free to use. No credit card required. Your themes, your pages, your
-              control.
+              Free to start. No credit card required. Full control over your
+              Mantine themes and pages.
             </Text>
 
             <Button

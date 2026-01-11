@@ -16,7 +16,7 @@ export interface FooterLinks {
 export const footerLinks: FooterLinks = {
   product: [
     { label: "Features", href: "#features" },
-    { label: "Components", href: "#components" },
+    { label: "Playground", href: "#demo" },
     { label: "Open App", href: APP_URL },
   ],
 };

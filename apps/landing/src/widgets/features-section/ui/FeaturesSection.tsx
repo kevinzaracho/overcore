@@ -29,21 +29,21 @@ export function FeaturesSection() {
             radius="xl"
             px="md"
           >
-            Features
+            What you can do
           </Badge>
           <Title order={2} ta="center">
-            Everything you need to build{" "}
+            Everything you need to design and ship{" "}
             <Text
               component="span"
               inherit
               variant="gradient"
             >
-              design systems
+              Mantine UI
             </Text>
           </Title>
           <Text size="lg" c="dimmed" ta="center" maw={600}>
-            Stop editing JSON files. See your theme applied to real components.
-            Build pages visually. Export everything.
+            Stop wiring UI by hand. Design with live previews across real
+            components, build pages visually, and export code that just works.
           </Text>
         </Stack>
 

@@ -1,6 +1,6 @@
 /**
  * Playground Canvas
- * 
+ *
  * The canvas/render area for the mini-editor.
  * Renders nodes and handles click selection with outlines.
  */
@@ -16,10 +16,10 @@ import { usePlaygroundContext, type PlaygroundNode } from "../model";
 function renderPlaygroundNode(
   node: PlaygroundNode,
   selectedNodeId: string | null,
-  onSelect: (nodeId: string) => void,
+  onSelect: (nodeId: string) => void
 ): ReactNode {
   const Component = mantineComponentsMap[node.type];
-  
+
   if (!Component) {
     return null;
   }
@@ -34,7 +34,8 @@ function renderPlaygroundNode(
         {renderPlaygroundNode(child, selectedNodeId, onSelect)}
       </Fragment>
     ));
-    props.children = childElements.length === 1 ? childElements[0] : childElements;
+    props.children =
+      childElements.length === 1 ? childElements[0] : childElements;
   }
 
   // Add selection handling
@@ -45,7 +46,7 @@ function renderPlaygroundNode(
 
   // Add data attributes and outline styling
   const style: React.CSSProperties = {
-    ...(props.style as React.CSSProperties ?? {}),
+    ...((props.style as React.CSSProperties) ?? {}),
     cursor: "pointer",
   };
 
@@ -72,15 +73,15 @@ export function PlaygroundCanvas() {
   }, [selectNode]);
 
   return (
-    <Box h="100%" onClick={handleCanvasClick}>
+    <Box
+      h="100%"
+      onClick={handleCanvasClick}
+      style={{
+        background: "var(--mantine-color-body)",
+      }}
+    >
       <ScrollArea h="100%" type="auto">
-        <Paper
-          p={nodes.length > 0 ? "xl" : 0}
-          radius={0}
-          style={{
-            background: "var(--mantine-color-body)",
-          }}
-        >
+        <Paper p={nodes.length > 0 ? "xl" : 0} radius={0} shadow="none">
           {nodes.map((node) => (
             <Fragment key={node.id}>
               {renderPlaygroundNode(node, selectedNodeId, selectNode)}

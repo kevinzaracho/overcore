@@ -153,7 +153,7 @@ function PlaygroundWithOverlay() {
                 >
                   <Alert
                     icon={<IconInfoCircle size={20} />}
-                    title="Demo Version"
+                    title="Preview Mode"
                     color="blue"
                     radius="md"
                     style={{ maxWidth: 420 }}
@@ -161,10 +161,9 @@ function PlaygroundWithOverlay() {
                   >
                     <Stack gap="sm">
                       <Text size="sm">
-                        This is a simplified demo of the editor for
-                        demonstration purposes. The full version includes many
-                        more components, advanced styling options, and powerful
-                        features.
+                        This is a lightweight preview of the Overcore editor.
+                        The full version includes advanced theming, more
+                        components, team collaboration, and version history.
                       </Text>
                       <Button
                         size="xs"
@@ -232,7 +231,7 @@ function CreateYourOwnCard() {
           <IconArrowRight size={16} color="white" stroke={2.5} />
         </Box>
         <Text size="sm" fw={600} c="white">
-          Create yours
+          Create Your Own
         </Text>
       </Stack>
     </Paper>
@@ -367,14 +366,14 @@ export function Playground({
           >
             <Stack gap="sm" align="center" ta="center">
               <Badge variant="light" size="lg" radius="xl">
-                Interactive Playground
+                Preview Mode
               </Badge>
               <Title order={2} size="h1">
-                Build, Edit, Customize
+                Experience the Overcore workflow
               </Title>
               <Text c="dimmed" size="lg" maw={600}>
-                Try the mini-editor: add components, select them, and edit their
-                properties in real-time
+                Add components, tweak their props, and see instant results.
+                This preview shows the core workflow behind Overcore.
               </Text>
             </Stack>
           </motion.div>

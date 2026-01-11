@@ -31,21 +31,21 @@ export function AudienceSection() {
             radius="xl"
             px="md"
           >
-            Built for Builders
+            Who it's for
           </Badge>
           <Title order={2} ta="center">
-            Not a toy.{" "}
+            For people{" "}
             <Text
               component="span"
               inherit
               variant="gradient"
             >
-              A real tool.
+              who ship.
             </Text>
           </Title>
           <Text size="lg" c="dimmed" ta="center" maw={600}>
-            Overcore is for people who ship. If you understand component
-            architecture and want visual control, this is for you.
+            If you build with React and Mantine and want visual control without
+            sacrificing correctness, Overcore is your new workflow.
           </Text>
         </Stack>
 

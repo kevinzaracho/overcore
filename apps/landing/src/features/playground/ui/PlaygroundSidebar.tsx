@@ -134,6 +134,7 @@ interface NodeTreeItemProps {
 function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
   const { selectedNodeId, selectNode, deleteNode, addNode } = usePlaygroundContext();
   const [isExpanded, setIsExpanded] = useState(true);
+  const scheme = useComputedColorScheme();
 
   const isSelected = selectedNodeId === node.id;
   const hasChildren = node.children && node.children.length > 0;
@@ -162,22 +163,30 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
     setIsExpanded(!isExpanded);
   };
 
+  // Background más claro que el sidebar (gray.1/dark.8)
+  const nodeBg = isSelected
+    ? "var(--mantine-color-blue-light)"
+    : scheme === "light"
+      ? "var(--mantine-color-gray-0)"
+      : "var(--mantine-color-dark-6)";
+
   return (
-    <Box>
+    <Box style={{ position: "relative", zIndex: 1 }}>
       <Paper
         p={6}
         radius="sm"
+        shadow="xs"
         onClick={handleClick}
         style={{
           cursor: "pointer",
           marginLeft: depth * 12,
-          background: isSelected 
-            ? "var(--mantine-color-blue-light)" 
-            : "transparent",
+          background: nodeBg,
           border: isSelected 
             ? "1px solid var(--mantine-color-blue-5)" 
             : "1px solid transparent",
           transition: "all 0.15s",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         <Group gap={4} wrap="nowrap" justify="space-between">
@@ -242,7 +251,7 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
       {/* Children */}
       {hasChildren && isExpanded && (
-        <Stack gap={2} mt={2}>
+        <Stack gap={6} mt={6}>
           {node.children!.map((child) => (
             <NodeTreeItem key={child.id} node={child} depth={depth + 1} />
           ))}
@@ -281,7 +290,7 @@ export function PlaygroundSidebar() {
                 No components yet
               </Text>
             ) : (
-              <Stack gap={2}>
+              <Stack gap={6}>
                 {nodes.map((node) => (
                   <NodeTreeItem key={node.id} node={node} />
                 ))}

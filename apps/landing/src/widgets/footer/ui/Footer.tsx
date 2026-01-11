@@ -1,14 +1,22 @@
 /**
  * Footer Widget
- * 
+ *
  * Site footer with navigation links, social links, and legal modals.
  */
 
-import { Box, Container, Group, Stack, Text, Anchor, Title } from "@mantine/core";
-import { IconBrandGithub, IconBrandX } from "@tabler/icons-react";
-import { modals } from "@mantine/modals";
-import { Logo } from "@/shared/ui";
 import { LegalContent } from "@/features/legal-modal";
+import { Logo } from "@/shared/ui";
+import {
+  Anchor,
+  Box,
+  Container,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { IconBrandX, IconWorldWww } from "@tabler/icons-react";
 import { footerLinks } from "../lib/footer-links";
 
 function openLegalModal(type: "terms" | "privacy") {
@@ -28,10 +36,14 @@ function openLegalModal(type: "terms" | "privacy") {
 
 export function Footer() {
   return (
-    <Box component="footer" py="xl" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
+    <Box
+      component="footer"
+      py="xl"
+      bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
+    >
       <Container size="lg">
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="xl">
-          <Stack gap="md" maw={300}>
+          <Stack gap="md">
             <Group gap="xs">
               <Logo size={28} />
               <Title order={4} ff="'Nunito', sans-serif" fw="bold">
@@ -39,22 +51,17 @@ export function Footer() {
               </Title>
             </Group>
             <Text size="sm" c="dimmed">
-              Visual editor for Mantine. Build themes, construct pages, and ship
-              production-ready UI.
+              The visual platform for building real Mantine UI.
             </Text>
             <Group gap="md">
               <Anchor
-                href="https://github.com/kvnzrch/overcore"
+                href="https://kevinzaracho.com/"
                 target="_blank"
                 c="dimmed"
               >
-                <IconBrandGithub size={20} />
+                <IconWorldWww size={20} />
               </Anchor>
-              <Anchor
-                href="https://x.com/kvnzrch"
-                target="_blank"
-                c="dimmed"
-              >
+              <Anchor href="https://x.com/kvnzrch" target="_blank" c="dimmed">
                 <IconBrandX size={20} />
               </Anchor>
             </Group>
@@ -104,7 +111,14 @@ export function Footer() {
           </Group>
         </Group>
 
-        <Box mt="xl" pt="xl" style={{ borderTop: "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))" }}>
+        <Box
+          mt="xl"
+          pt="xl"
+          style={{
+            borderTop:
+              "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
+          }}
+        >
           <Text size="xs" c="dimmed" ta="center">
             © {new Date().getFullYear()} Overcore. All rights reserved.
           </Text>

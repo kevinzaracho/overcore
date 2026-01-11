@@ -19,33 +19,33 @@ export const audiences: Audience[] = [
     icon: IconCode,
     title: "Frontend Developers",
     description:
-      "Tired of context-switching between code and design. Want a single source of truth for Mantine themes that actually works.",
+      "Stop context-switching between design tools and code. Overcore gives you a single source of truth that exports working Mantine code.",
     points: [
-      "Export real JSON that works with createTheme()",
-      "No translation layer or broken exports",
-      "Component props match Mantine docs exactly",
+      "Export JSON that drops directly into createTheme()",
+      "Props match Mantine docs exactly",
+      "No broken exports or manual fixes",
     ],
   },
   {
     icon: IconBrush,
     title: "Design Engineers",
     description:
-      "Want visual control without leaving code. Need to see changes instantly without rebuilding.",
+      "Visual control without leaving the real system.",
     points: [
-      "Live preview across 80+ components",
-      "Edit props visually with type-safe controls",
-      "See exactly what will render in production",
+      "Live preview across 80+ real Mantine components",
+      "Type-safe prop editing",
+      "What you see is exactly what ships",
     ],
   },
   {
     icon: IconRocket,
     title: "Agencies & Startups",
     description:
-      "Need consistent UI across products, fast. Can't afford to manually sync design tokens.",
+      "Ship consistent UI across products — fast.",
     points: [
       "Multiple themes per project",
-      "Team collaboration with roles",
-      "Share previews with clients instantly",
+      "Team roles and permissions",
+      "Share live previews with clients instantly",
     ],
   },
 ];
