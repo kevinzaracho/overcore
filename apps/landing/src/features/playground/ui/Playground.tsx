@@ -204,6 +204,8 @@ function CreateYourOwnCard() {
       href={APP_URL}
       p="sm"
       radius="md"
+      h="100%"
+      display="flex"
       style={{
         cursor: "pointer",
         background: gradientStyle,
@@ -211,6 +213,8 @@ function CreateYourOwnCard() {
         transition: "all 0.2s ease",
         textDecoration: "none",
         fontFamily: "'Nunito', sans-serif",
+        alignItems: "center",
+        justifyContent: "center",
       }}
     >
       <Stack gap={2} align="center">

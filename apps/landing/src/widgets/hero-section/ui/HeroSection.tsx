@@ -35,16 +35,16 @@ export function HeroSection() {
       h="100dvh"
       mih={600}
     >
-      {/* Background Container - Sticky */}
+      {/* Background Container - Fixed to viewport */}
       <Box
-        pos="sticky"
+        pos="fixed"
         top={0}
         left={0}
         w="100%"
         h="100dvh"
         mih={600}
         style={{
-          zIndex: 0,
+          zIndex: -1,
         }}
       >
         {/* Animated Examples Background */}
@@ -85,13 +85,10 @@ export function HeroSection() {
 
       {/* Centered Content */}
       <Box
-        pos="absolute"
-        top={0}
-        left={0}
+        pos="relative"
         w="100%"
         h="100%"
         display="grid"
-        style={{ zIndex: 1 }}
       >
         <Stack
           p={{ base: "md", md: "xl" }}
