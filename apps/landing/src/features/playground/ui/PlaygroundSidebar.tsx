@@ -1,6 +1,6 @@
 /**
  * Playground Sidebar
- * 
+ *
  * Mini sidebar showing the component tree, similar to the page editor.
  * Each node has: name + delete button + add child button
  * Bottom: Add component button for root level
@@ -42,7 +42,12 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { usePlaygroundContext, playgroundComponents, type PlaygroundNode } from "../model";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  usePlaygroundContext,
+  playgroundComponents,
+  type PlaygroundNode,
+} from "../model";
 
 /**
  * Icon map for component types
@@ -70,10 +75,20 @@ const iconMap: Record<string, TablerIcon> = {
  */
 function getComponentsByCategory() {
   return {
-    Layout: playgroundComponents.filter(c => ["Stack", "Group", "Center"].includes(c.type)),
-    Typography: playgroundComponents.filter(c => ["Title", "Text"].includes(c.type)),
-    Interactive: playgroundComponents.filter(c => ["Button", "TextInput", "Switch", "Slider"].includes(c.type)),
-    Display: playgroundComponents.filter(c => ["Badge", "Paper", "Divider", "Alert", "Avatar", "Progress"].includes(c.type)),
+    Layout: playgroundComponents.filter((c) =>
+      ["Stack", "Group", "Center"].includes(c.type)
+    ),
+    Typography: playgroundComponents.filter((c) =>
+      ["Title", "Text"].includes(c.type)
+    ),
+    Interactive: playgroundComponents.filter((c) =>
+      ["Button", "TextInput", "Switch", "Slider"].includes(c.type)
+    ),
+    Display: playgroundComponents.filter((c) =>
+      ["Badge", "Paper", "Divider", "Alert", "Avatar", "Progress"].includes(
+        c.type
+      )
+    ),
   };
 }
 
@@ -86,14 +101,16 @@ interface AddComponentMenuProps {
   position?: "bottom-start" | "right-start";
 }
 
-function AddComponentMenu({ onSelect, trigger, position = "bottom-start" }: AddComponentMenuProps) {
+function AddComponentMenu({
+  onSelect,
+  trigger,
+  position = "bottom-start",
+}: AddComponentMenuProps) {
   const categories = getComponentsByCategory();
 
   return (
     <Menu position={position} withArrow shadow="md">
-      <Menu.Target>
-        {trigger}
-      </Menu.Target>
+      <Menu.Target>{trigger}</Menu.Target>
       <Menu.Dropdown>
         {Object.entries(categories).map(([category, components]) => (
           <Menu.Sub key={category}>
@@ -132,7 +149,8 @@ interface NodeTreeItemProps {
 }
 
 function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
-  const { selectedNodeId, selectNode, deleteNode, addNode } = usePlaygroundContext();
+  const { selectedNodeId, selectNode, deleteNode, addNode } =
+    usePlaygroundContext();
   const [isExpanded, setIsExpanded] = useState(true);
   const scheme = useComputedColorScheme();
 
@@ -141,7 +159,13 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
   const Icon = iconMap[node.type] ?? IconNote;
 
   // Check if this component type can have children (layout components)
-  const canHaveChildren = ["Stack", "Group", "Center", "Paper", "Alert"].includes(node.type);
+  const canHaveChildren = [
+    "Stack",
+    "Group",
+    "Center",
+    "Paper",
+    "Alert",
+  ].includes(node.type);
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -172,19 +196,19 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
   return (
     <Box style={{ position: "relative", zIndex: 1 }}>
-      <Paper
+      <Box
         p={6}
-        radius="sm"
-        shadow="xs"
         onClick={handleClick}
         style={{
           cursor: "pointer",
           marginLeft: depth * 12,
           background: nodeBg,
-          border: isSelected 
-            ? "1px solid var(--mantine-color-blue-5)" 
+          borderRadius: "var(--mantine-radius-sm)",
+          boxShadow: "var(--mantine-shadow-xs)",
+          border: isSelected
+            ? "1px solid var(--mantine-color-blue-5)"
             : "1px solid transparent",
-          transition: "all 0.15s",
+          transition: "border-color 0.15s, box-shadow 0.15s",
           position: "relative",
           zIndex: 1,
         }}
@@ -193,24 +217,27 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
           <Group gap={6} wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
             {/* Expand/collapse toggle */}
             {hasChildren ? (
-              <ActionIcon 
-                size="xs" 
-                variant="subtle" 
-                onClick={handleToggle}
-                style={{
-                  transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
-                  transition: "transform 0.15s",
-                }}
-              >
-                <IconChevronRight size={12} />
+              <ActionIcon size="xs" variant="subtle" onClick={handleToggle}>
+                <Box
+                  component={motion.div}
+                  animate={{ rotate: isExpanded ? 90 : 0 }}
+                  transition={{ duration: 0.2 }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconChevronRight size={12} />
+                </Box>
               </ActionIcon>
             ) : (
-              <Box w={18} /> 
+              <Box w={18} />
             )}
-            
+
             {/* Component icon */}
             <Icon size={14} style={{ flexShrink: 0, opacity: 0.7 }} />
-            
+
             {/* Component name */}
             <Text size="xs" truncate style={{ flex: 1 }}>
               {node.type}
@@ -236,10 +263,10 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
             {/* Delete button */}
             <Tooltip label="Delete" position="top">
-              <ActionIcon 
-                size="xs" 
-                variant="subtle" 
-                color="red" 
+              <ActionIcon
+                size="xs"
+                variant="subtle"
+                color="red"
                 onClick={handleDelete}
               >
                 <IconTrash size={12} />
@@ -247,16 +274,30 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
             </Tooltip>
           </Group>
         </Group>
-      </Paper>
+      </Box>
 
-      {/* Children */}
-      {hasChildren && isExpanded && (
-        <Stack gap={6} mt={6}>
-          {node.children!.map((child) => (
-            <NodeTreeItem key={child.id} node={child} depth={depth + 1} />
-          ))}
-        </Stack>
-      )}
+      {/* Children with animation */}
+      <AnimatePresence initial={false}>
+        {hasChildren && isExpanded && (
+          <motion.div
+            key="children"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{
+              height: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
+              opacity: { duration: 0.15 },
+            }}
+            style={{ overflow: "hidden" }}
+          >
+            <Stack gap={6} mt={6}>
+              {node.children!.map((child) => (
+                <NodeTreeItem key={child.id} node={child} depth={depth + 1} />
+              ))}
+            </Stack>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Box>
   );
 }
@@ -270,11 +311,24 @@ export function PlaygroundSidebar() {
   };
 
   return (
-    <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderRight: "1px solid var(--mantine-color-default-border)" }}>
+    <Paper
+      h="100%"
+      radius={0}
+      bg={scheme === "light" ? "gray.1" : "dark.8"}
+      style={{ borderRight: "1px solid var(--mantine-color-default-border)" }}
+    >
       <Stack gap={0} h="100%">
         {/* Header */}
-        <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
-          <Text size="sm" fw={600}>Components</Text>
+        <Group
+          justify="space-between"
+          p="sm"
+          style={{
+            borderBottom: "1px solid var(--mantine-color-default-border)",
+          }}
+        >
+          <Text size="sm" fw={600}>
+            Overcore Playground
+          </Text>
           <Tooltip label="Reset playground">
             <ActionIcon variant="subtle" size="sm" onClick={reset}>
               <IconRefresh size={16} />
@@ -300,13 +354,16 @@ export function PlaygroundSidebar() {
         </ScrollArea>
 
         {/* Add root component button */}
-        <Box p="sm" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
+        <Box
+          p="sm"
+          style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}
+        >
           <AddComponentMenu
             onSelect={handleAddRootComponent}
             trigger={
-              <Button 
-                variant="light" 
-                size="xs" 
+              <Button
+                variant="light"
+                size="xs"
                 fullWidth
                 leftSection={<IconPlus size={14} />}
               >

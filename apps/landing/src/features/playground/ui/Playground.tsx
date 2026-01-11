@@ -32,6 +32,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { IconArrowRight, IconCheck, IconInfoCircle } from "@tabler/icons-react";
 import type { ThemeTemplate } from "@overcore/templates";
 import { useFontById, useTemplateFont } from "@overcore/fonts";
+import { DEFAULT_THEME_SERIALIZABLE } from "@overcore/shared";
 
 import { PlaygroundProvider } from "../model";
 import { PlaygroundCanvas } from "./PlaygroundCanvas";
@@ -208,7 +209,6 @@ function CreateYourOwnCard() {
       style={{
         cursor: "pointer",
         background: gradientStyle,
-        border: "2px solid transparent",
         transition: "all 0.2s ease",
         textDecoration: "none",
         fontFamily: "'Nunito', sans-serif",
@@ -269,9 +269,11 @@ function ThemeCard({ template, isActive, onClick }: ThemeCardProps) {
     ? (darkColors?.[0] ?? "#C1C2C5")
     : (darkColors?.[9] ?? grayColors?.[9] ?? "#212529");
 
-  const gradient = template.theme?.defaultGradient;
+  const gradient =
+    template.theme?.defaultGradient ??
+    DEFAULT_THEME_SERIALIZABLE.defaultGradient;
   const gradientStyle = gradient
-    ? `linear-gradient(${gradient.deg ?? 45}deg, ${gradient.from}, ${gradient.to})`
+    ? `linear-gradient(${gradient.deg ?? 45}deg, var(--mantine-color-${gradient.from}-filled), var(--mantine-color-${gradient.to}-filled))`
     : primaryColor;
 
   return (
@@ -372,8 +374,8 @@ export function Playground({
                 Experience the Overcore workflow
               </Title>
               <Text c="dimmed" size="lg" maw={600}>
-                Add components, tweak their props, and see instant results.
-                This preview shows the core workflow behind Overcore.
+                Add components, tweak their props, and see instant results. This
+                preview shows the core workflow behind Overcore.
               </Text>
             </Stack>
           </motion.div>

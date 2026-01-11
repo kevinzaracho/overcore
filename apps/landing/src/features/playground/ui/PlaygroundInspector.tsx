@@ -1,6 +1,6 @@
 /**
  * Playground Inspector
- * 
+ *
  * Inspector panel for editing selected node's component props.
  * Uses popover-based controls similar to the main editor.
  */
@@ -46,7 +46,11 @@ import {
   IconAdjustmentsHorizontal,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
-import { usePlaygroundContext, getPlaygroundComponent, type PlaygroundPropDef } from "../model";
+import {
+  usePlaygroundContext,
+  getPlaygroundComponent,
+  type PlaygroundPropDef,
+} from "../model";
 
 /**
  * Icon map for component types
@@ -82,7 +86,12 @@ interface SizePropControlProps {
   options?: string[];
 }
 
-function SizePropControl({ label, value, onChange, options = SIZE_OPTIONS }: SizePropControlProps) {
+function SizePropControl({
+  label,
+  value,
+  onChange,
+  options = SIZE_OPTIONS,
+}: SizePropControlProps) {
   const [opened, setOpened] = useState(false);
   const [localValue, setLocalValue] = useState("");
   const [customInput, setCustomInput] = useState("");
@@ -124,16 +133,22 @@ function SizePropControl({ label, value, onChange, options = SIZE_OPTIONS }: Siz
       <Text size="sm">{label}</Text>
       <Popover opened={opened} onChange={handleOpen} position="left" withArrow>
         <Popover.Target>
-          <Button size="xs" variant="default" onClick={() => setOpened(o => !o)}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => setOpened((o) => !o)}
+          >
             {displayValue}
           </Button>
         </Popover.Target>
         <Popover.Dropdown>
-          <Stack gap="sm" w={220}>
+          <Stack gap="sm">
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Theme Sizes</Text>
-              <Group gap="xs" grow>
-                {options.map(size => (
+              <Text size="xs" c="dimmed" mb="xs">
+                Theme Sizes
+              </Text>
+              <Group gap="xs" wrap="nowrap">
+                {options.map((size) => (
                   <Button
                     key={size}
                     size="xs"
@@ -146,16 +161,23 @@ function SizePropControl({ label, value, onChange, options = SIZE_OPTIONS }: Siz
               </Group>
             </Box>
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Custom Value</Text>
+              <Text size="xs" c="dimmed" mb="xs">
+                Custom Value
+              </Text>
               <TextInput
                 size="xs"
                 placeholder="e.g. 10px, 2rem"
                 value={customInput}
-                onChange={e => handleCustomChange(e.currentTarget.value)}
+                onChange={(e) => handleCustomChange(e.currentTarget.value)}
               />
             </Box>
             <Group justify="space-between">
-              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                onClick={handleClear}
+              >
                 Clear
               </Button>
               <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
@@ -178,7 +200,11 @@ interface SpacingPropControlProps {
   onChange: (value: string | undefined) => void;
 }
 
-function SpacingPropControl({ label, value, onChange }: SpacingPropControlProps) {
+function SpacingPropControl({
+  label,
+  value,
+  onChange,
+}: SpacingPropControlProps) {
   const [opened, setOpened] = useState(false);
   const [localValue, setLocalValue] = useState("");
   const [customInput, setCustomInput] = useState("");
@@ -220,16 +246,22 @@ function SpacingPropControl({ label, value, onChange }: SpacingPropControlProps)
       <Text size="sm">{label}</Text>
       <Popover opened={opened} onChange={handleOpen} position="left" withArrow>
         <Popover.Target>
-          <Button size="xs" variant="default" onClick={() => setOpened(o => !o)}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => setOpened((o) => !o)}
+          >
             {displayValue}
           </Button>
         </Popover.Target>
         <Popover.Dropdown>
-          <Stack gap="sm" w={260}>
+          <Stack gap="sm">
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Theme Spacing</Text>
-              <Group gap="xs" grow>
-                {SPACING_OPTIONS.map(spacing => (
+              <Text size="xs" c="dimmed" mb="xs">
+                Theme Spacing
+              </Text>
+              <Group gap="xs" wrap="nowrap">
+                {SPACING_OPTIONS.map((spacing) => (
                   <Button
                     key={spacing}
                     size="xs"
@@ -242,16 +274,23 @@ function SpacingPropControl({ label, value, onChange }: SpacingPropControlProps)
               </Group>
             </Box>
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Custom Value</Text>
+              <Text size="xs" c="dimmed" mb="xs">
+                Custom Value
+              </Text>
               <TextInput
                 size="xs"
                 placeholder="e.g. 10px, 2rem"
                 value={customInput}
-                onChange={e => handleCustomChange(e.currentTarget.value)}
+                onChange={(e) => handleCustomChange(e.currentTarget.value)}
               />
             </Box>
             <Group justify="space-between">
-              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                onClick={handleClear}
+              >
                 Clear
               </Button>
               <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
@@ -283,7 +322,8 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
   const [customInput, setCustomInput] = useState("");
 
   const colors = theme.colors ?? DEFAULT_THEME.colors;
-  const primaryShade = typeof theme.primaryShade === "number" ? theme.primaryShade : 6;
+  const primaryShade =
+    typeof theme.primaryShade === "number" ? theme.primaryShade : 6;
 
   const parsedColor = useMemo(() => {
     const colorValue = localColor ?? value;
@@ -302,7 +342,12 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
       return { baseColor: colorValue, shade: primaryShade, isThemeColor: true };
     }
 
-    return { baseColor: null, shade: null, isThemeColor: false, customValue: colorValue };
+    return {
+      baseColor: null,
+      shade: null,
+      isThemeColor: false,
+      customValue: colorValue,
+    };
   }, [localColor, value, colors, primaryShade]);
 
   const handleOpen = (isOpen: boolean) => {
@@ -333,7 +378,11 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
   const handleColorSelect = (colorKey: string) => {
     const currentShade = parsedColor?.shade;
     let newColor: string;
-    if (currentShade !== null && currentShade !== undefined && currentShade !== primaryShade) {
+    if (
+      currentShade !== null &&
+      currentShade !== undefined &&
+      currentShade !== primaryShade
+    ) {
       newColor = `${colorKey}.${currentShade}`;
     } else {
       newColor = colorKey;
@@ -379,8 +428,12 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
           <Button
             size="xs"
             variant="default"
-            onClick={() => setOpened(o => !o)}
-            leftSection={displayColor ? <ColorSwatch color={displayColor} size="1rem" /> : null}
+            onClick={() => setOpened((o) => !o)}
+            leftSection={
+              displayColor ? (
+                <ColorSwatch color={displayColor} size="1rem" />
+              ) : null
+            }
           >
             {value || "–"}
           </Button>
@@ -388,12 +441,14 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
         <Popover.Dropdown>
           <Stack gap="sm">
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Theme Colors</Text>
+              <Text size="xs" c="dimmed" mb="xs">
+                Theme Colors
+              </Text>
               <Box
                 display="grid"
                 style={{ gridTemplateColumns: "repeat(5, 1fr)", gap: "0.5rem" }}
               >
-                {Object.keys(colors).map(colorKey => {
+                {Object.keys(colors).map((colorKey) => {
                   const colorValue = colors[colorKey]?.[primaryShade];
                   if (!colorValue) return null;
                   const isSelected = parsedColor?.baseColor === colorKey;
@@ -404,7 +459,9 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
                       size="lg"
                       onClick={() => handleColorSelect(colorKey)}
                       style={{
-                        outline: isSelected ? `2px solid ${colorValue}` : undefined,
+                        outline: isSelected
+                          ? `2px solid ${colorValue}`
+                          : undefined,
                         outlineOffset: isSelected ? "2px" : undefined,
                         borderRadius: "var(--mantine-radius-sm)",
                       }}
@@ -418,12 +475,17 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
 
             {parsedColor?.isThemeColor && parsedColor.baseColor && (
               <Box>
-                <Text size="xs" c="dimmed" mb="xs">Shade</Text>
+                <Text size="xs" c="dimmed" mb="xs">
+                  Shade
+                </Text>
                 <Box
                   display="grid"
-                  style={{ gridTemplateColumns: "repeat(10, 1fr)", gap: "0.25rem" }}
+                  style={{
+                    gridTemplateColumns: "repeat(10, 1fr)",
+                    gap: "0.25rem",
+                  }}
                 >
-                  {SHADE_INDICES.map(shade => {
+                  {SHADE_INDICES.map((shade) => {
                     const shadeColor = colors[parsedColor.baseColor!]?.[shade];
                     if (!shadeColor) return null;
                     const isSelected = parsedColor.shade === shade;
@@ -434,7 +496,9 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
                         size="sm"
                         onClick={() => handleShadeSelect(shade)}
                         style={{
-                          outline: isSelected ? `2px solid ${shadeColor}` : undefined,
+                          outline: isSelected
+                            ? `2px solid ${shadeColor}`
+                            : undefined,
                           outlineOffset: isSelected ? "1px" : undefined,
                           borderRadius: "var(--mantine-radius-xs)",
                         }}
@@ -448,17 +512,25 @@ function ColorPropControl({ label, value, onChange }: ColorPropControlProps) {
             )}
 
             <Box>
-              <Text size="xs" c="dimmed" mb="xs">Custom Color</Text>
+              <Text size="xs" c="dimmed" mb="xs">
+                Custom Color
+              </Text>
               <TextInput
                 size="xs"
                 placeholder="e.g. #ff0000, rgb(255,0,0)"
                 value={customInput}
-                onChange={e => handleCustomChange(e.currentTarget.value)}
+                onChange={(e) => handleCustomChange(e.currentTarget.value)}
               />
             </Box>
 
             <Group justify="space-between">
-              <Button variant="subtle" color="red" size="xs" onClick={handleClear} disabled={!value && !localColor}>
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                onClick={handleClear}
+                disabled={!value && !localColor}
+              >
                 Clear
               </Button>
               <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
@@ -482,19 +554,16 @@ interface VariantPropControlProps {
   options: { value: string; label: string }[];
 }
 
-function VariantPropControl({ label, value, onChange, options }: VariantPropControlProps) {
+function VariantPropControl({
+  label,
+  value,
+  onChange,
+  options,
+}: VariantPropControlProps) {
   const [opened, setOpened] = useState(false);
-  const [localValue, setLocalValue] = useState("");
 
-  const handleOpen = (isOpen: boolean) => {
-    setOpened(isOpen);
-    if (isOpen) {
-      setLocalValue(value ?? "");
-    }
-  };
-
-  const handleApply = () => {
-    onChange(localValue || undefined);
+  const handleSelect = (val: string) => {
+    onChange(val);
     setOpened(false);
   };
 
@@ -503,35 +572,49 @@ function VariantPropControl({ label, value, onChange, options }: VariantPropCont
     setOpened(false);
   };
 
-  const hasChanges = localValue !== (value ?? "");
-  const currentLabel = value ? options.find(o => o.value === value)?.label ?? value : "–";
+  const currentLabel = value
+    ? (options.find((o) => o.value === value)?.label ?? value)
+    : "–";
 
   return (
     <Group justify="space-between" wrap="nowrap">
       <Text size="sm">{label}</Text>
-      <Popover opened={opened} onChange={handleOpen} position="left" withArrow>
+      <Popover opened={opened} onChange={setOpened} position="left" withArrow>
         <Popover.Target>
-          <Button size="xs" variant="default" onClick={() => setOpened(o => !o)}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => setOpened((o) => !o)}
+          >
             {currentLabel}
           </Button>
         </Popover.Target>
-        <Popover.Dropdown>
-          <Stack gap="sm">
-            <SegmentedControl
-              size="xs"
-              value={localValue}
-              onChange={setLocalValue}
-              data={options}
-              fullWidth
-            />
-            <Group justify="space-between">
-              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+        <Popover.Dropdown p="xs">
+          <Stack gap={4}>
+            {options.map((opt) => (
+              <Button
+                key={opt.value}
+                size="xs"
+                variant={value === opt.value ? "filled" : "default"}
+                justify="flex-start"
+                fullWidth
+                onClick={() => handleSelect(opt.value)}
+              >
+                {opt.label}
+              </Button>
+            ))}
+            {value && (
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                justify="flex-start"
+                fullWidth
+                onClick={handleClear}
+              >
                 Clear
               </Button>
-              <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
-                Apply
-              </Button>
-            </Group>
+            )}
           </Stack>
         </Popover.Dropdown>
       </Popover>
@@ -551,7 +634,13 @@ interface SelectPropControlProps {
   numericValue?: boolean;
 }
 
-function SelectPropControl({ label, value, onChange, options, numericValue }: SelectPropControlProps) {
+function SelectPropControl({
+  label,
+  value,
+  onChange,
+  options,
+  numericValue,
+}: SelectPropControlProps) {
   const [opened, setOpened] = useState(false);
   const [localValue, setLocalValue] = useState("");
 
@@ -577,16 +666,21 @@ function SelectPropControl({ label, value, onChange, options, numericValue }: Se
   };
 
   const hasChanges = localValue !== (value !== undefined ? String(value) : "");
-  const currentLabel = value !== undefined
-    ? options.find(o => o.value === String(value))?.label ?? String(value)
-    : "–";
+  const currentLabel =
+    value !== undefined
+      ? (options.find((o) => o.value === String(value))?.label ?? String(value))
+      : "–";
 
   return (
     <Group justify="space-between" wrap="nowrap">
       <Text size="sm">{label}</Text>
       <Popover opened={opened} onChange={handleOpen} position="left" withArrow>
         <Popover.Target>
-          <Button size="xs" variant="default" onClick={() => setOpened(o => !o)}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => setOpened((o) => !o)}
+          >
             {currentLabel}
           </Button>
         </Popover.Target>
@@ -600,7 +694,12 @@ function SelectPropControl({ label, value, onChange, options, numericValue }: Se
               fullWidth
             />
             <Group justify="space-between">
-              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+              <Button
+                variant="subtle"
+                color="red"
+                size="xs"
+                onClick={handleClear}
+              >
                 Clear
               </Button>
               <Button size="xs" onClick={handleApply} disabled={!hasChanges}>
@@ -732,13 +831,19 @@ function PropControl({ prop, value, onChange }: PropControlProps) {
 // Main Inspector Component
 // ============================================================================
 export function PlaygroundInspector() {
-  const { selectedNodeId, getSelectedNode, updateNodeProp, deleteNode } = usePlaygroundContext();
+  const { selectedNodeId, getSelectedNode, updateNodeProp, deleteNode } =
+    usePlaygroundContext();
   const selectedNode = getSelectedNode();
   const scheme = useComputedColorScheme();
 
   if (!selectedNode) {
     return (
-      <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
+      <Paper
+        h="100%"
+        radius={0}
+        bg={scheme === "light" ? "gray.1" : "dark.8"}
+        style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}
+      >
         <Box p="lg" h="100%">
           <Stack align="center" justify="center" h="100%" gap="sm">
             <Text c="dimmed" size="sm" ta="center">
@@ -754,16 +859,34 @@ export function PlaygroundInspector() {
   const Icon = iconMap[selectedNode.type] ?? IconNote;
 
   return (
-    <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
+    <Paper
+      h="100%"
+      radius={0}
+      bg={scheme === "light" ? "gray.1" : "dark.8"}
+      style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}
+    >
       <Stack gap={0} h="100%">
         {/* Header */}
-        <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
+        <Group
+          justify="space-between"
+          p="sm"
+          style={{
+            borderBottom: "1px solid var(--mantine-color-default-border)",
+          }}
+        >
           <Group gap="xs">
             <Icon size={18} stroke={1.5} />
-            <Text size="sm" fw={600}>{selectedNode.type}</Text>
+            <Text size="sm" fw={600}>
+              {selectedNode.type}
+            </Text>
           </Group>
           <Tooltip label="Delete component">
-            <ActionIcon variant="subtle" color="red" size="sm" onClick={() => deleteNode(selectedNode.id)}>
+            <ActionIcon
+              variant="subtle"
+              color="red"
+              size="sm"
+              onClick={() => deleteNode(selectedNode.id)}
+            >
               <IconTrash size={16} />
             </ActionIcon>
           </Tooltip>
@@ -796,7 +919,10 @@ export function PlaygroundInspector() {
         </ScrollArea>
 
         {/* Footer */}
-        <Box p="sm" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
+        <Box
+          p="sm"
+          style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}
+        >
           <Text size="xs" c="dimmed" ta="center">
             Component props only
           </Text>
