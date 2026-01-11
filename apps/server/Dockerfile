@@ -15,6 +15,11 @@
 # =============================================================================
 FROM node:24-bookworm-slim AS builder
 
+# Install OpenSSL for Prisma client generation
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy package files for dependency installation
