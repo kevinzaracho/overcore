@@ -11,7 +11,7 @@ interface FeatureCardProps {
 
 export function FeatureCard({ feature }: FeatureCardProps) {
   return (
-    <Paper p="xl" radius="md" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))" h="100%">
+    <Paper p="xl" h="100%" shadow="md">
       <Stack gap="md">
         <ThemeIcon
           size={48}

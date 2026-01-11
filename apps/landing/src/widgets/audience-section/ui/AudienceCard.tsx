@@ -12,13 +12,9 @@ interface AudienceCardProps {
 
 export function AudienceCard({ audience }: AudienceCardProps) {
   return (
-    <Paper p="xl" radius="md" bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))" h="100%">
+    <Paper p="xl" radius="md" shadow="md" h="100%">
       <Stack gap="lg">
-        <ThemeIcon
-          size={56}
-          radius="md"
-          variant="gradient"
-        >
+        <ThemeIcon size={56} radius="md" variant="gradient">
           <audience.icon size={28} stroke={1.5} />
         </ThemeIcon>
         <Text fw={700} size="xl">
