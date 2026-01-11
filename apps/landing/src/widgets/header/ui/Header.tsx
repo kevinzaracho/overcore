@@ -35,6 +35,7 @@ export function Header() {
           <Paper
             px="sm"
             py={6}
+            radius="xl"
             shadow={scrolled ? undefined : "md"}
             style={{
               cursor: "pointer",
@@ -64,6 +65,7 @@ export function Header() {
           <Paper
             px="xs"
             py={4}
+            radius="xl"
             shadow={scrolled ? undefined : "md"}
             visibleFrom="sm"
             style={{
@@ -78,6 +80,7 @@ export function Header() {
                 href={APP_URL}
                 variant="gradient"
                 rightSection={<IconArrowRight size={16} />}
+                radius="xl"
                 size="sm"
               >
                 Open App
@@ -89,6 +92,7 @@ export function Header() {
           <Paper
             px="xs"
             py={4}
+            radius="xl"
             shadow={scrolled ? undefined : "md"}
             hiddenFrom="sm"
             style={{
@@ -103,6 +107,7 @@ export function Header() {
                 href={APP_URL}
                 variant="gradient"
                 rightSection={<IconArrowRight size={14} />}
+                radius="xl"
                 size="xs"
               >
                 Open App
