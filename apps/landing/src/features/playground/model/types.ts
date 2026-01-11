@@ -20,7 +20,7 @@ export interface PlaygroundNode {
  */
 export interface PlaygroundPropDef {
   name: string;
-  type: "string" | "number" | "boolean" | "select" | "color" | "size" | "spacing" | "children" | "icon";
+  type: "string" | "number" | "boolean" | "select" | "color" | "size" | "spacing" | "children" | "icon" | "variant";
   label: string;
   options?: { value: string; label: string }[];
   defaultValue?: unknown;

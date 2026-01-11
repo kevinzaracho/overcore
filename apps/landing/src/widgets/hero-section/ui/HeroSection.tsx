@@ -30,49 +30,69 @@ export function HeroSection() {
   return (
     <Box
       component="section"
-      display="grid"
       pos="relative"
       w="100%"
       h="100dvh"
       mih={600}
-      style={{
-        overflow: "hidden",
-      }}
     >
-      {/* Animated Examples Background */}
-      <ExamplesBackground />
-
-      {/* Gradient Overlay */}
+      {/* Background Container - Sticky */}
       <Box
-        display="grid"
+        pos="sticky"
+        top={0}
+        left={0}
+        w="100%"
+        h="100dvh"
+        mih={600}
+        style={{
+          zIndex: 0,
+        }}
+      >
+        {/* Animated Examples Background */}
+        <ExamplesBackground />
+
+        {/* Gradient Overlay */}
+        <Box
+          pos="absolute"
+          top={0}
+          left={0}
+          w="100%"
+          h="100%"
+          style={(theme) => ({
+            overflow: "hidden",
+            transform: "translateZ(0px)",
+            backgroundImage: `linear-gradient(${
+              theme.defaultGradient?.deg ?? 45
+            }deg, ${darken(
+              alpha(
+                theme.colors[theme.defaultGradient?.from ?? "blue"]?.[
+                  scheme === "light" ? 3 : 9
+                ] ?? "#000",
+                0.75
+              ),
+              0.5
+            )} 0%, ${darken(
+              alpha(
+                theme.colors[theme.defaultGradient?.to ?? "cyan"]?.[
+                  scheme === "light" ? 3 : 9
+                ] ?? "#000",
+                0.75
+              ),
+              0.5
+            )} 100%)`,
+          })}
+        />
+      </Box>
+
+      {/* Centered Content */}
+      <Box
+        pos="absolute"
+        top={0}
+        left={0}
         w="100%"
         h="100%"
-        style={(theme) => ({
-          overflow: "hidden",
-          gridArea: "1 / 1 / 2 / 2",
-          transform: "translateZ(0px)",
-          backgroundImage: `linear-gradient(${
-            theme.defaultGradient?.deg ?? 45
-          }deg, ${darken(
-            alpha(
-              theme.colors[theme.defaultGradient?.from ?? "blue"]?.[
-                scheme === "light" ? 3 : 9
-              ] ?? "#000",
-              0.75
-            ),
-            0.5
-          )} 0%, ${darken(
-            alpha(
-              theme.colors[theme.defaultGradient?.to ?? "cyan"]?.[
-                scheme === "light" ? 3 : 9
-              ] ?? "#000",
-              0.75
-            ),
-            0.5
-          )} 100%)`,
-        })}
+        display="grid"
+        style={{ zIndex: 1 }}
       >
-        {/* Centered Content */}
         <Stack
           p={{ base: "md", md: "xl" }}
           justify="center"

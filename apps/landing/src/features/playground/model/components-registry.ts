@@ -7,39 +7,6 @@
 
 import type { PlaygroundComponent, PlaygroundNode } from "./types";
 
-// Common options
-const sizeOptions = [
-  { value: "xs", label: "XS" },
-  { value: "sm", label: "SM" },
-  { value: "md", label: "MD" },
-  { value: "lg", label: "LG" },
-  { value: "xl", label: "XL" },
-];
-
-const colorOptions = [
-  { value: "blue", label: "Blue" },
-  { value: "red", label: "Red" },
-  { value: "green", label: "Green" },
-  { value: "yellow", label: "Yellow" },
-  { value: "orange", label: "Orange" },
-  { value: "teal", label: "Teal" },
-  { value: "cyan", label: "Cyan" },
-  { value: "grape", label: "Grape" },
-  { value: "pink", label: "Pink" },
-  { value: "violet", label: "Violet" },
-  { value: "indigo", label: "Indigo" },
-  { value: "gray", label: "Gray" },
-];
-
-const spacingOptions = [
-  { value: "0", label: "0" },
-  { value: "xs", label: "XS" },
-  { value: "sm", label: "SM" },
-  { value: "md", label: "MD" },
-  { value: "lg", label: "LG" },
-  { value: "xl", label: "XL" },
-];
-
 const buttonVariantOptions = [
   { value: "filled", label: "Filled" },
   { value: "light", label: "Light" },
@@ -69,7 +36,7 @@ export const playgroundComponents: PlaygroundComponent[] = [
     icon: "IconLayoutList",
     defaultProps: { gap: "md" },
     props: [
-      { name: "gap", type: "spacing", label: "Gap", options: spacingOptions },
+      { name: "gap", type: "spacing", label: "Gap" },
       { name: "align", type: "select", label: "Align", options: [
         { value: "stretch", label: "Stretch" },
         { value: "flex-start", label: "Start" },
@@ -84,7 +51,7 @@ export const playgroundComponents: PlaygroundComponent[] = [
     icon: "IconLayoutColumns",
     defaultProps: { gap: "md" },
     props: [
-      { name: "gap", type: "spacing", label: "Gap", options: spacingOptions },
+      { name: "gap", type: "spacing", label: "Gap" },
       { name: "justify", type: "select", label: "Justify", options: [
         { value: "flex-start", label: "Start" },
         { value: "center", label: "Center" },
@@ -127,13 +94,10 @@ export const playgroundComponents: PlaygroundComponent[] = [
     defaultProps: { children: "Text content" },
     props: [
       { name: "children", type: "children", label: "Text" },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "c", type: "color", label: "Color", options: colorOptions },
-      { name: "fw", type: "select", label: "Weight", options: [
-        { value: "400", label: "Normal" },
-        { value: "500", label: "Medium" },
-        { value: "600", label: "Semibold" },
-        { value: "700", label: "Bold" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "variant", type: "variant", label: "Variant", options: [
+        { value: "text", label: "Text" },
+        { value: "gradient", label: "Gradient" },
       ]},
     ],
   },
@@ -146,10 +110,10 @@ export const playgroundComponents: PlaygroundComponent[] = [
     defaultProps: { children: "Click me", variant: "filled" },
     props: [
       { name: "children", type: "children", label: "Text" },
-      { name: "variant", type: "select", label: "Variant", options: buttonVariantOptions },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "variant", type: "variant", label: "Variant", options: buttonVariantOptions },
+      { name: "color", type: "color", label: "Color" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
       { name: "fullWidth", type: "boolean", label: "Full Width" },
       { name: "disabled", type: "boolean", label: "Disabled" },
     ],
@@ -164,8 +128,8 @@ export const playgroundComponents: PlaygroundComponent[] = [
       { name: "placeholder", type: "string", label: "Placeholder" },
       { name: "description", type: "string", label: "Description" },
       { name: "error", type: "string", label: "Error" },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
     ],
   },
   {
@@ -176,8 +140,8 @@ export const playgroundComponents: PlaygroundComponent[] = [
     props: [
       { name: "label", type: "string", label: "Label" },
       { name: "description", type: "string", label: "Description" },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
+      { name: "size", type: "size", label: "Size" },
+      { name: "color", type: "color", label: "Color" },
     ],
   },
   
@@ -189,10 +153,10 @@ export const playgroundComponents: PlaygroundComponent[] = [
     defaultProps: { children: "Badge", variant: "filled" },
     props: [
       { name: "children", type: "children", label: "Text" },
-      { name: "variant", type: "select", label: "Variant", options: badgeVariantOptions },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "variant", type: "variant", label: "Variant", options: badgeVariantOptions },
+      { name: "color", type: "color", label: "Color" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
     ],
   },
   {
@@ -201,9 +165,9 @@ export const playgroundComponents: PlaygroundComponent[] = [
     icon: "IconNote",
     defaultProps: { p: "md", shadow: "sm", radius: "md" },
     props: [
-      { name: "p", type: "spacing", label: "Padding", options: spacingOptions },
-      { name: "shadow", type: "size", label: "Shadow", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "p", type: "spacing", label: "Padding" },
+      { name: "shadow", type: "size", label: "Shadow" },
+      { name: "radius", type: "size", label: "Radius" },
       { name: "withBorder", type: "boolean", label: "Border" },
     ],
   },
@@ -219,8 +183,7 @@ export const playgroundComponents: PlaygroundComponent[] = [
         { value: "center", label: "Center" },
         { value: "right", label: "Right" },
       ]},
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
+      { name: "size", type: "size", label: "Size" },
     ],
   },
   {
@@ -231,13 +194,13 @@ export const playgroundComponents: PlaygroundComponent[] = [
     props: [
       { name: "title", type: "string", label: "Title" },
       { name: "children", type: "children", label: "Message" },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "variant", type: "select", label: "Variant", options: [
+      { name: "color", type: "color", label: "Color" },
+      { name: "variant", type: "variant", label: "Variant", options: [
         { value: "filled", label: "Filled" },
         { value: "light", label: "Light" },
         { value: "outline", label: "Outline" },
       ]},
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "radius", type: "size", label: "Radius" },
     ],
   },
   {
@@ -248,9 +211,9 @@ export const playgroundComponents: PlaygroundComponent[] = [
     props: [
       { name: "src", type: "string", label: "Image URL" },
       { name: "alt", type: "string", label: "Alt Text" },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "color", type: "color", label: "Color" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
     ],
   },
   {
@@ -260,9 +223,9 @@ export const playgroundComponents: PlaygroundComponent[] = [
     defaultProps: { value: 50 },
     props: [
       { name: "value", type: "number", label: "Value" },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "color", type: "color", label: "Color" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
       { name: "striped", type: "boolean", label: "Striped" },
       { name: "animated", type: "boolean", label: "Animated" },
     ],
@@ -277,9 +240,9 @@ export const playgroundComponents: PlaygroundComponent[] = [
       { name: "min", type: "number", label: "Min" },
       { name: "max", type: "number", label: "Max" },
       { name: "step", type: "number", label: "Step" },
-      { name: "color", type: "color", label: "Color", options: colorOptions },
-      { name: "size", type: "size", label: "Size", options: sizeOptions },
-      { name: "radius", type: "size", label: "Radius", options: sizeOptions },
+      { name: "color", type: "color", label: "Color" },
+      { name: "size", type: "size", label: "Size" },
+      { name: "radius", type: "size", label: "Radius" },
     ],
   },
 ];
