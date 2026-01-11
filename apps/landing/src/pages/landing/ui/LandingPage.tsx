@@ -11,7 +11,6 @@ import {
   HeroSection,
   FeaturesSection,
   AudienceSection,
-  TechStackSection,
   CTASection,
 } from "@/widgets";
 import { Playground } from "@/features";
@@ -32,7 +31,6 @@ export function LandingPage() {
           onTemplateChange={onTemplateChange}
         />
         <AudienceSection />
-        <TechStackSection />
         <CTASection />
       </main>
       <Footer />

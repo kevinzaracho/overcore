@@ -1,7 +1,7 @@
 {
   "name": "@overcore/client",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
@@ -30,6 +30,7 @@
     "@mantine/notifications": "8.3.8",
     "@mdx-js/rollup": "3.1.1",
     "@monaco-editor/react": "4.7.0",
+    "@overcore/examples": "*",
     "@overcore/fonts": "*",
     "@overcore/templates": "*",
     "@react-three/fiber": "9.4.0",

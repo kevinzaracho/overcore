@@ -20,7 +20,7 @@ import { FeatureCard } from "./FeatureCard";
 
 export function FeaturesSection() {
   return (
-    <Box component="section" id="features" py={80} bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))">
+    <Box component="section" id="features" py={80} bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
       <Container size="lg">
         <Stack align="center" gap="xl" mb={60}>
           <Badge

@@ -48,11 +48,14 @@ export interface ColorSchemeMenuProps {
   enableHotkey?: boolean;
   /** Custom translation strings */
   translations?: ColorSchemeTranslations;
+  /** Color of the icon (e.g., "white" for transparent headers) */
+  iconColor?: string;
 }
 
 export function ColorSchemeMenu({
   enableHotkey = false,
   translations = DEFAULT_TRANSLATIONS,
+  iconColor,
 }: ColorSchemeMenuProps) {
   const t = translations;
   const computedColorScheme = useComputedColorScheme(undefined, {
@@ -103,7 +106,7 @@ export function ColorSchemeMenu({
         <Tooltip label={t.colorScheme}>
           <ActionIcon
             variant="subtle"
-            color="default"
+            color={iconColor ?? "default"}
             ref={buttonRef}
           >
             {computedColorScheme === "light" ? (

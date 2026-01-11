@@ -74,7 +74,7 @@ const AsideExamples = lazy(() =>
   import("@features/examples/components/aside").then((m) => ({ default: m.AsideExamples }))
 );
 const ExamplesWithPadding = lazy(() =>
-  import("@features/examples/components/examples").then((m) => ({ default: m.ExamplesWithPadding }))
+  import("@overcore/examples").then((m) => ({ default: m.ExamplesWithPadding }))
 );
 
 function PageLoader() {

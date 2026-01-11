@@ -9,8 +9,10 @@ import { ColorSchemeMenu as SharedColorSchemeMenu } from "@overcore/shared";
 
 export interface ColorSchemeMenuProps {
   disableHotkey?: boolean;
+  /** Color of the icon (e.g., "white" for transparent headers) */
+  iconColor?: string;
 }
 
-export function ColorSchemeMenu({ disableHotkey }: ColorSchemeMenuProps = {}) {
-  return <SharedColorSchemeMenu enableHotkey={!disableHotkey} />;
+export function ColorSchemeMenu({ disableHotkey, iconColor }: ColorSchemeMenuProps = {}) {
+  return <SharedColorSchemeMenu enableHotkey={!disableHotkey} iconColor={iconColor} />;
 }

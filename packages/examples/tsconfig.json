@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    
+    // JSX support for React components
+    "jsx": "react-jsx",
+    
+    // Module settings
+    "moduleResolution": "node",
+    
+    // Include DOM types for browser
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    
+    // Output declarations
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

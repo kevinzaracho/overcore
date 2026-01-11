@@ -14,9 +14,7 @@ export function CTASection() {
     <Box
       component="section"
       py={100}
-      style={{
-        background: "linear-gradient(180deg, light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9)) 0%, light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8)) 100%)",
-      }}
+      bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))"
     >
       <Container size="sm">
         <motion.div

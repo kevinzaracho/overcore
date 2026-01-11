@@ -1,296 +1,165 @@
 /**
  * Hero Section Widget
- * 
- * Main hero section with headline, CTA buttons, and editor mockup.
+ *
+ * Main hero section with animated background and centered content.
+ * Inspired by AuthLayout design with ExamplesBackground.
  */
 
+import { APP_URL } from "@/shared/config";
 import {
+  alpha,
   Badge,
   Box,
   Button,
-  Center,
-  Container,
-  Group,
+  darken,
   Paper,
-  Skeleton,
   Stack,
   Text,
   Title,
-  useMantineTheme,
-  getGradient,
+  useComputedColorScheme,
 } from "@mantine/core";
+import { ExamplesBackground } from "@overcore/examples";
 import { IconArrowDown, IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
-import { APP_URL } from "@/shared/config";
 
 export function HeroSection() {
-  const theme = useMantineTheme();
-  const gradientStyle = getGradient(theme.defaultGradient, theme);
+  const scheme = useComputedColorScheme("dark", {
+    getInitialValueInEffect: false,
+  });
 
   return (
     <Box
       component="section"
-      py={120}
+      display="grid"
+      pos="relative"
+      w="100%"
+      h="100dvh"
+      mih={600}
       style={{
-        background:
-          "linear-gradient(180deg, light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8)) 0%, light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-9)) 100%)",
-        position: "relative",
         overflow: "hidden",
       }}
     >
-      <Container size="lg">
-        <Stack align="center" gap="xl">
+      {/* Animated Examples Background */}
+      <ExamplesBackground />
+
+      {/* Gradient Overlay */}
+      <Box
+        display="grid"
+        w="100%"
+        h="100%"
+        style={(theme) => ({
+          overflow: "hidden",
+          gridArea: "1 / 1 / 2 / 2",
+          transform: "translateZ(0px)",
+          backgroundImage: `linear-gradient(${
+            theme.defaultGradient?.deg ?? 45
+          }deg, ${darken(
+            alpha(
+              theme.colors[theme.defaultGradient?.from ?? "blue"]?.[
+                scheme === "light" ? 3 : 9
+              ] ?? "#000",
+              0.75
+            ),
+            0.5
+          )} 0%, ${darken(
+            alpha(
+              theme.colors[theme.defaultGradient?.to ?? "cyan"]?.[
+                scheme === "light" ? 3 : 9
+              ] ?? "#000",
+              0.75
+            ),
+            0.5
+          )} 100%)`,
+        })}
+      >
+        {/* Centered Content */}
+        <Stack
+          p={{ base: "md", md: "xl" }}
+          justify="center"
+          align="center"
+          w="100%"
+          h="100%"
+        >
+          <Paper p={{ base: "lg", md: "xl" }} shadow="xl" maw={500} w="100%">
+            <Stack gap="lg" align="center">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <Badge variant="gradient" size="lg" radius="xl" px="md">
+                  Visual Design System Editor
+                </Badge>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <Title order={1} ta="center" fz={{ base: 32, sm: 40, md: 48 }}>
+                  Design systems{" "}
+                  <Text component="span" inherit variant="gradient">
+                    you can see.
+                  </Text>
+                </Title>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <Text size="lg" c="dimmed" ta="center">
+                  Visual editor for Mantine. Build themes, construct pages, and
+                  ship production-ready UI — all from a visual workspace.
+                </Text>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                style={{ width: "100%" }}
+              >
+                <Stack gap="md" pt="md">
+                  <Button
+                    component="a"
+                    href={APP_URL}
+                    size="lg"
+                    variant="gradient"
+                    rightSection={<IconArrowRight size={"1.25rem"} />}
+                    fullWidth
+                  >
+                    Start Building
+                  </Button>
+                </Stack>
+              </motion.div>
+            </Stack>
+          </Paper>
+
+          {/* See Playground button outside Paper, at bottom */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            style={{ position: "absolute", bottom: "2rem" }}
           >
-            <Badge
-              variant="gradient"
+            <Button
+              variant="default"
               size="lg"
-              radius="xl"
-              px="md"
-            >
-              Visual Design System Editor
-            </Badge>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <Title order={1} ta="center" fz={{ base: 36, sm: 48, md: 56 }}>
-              Design systems{" "}
-              <Text
-                component="span"
-                inherit
-                variant="gradient"
-              >
-                you can see.
-              </Text>
-            </Title>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <Text size="xl" c="dimmed" ta="center" maw={600}>
-              Visual editor for Mantine. Build themes, construct pages, and ship
-              production-ready UI — all from a visual workspace.
-            </Text>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <Group gap="md" justify="center">
-              <Button
-                component="a"
-                href={APP_URL}
-                size="xl"
-                variant="gradient"
-                rightSection={<IconArrowRight size={20} />}
-                radius="xl"
-              >
-                Start Building
-              </Button>
-              <Button
-                size="xl"
-                variant="default"
-                leftSection={<IconArrowDown size={20} />}
-                radius="xl"
-                onClick={() => {
-                  document
-                    .getElementById("demo")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Playground
-              </Button>
-            </Group>
-          </motion.div>
-
-          {/* Editor Mockup using Mantine components */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            style={{ width: "100%", maxWidth: 900 }}
-          >
-            <Paper
-              radius="lg"
-              p={0}
-              mt="xl"
-              style={{
-                overflow: "hidden",
-                border:
-                  "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4))",
+              leftSection={<IconArrowDown size={"1.25rem"} />}
+              onClick={() => {
+                document
+                  .getElementById("demo")
+                  ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              {/* Browser Chrome */}
-              <Group
-                gap="xs"
-                px="md"
-                py="sm"
-                bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7))"
-                style={{
-                  borderBottom:
-                    "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
-                }}
-              >
-                <Group gap={6}>
-                  <Box
-                    w={12}
-                    h={12}
-                    bg="red.6"
-                    style={{ borderRadius: "50%" }}
-                  />
-                  <Box
-                    w={12}
-                    h={12}
-                    bg="yellow.6"
-                    style={{ borderRadius: "50%" }}
-                  />
-                  <Box
-                    w={12}
-                    h={12}
-                    bg="green.6"
-                    style={{ borderRadius: "50%" }}
-                  />
-                </Group>
-                <Center
-                  mx="auto"
-                  px="lg"
-                  py={4}
-                  bg="light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6))"
-                  style={{ borderRadius: "var(--mantine-radius-sm)" }}
-                >
-                  <Text size="xs" c="dimmed">
-                    app.overcore.dev
-                  </Text>
-                </Center>
-              </Group>
-
-              {/* Editor Layout */}
-              <Group gap={0} align="stretch" wrap="nowrap" h={300}>
-                {/* Sidebar */}
-                <Stack
-                  gap="xs"
-                  p="sm"
-                  w={60}
-                  bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
-                  style={{
-                    borderRight:
-                      "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
-                  }}
-                >
-                  <Skeleton w={40} h={40} radius="md" animate={false} />
-                  <Skeleton w={40} h={40} radius="md" animate={false} />
-                  <Skeleton w={40} h={40} radius="md" animate={false} />
-                  <Skeleton w={40} h={40} radius="md" animate={false} />
-                </Stack>
-
-                {/* Main Canvas */}
-                <Box
-                  flex={1}
-                  p="md"
-                  bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))"
-                >
-                  <Stack gap="md" h="100%">
-                    {/* Toolbar */}
-                    <Group gap="xs">
-                      <Skeleton w={80} h={28} radius="sm" animate={false} />
-                      <Skeleton w={80} h={28} radius="sm" animate={false} />
-                      <Skeleton w={80} h={28} radius="sm" animate={false} />
-                    </Group>
-
-                    {/* Canvas Content - Card Preview */}
-                    <Paper
-                      p="lg"
-                      radius="md"
-                      bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6))"
-                      flex={1}
-                    >
-                      <Stack gap="sm">
-                        <Skeleton w="60%" h={20} radius="sm" animate={false} />
-                        <Skeleton w="80%" h={14} radius="sm" animate={false} />
-                        <Skeleton w="70%" h={14} radius="sm" animate={false} />
-                        <Group gap="xs" mt="md">
-                          <Box
-                            px="md"
-                            py={6}
-                            style={{
-                              borderRadius: "var(--mantine-radius-xl)",
-                              background: gradientStyle,
-                            }}
-                          >
-                            <Skeleton
-                              w={50}
-                              h={14}
-                              radius="sm"
-                              animate={false}
-                            />
-                          </Box>
-                          <Skeleton w={80} h={28} radius="xl" animate={false} />
-                        </Group>
-                      </Stack>
-                    </Paper>
-                  </Stack>
-                </Box>
-
-                {/* Inspector */}
-                <Stack
-                  gap="sm"
-                  p="md"
-                  w={180}
-                  bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
-                  style={{
-                    borderLeft:
-                      "1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5))",
-                  }}
-                >
-                  <Skeleton w="100%" h={16} radius="sm" animate={false} />
-                  <Skeleton w="100%" h={32} radius="sm" animate={false} />
-                  <Skeleton w="100%" h={32} radius="sm" animate={false} />
-                  <Skeleton w="100%" h={32} radius="sm" animate={false} />
-                  <Group gap={6} mt="xs">
-                    <Box
-                      w={24}
-                      h={24}
-                      bg="blue.6"
-                      style={{ borderRadius: 4 }}
-                    />
-                    <Box
-                      w={24}
-                      h={24}
-                      bg="green.6"
-                      style={{ borderRadius: 4 }}
-                    />
-                    <Box
-                      w={24}
-                      h={24}
-                      bg="yellow.6"
-                      style={{ borderRadius: 4 }}
-                    />
-                    <Box w={24} h={24} bg="red.6" style={{ borderRadius: 4 }} />
-                    <Box
-                      w={24}
-                      h={24}
-                      bg="grape.6"
-                      style={{ borderRadius: 4 }}
-                    />
-                  </Group>
-                </Stack>
-              </Group>
-            </Paper>
+              See Playground
+            </Button>
           </motion.div>
         </Stack>
-      </Container>
+      </Box>
     </Box>
   );
 }

@@ -17,6 +17,7 @@ import {
   Stack,
   Text,
   Tooltip,
+  useComputedColorScheme,
 } from "@mantine/core";
 import {
   IconLayoutList,
@@ -253,13 +254,14 @@ function NodeTreeItem({ node, depth = 0 }: NodeTreeItemProps) {
 
 export function PlaygroundSidebar() {
   const { nodes, addNode, reset } = usePlaygroundContext();
+  const scheme = useComputedColorScheme();
 
   const handleAddRootComponent = (type: string) => {
     addNode(null, type);
   };
 
   return (
-    <Paper h="100%" radius={0} style={{ borderRight: "1px solid var(--mantine-color-default-border)" }}>
+    <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderRight: "1px solid var(--mantine-color-default-border)" }}>
       <Stack gap={0} h="100%">
         {/* Header */}
         <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>

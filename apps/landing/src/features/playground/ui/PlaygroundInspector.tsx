@@ -21,6 +21,7 @@ import {
   Textarea,
   TextInput,
   Tooltip,
+  useComputedColorScheme,
 } from "@mantine/core";
 import {
   IconTrash,
@@ -202,10 +203,11 @@ function PropControl({ prop, value, onChange }: PropControlProps) {
 export function PlaygroundInspector() {
   const { selectedNodeId, getSelectedNode, updateNodeProp, deleteNode } = usePlaygroundContext();
   const selectedNode = getSelectedNode();
+  const scheme = useComputedColorScheme();
 
   if (!selectedNode) {
     return (
-      <Paper h="100%" radius={0} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
+      <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
         <Box p="lg" h="100%">
           <Stack align="center" justify="center" h="100%" gap="sm">
             <Text c="dimmed" size="sm" ta="center">
@@ -221,7 +223,7 @@ export function PlaygroundInspector() {
   const Icon = iconMap[selectedNode.type] ?? IconNote;
 
   return (
-    <Paper h="100%" radius={0} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
+    <Paper h="100%" radius={0} bg={scheme === "light" ? "gray.1" : "dark.8"} style={{ borderLeft: "1px solid var(--mantine-color-default-border)" }}>
       <Stack gap={0} h="100%">
         {/* Header */}
         <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>

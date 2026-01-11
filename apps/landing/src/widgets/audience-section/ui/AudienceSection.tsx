@@ -22,7 +22,7 @@ const containerVariants = createStaggerContainer(0.15);
 
 export function AudienceSection() {
   return (
-    <Box component="section" py={80} bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))">
+    <Box component="section" py={80} bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
       <Container size="lg">
         <Stack align="center" gap="xl" mb={60}>
           <Badge

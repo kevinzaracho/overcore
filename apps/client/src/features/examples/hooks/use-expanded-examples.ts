@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { database } from "@lib/storage/database";
-import { exampleComponentsSorted } from "../components/exampleComponents";
+import { exampleComponentsSorted } from "@overcore/examples";
 
 const DB_KEY = "expanded-examples";
 

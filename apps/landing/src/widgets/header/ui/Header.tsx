@@ -35,50 +35,91 @@ export function Header() {
         transition: "background-color 0.2s, border-color 0.2s",
       }}
     >
-      <Container size="lg" py="md">
+      <Container size="lg" py="xs">
         <Group justify="space-between">
-          <Group
-            gap="xs"
-            style={{ cursor: "pointer" }}
+          {/* Left side - Logo */}
+          <Paper
+            px="sm"
+            py={6}
+            radius="xl"
+            shadow={scrolled ? undefined : "md"}
+            style={{
+              cursor: "pointer",
+              backgroundColor: scrolled ? "transparent" : undefined,
+              transition: "background-color 0.2s, box-shadow 0.2s",
+            }}
             onClick={() => {
               window.scrollTo({ top: 0, behavior: "smooth" });
               history.replaceState(null, "", window.location.pathname);
             }}
           >
-            <Logo size={32} />
-            <Title order={3} fz="1.5rem" ff="'Nunito', sans-serif" fw="bold" visibleFrom="xs">
-              Overcore
-            </Title>
-          </Group>
+            <Group gap="xs">
+              <Logo size={28} />
+              <Title
+                order={3}
+                fz="1.25rem"
+                ff="'Nunito', sans-serif"
+                fw="bold"
+                visibleFrom="xs"
+              >
+                Overcore
+              </Title>
+            </Group>
+          </Paper>
 
-          {/* Desktop */}
-          <Group gap="sm" visibleFrom="sm">
-            <ColorSchemeMenu />
-            <Button
-              component="a"
-              href={APP_URL}
-              variant="gradient"
-              rightSection={<IconArrowRight size={16} />}
-              radius="xl"
-            >
-              Open App
-            </Button>
-          </Group>
+          {/* Desktop - Right side */}
+          <Paper
+            px="xs"
+            py={4}
+            radius="xl"
+            shadow={scrolled ? undefined : "md"}
+            visibleFrom="sm"
+            style={{
+              backgroundColor: scrolled ? "transparent" : undefined,
+              transition: "background-color 0.2s, box-shadow 0.2s",
+            }}
+          >
+            <Group gap="xs">
+              <ColorSchemeMenu />
+              <Button
+                component="a"
+                href={APP_URL}
+                variant="gradient"
+                rightSection={<IconArrowRight size={16} />}
+                radius="xl"
+                size="sm"
+              >
+                Open App
+              </Button>
+            </Group>
+          </Paper>
 
-          {/* Mobile - no hotkey, desktop handles it */}
-          <Group gap="xs" hiddenFrom="sm">
-            <ColorSchemeMenu disableHotkey />
-            <Button
-              component="a"
-              href={APP_URL}
-              variant="gradient"
-              rightSection={<IconArrowRight size={14} />}
-              radius="xl"
-              size="xs"
-            >
-              Open App
-            </Button>
-          </Group>
+          {/* Mobile - Right side */}
+          <Paper
+            px="xs"
+            py={4}
+            radius="xl"
+            shadow={scrolled ? undefined : "md"}
+            hiddenFrom="sm"
+            style={{
+              backgroundColor: scrolled ? "transparent" : undefined,
+              transition: "background-color 0.2s, box-shadow 0.2s",
+            }}
+          >
+            <Group gap="xs">
+              <ColorSchemeMenu disableHotkey />
+              <Button
+                component="a"
+                href={APP_URL}
+                variant="gradient"
+                rightSection={<IconArrowRight size={14} />}
+                radius="xl"
+                size="xs"
+              >
+                Open App
+              </Button>
+            </Group>
+          </Paper>
         </Group>
       </Container>
     </Paper>

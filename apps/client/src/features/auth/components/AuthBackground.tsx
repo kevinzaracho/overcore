@@ -1,7 +1,7 @@
 import { Box } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useMemo } from "react";
-import { AutoScrollExamples } from "./AutoScrollExamples";
+import { AutoScrollExamples } from "@overcore/examples";
 
 export function AuthBackground() {
   const isMd = useMediaQuery("(min-width: 62em)", undefined, {
