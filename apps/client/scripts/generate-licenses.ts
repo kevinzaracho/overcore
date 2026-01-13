@@ -4,7 +4,7 @@
  * Run during build to ensure licenses are always up to date
  */
 
-import { init } from "license-checker-rseidelsohn";
+import { init } from "license-checker-evergreen";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

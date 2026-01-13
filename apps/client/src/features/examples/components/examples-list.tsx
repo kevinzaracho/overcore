@@ -50,9 +50,9 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import firstImage from "./1.png?url";
-import secondImage from "./2.png?url";
-import thirdImage from "./3.png?url";
+import firstImage from "./1.webp?url";
+import secondImage from "./2.webp?url";
+import thirdImage from "./3.webp?url";
 
 // -------------------- BUTTON --------------------
 
