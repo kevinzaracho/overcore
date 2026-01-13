@@ -1,0 +1,1 @@
+export { ProviderMantine } from "./provider";

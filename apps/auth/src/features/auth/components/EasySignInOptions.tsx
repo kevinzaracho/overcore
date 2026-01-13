@@ -11,7 +11,7 @@ import {
 import { IconChevronRight } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import type { EasySignInUser } from "@shared/types";
+import type { EasySignInUser } from "@overcore/shared";
 import { useQueryEasdySignIn } from "../hooks/useQueryEasySignIn";
 
 interface EasySignInOptionsProps {

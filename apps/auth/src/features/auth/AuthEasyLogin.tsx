@@ -19,7 +19,7 @@ import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
 import { useQueryEasdySignIn } from "./hooks/useQueryEasySignIn";
 import { useGuestMode } from "./hooks/useGuestMode";
 import { apiPost } from "@lib/api/api-client";
-import type { EasySignInAvailableResponse, EasySignInUnavailableReason } from "@shared/types";
+import type { EasySignInAvailableResponse, EasySignInUnavailableReason } from "@overcore/shared";
 
 interface EasySignInError {
   reason: EasySignInUnavailableReason;

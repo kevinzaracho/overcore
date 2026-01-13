@@ -14,7 +14,6 @@ import { IconLogin2, IconPlus, IconUserQuestion } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { EasySignInOptions } from "./components/EasySignInOptions";
 import { LogoText } from "./components/LogoText";
-import { openLicensesModal } from "./openLicensesModal";
 import { TermsOrPrivacy } from "./TermsOrPrivacy";
 import { useAuthRedirect } from "./hooks/useAuthRedirect";
 import { useGuestMode } from "./hooks/useGuestMode";
@@ -106,18 +105,6 @@ export function AuthIndex() {
               {t("privacyPolicy")}
             </Anchor>
             .
-          </Text>
-
-          <Text size="xs" c="dimmed" ta={"center"}>
-            <Anchor
-              component="button"
-              type="button"
-              onClick={() => {
-                openLicensesModal();
-              }}
-            >
-              {t("openSourceLicenses")}
-            </Anchor>
           </Text>
         </Stack>
       </FocusTrap>

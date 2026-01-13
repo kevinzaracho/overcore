@@ -16,7 +16,7 @@ import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconLock, IconUser } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
@@ -40,7 +40,6 @@ interface SignInResponse {
 export function AuthLogin() {
   const [saveAsEasySignIn, setSaveAsEasySignIn] = useState(false);
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { getAuthPath, getRedirectUrl, getRedirectParam } = useAuthRedirect();
   const redirectParam = getRedirectParam();
   const { t } = useTranslation("auth");
@@ -74,7 +73,7 @@ export function AuthLogin() {
         // Check if this is a "email not verified" error - redirect to verification page
         if (json.code === "EMAIL_NOT_VERIFIED" && json.email) {
           const confirmPath = `/auth/new/confirm?email=${encodeURIComponent(json.email)}${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ""}`;
-          navigate(confirmPath);
+          window.location.href = confirmPath;
           return json;
         }
 
@@ -117,9 +116,8 @@ export function AuthLogin() {
       // Only navigate if we confirmed authentication
       if (refetchResult.data === "authenticated") {
         // Disable guest mode now that user is logged in
-        // Local projects will remain in IndexedDB and can be accessed later
         disableGuestMode();
-        navigate(getRedirectUrl());
+        window.location.href = getRedirectUrl();
       } else {
         // Cookie may not have been saved - show error
         console.error("[AuthLogin] Login succeeded but auth check failed:", refetchResult.data);

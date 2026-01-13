@@ -1,7 +1,7 @@
 {
   "name": "overcore-monorepo",
   "private": true,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
@@ -14,9 +14,11 @@
     "dev:client": "turbo run dev --filter=@overcore/client",
     "dev:server": "turbo run dev --filter=@overcore/server",
     "dev:landing": "turbo run dev --filter=@overcore/landing",
+    "dev:auth": "turbo run dev --filter=@overcore/auth",
     "build:client": "turbo run build --filter=@overcore/client",
     "build:server": "turbo run build --filter=@overcore/server",
     "build:landing": "turbo run build --filter=@overcore/landing",
+    "build:auth": "turbo run build --filter=@overcore/auth",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
     "prepare": "cp scripts/hooks/pre-commit .git/hooks/pre-commit 2>/dev/null && chmod +x .git/hooks/pre-commit || true",
     "bump": "npx tsx scripts/bump-version.ts"

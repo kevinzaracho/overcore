@@ -1,6 +1,6 @@
 # Docker Compose for Overcore (Monorepo)
 # =======================================
-# Deploy all 4 services with a single push to GitHub
+# Deploy all 5 services with a single push to GitHub
 #
 # COOLIFY CONFIGURATION:
 # ----------------------
@@ -10,6 +10,7 @@
 # After deployment, assign domains in Coolify UI:
 # - landing → https://overcore.dev
 # - client  → https://app.overcore.dev
+# - auth    → https://auth.overcore.dev
 # - server  → https://api.overcore.dev:3000
 # - preview → https://preview.overcore.dev
 
@@ -125,6 +126,7 @@ services:
       args:
         # Build-time variables (baked into the JS bundle)
         - VITE_APP_URL=${VITE_APP_URL:-https://app.overcore.dev}
+        - VITE_AUTH_URL=${VITE_AUTH_URL:-https://auth.overcore.dev}
     expose:
       - "80"
     healthcheck:
@@ -134,6 +136,30 @@ services:
       start_period: 5s
       retries: 3
     restart: unless-stopped
+
+  # ==========================================================================
+  # AUTH (Authentication SPA)
+  # ==========================================================================
+  auth:
+    build:
+      context: .
+      dockerfile: apps/auth/Dockerfile
+      args:
+        # Build-time variables (baked into the JS bundle)
+        - VITE_API_URL=${VITE_API_URL:?}
+        - VITE_APP_URL=${VITE_APP_URL:-https://app.overcore.dev}
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
 
 # ==========================================================================
 # NETWORKS - Connect to Coolify's internal network for DB access

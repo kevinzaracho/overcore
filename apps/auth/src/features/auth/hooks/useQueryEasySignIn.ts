@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { EasySignInAvailableResponse } from "@shared/types";
+import type { EasySignInAvailableResponse } from "@overcore/shared";
 import { apiGet } from "@lib/api/api-client";
 
 export function useQueryEasdySignIn() {
