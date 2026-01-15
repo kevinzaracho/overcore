@@ -51,7 +51,8 @@ const mantineDefaultTemplate: ThemeTemplate = {
 const nordTemplate: ThemeTemplate = {
   id: "nord",
   name: "Nord",
-  description: "Arctic, north-bluish color palette designed for clean and uncluttered UI",
+  description:
+    "Arctic, north-bluish color palette designed for clean and uncluttered UI",
   category: "modern",
   icon: "IconWaveSine",
   preview: {
@@ -930,7 +931,8 @@ const solarizedTemplate: ThemeTemplate = {
 const tokyoNightTemplate: ThemeTemplate = {
   id: "tokyo-night",
   name: "Tokyo Night",
-  description: "A clean, dark theme that celebrates the lights of Tokyo at night",
+  description:
+    "A clean, dark theme that celebrates the lights of Tokyo at night",
   category: "vibrant",
   icon: "IconFlower",
   preview: {
@@ -2295,16 +2297,16 @@ const grow2onTemplate: ThemeTemplate = {
         "hsl(220, 30%, 15%)",
       ],
       orange: [
-        "hsl(24, 100%, 95%)",
-        "hsl(24, 100%, 90%)",
-        "hsl(24, 100%, 83%)",
-        "hsl(24, 100%, 74%)",
-        "hsl(24, 100%, 65%)",
-        "hsl(24, 100%, 58%)",
-        "hsl(24, 98%, 54%)",
-        "hsl(24, 94%, 50%)",
-        "hsl(24, 90%, 48%)",
-        "hsl(24, 87%, 45%)",
+        "#fff4e6",
+        "#ffe8cc",
+        "#ffd8a8",
+        "#ffc078",
+        "#ffa94d",
+        "#ff922b",
+        "#f56406",
+        "#f76707",
+        "#e8590c",
+        "#d9480f",
       ],
       blue: [
         "hsl(222, 100%, 98%)",
@@ -2331,16 +2333,16 @@ const grow2onTemplate: ThemeTemplate = {
         "hsl(269, 87%, 45%)",
       ],
       pink: [
-        "hsl(327, 100%, 97%)",
-        "hsl(327, 100%, 94%)",
-        "hsl(327, 91%, 87%)",
-        "hsl(327, 90%, 81%)",
-        "hsl(327, 88%, 74%)",
-        "hsl(327, 82%, 67%)",
-        "hsl(327, 76%, 59%)",
-        "hsl(327, 67%, 52%)",
-        "hsl(327, 68%, 45%)",
-        "hsl(327, 69%, 38%)",
+        "#fff0f6",
+        "#ffdeeb",
+        "#fcc2d7",
+        "#faa2c1",
+        "#f783ac",
+        "#f06595",
+        "#e7007e",
+        "#d6336c",
+        "#c2255c",
+        "#a61e4d",
       ],
       red: [
         "hsl(359, 100%, 98%)",
@@ -2364,7 +2366,8 @@ const grow2onTemplate: ThemeTemplate = {
 const customThemeTemplate: ThemeTemplate = {
   id: "custom",
   name: "Custom Theme",
-  description: "Start with Mantine defaults and import your own JSON configuration",
+  description:
+    "Start with Mantine defaults and import your own JSON configuration",
   category: "custom",
   icon: "IconCode",
   preview: {
