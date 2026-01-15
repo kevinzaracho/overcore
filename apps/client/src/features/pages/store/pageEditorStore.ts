@@ -565,11 +565,24 @@ function getNodeSiblings(nodes: PageNode[], nodeId: string): PageNode[] {
 
 /**
  * Deep clone a node with new IDs
+ * Also clones nodes inside slot props (leftSection, rightSection, icon, etc.)
  */
 function cloneNodeWithNewIds(node: PageNode): PageNode {
+  // Clone slot props with new IDs
+  let clonedProps = node.props ? { ...node.props } : undefined;
+  if (clonedProps) {
+    for (const propName of SLOT_PROPS) {
+      const propValue = clonedProps[propName];
+      if (isPageNode(propValue)) {
+        clonedProps[propName] = cloneNodeWithNewIds(propValue);
+      }
+    }
+  }
+  
   const newNode: PageNode = {
     ...node,
     id: crypto.randomUUID(),
+    props: clonedProps,
     children: node.children?.map(child => cloneNodeWithNewIds(child)),
   };
   return newNode;

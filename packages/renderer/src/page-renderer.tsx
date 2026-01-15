@@ -73,17 +73,9 @@ function renderSlotValue(slotValue: SlotValue, options: SlotRenderOptions = {}):
     return null;
   }
 
-  // Special case for TablerIcon - simple rendering
-  if (slotValue.type === "TablerIcon" && slotValue.props?.icon) {
-    return createElement(TablerIcon, {
-      icon: slotValue.props.icon as string,
-      color: (slotValue.props.color as string) || "currentColor",
-      size: (slotValue.props.size as string) || "1em",
-      strokeWidth: (slotValue.props.strokeWidth as number) || 2,
-    });
-  }
-
-  // If it's a full PageNode, render it recursively
+  // If it's a full PageNode (has id), render it recursively to get data-node-id
+  // This must come BEFORE the TablerIcon special case so that TablerIcon PageNodes
+  // are rendered with proper data attributes for selection in the editor
   if (isPageNode(slotValue)) {
     // Pass a subset of options to avoid circular dependency
     return renderPageNode(slotValue, {
@@ -91,6 +83,16 @@ function renderSlotValue(slotValue: SlotValue, options: SlotRenderOptions = {}):
       onNodeOutline: options.onNodeOutline,
       outlinedNodeId: options.outlinedNodeId,
       editorMode: options.editorMode,
+    });
+  }
+
+  // Special case for TablerIcon without id - simple rendering (legacy/non-PageNode slots)
+  if (slotValue.type === "TablerIcon" && slotValue.props?.icon) {
+    return createElement(TablerIcon, {
+      icon: slotValue.props.icon as string,
+      color: (slotValue.props.color as string) || "currentColor",
+      size: (slotValue.props.size as string) || "1em",
+      strokeWidth: (slotValue.props.strokeWidth as number) || 2,
     });
   }
 
