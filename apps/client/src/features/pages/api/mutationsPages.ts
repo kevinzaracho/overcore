@@ -111,10 +111,11 @@ export function useMutationCreatePage() {
 /**
  * Mutation hook to update a page (rename or content)
  *
- * Uses optimistic updates for rename:
- * - Immediately updates page name in list and details cache
+ * Uses optimistic updates:
+ * - Immediately updates page details cache with new name/nodesJson/settings
+ * - Immediately updates page name in list cache (for rename)
  * - On error: rolls back to previous values
- * - On settled: invalidates to sync with server
+ * - On settled: invalidates list to sync with server (but NOT page details to avoid flickering)
  */
 export function useMutationUpdatePage() {
   const queryClient = useQueryClient();
@@ -140,13 +141,8 @@ export function useMutationUpdatePage() {
       });
     },
 
-    onMutate: async ({ pageId, name, projectId }) => {
-      // Only do optimistic updates for rename operations (when name is provided)
-      if (!name) {
-        return { previousList: undefined, previousDetails: undefined };
-      }
-
-      // Cancel outgoing refetches
+    onMutate: async ({ pageId, name, nodesJson, settings, projectId }) => {
+      // Cancel outgoing refetches to prevent race conditions
       const cancelPromises = [
         queryClient.cancelQueries({ queryKey: ["page", pageId] }),
       ];
@@ -157,7 +153,7 @@ export function useMutationUpdatePage() {
       }
       await Promise.all(cancelPromises);
 
-      // Snapshot previous values
+      // Snapshot previous values for rollback
       const previousDetails = queryClient.getQueryData<PageDetailsResponse>([
         "page",
         pageId,
@@ -166,17 +162,19 @@ export function useMutationUpdatePage() {
         ? queryClient.getQueryData<PageSummary[]>(["pages", projectId])
         : undefined;
 
-      // Optimistically update page details
+      // Optimistically update page details with all provided fields
       if (previousDetails) {
         queryClient.setQueryData<PageDetailsResponse>(["page", pageId], {
           ...previousDetails,
-          name,
+          ...(name !== undefined && { name }),
+          ...(nodesJson !== undefined && { nodesJson }),
+          ...(settings !== undefined && { settings }),
           updatedAt: new Date().toISOString(),
         });
       }
 
-      // Optimistically update pages list
-      if (previousList && projectId) {
+      // Optimistically update pages list (only name is shown in list)
+      if (previousList && projectId && name !== undefined) {
         queryClient.setQueryData<PageSummary[]>(
           ["pages", projectId],
           previousList.map((page) =>
@@ -207,10 +205,9 @@ export function useMutationUpdatePage() {
     },
 
     onSettled: (_, __, variables) => {
-      // Invalidate to sync with server
-      queryClient.invalidateQueries({
-        queryKey: ["page", variables.pageId],
-      });
+      // Only invalidate the pages list to sync timestamps
+      // Do NOT invalidate page details - we already have the correct data from optimistic update
+      // This prevents the flickering issue where old data briefly appears during refetch
       if (variables.projectId) {
         queryClient.invalidateQueries({
           queryKey: ["pages", variables.projectId],
