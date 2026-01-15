@@ -612,20 +612,32 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   ],
 
   Anchor: [
-    ...baseBoxProps,
-    { name: "children", type: "children", label: "Text", category: "content" },
-    { name: "href", type: "string", label: "Href", category: "behavior" },
-    { name: "target", type: "select", label: "Target", category: "behavior", options: [
+    { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
+    { name: "href", type: "string", label: "Href", category: "behavior", priority: 95 },
+    { name: "target", type: "select", label: "Target", category: "behavior", priority: 90, options: [
       { value: "_self", label: "Self" },
       { value: "_blank", label: "Blank" },
       { value: "_parent", label: "Parent" },
       { value: "_top", label: "Top" },
     ]},
-    { name: "underline", type: "select", label: "Underline", category: "style", options: [
+    { name: "underline", type: "select", label: "Underline", category: "style", priority: 85, options: [
       { value: "always", label: "Always" },
       { value: "hover", label: "Hover" },
       { value: "never", label: "Never" },
+      { value: "not-hover", label: "Not Hover" },
     ]},
+    { name: "size", type: "size", label: "Size", category: "style", description: "Controls font-size and line-height", priority: 80, options: sizeOptions },
+    { name: "lineClamp", type: "number", label: "Line Clamp", category: "style", description: "Number of lines after which text will be truncated", priority: 70 },
+    { name: "truncate", type: "select", label: "Truncate", category: "style", description: "Side on which text must be truncated", priority: 60, options: [
+      { value: "end", label: "End" },
+      { value: "start", label: "Start" },
+    ]},
+    { name: "inherit", type: "boolean", label: "Inherit", category: "style", description: "Inherit font properties from parent", defaultValue: false, priority: 50 },
+    { name: "variant", type: "select", label: "Variant", category: "style", description: "Text variant", priority: 40, options: [
+      { value: "text", label: "Text" },
+      { value: "gradient", label: "Gradient" },
+    ]},
+    ...baseBoxProps,
   ],
 
   Highlight: [
