@@ -86,12 +86,12 @@ export function FontFamilyPropControl({
         </Text>
       )}
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} keepMounted={false}>
         <Popover.Target>
           <Button
             size="xs"
             variant="default"
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
           >
             {!value ? t("system") : null}
 

@@ -6,9 +6,14 @@
  * - Framer Motion animations for expand/collapse
  * - Visual feedback for selection, outline, and drag states
  * - Nesting depth lines
+ * 
+ * PERFORMANCE OPTIMIZED:
+ * - Uses Zustand selectors instead of Context for granular reactivity
+ * - Memoized with React.memo to prevent unnecessary re-renders
+ * - Only re-renders when its specific node or selection state changes
  */
 
-import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import {
   ActionIcon,
   Badge,
@@ -42,7 +47,7 @@ import {
   IconArrowBarToDown,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
+import React, {
   createElement,
   useCallback,
   useEffect,
@@ -98,24 +103,30 @@ interface NodeTreeItemProps {
   slotParentId?: string;
 }
 
-export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTreeItemProps) {
+/**
+ * Inner implementation of NodeTreeItem
+ * Separated to allow React.memo wrapper
+ */
+function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTreeItemProps) {
   const { t } = useTranslation("pages");
-  const {
-    selectedNodeId,
-    outlinedNodeId,
-    selectNode,
-    setOutlinedNode,
-    addNode,
-    removeNode,
-    updateNodeMeta,
-    updateNodeProps,
-    duplicateNode,
-    toggleNodeVisibility,
-    getNodeIndex,
-    getNodeSiblings,
-    getParentNode,
-    moveNode,
-  } = usePageEditorContext();
+  
+  // Use Zustand selectors for granular reactivity - only re-render when OUR state changes
+  const isSelected = usePageEditorStore((s) => s.selectedNodeId === node.id);
+  const isOutlined = usePageEditorStore((s) => s.outlinedNodeId === node.id);
+  
+  // Get stable action references from store (these don't cause re-renders)
+  const selectNode = usePageEditorStore((s) => s.selectNode);
+  const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
+  const addNode = usePageEditorStore((s) => s.addNode);
+  const removeNode = usePageEditorStore((s) => s.removeNode);
+  const updateNodeMeta = usePageEditorStore((s) => s.updateNodeMeta);
+  const updateNodeProps = usePageEditorStore((s) => s.updateNodeProps);
+  const duplicateNode = usePageEditorStore((s) => s.duplicateNode);
+  const toggleNodeVisibility = usePageEditorStore((s) => s.toggleNodeVisibility);
+  const getNodeIndex = usePageEditorStore((s) => s.getNodeIndex);
+  const getNodeSiblings = usePageEditorStore((s) => s.getNodeSiblings);
+  const getParentNode = usePageEditorStore((s) => s.getParentNode);
+  const moveNode = usePageEditorStore((s) => s.moveNode);
 
   // Use optional hook to handle cases where DragDropProvider might not be available
   const dragDropContext = useDragDropOptional();
@@ -139,8 +150,6 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
   const nodeRef = useRef<HTMLDivElement>(null);
 
   const hasChildren = node.children && node.children.length > 0;
-  const isSelected = selectedNodeId === node.id;
-  const isOutlined = outlinedNodeId === node.id;
   const canNodeHaveChildren = !noChildren.includes(node.type);
   const isHidden = node.meta?._hidden === true;
   const isSlot = Boolean(slotName);
@@ -873,3 +882,21 @@ export function NodeTreeItem({ node, depth = 0, slotName, slotParentId }: NodeTr
     </motion.div>
   );
 }
+
+/**
+ * Memoized NodeTreeItem component
+ * Only re-renders when the node data or slot info changes
+ */
+export const NodeTreeItem = React.memo(
+  NodeTreeItemInner,
+  (prevProps, nextProps) => {
+    // Only re-render if the node data actually changed
+    // This prevents re-renders from parent context changes
+    return (
+      prevProps.node === nextProps.node &&
+      prevProps.depth === nextProps.depth &&
+      prevProps.slotName === nextProps.slotName &&
+      prevProps.slotParentId === nextProps.slotParentId
+    );
+  }
+);

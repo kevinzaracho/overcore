@@ -171,13 +171,13 @@ export function ColorPropControl({
         </Box>
       )}
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} keepMounted={false}>
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
             aria-label={`Select ${(label ?? 'color').toLowerCase()}`}
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
             leftSection={
               displayColor ? (
                 <ColorSwatch color={displayColor} size="1rem" />

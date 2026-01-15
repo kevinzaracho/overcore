@@ -8,17 +8,25 @@
  * - Custom labels + component type display
  * - RadioIndicator for outline state (independent from selection)
  * - Context menu for rename/delete/add child
+ * 
+ * PERFORMANCE OPTIMIZED:
+ * - Removed LayoutGroup to prevent expensive layout calculations
+ * - Conditional animations based on tree size
+ * - Uses Zustand selectors for minimal re-renders
  */
 
-import { useCallback, type DragEvent } from "react";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { useCallback, useMemo, type DragEvent } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Box, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { usePageEditorContext } from "@features/editor/page/context/PageEditorContext";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { AddComponentPopup } from "./AddComponentPopup";
 import { createNodeWithDefaults } from "../default-props";
 import { DragDropProvider, useDragDrop } from "../dnd";
 import { NodeTreeItem } from "./NodeTreeItem";
+
+// Threshold for disabling animations (performance optimization)
+const ANIMATION_THRESHOLD = 50;
 
 /**
  * Root drop zone for dropping items at root level
@@ -71,10 +79,25 @@ function RootDropZone() {
 /**
  * Inner tree component (needs DragDropProvider context)
  */
-function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }) {
+function PageNodeTreeInner({ showAddButton = true, nodesJson }: { showAddButton?: boolean; nodesJson: import("@shared/schemas").PageNode[] }) {
   const { t } = useTranslation("pages");
-  const { nodesJson, selectNode, addNode } = usePageEditorContext();
+  // Use individual selectors to avoid creating new objects on each render
+  const selectNode = usePageEditorStore((s) => s.selectNode);
+  const addNode = usePageEditorStore((s) => s.addNode);
   const { cancelDrag } = useDragDrop();
+
+  // Count total nodes recursively for animation threshold
+  const totalNodeCount = useMemo(() => {
+    const countNodes = (nodes: import("@shared/schemas").PageNode[]): number => {
+      return nodes.reduce((acc, node) => {
+        return acc + 1 + (node.children ? countNodes(node.children) : 0);
+      }, 0);
+    };
+    return countNodes(nodesJson);
+  }, [nodesJson]);
+
+  // Disable animations for large trees
+  const useAnimations = totalNodeCount < ANIMATION_THRESHOLD;
 
   const handleClickOutside = useCallback(() => {
     selectNode(null);
@@ -114,27 +137,29 @@ function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }
       onDragEnd={handleDragEnd}
       style={{ minHeight: "100%" }}
     >
-      <LayoutGroup>
-        <Stack gap="xs">
+      {/* Removed LayoutGroup - too expensive for large trees */}
+      <Stack gap="xs">
+        {useAnimations ? (
           <AnimatePresence mode="popLayout" initial={false}>
             {nodesJson.map((node) => (
               <motion.div
                 key={node.id}
-                layout="position"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10, transition: { duration: 0.15 } }}
-                transition={{
-                  layout: { type: "spring", stiffness: 500, damping: 30 },
-                  opacity: { duration: 0.2 },
-                }}
+                transition={{ opacity: { duration: 0.2 } }}
               >
                 <NodeTreeItem node={node} />
               </motion.div>
             ))}
           </AnimatePresence>
-        </Stack>
-      </LayoutGroup>
+        ) : (
+          // No animations for large trees - render directly
+          nodesJson.map((node) => (
+            <NodeTreeItem key={node.id} node={node} />
+          ))
+        )}
+      </Stack>
 
       {/* Root drop zone at bottom */}
       <RootDropZone />
@@ -159,11 +184,12 @@ function PageNodeTreeInner({ showAddButton = true }: { showAddButton?: boolean }
  * Wraps the tree with DragDropProvider
  */
 export function PageNodeTree({ showAddButton = true }: { showAddButton?: boolean }) {
-  const { nodesJson, moveNode } = usePageEditorContext();
+  const nodesJson = usePageEditorStore((s) => s.nodesJson);
+  const moveNode = usePageEditorStore((s) => s.moveNode);
 
   return (
     <DragDropProvider nodesJson={nodesJson} onMoveNode={moveNode}>
-      <PageNodeTreeInner showAddButton={showAddButton} />
+      <PageNodeTreeInner showAddButton={showAddButton} nodesJson={nodesJson} />
     </DragDropProvider>
   );
 }

@@ -204,12 +204,13 @@ export function FlexPropControl({
         withArrow
         shadow="md"
         width={280}
+        keepMounted={false}
       >
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
             styles={{
               label: { fontFamily: "monospace" },
             }}

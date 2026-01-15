@@ -50,8 +50,7 @@ import {
 import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import fuzzysort from "fuzzysort";
-import { usePageEditorContext } from "../context/PageEditorContext";
-import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
+import { usePageEditorStore, findNodeById } from "@features/pages/store/pageEditorStore";
 import { getComponentIcon } from "@features/pages/component-icons";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { createNodeWithDefaults } from "@features/pages/default-props";
@@ -329,12 +328,14 @@ function PropControl({
   onChange,
   onPreview,
   onClearPreview,
+  nodeId,
 }: {
   prop: PropDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
   onPreview?: (value: unknown) => void;
   onClearPreview?: () => void;
+  nodeId?: string;
 }) {
   const handleChange = (v: unknown) => {
     onChange(v);
@@ -354,6 +355,7 @@ function PropControl({
           onChange={handleChange}
           description={prop.description}
           multiline={prop.name === "children"}
+          nodeId={nodeId}
         />
       );
 
@@ -1112,10 +1114,17 @@ function StylePropsSection({
  * - Responsive props (hiddenFrom, visibleFrom, lightHidden, darkHidden)
  * - Style Props (colors, typography, etc.)
  * - Layout Props (margin, padding, sizing, etc.)
+ * 
+ * NOTE: Not memoized because node reference changes on every edit
+ * and we want the component to re-render with the new props.
  */
 function PropsEditor({ node }: { node: PageNode }) {
   const { t } = useTranslation("editor");
-  const { updateNodeProps, setPreviewProps, clearPreviewProps } = usePageEditorContext();
+  
+  // Use Zustand directly for actions - stable references
+  const updateNodeProps = usePageEditorStore((s) => s.updateNodeProps);
+  const setPreviewProps = usePageEditorStore((s) => s.setPreviewProps);
+  const clearPreviewProps = usePageEditorStore((s) => s.clearPreviewProps);
   
   const componentSpecificProps = useMemo(
     () => getComponentSpecificProps(node.type),
@@ -1171,6 +1180,7 @@ function PropsEditor({ node }: { node: PageNode }) {
               onChange={(v) => handlePropChange(prop.name, v)}
               onPreview={(v) => handlePropPreview(prop.name, v)}
               onClearPreview={handleClearPreview}
+              nodeId={node.id}
             />
           ))}
         </PropsSection>
@@ -1187,6 +1197,7 @@ function PropsEditor({ node }: { node: PageNode }) {
               onChange={(v) => handlePropChange(prop.name, v)}
               onPreview={(v) => handlePropPreview(prop.name, v)}
               onClearPreview={handleClearPreview}
+              nodeId={node.id}
             />
           ))}
         </PropsSection>
@@ -1234,26 +1245,34 @@ function CanvasSettings() {
 
 /**
  * Main Inspector Component
+ * 
+ * PERFORMANCE OPTIMIZED:
+ * - Uses Zustand selectors for granular reactivity
+ * - Actions are stable references from the store
  */
 export function PageEditorInspector() {
   const { t } = useTranslation("editor");
-  const { 
-    selectedNodeId, 
-    addNode, 
-    removeNode, 
-    updateNodeMeta, 
-    selectNode,
-    duplicateNode,
-    toggleNodeVisibility,
-    getNodeIndex,
-    getNodeSiblings,
-    getParentNode,
-    moveNode,
-  } = usePageEditorContext();
-  const getNodeById = usePageEditorStore((s) => s.getNodeById);
-  const getSlotInfo = usePageEditorStore((s) => s.getSlotInfo);
   
-  const selectedNode = selectedNodeId ? getNodeById(selectedNodeId) : null;
+  // Use Zustand selectors for granular reactivity
+  const selectedNodeId = usePageEditorStore((s) => s.selectedNodeId);
+  
+  // REACTIVE selector for selectedNode - subscribes to nodesJson changes
+  const selectedNode = usePageEditorStore((s) => 
+    s.selectedNodeId ? findNodeById(s.nodesJson, s.selectedNodeId) : null
+  );
+  
+  // Get stable action references from store
+  const addNode = usePageEditorStore((s) => s.addNode);
+  const removeNode = usePageEditorStore((s) => s.removeNode);
+  const updateNodeMeta = usePageEditorStore((s) => s.updateNodeMeta);
+  const selectNode = usePageEditorStore((s) => s.selectNode);
+  const duplicateNode = usePageEditorStore((s) => s.duplicateNode);
+  const toggleNodeVisibility = usePageEditorStore((s) => s.toggleNodeVisibility);
+  const getNodeIndex = usePageEditorStore((s) => s.getNodeIndex);
+  const getNodeSiblings = usePageEditorStore((s) => s.getNodeSiblings);
+  const getParentNode = usePageEditorStore((s) => s.getParentNode);
+  const moveNode = usePageEditorStore((s) => s.moveNode);
+  const getSlotInfo = usePageEditorStore((s) => s.getSlotInfo);
   
   // Get slot info for the selected node (if it's inside a slot prop)
   const slotInfo = useMemo(() => selectedNodeId ? getSlotInfo(selectedNodeId) : null, [getSlotInfo, selectedNodeId]);
@@ -1365,7 +1384,8 @@ export function PageEditorInspector() {
             canMove={canMove}
             isHidden={isHidden}
           />
-          <PropsEditor node={selectedNode} />
+          {/* key forces remount when node changes, flushing pending edits */}
+          <PropsEditor key={selectedNode.id} node={selectedNode} />
         </Stack>
       </ScrollArea>
     </Box>

@@ -60,12 +60,12 @@ export function NumberPropControl({
   const displayValue = value !== undefined ? String(value) : "–";
 
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange}>
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} keepMounted={false}>
       <Popover.Target>
         <Button
           size="xs"
           variant="default"
-          onClick={() => setPopoverOpened((o) => !o)}
+          onClick={() => handleOpenChange(!popoverOpened)}
         >
           {displayValue}
         </Button>

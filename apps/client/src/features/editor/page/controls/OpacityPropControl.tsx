@@ -82,12 +82,12 @@ export function OpacityPropControl({
   const displayValue = value !== undefined ? value.toFixed(1) : "1";
 
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={220}>
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} width={220} keepMounted={false}>
       <Popover.Target>
         <Button
           size="xs"
           variant="default"
-          onClick={() => setPopoverOpened((o) => !o)}
+          onClick={() => handleOpenChange(!popoverOpened)}
         >
           {displayValue}
         </Button>

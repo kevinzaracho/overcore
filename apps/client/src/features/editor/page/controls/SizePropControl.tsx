@@ -93,12 +93,12 @@ export function SizePropControl({
   const displayValue = value ?? "–";
 
   const popoverContent = (
-    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left">
+    <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left" keepMounted={false}>
       <Popover.Target>
         <Button
           size="xs"
           variant="default"
-          onClick={() => setPopoverOpened((o) => !o)}
+          onClick={() => handleOpenChange(!popoverOpened)}
         >
           {displayValue}
         </Button>

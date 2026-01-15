@@ -112,12 +112,12 @@ export function SizingPropControl({
         </Box>
       )}
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left">
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left" keepMounted={false}>
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
           >
             <Text size="xs">{displayValue}</Text>
           </Button>

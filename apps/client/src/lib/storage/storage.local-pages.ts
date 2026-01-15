@@ -195,6 +195,11 @@ export function useQueryLocalPage(projectId: string | null, pageId: string | nul
     queryKey: ["guest", "project", projectId, "page", pageId],
     queryFn: () => (projectId && pageId ? getLocalPage(projectId, pageId) : null),
     enabled: !!projectId && !!pageId,
+    // Prevent automatic refetches while editing to avoid overwriting local changes
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
   });
 }
 

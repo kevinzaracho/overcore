@@ -1,8 +1,31 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useQueryAuthChecker } from "./useQueryAuthChecker";
 
 const GUEST_MODE_KEY = "overcore:guest-mode";
 const GUEST_VISITED_KEY = "overcore:guest-visited";
+
+/**
+ * Check URL for guest param and persist to localStorage.
+ * This is needed because localStorage doesn't share between subdomains,
+ * so auth app passes ?guest=true when redirecting here.
+ */
+function checkAndPersistGuestFromUrl(): void {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("guest") === "true") {
+    localStorage.setItem(GUEST_MODE_KEY, "true");
+    localStorage.setItem(GUEST_VISITED_KEY, "true");
+    // Clean up URL without reloading
+    params.delete("guest");
+    const newUrl = params.toString() 
+      ? `${window.location.pathname}?${params.toString()}`
+      : window.location.pathname;
+    window.history.replaceState({}, "", newUrl);
+  }
+}
+
+// Run immediately on module load to catch the param before React renders
+checkAndPersistGuestFromUrl();
 
 /**
  * Check if user has explicitly chosen guest mode
@@ -45,6 +68,14 @@ export function useGuestMode() {
   const isUnauthenticated = queryAuthChecker.data === "unauthenticated";
   const isNetworkError = queryAuthChecker.data === "network-error";
   const isLoading = queryAuthChecker.isPending;
+
+  // Clear guest mode flag when user is authenticated
+  // (user logged in, so they're no longer a guest)
+  useEffect(() => {
+    if (isAuthenticated && hasChosenGuestMode()) {
+      localStorage.removeItem(GUEST_MODE_KEY);
+    }
+  }, [isAuthenticated]);
 
   // User is in guest mode if not authenticated and has chosen guest mode
   // or if there's a network error (allow offline usage)

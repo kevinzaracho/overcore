@@ -58,6 +58,8 @@ import {
 } from "@lib/i18n";
 import { AboutModalContent } from "./about";
 import { RenderMainFavicon } from "./render-main-favicon";
+
+const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 import { useQuerySessionUser } from "./useQuerySessionUser";
 import { OperationsIndicators } from "./OperationsIndicators";
 import { ConnectionStatusIndicator } from "./ConnectionStatusIndicator";
@@ -185,16 +187,16 @@ function ButtonAccount() {
             </Box>
             <MenuDivider />
             <MenuItem
-              component={Link}
-              to="/auth"
+              component="a"
+              href={authUrl}
               leftSection={<IconLogin2 size={"1rem"} />}
               color="blue"
             >
               {t("auth:login")}
             </MenuItem>
             <MenuItem
-              component={Link}
-              to="/auth/new"
+              component="a"
+              href={`${authUrl}/auth/new`}
               leftSection={<IconLogin2 size={"1rem"} />}
             >
               {t("auth:createAccount")}
@@ -204,8 +206,8 @@ function ButtonAccount() {
           <>
             <MenuLabel>{t("sidebar:account")}</MenuLabel>
             <MenuItem
-              component={Link}
-              to="/auth"
+              component="a"
+              href={authUrl}
               leftSection={<IconLogin2 size={"1rem"} />}
             >
               {t("auth:login")}

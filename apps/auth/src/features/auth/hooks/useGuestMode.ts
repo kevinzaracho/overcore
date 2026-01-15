@@ -64,14 +64,13 @@ export function useGuestMode() {
     return isUnauthenticated;
   }, [isLoading, isAuthenticated, isUnauthenticated, isNetworkError]);
 
-  // Enable guest mode - redirects to main app
+  // Enable guest mode - redirects to main app with guest param
   const enableGuestMode = useCallback(() => {
     if (typeof window === "undefined") return;
-    localStorage.setItem(GUEST_MODE_KEY, "true");
-    markVisited();
-    // Navigate to main app
+    // Navigate to main app with guest flag in URL
+    // (localStorage doesn't share between subdomains, so we pass via URL)
     const appUrl = import.meta.env.VITE_APP_URL || "https://app.overcore.dev";
-    window.location.href = appUrl;
+    window.location.href = `${appUrl}?guest=true`;
   }, []);
 
   // Disable guest mode (when user logs in)

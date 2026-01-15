@@ -19,7 +19,7 @@ i18n
   .init({
     fallbackLng: "en",
     supportedLngs: supportedLanguages,
-    debug: import.meta.env.DEV,
+    debug: false,
 
     ns: ["common", "auth", "sidebar", "account", "projects", "editor", "start", "pages"],
     defaultNS: "common",

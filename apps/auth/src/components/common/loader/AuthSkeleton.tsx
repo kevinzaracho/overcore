@@ -1,16 +1,16 @@
 /**
  * Auth Skeleton
  * 
- * Full-page skeleton for auth pages (login, register, etc.)
+ * Skeleton for auth pages (login, register, etc.)
+ * Used as fallback inside AuthLayout - no background needed since layout provides it
  */
 
 import {
-  Box,
-  Center,
   MantineProvider,
   Paper,
   Skeleton,
   Stack,
+  Center,
   useComputedColorScheme,
 } from "@mantine/core";
 import "@mantine/core/styles.css";
@@ -27,55 +27,41 @@ function AuthSkeletonContent() {
   const scheme = useComputedColorScheme();
 
   return (
-    <Box
-      display="grid"
-      pos="relative"
-      w="100dvw"
-      h="100dvh"
+    <Paper
+      p="xl"
+      radius="lg"
+      w={400}
+      maw="calc(100vw - 2rem)"
+      shadow="xl"
       style={{
-        placeItems: "center",
         background: scheme === "dark" 
-          ? "linear-gradient(135deg, var(--mantine-color-dark-9) 0%, var(--mantine-color-dark-7) 100%)"
-          : "linear-gradient(135deg, var(--mantine-color-gray-1) 0%, var(--mantine-color-gray-3) 100%)",
+          ? "var(--mantine-color-dark-6)" 
+          : "white",
       }}
     >
-      <Center>
-        <Paper
-          p="xl"
-          radius="lg"
-          w={400}
-          shadow="xl"
-          style={{
-            background: scheme === "dark" 
-              ? "var(--mantine-color-dark-6)" 
-              : "white",
-          }}
-        >
-          <Stack gap="lg">
-            {/* Logo */}
-            <Center>
-              <Skeleton height={48} width={200} radius="sm" />
-            </Center>
+      <Stack gap="lg">
+        {/* Logo */}
+        <Center>
+          <Skeleton height={48} width={200} radius="sm" />
+        </Center>
 
-            {/* Title */}
-            <Skeleton height={28} width="60%" mx="auto" radius="sm" />
+        {/* Title */}
+        <Skeleton height={28} width="60%" mx="auto" radius="sm" />
 
-            {/* Form fields */}
-            <Stack gap="md" mt="md">
-              <Skeleton height={36} radius="sm" />
-              <Skeleton height={36} radius="sm" />
-            </Stack>
+        {/* Form fields */}
+        <Stack gap="md" mt="md">
+          <Skeleton height={36} radius="sm" />
+          <Skeleton height={36} radius="sm" />
+        </Stack>
 
-            {/* Button */}
-            <Skeleton height={42} radius="sm" mt="sm" />
+        {/* Button */}
+        <Skeleton height={42} radius="sm" mt="sm" />
 
-            {/* Footer links */}
-            <Center>
-              <Skeleton height={16} width="70%" radius="sm" />
-            </Center>
-          </Stack>
-        </Paper>
-      </Center>
-    </Box>
+        {/* Footer links */}
+        <Center>
+          <Skeleton height={16} width="70%" radius="sm" />
+        </Center>
+      </Stack>
+    </Paper>
   );
 }

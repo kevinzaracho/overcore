@@ -61,7 +61,7 @@ const nordTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "cyan",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "md",
     cursorType: "pointer",
     colors: {
@@ -109,10 +109,10 @@ const nordTemplate: ThemeTemplate = {
         "#ECEFF4",
         "#E5E9F0",
         "#D8DEE9",
-        "#B8C0CE",
-        "#9DA5B4",
-        "#6B7280",
-        "#4C566A",
+        "#C8CED9",
+        "#B0B8C4",
+        "#8891A0",
+        "#5C6370",
         "#434C5E",
         "#3B4252",
         "#2E3440",
@@ -124,7 +124,7 @@ const nordTemplate: ThemeTemplate = {
         "#E5E9F0",
         "#D8DEE9",
         "#C8CED9",
-        "#9DA5B4",
+        "#A8B0BE",
         "#6B7280",
         "#5A6270",
         "#4C566A",
@@ -279,7 +279,7 @@ const draculaTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "violet",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "lg",
     cursorType: "pointer",
     colors: {
@@ -504,7 +504,7 @@ const catppuccinTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "teal",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "md",
     cursorType: "pointer",
     colors: {
@@ -722,7 +722,7 @@ const solarizedTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "orange",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "lg",
     cursorType: "pointer",
     colors: {
@@ -847,25 +847,25 @@ const solarizedTemplate: ThemeTemplate = {
       gray: [
         "#FDF6E3",
         "#EEE8D5",
-        "#DDD6C3",
-        "#CCC4B1",
-        "#B0A890",
-        "#93A1A1",
+        "#D5C4A1",
+        "#A89984",
         "#839496",
-        "#657B83",
-        "#586E75",
+        "#5C6A72",
+        "#475258",
+        "#3D4547",
         "#073642",
+        "#002B36",
       ],
       // Solarized Dark
       dark: [
         "#FDF6E3",
         "#EEE8D5",
-        "#D3CDB8",
-        "#B8B29B",
-        "#93A1A1",
-        "#839496",
-        "#657B83",
-        "#586E75",
+        "#D5C9AC",
+        "#A89984",
+        "#6C7D82",
+        "#5C6A72",
+        "#475258",
+        "#354043",
         "#073642",
         "#002B36",
       ],
@@ -940,7 +940,7 @@ const tokyoNightTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "pink",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "xl",
     cursorType: "pointer",
     colors: {
@@ -1158,7 +1158,7 @@ const oneDarkProTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "blue",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "sm",
     cursorType: "pointer",
     colors: {
@@ -1383,7 +1383,7 @@ const gruvboxTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "gray",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "sm",
     cursorType: "pointer",
     colors: {
@@ -1601,7 +1601,7 @@ const synthwaveTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "pink",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "xl",
     cursorType: "pointer",
     colors: {
@@ -1826,7 +1826,7 @@ const monokaiTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "orange",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "md",
     cursorType: "pointer",
     colors: {
@@ -2044,7 +2044,7 @@ const palenightTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "blue",
-    primaryShade: { light: 6, dark: 8 },
+    primaryShade: { light: 6, dark: 7 },
     defaultRadius: "md",
     cursorType: "pointer",
     colors: {

@@ -87,8 +87,8 @@ export function RoutesProvider() {
 
       <Route
         element={
-          <MantineRoute fallback={<AuthLoader />}>
-            <SuspenseWrapper fallback={<AuthLoader />}>
+          <MantineRoute>
+            <SuspenseWrapper fallback={<SimpleFallback />}>
               <AuthLayout />
             </SuspenseWrapper>
           </MantineRoute>

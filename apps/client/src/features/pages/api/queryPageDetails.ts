@@ -15,6 +15,11 @@ export function useQueryPageDetails({ pageId }: { pageId: string | null }) {
         { signal }
       );
     },
+    // Prevent automatic refetches while editing to avoid overwriting local changes
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
   });
 
   return { queryPageDetails };

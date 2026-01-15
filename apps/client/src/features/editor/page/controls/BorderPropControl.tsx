@@ -303,12 +303,12 @@ export function BorderPropControl({
         </Box>
       )}
 
-      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left">
+      <Popover withArrow opened={popoverOpened} onChange={handleOpenChange} position="left" keepMounted={false}>
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
             styles={{
               label: { gap: "0.25rem" },
             }}

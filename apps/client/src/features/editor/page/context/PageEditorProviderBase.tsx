@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect } from "react";
+import { ReactNode, useCallback, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { PageEditorContext, PageEditorContextValue } from "./PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
@@ -168,7 +168,9 @@ export function PageEditorProviderBase({
     hasSelectedNode: !!store.selectedNodeId,
   });
 
-  const contextValue: PageEditorContextValue = {
+  // Memoize context value to prevent unnecessary re-renders
+  // Actions are stable references from Zustand, so they don't need to be in deps
+  const contextValue = useMemo<PageEditorContextValue>(() => ({
     pageId,
     pageName: store.currentPageName,
     projectId,
@@ -202,7 +204,41 @@ export function PageEditorProviderBase({
     isLoading: storage.query.isPending,
     isError: storage.query.isError,
     error: storage.query.error,
-  };
+  }), [
+    pageId,
+    projectId,
+    store.currentPageName,
+    store.nodesJson,
+    store.selectedNodeId,
+    store.outlinedNodeId,
+    store.isDirty,
+    store.isSaving,
+    store.saveError,
+    canUndo,
+    canRedo,
+    savePage,
+    undo,
+    redo,
+    storage.query.isPending,
+    storage.query.isError,
+    storage.query.error,
+    // Actions are stable - included for completeness
+    store.selectNode,
+    store.setOutlinedNode,
+    store.updateNodeProps,
+    store.updateNodeMeta,
+    store.addNode,
+    store.removeNode,
+    store.moveNode,
+    store.duplicateNode,
+    store.toggleNodeVisibility,
+    store.getNodeIndex,
+    store.getNodeSiblings,
+    store.getNodeById,
+    store.getParentNode,
+    store.setPreviewProps,
+    store.clearPreviewProps,
+  ]);
 
   return (
     <PageEditorContext.Provider value={contextValue}>

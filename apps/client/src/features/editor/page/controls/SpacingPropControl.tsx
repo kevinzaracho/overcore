@@ -109,12 +109,13 @@ export function SpacingPropControl({
         opened={popoverOpened}
         onChange={handleOpenChange}
         position="left"
+        keepMounted={false}
       >
         <Popover.Target>
           <Button
             variant="default"
             size="xs"
-            onClick={() => setPopoverOpened((o) => !o)}
+            onClick={() => handleOpenChange(!popoverOpened)}
           >
             <Text size="xs">{displayValue}</Text>
           </Button>

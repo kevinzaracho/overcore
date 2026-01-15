@@ -1,8 +1,9 @@
 import { Alert, Button, Group, Text } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useGuestMode } from "@features/auth/hooks/useGuestMode";
+
+const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 
 /**
  * Banner that shows a warning when the user is in guest mode.
@@ -33,8 +34,8 @@ export function GuestWarningBanner() {
       </Text>
       <Group gap="xs">
         <Button
-          component={Link}
-          to="/auth"
+          component="a"
+          href={authUrl}
           size="compact-xs"
           variant="filled"
           color="orange"
@@ -42,8 +43,8 @@ export function GuestWarningBanner() {
           {t("auth:login")}
         </Button>
         <Button
-          component={Link}
-          to="/auth/new"
+          component="a"
+          href={`${authUrl}/auth/new`}
           size="compact-xs"
           variant="light"
           color="orange"

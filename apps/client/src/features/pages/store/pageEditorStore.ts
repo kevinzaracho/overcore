@@ -330,8 +330,9 @@ function isPageNode(value: unknown): value is PageNode {
 
 /**
  * Find a node by ID in a nodes array (also searches in slot props)
+ * Exported for use in selectors for reactive node lookups
  */
-function findNodeById(nodes: PageNode[], nodeId: string): PageNode | null {
+export function findNodeById(nodes: PageNode[], nodeId: string): PageNode | null {
   for (const node of nodes) {
     if (node.id === nodeId) return node;
     
@@ -637,6 +638,14 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         
         // Clear preview when loading a page
         state.previewProps = null;
+        
+        // If this is a refetch of the same page AND we have unsaved changes,
+        // preserve the current nodesJson to avoid losing user edits
+        if (isSamePage && state.isDirty) {
+          // Keep current nodesJson, don't overwrite with server data
+          // The user's changes are preserved until they save or discard
+          return;
+        }
         
         // Check for unsaved draft first (only when switching pages)
         let loadedFromDraft = false;
@@ -981,16 +990,54 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         equality: (pastState, currentState) => 
           areNodesDeepEqual(pastState.nodesJson, currentState.nodesJson) &&
           JSON.stringify(pastState.canvasSettings) === JSON.stringify(currentState.canvasSettings),
+        // Throttle history updates for better performance
+        // This prevents saving a new history entry on every keystroke
+        handleSet: (handleSet) => {
+          let timeoutId: ReturnType<typeof setTimeout> | null = null;
+          let lastArgs: Parameters<typeof handleSet> | null = null;
+          
+          return (...args: Parameters<typeof handleSet>) => {
+            lastArgs = args;
+            if (timeoutId === null) {
+              // Execute immediately on first call
+              handleSet(...args);
+              timeoutId = setTimeout(() => {
+                timeoutId = null;
+                // If there were more updates, apply the last one
+                if (lastArgs && lastArgs !== args) {
+                  handleSet(...lastArgs);
+                }
+              }, 300);
+            }
+          };
+        },
       }
     )
   )
 );
 
 /**
+ * Debounced draft save function
+ * Prevents excessive localStorage writes on rapid changes
+ */
+let draftSaveTimeoutId: ReturnType<typeof setTimeout> | null = null;
+function debouncedSaveDraft(pageId: string, nodes: PageNode[]) {
+  if (draftSaveTimeoutId) {
+    clearTimeout(draftSaveTimeoutId);
+  }
+  draftSaveTimeoutId = setTimeout(() => {
+    saveDraft(pageId, nodes);
+    draftSaveTimeoutId = null;
+  }, 500);
+}
+
+/**
  * Subscribe to store changes to auto-save drafts
  * Saves draft to localStorage when:
  * - isDirty is true
  * - There's a current page
+ * 
+ * PERFORMANCE: Uses debounced save to prevent JSON.stringify on every keystroke
  */
 usePageEditorStore.subscribe(
   (state) => ({ 
@@ -1000,7 +1047,7 @@ usePageEditorStore.subscribe(
   }),
   ({ isDirty, nodesJson, currentPageId }) => {
     if (isDirty && currentPageId && nodesJson.length > 0) {
-      saveDraft(currentPageId, nodesJson);
+      debouncedSaveDraft(currentPageId, nodesJson);
     }
   },
   { equalityFn: (a, b) => a.isDirty === b.isDirty && a.currentPageId === b.currentPageId && a.nodesJson === b.nodesJson }
