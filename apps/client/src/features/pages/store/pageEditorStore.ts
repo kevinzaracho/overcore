@@ -26,8 +26,12 @@ function getDraftKey(pageId: string): string {
 function saveDraft(pageId: string, nodes: PageNode[]): void {
   try {
     localStorage.setItem(getDraftKey(pageId), JSON.stringify(nodes));
-  } catch {
-    // Silently fail if storage is full or unavailable
+  } catch (error) {
+    // Storage may be full or unavailable (e.g., private browsing)
+    // Drafts are non-critical - page can still save to server
+    if (import.meta.env.DEV) {
+      console.warn("[PageEditor] Failed to save draft:", error);
+    }
   }
 }
 
@@ -37,8 +41,11 @@ function loadDraft(pageId: string): PageNode[] | null {
     if (draft) {
       return JSON.parse(draft) as PageNode[];
     }
-  } catch {
-    // Silently fail if storage is unavailable or data is corrupted
+  } catch (error) {
+    // Storage unavailable or data corrupted - return null to use server data
+    if (import.meta.env.DEV) {
+      console.warn("[PageEditor] Failed to load draft:", error);
+    }
   }
   return null;
 }
@@ -46,8 +53,11 @@ function loadDraft(pageId: string): PageNode[] | null {
 function clearDraft(pageId: string): void {
   try {
     localStorage.removeItem(getDraftKey(pageId));
-  } catch {
-    // Silently fail
+  } catch (error) {
+    // Non-critical - draft will be overwritten on next save
+    if (import.meta.env.DEV) {
+      console.warn("[PageEditor] Failed to clear draft:", error);
+    }
   }
 }
 
@@ -58,7 +68,11 @@ function clearDraft(pageId: string): void {
 function areNodesEqual(draft: PageNode[], serverNodes: PageNode[]): boolean {
   try {
     return JSON.stringify(draft) === JSON.stringify(serverNodes);
-  } catch {
+  } catch (error) {
+    // Comparison failed - assume they're different to be safe
+    if (import.meta.env.DEV) {
+      console.warn("[PageEditor] Failed to compare nodes:", error);
+    }
     return false;
   }
 }
@@ -568,7 +582,10 @@ function cloneNodeWithNewIds(node: PageNode): PageNode {
 function areNodesDeepEqual(a: PageNode[], b: PageNode[]): boolean {
   try {
     return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn("[PageEditor] Failed to compare nodes for history:", error);
+    }
     return false;
   }
 }

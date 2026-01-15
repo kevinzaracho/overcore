@@ -12,7 +12,7 @@ import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { IconAlertCircle, IconClipboard, IconAlertTriangle } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { LogoText } from "./components/LogoText";
 import { useQueryAuthChecker } from "./hooks/useQueryAuthChecker";
@@ -81,14 +81,21 @@ export function AuthNewConfirm() {
     refetchInterval: cooldownSeconds > 0 ? false : 30000,
   });
 
+  // Ref for refetch to avoid stale closure in interval
+  const refetchRef = useRef(verificationStatusQuery.refetch);
+  refetchRef.current = verificationStatusQuery.refetch;
+
+  // Track if countdown is active for effect dependency
+  const isCountdownActive = cooldownSeconds > 0;
+
   // Countdown timer effect
   useEffect(() => {
-    if (cooldownSeconds <= 0) return;
+    if (!isCountdownActive) return;
 
     const timer = setInterval(() => {
       setCooldownSeconds((prev) => {
         if (prev <= 1) {
-          void verificationStatusQuery.refetch();
+          void refetchRef.current();
           return 0;
         }
         return prev - 1;
@@ -96,8 +103,7 @@ export function AuthNewConfirm() {
     }, 1000);
 
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cooldownSeconds > 0]);
+  }, [isCountdownActive]);
 
   const formatCooldown = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);

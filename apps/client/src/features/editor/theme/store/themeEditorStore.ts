@@ -12,7 +12,7 @@ import { immer } from "zustand/middleware/immer";
 import { subscribeWithSelector } from "zustand/middleware";
 import { temporal } from "zundo";
 import type { MantineThemeOverride } from "@shared/schemas";
-import { DEFAULT_THEME } from "@lib/storage/storage.presets";
+import { DEFAULT_THEME } from "@mantine/core";
 import { deepMerge } from "@lib/utils/deep-merge";
 
 /**
@@ -80,7 +80,11 @@ export interface ThemeEditorActions {
 function areThemesEqual(a: MantineThemeOverride | null, b: MantineThemeOverride | null): boolean {
   try {
     return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
+  } catch (error) {
+    // Comparison failed, assume different to be safe
+    if (import.meta.env.DEV) {
+      console.warn("[ThemeEditor] Failed to compare themes:", error);
+    }
     return false;
   }
 }

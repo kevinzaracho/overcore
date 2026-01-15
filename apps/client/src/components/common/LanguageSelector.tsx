@@ -1,21 +1,15 @@
-import { Menu, ActionIcon, Tooltip, Group, Text } from "@mantine/core";
-import { IconLanguage, IconCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
-  supportedLanguages,
-  languageNames,
-  changeLanguage,
-  getCurrentLanguage,
-  type SupportedLanguage,
-} from "@lib/i18n";
+  LanguageSelector as SharedLanguageSelector,
+  type LanguageSelectorProps as SharedProps,
+} from "@overcore/shared/components";
+import { changeLanguage, getCurrentLanguage, type SupportedLanguage } from "@lib/i18n";
 
-interface LanguageSelectorProps {
-  variant?: "icon" | "full";
-}
+type LanguageSelectorProps = Pick<SharedProps, "variant">;
 
 /**
- * Component to select the app language
- * Can be used in both public (auth) and private (sidebar) areas
+ * Component to select the app language.
+ * Wraps the shared component with app-specific i18n logic.
  */
 export function LanguageSelector({ variant = "icon" }: LanguageSelectorProps) {
   const { t } = useTranslation("common");
@@ -26,43 +20,12 @@ export function LanguageSelector({ variant = "icon" }: LanguageSelectorProps) {
   };
 
   return (
-    <Menu position="bottom-end" withinPortal>
-      <Menu.Target>
-        {variant === "icon" ? (
-          <Tooltip label={t("language")}>
-            <ActionIcon variant="subtle" color="default" size="lg">
-              <IconLanguage size="1.25rem" />
-            </ActionIcon>
-          </Tooltip>
-        ) : (
-          <ActionIcon variant="subtle" color="default" size="lg">
-            <Group gap="xs">
-              <IconLanguage size="1rem" />
-              <Text size="sm">{languageNames[currentLanguage]}</Text>
-            </Group>
-          </ActionIcon>
-        )}
-      </Menu.Target>
-
-      <Menu.Dropdown>
-        <Menu.Label>{t("language")}</Menu.Label>
-        {supportedLanguages.map((lng) => (
-          <Menu.Item
-            key={lng}
-            onClick={() => handleLanguageChange(lng)}
-            leftSection={
-              currentLanguage === lng ? (
-                <IconCheck size="1rem" />
-              ) : (
-                <span style={{ width: "1rem" }} />
-              )
-            }
-          >
-            {languageNames[lng]}
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
+    <SharedLanguageSelector
+      variant={variant}
+      currentLanguage={currentLanguage}
+      onLanguageChange={handleLanguageChange}
+      translations={{ language: t("language") }}
+    />
   );
 }
 

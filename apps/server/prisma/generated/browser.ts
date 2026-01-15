@@ -77,3 +77,8 @@ export type ThemeHistory = Prisma.ThemeHistoryModel
  * 
  */
 export type PagePreview = Prisma.PagePreviewModel
+/**
+ * Model ErrorLog
+ * 
+ */
+export type ErrorLog = Prisma.ErrorLogModel

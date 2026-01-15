@@ -62,7 +62,8 @@ export const ModelName = {
   Page: 'Page',
   PageHistory: 'PageHistory',
   ThemeHistory: 'ThemeHistory',
-  PagePreview: 'PagePreview'
+  PagePreview: 'PagePreview',
+  ErrorLog: 'ErrorLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -241,6 +242,24 @@ export const PagePreviewScalarFieldEnum = {
 } as const
 
 export type PagePreviewScalarFieldEnum = (typeof PagePreviewScalarFieldEnum)[keyof typeof PagePreviewScalarFieldEnum]
+
+
+export const ErrorLogScalarFieldEnum = {
+  id: 'id',
+  message: 'message',
+  stack: 'stack',
+  source: 'source',
+  level: 'level',
+  context: 'context',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  userAgent: 'userAgent',
+  url: 'url',
+  fingerprint: 'fingerprint',
+  createdAt: 'createdAt'
+} as const
+
+export type ErrorLogScalarFieldEnum = (typeof ErrorLogScalarFieldEnum)[keyof typeof ErrorLogScalarFieldEnum]
 
 
 export const SortOrder = {

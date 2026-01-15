@@ -260,3 +260,34 @@ model PagePreview {
   @@index([isPublic, expiresAt])
   @@index([createdAt(sort: Desc)])
 }
+
+// Frontend error logs - captures errors from client applications
+model ErrorLog {
+  id String @id @default(cuid())
+
+  // Error details
+  message    String   // Error message
+  stack      String?  // Stack trace (optional, may be minified)
+  source     String   // Source app: "client", "auth", "landing", "preview"
+  level      String   @default("error") // "error", "warn", "info"
+  context    Json?    // Additional context (page URL, component, etc.)
+
+  // User context (optional - might be anonymous)
+  userId     String?
+  sessionId  String?
+
+  // Browser/device info
+  userAgent  String?
+  url        String?  // Page URL where error occurred
+
+  // Fingerprint for grouping similar errors
+  fingerprint String?
+
+  createdAt DateTime @default(now())
+
+  @@index([source, createdAt(sort: Desc)])
+  @@index([level, createdAt(sort: Desc)])
+  @@index([fingerprint])
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+}

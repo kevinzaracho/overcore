@@ -2,14 +2,14 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import HttpBackend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
+import {
+  supportedLanguages,
+  type SupportedLanguage,
+  languageNames,
+  parseLanguage,
+} from "@overcore/shared/constants";
 
-export const supportedLanguages = ["en", "es"] as const;
-export type SupportedLanguage = (typeof supportedLanguages)[number];
-
-export const languageNames: Record<SupportedLanguage, string> = {
-  en: "English",
-  es: "Español",
-};
+export { supportedLanguages, type SupportedLanguage, languageNames };
 
 i18n
   .use(HttpBackend)
@@ -56,14 +56,5 @@ export async function changeLanguage(lng: SupportedLanguage): Promise<void> {
  * Get the current language
  */
 export function getCurrentLanguage(): SupportedLanguage {
-  const lng = i18n.language;
-  if (supportedLanguages.includes(lng as SupportedLanguage)) {
-    return lng as SupportedLanguage;
-  }
-  // Handle cases like "es-AR" -> "es"
-  const baseLng = lng.split("-")[0];
-  if (supportedLanguages.includes(baseLng as SupportedLanguage)) {
-    return baseLng as SupportedLanguage;
-  }
-  return "en";
+  return parseLanguage(i18n.language);
 }

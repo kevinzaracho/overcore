@@ -3,7 +3,7 @@ import {
   createTheme,
   DEFAULT_THEME,
   MantineProvider,
-  MantineTheme,
+  MantineThemeOverride,
   mergeMantineTheme,
 } from "@mantine/core";
 import "@mantine/core/styles.css";
@@ -63,25 +63,26 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
   // Determine which theme data to use
   // Priority: Store effectiveThemeData (with previews) > Store themeData > Query data
   // Note: storeThemeData and storePreviewOverrides are included to trigger re-render when store changes
-  const themeData = useMemo(() => {
+  // Theme JSON from database/store is MantineThemeOverride (partial theme configuration)
+  // Cast is needed because store uses @shared/schemas MantineThemeOverride which has compatible but different types
+  const themeData = useMemo((): MantineThemeOverride | undefined => {
     // If we're in theme editor mode (themeId matches store), use store data with preview
     if (themeId && storeCurrentThemeId === themeId) {
       // Use effective theme data which includes preview overrides
       const effectiveData = getEffectiveThemeData();
-      if (!effectiveData) return undefined;
-      return effectiveData as unknown as MantineTheme;
+      return effectiveData as MantineThemeOverride ?? undefined;
     }
 
     // === LOCAL PROJECT THEMES ===
     if (isLocalProject) {
       // Priority 1: Theme from local themeId param
       if (themeId && queryLocalTheme.data?.json) {
-        return queryLocalTheme.data.json as unknown as MantineTheme | undefined;
+        return queryLocalTheme.data.json as MantineThemeOverride;
       }
 
       // Priority 2: Current local theme from project
       if (!themeId && projectId && queryLocalCurrentTheme.data?.json) {
-        return queryLocalCurrentTheme.data.json as unknown as MantineTheme | undefined;
+        return queryLocalCurrentTheme.data.json as MantineThemeOverride;
       }
 
       return undefined;
@@ -90,16 +91,15 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     // === SERVER PROJECT THEMES ===
     // Priority 1: Theme from themeId param (query)
     if (themeId && queryThemeEditor.data?.json) {
-      return queryThemeEditor.data.json as unknown as MantineTheme | undefined;
+      return queryThemeEditor.data.json as MantineThemeOverride;
     }
 
     // Priority 2: Current theme from project
     if (!themeId && projectId && queryCurrentTheme.data?.json) {
-      return queryCurrentTheme.data.json as unknown as MantineTheme | undefined;
+      return queryCurrentTheme.data.json as MantineThemeOverride;
     }
 
     return undefined;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- storeThemeData and storePreviewOverrides are intentionally included to trigger re-render
   }, [
     themeId,
     projectId,

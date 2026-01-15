@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { MantineThemeOverride } from "@shared/schemas";
 import { notifications } from "@mantine/notifications";
@@ -95,13 +95,16 @@ export function useThemeEditorState(themeId: string | undefined) {
     }
   }, [queryThemeEditor.data, themeId, currentThemeId, setCurrentTheme, clearHistory]);
 
+  // Store refs for cleanup functions to avoid stale closures
+  const cleanupRef = useRef({ clearCurrentTheme, clearHistory });
+  cleanupRef.current = { clearCurrentTheme, clearHistory };
+
   // Clear store when unmounting
   useEffect(() => {
     return () => {
-      clearCurrentTheme();
-      clearHistory();
+      cleanupRef.current.clearCurrentTheme();
+      cleanupRef.current.clearHistory();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   // Effective theme data with preview overrides applied - memoized for performance

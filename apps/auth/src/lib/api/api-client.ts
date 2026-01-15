@@ -1,147 +1,40 @@
 /**
- * API Client - Centralized fetch wrapper for API calls
+ * API Client - Re-export from @overcore/shared with app-specific initialization
  *
- * Provides:
- * - Automatic base URL injection
- * - Credentials handling for cookies
- * - Consistent error handling
- * - Type-safe responses
+ * This module initializes the shared API client with the app's configuration
+ * and re-exports all functions for backwards compatibility.
  */
 
-import { isApiError, getErrorMessage, type ApiError } from "@overcore/shared";
+import {
+  initApiClient,
+  ApiClientError,
+  apiClient,
+  apiGet,
+  apiPost,
+  apiPut,
+  apiPatch,
+  apiDelete,
+  buildQueryString,
+  apiUpload,
+  type ApiClientOptions,
+  type ApiClientConfig,
+} from "@overcore/shared";
 
+// Initialize with app's API URL
 const API_BASE_URL = import.meta.env.VITE_API_URL;
+initApiClient({ baseUrl: API_BASE_URL });
 
-export class ApiClientError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly details?: Record<string, unknown>
-  ) {
-    super(message);
-    this.name = "ApiClientError";
-  }
-}
-
-export interface ApiClientOptions extends Omit<RequestInit, "body"> {
-  body?: unknown;
-  /**
-   * If true, don't throw on error responses - return the error object instead
-   */
-  returnError?: boolean;
-}
-
-/**
- * Make an API request with automatic JSON handling and error management
- */
-export async function apiClient<T>(
-  path: string,
-  options: ApiClientOptions = {}
-): Promise<T> {
-  const { body, returnError, ...fetchOptions } = options;
-
-  const url = `${API_BASE_URL}${path}`;
-
-  const headers: HeadersInit = {
-    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    ...fetchOptions.headers,
-  };
-
-  const response = await fetch(url, {
-    ...fetchOptions,
-    headers,
-    credentials: "include",
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  const json = await response.json();
-
-  if (!response.ok || isApiError(json)) {
-    if (returnError) {
-      return json as T;
-    }
-
-    const errorMessage = getErrorMessage(json);
-    const apiError = json as ApiError;
-
-    throw new ApiClientError(
-      errorMessage,
-      response.status,
-      apiError.details
-    );
-  }
-
-  return json as T;
-}
-
-/**
- * GET request helper
- */
-export function apiGet<T>(
-  path: string,
-  options?: Omit<ApiClientOptions, "method" | "body">
-): Promise<T> {
-  return apiClient<T>(path, { ...options, method: "GET" });
-}
-
-/**
- * POST request helper
- */
-export function apiPost<T>(
-  path: string,
-  body?: unknown,
-  options?: Omit<ApiClientOptions, "method" | "body">
-): Promise<T> {
-  return apiClient<T>(path, { ...options, method: "POST", body });
-}
-
-/**
- * PUT request helper
- */
-export function apiPut<T>(
-  path: string,
-  body?: unknown,
-  options?: Omit<ApiClientOptions, "method" | "body">
-): Promise<T> {
-  return apiClient<T>(path, { ...options, method: "PUT", body });
-}
-
-/**
- * PATCH request helper
- */
-export function apiPatch<T>(
-  path: string,
-  body?: unknown,
-  options?: Omit<ApiClientOptions, "method" | "body">
-): Promise<T> {
-  return apiClient<T>(path, { ...options, method: "PATCH", body });
-}
-
-/**
- * DELETE request helper
- */
-export function apiDelete<T = void>(
-  path: string,
-  body?: unknown,
-  options?: Omit<ApiClientOptions, "method" | "body">
-): Promise<T> {
-  return apiClient<T>(path, { ...options, method: "DELETE", body });
-}
-
-/**
- * Build query string from params object
- */
-export function buildQueryString(
-  params: Record<string, string | number | boolean | undefined | null>
-): string {
-  const searchParams = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null) {
-      searchParams.set(key, String(value));
-    }
-  }
-
-  const queryString = searchParams.toString();
-  return queryString ? `?${queryString}` : "";
-}
+// Re-export everything for backwards compatibility
+export {
+  ApiClientError,
+  apiClient,
+  apiGet,
+  apiPost,
+  apiPut,
+  apiPatch,
+  apiDelete,
+  buildQueryString,
+  apiUpload,
+  type ApiClientOptions,
+  type ApiClientConfig,
+};

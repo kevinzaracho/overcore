@@ -5,6 +5,7 @@ import { GetThemeSchema, UpdateThemeSchema, DeleteThemeSchema } from "@shared/sc
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
+import type { Prisma } from "../../../../prisma/generated/client.ts";
 
 function normalizeThemeJson(value: unknown) {
   if (typeof value === "string") {
@@ -144,17 +145,11 @@ export const PUT = withAuth(async ({ request, auth }) => {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data: { name?: string; json?: any } = {};
-
-  if (typeof name === "string") {
-    data.name = name;
-  }
-
-  if (json !== undefined) {
-    // Prisma handles JSON serialization - don't stringify manually
-    data.json = json;
-  }
+  // Build update data with explicit Prisma type
+  const data: Prisma.ThemeUpdateInput = {
+    ...(typeof name === "string" && { name }),
+    ...(json !== undefined && { json: json as Prisma.InputJsonValue }),
+  };
 
   // Determine if this is a content change (json changed)
   const isContentChange = json !== undefined;

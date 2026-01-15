@@ -18,3 +18,6 @@ export * from "./pages";
 
 // History types
 export * from "./history";
+
+// Optimistic update types
+export * from "./optimistic";

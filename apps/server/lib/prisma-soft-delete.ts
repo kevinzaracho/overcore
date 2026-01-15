@@ -4,20 +4,15 @@
  * This file implements soft delete functionality for Prisma using extensions.
  * 
  * @remarks
- * The use of `any` types in this file is intentional and unavoidable.
- * Prisma's extension API uses highly dynamic types that cannot be fully
- * typed without losing functionality. The extension context ($parent, $name)
- * and query arguments are dynamically generated based on the schema.
- * 
- * See: https://www.prisma.io/docs/concepts/components/prisma-client/client-extensions
- * See: https://github.com/prisma/prisma/issues/18628 (extension typing limitations)
+ * Prisma's extension API uses highly dynamic types. We use minimal type assertions
+ * where necessary for dynamic model access. See:
+ * - https://www.prisma.io/docs/concepts/components/prisma-client/client-extensions
+ * - https://github.com/prisma/prisma/issues/18628 (extension typing limitations)
  * 
  * @module prisma-soft-delete
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-import { Prisma } from "../prisma/generated/client.ts";
+import { Prisma, PrismaClient } from "../prisma/generated/client.ts";
 
 /**
  * Models that support soft delete (have deletedAt field)
@@ -33,6 +28,51 @@ export const SOFT_DELETE_MODELS = [
 export type SoftDeleteModel = (typeof SOFT_DELETE_MODELS)[number];
 
 /**
+ * Type for query arguments with optional where clause
+ */
+interface QueryArgs {
+  where?: Record<string, unknown> & { deletedAt?: Date | null | { not: null } };
+  select?: Record<string, unknown>;
+  data?: Record<string, unknown>;
+}
+
+/**
+ * Type for Prisma extension context
+ */
+interface ExtensionContext {
+  $name: string;
+}
+
+/**
+ * Type for soft-deletable record (has deletedAt field)
+ */
+export interface SoftDeletableRecord {
+  id: string;
+  deletedAt?: Date | null;
+}
+
+/**
+ * Type for dynamic model delegate operations
+ * Note: where is required but can be undefined for exactOptionalPropertyTypes compatibility
+ */
+type ModelDelegate = {
+  update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
+  updateMany: (args: { where: Record<string, unknown> | undefined; data: Record<string, unknown> }) => Promise<unknown>;
+  findMany: (args: { where: Record<string, unknown> | undefined }) => Promise<SoftDeletableRecord[]>;
+  count: (args: { where: Record<string, unknown> | undefined }) => Promise<number>;
+};
+
+/**
+ * Helper to get model delegate from client
+ * Uses type assertion for dynamic model access (unavoidable with Prisma)
+ */
+function getModelDelegate(client: PrismaClient, model: SoftDeleteModel): ModelDelegate {
+  const propName = toClientPropertyName(model);
+  // Dynamic access to Prisma client models requires type assertion
+  return (client as unknown as Record<string, ModelDelegate>)[propName];
+}
+
+/**
  * Check if a model supports soft delete
  */
 export function isSoftDeleteModel(model: string): model is SoftDeleteModel {
@@ -42,7 +82,7 @@ export function isSoftDeleteModel(model: string): model is SoftDeleteModel {
 /**
  * Add deletedAt: null filter to where clause for soft delete models
  */
-function addSoftDeleteFilter(args: any): any {
+function addSoftDeleteFilter<T extends QueryArgs>(args: T): T {
   // Check if deletedAt is already specified (user wants to see deleted records)
   if (args?.where?.deletedAt !== undefined) {
     return args;
@@ -54,7 +94,7 @@ function addSoftDeleteFilter(args: any): any {
       ...args?.where,
       deletedAt: null,
     },
-  };
+  } as T;
 }
 
 /**
@@ -76,6 +116,9 @@ function toClientPropertyName(model: string): string {
  */
 export function createSoftDeleteExtension() {
   return Prisma.defineExtension((client) => {
+    // Cast client for dynamic model access helper
+    const baseClient = client as unknown as PrismaClient;
+
     return client.$extends({
       name: "soft-delete",
       query: {
@@ -87,9 +130,9 @@ export function createSoftDeleteExtension() {
             }
 
             // Perform soft delete instead - use the base client to do an update
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].update({
-              ...args,
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.update({
+              where: (args as QueryArgs).where as { id: string },
               data: { deletedAt: new Date() },
             });
           },
@@ -101,9 +144,9 @@ export function createSoftDeleteExtension() {
             }
 
             // Perform soft delete instead
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].updateMany({
-              ...args,
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.updateMany({
+              where: (args as QueryArgs).where,
               data: { deletedAt: new Date() },
             });
           },
@@ -113,7 +156,7 @@ export function createSoftDeleteExtension() {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            return query(addSoftDeleteFilter(args as QueryArgs));
           },
 
           // Filter out soft-deleted records in findFirstOrThrow
@@ -121,7 +164,7 @@ export function createSoftDeleteExtension() {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            return query(addSoftDeleteFilter(args as QueryArgs));
           },
 
           // Filter out soft-deleted records in findUnique
@@ -130,8 +173,7 @@ export function createSoftDeleteExtension() {
               return query(args);
             }
 
-            // Cast args to any since we know soft delete models have deletedAt
-            const typedArgs = args as any;
+            const typedArgs = args as QueryArgs;
 
             // Check if deletedAt is already specified (user wants to see deleted records)
             if (typedArgs?.where?.deletedAt !== undefined) {
@@ -150,16 +192,19 @@ export function createSoftDeleteExtension() {
                 }
               : typedArgs;
 
-            const result = await query(modifiedArgs as any);
+            // Type assertion needed: Prisma expects exact type but we're modifying args
+            const result = await query(modifiedArgs as typeof args);
 
             // Check if the result is soft-deleted
-            if (result && (result as any).deletedAt != null) {
+            const record = result as SoftDeletableRecord | null;
+            if (record?.deletedAt != null) {
               return null;
             }
 
             // Remove deletedAt from result if it wasn't in the original select
             if (result && originalSelect && !originalSelect.deletedAt) {
-              delete (result as any).deletedAt;
+              const mutableResult = result as Record<string, unknown>;
+              delete mutableResult.deletedAt;
             }
 
             return result;
@@ -171,8 +216,7 @@ export function createSoftDeleteExtension() {
               return query(args);
             }
 
-            // Cast args to any since we know soft delete models have deletedAt
-            const typedArgs = args as any;
+            const typedArgs = args as QueryArgs;
 
             // Check if deletedAt is already specified (user wants to see deleted records)
             if (typedArgs?.where?.deletedAt !== undefined) {
@@ -191,15 +235,18 @@ export function createSoftDeleteExtension() {
                 }
               : typedArgs;
 
-            const result = await query(modifiedArgs as any);
+            // Type assertion needed: Prisma expects exact type but we're modifying args
+            const result = await query(modifiedArgs as typeof args);
 
-            if ((result as any).deletedAt != null) {
+            const record = result as SoftDeletableRecord;
+            if (record.deletedAt != null) {
               throw new Error(`No ${model} found`);
             }
 
             // Remove deletedAt from result if it wasn't in the original select
             if (originalSelect && !originalSelect.deletedAt) {
-              delete (result as any).deletedAt;
+              const mutableResult = result as Record<string, unknown>;
+              delete mutableResult.deletedAt;
             }
 
             return result;
@@ -210,7 +257,7 @@ export function createSoftDeleteExtension() {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            return query(addSoftDeleteFilter(args as QueryArgs));
           },
 
           // Filter out soft-deleted records in count
@@ -218,7 +265,7 @@ export function createSoftDeleteExtension() {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            return query(addSoftDeleteFilter(args as QueryArgs));
           },
 
           // Filter out soft-deleted records in aggregate
@@ -226,15 +273,21 @@ export function createSoftDeleteExtension() {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            return query(addSoftDeleteFilter(args as QueryArgs));
           },
 
           // Filter out soft-deleted records in groupBy
+          // groupBy has a different signature (requires 'by'), so we handle it specifically
           async groupBy({ model, args, query }) {
             if (!isSoftDeleteModel(model)) {
               return query(args);
             }
-            return query(addSoftDeleteFilter(args) as any);
+            // groupBy args have 'by' and 'where' properties
+            // We only modify the where clause to add deletedAt filter
+            const groupByArgs = args as { where?: QueryArgs["where"]; by: unknown };
+            const filtered = addSoftDeleteFilter({ where: groupByArgs.where ?? {} });
+            // Type assertion needed: we're modifying args structure
+            return query({ ...args, where: filtered.where } as typeof args);
           },
         },
       },
@@ -246,8 +299,8 @@ export function createSoftDeleteExtension() {
           async hardDelete<T>(
             this: T,
             args: { where: { id: string } }
-          ): Promise<any> {
-            const context = Prisma.getExtensionContext(this) as any;
+          ): Promise<unknown> {
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
@@ -255,7 +308,7 @@ export function createSoftDeleteExtension() {
             }
             
             // Use raw query to permanently delete
-            return (client as any).$queryRawUnsafe(
+            return baseClient.$queryRawUnsafe(
               `DELETE FROM "${model}" WHERE id = $1 RETURNING *`,
               args.where.id
             );
@@ -266,9 +319,9 @@ export function createSoftDeleteExtension() {
            */
           async hardDeleteMany<T>(
             this: T,
-            args?: { where?: any }
-          ): Promise<any> {
-            const context = Prisma.getExtensionContext(this) as any;
+            args?: { where?: Record<string, unknown> }
+          ): Promise<{ count: number }> {
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
@@ -277,29 +330,32 @@ export function createSoftDeleteExtension() {
             
             // Build WHERE clause from args
             if (!args?.where) {
-              return (client as any).$queryRawUnsafe(
+              await baseClient.$queryRawUnsafe(
                 `DELETE FROM "${model}" RETURNING *`
               );
+              return { count: 0 };
             }
             
             // For simple id-based deletion
-            if (args.where.id) {
-              return (client as any).$queryRawUnsafe(
+            const whereId = args.where.id as string | undefined;
+            if (whereId) {
+              await baseClient.$queryRawUnsafe(
                 `DELETE FROM "${model}" WHERE id = $1 RETURNING *`,
-                args.where.id
+                whereId
               );
+              return { count: 1 };
             }
             
             // For more complex where clauses, need to iterate
-            const clientModel = toClientPropertyName(model);
-            const toDelete = await (client as any)[clientModel].findMany({
+            const delegate = getModelDelegate(baseClient, model);
+            const toDelete = await delegate.findMany({
               where: { ...args.where, deletedAt: undefined },
             });
             
-            const ids = toDelete.map((r: any) => r.id);
+            const ids = toDelete.map((r) => r.id);
             if (ids.length === 0) return { count: 0 };
             
-            await (client as any).$queryRawUnsafe(
+            await baseClient.$queryRawUnsafe(
               `DELETE FROM "${model}" WHERE id = ANY($1)`,
               ids
             );
@@ -313,8 +369,8 @@ export function createSoftDeleteExtension() {
           async restore<T>(
             this: T,
             args: { where: { id: string } }
-          ): Promise<any> {
-            const context = Prisma.getExtensionContext(this) as any;
+          ): Promise<unknown> {
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
@@ -322,8 +378,8 @@ export function createSoftDeleteExtension() {
             }
             
             // Use the base client to bypass the soft delete filter
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].update({
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.update({
               where: args.where,
               data: { deletedAt: null },
             });
@@ -334,9 +390,9 @@ export function createSoftDeleteExtension() {
            */
           async findManyWithDeleted<T>(
             this: T,
-            args?: any
-          ): Promise<any[]> {
-            const context = Prisma.getExtensionContext(this) as any;
+            args?: { where?: Record<string, unknown> }
+          ): Promise<SoftDeletableRecord[]> {
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
@@ -344,13 +400,10 @@ export function createSoftDeleteExtension() {
             }
             
             // Bypass extension by going to base client and including all records
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].findMany({
-              ...args,
-              where: {
-                ...args?.where,
-                // Explicitly not filtering by deletedAt
-              },
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.findMany({
+              where: args?.where,
+              // Explicitly not filtering by deletedAt
             });
           },
 
@@ -359,18 +412,17 @@ export function createSoftDeleteExtension() {
            */
           async findManyDeleted<T>(
             this: T,
-            args?: any
-          ): Promise<any[]> {
-            const context = Prisma.getExtensionContext(this) as any;
+            args?: { where?: Record<string, unknown> }
+          ): Promise<SoftDeletableRecord[]> {
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
               throw new Error(`Model ${model} does not support soft delete`);
             }
             
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].findMany({
-              ...args,
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.findMany({
               where: {
                 ...args?.where,
                 deletedAt: { not: null },
@@ -383,22 +435,19 @@ export function createSoftDeleteExtension() {
            */
           async countWithDeleted<T>(
             this: T,
-            args?: any
+            args?: { where?: Record<string, unknown> }
           ): Promise<number> {
-            const context = Prisma.getExtensionContext(this) as any;
+            const context = Prisma.getExtensionContext(this) as ExtensionContext;
             const model = context.$name;
             
             if (!isSoftDeleteModel(model)) {
               throw new Error(`Model ${model} does not support soft delete`);
             }
             
-            const clientModel = toClientPropertyName(model);
-            return (client as any)[clientModel].count({
-              ...args,
-              where: {
-                ...args?.where,
-                // Explicitly not filtering by deletedAt
-              },
+            const delegate = getModelDelegate(baseClient, model);
+            return delegate.count({
+              where: args?.where,
+              // Explicitly not filtering by deletedAt - counts all including deleted
             });
           },
         },

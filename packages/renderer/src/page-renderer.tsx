@@ -131,8 +131,7 @@ export interface PageRendererOptions {
 /**
  * Render an unknown component fallback (inline to avoid Fast Refresh warning)
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- _nodeId is unused
-function renderUnknownComponent(type: string, _nodeId: string): ReactNode {
+function renderUnknownComponent(type: string): ReactNode {
   return createElement(
     Alert,
     {
@@ -171,7 +170,7 @@ export function renderPageNode(
     customComponents[node.type] ?? mantineComponentsMap[node.type];
 
   if (!Component) {
-    return renderUnknownComponent(node.type, node.id);
+    return renderUnknownComponent(node.type);
   }
   
   // Check if this is a compound child that requires a valid parent

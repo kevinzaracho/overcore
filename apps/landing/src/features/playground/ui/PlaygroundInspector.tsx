@@ -653,7 +653,9 @@ function SelectPropControl({
 
   const handleApply = () => {
     if (numericValue && localValue) {
-      onChange(Number(localValue) as unknown as string);
+      // For numeric props like "order", convert but keep as string for the callback
+      // The parent component handles the actual numeric conversion
+      onChange(localValue);
     } else {
       onChange(localValue || undefined);
     }

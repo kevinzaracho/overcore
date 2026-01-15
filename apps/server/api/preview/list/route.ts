@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { ListPreviewsByPageSchema, ListMyPreviewsSchema } from "@shared/schemas";
 import { isMemberOfProject } from "@/lib/auth";
+import type { Prisma } from "../../../prisma/generated/client.ts";
 
 /**
  * GET /api/preview/list?pageId=xxx
@@ -31,9 +32,8 @@ export const GET = withAuth(async ({ request, auth }) => {
 
     const { limit, cursor } = parseResult.data;
 
-    // Build find options
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const findOptions: Record<string, any> = {
+    // Build find options with explicit Prisma type
+    const findOptions: Prisma.PagePreviewFindManyArgs = {
       where: { createdById: auth.userId },
       take: limit + 1, // Fetch one extra to determine if there are more
       orderBy: { createdAt: "desc" },
@@ -46,12 +46,8 @@ export const GET = withAuth(async ({ request, auth }) => {
         isPublic: true,
         viewCount: true,
       },
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     };
-
-    if (cursor) {
-      findOptions.cursor = { id: cursor };
-      findOptions.skip = 1;
-    }
 
     const [previewsErr, previews] = await to(
       prisma.pagePreview.findMany(findOptions)

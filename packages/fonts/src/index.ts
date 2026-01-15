@@ -35,4 +35,6 @@ export {
   useFont,
   useFonts,
   useTemplateFont,
+  brandFont,
+  useBrandFont,
 } from "./hooks";

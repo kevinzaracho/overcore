@@ -21,14 +21,6 @@ function hasVisitedBefore(): boolean {
 }
 
 /**
- * Mark that user has visited
- */
-function markVisited(): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(GUEST_VISITED_KEY, "true");
-}
-
-/**
  * Hook for managing guest mode state.
  * 
  * A user is in guest mode when:

@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 import { UpdatePageSchema } from "@shared/schemas";
+import type { Prisma } from "../../../prisma/generated/client.ts";
 
 export const PUT = withAuth(async ({ request, auth }) => {
   const parsed = await parseBody(request, UpdatePageSchema);
@@ -52,23 +53,14 @@ export const PUT = withAuth(async ({ request, auth }) => {
     return Response.json({ error: true, message: "Cannot edit this page" }, { status: 403 });
   }
 
-  // Build update data - use Prisma.JsonValue for nodesJson
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const updateData: Record<string, any> = {
+  // Build update data with explicit Prisma type
+  // nodesJson is PageNode[] which is JSON-serializable but needs double assertion for Prisma
+  const updateData: Prisma.PageUpdateInput = {
     updatedAt: new Date(),
+    ...(name !== undefined && { name }),
+    ...(nodesJson !== undefined && { nodesJson: nodesJson as unknown as Prisma.InputJsonValue }),
+    ...(settings !== undefined && { settings: settings as unknown as Prisma.InputJsonValue }),
   };
-
-  if (name !== undefined) {
-    updateData.name = name;
-  }
-
-  if (nodesJson !== undefined) {
-    updateData.nodesJson = nodesJson;
-  }
-
-  if (settings !== undefined) {
-    updateData.settings = settings;
-  }
 
   // Determine if this is a content change (nodesJson or settings changed)
   const isContentChange = nodesJson !== undefined || settings !== undefined;

@@ -5,21 +5,18 @@ export function isDeepDifferent(a: unknown, b: unknown): boolean {
 
   if (typeof a !== "object" || a === null || b === null) return a !== b;
 
-  if (Array.isArray(a) !== Array.isArray(b)) return true;
-
-  if (Array.isArray(a)) {
-    if (a.length !== (b as unknown[]).length) return true;
-    return a.some((val, i) => isDeepDifferent(val, (b as unknown[])[i]));
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return true;
+    return a.some((val, i) => isDeepDifferent(val, b[i]));
   }
 
-  const aKeys = Object.keys(a as object);
-  const bKeys = Object.keys(b as object);
+  if (Array.isArray(a) !== Array.isArray(b)) return true;
+
+  const aObj = a as Record<string, unknown>;
+  const bObj = b as Record<string, unknown>;
+  const aKeys = Object.keys(aObj);
+  const bKeys = Object.keys(bObj);
   if (aKeys.length !== bKeys.length) return true;
 
-  return aKeys.some((key) =>
-    isDeepDifferent(
-      (a as Record<string, unknown>)[key],
-      (b as Record<string, unknown>)[key]
-    )
-  );
+  return aKeys.some((key) => isDeepDifferent(aObj[key], bObj[key]));
 }

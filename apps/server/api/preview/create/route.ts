@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { CreatePreviewSchema, CreatePreviewFromNodesSchema } from "@shared/schemas";
 import { isMemberOfProject } from "@/lib/auth";
+import type { Prisma } from "../../../prisma/generated/client.ts";
 
 /**
  * POST /api/preview/create
@@ -42,21 +43,22 @@ export const POST = withAuth(async ({ request, auth }) => {
       }
     }
 
-    // Build data object dynamically to avoid undefined properties
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const createData: any = {
-      nodesJson: nodesJson,
+    // Build data object for preview creation
+    // For relations, we can use either connect or direct ID fields
+    // nodesJson is PageNode[] which is JSON-serializable but needs double assertion
+    const createData: Prisma.PagePreviewCreateInput = {
+      nodesJson: nodesJson as unknown as Prisma.InputJsonValue,
       pageName,
-      sourcePageId: sourcePageId ?? null,
-      sourceProjectId: sourceProjectId ?? null,
-      createdById: auth.userId,
+      ...(sourcePageId && { sourcePage: { connect: { id: sourcePageId } } }),
+      ...(sourceProjectId && { sourceProject: { connect: { id: sourceProjectId } } }),
+      createdBy: { connect: { id: auth.userId } },
       expiresAt: expiresAt ? new Date(expiresAt) : null,
       isPublic: isPublic ?? true,
+      ...(settings && { settings: settings as unknown as Prisma.InputJsonValue }),
+      ...(themeJson && { 
+        themeJson: (typeof themeJson === "string" ? JSON.parse(themeJson) : themeJson) as unknown as Prisma.InputJsonValue 
+      }),
     };
-    if (settings) createData.settings = settings;
-    if (themeJson) {
-      createData.themeJson = typeof themeJson === "string" ? JSON.parse(themeJson) : themeJson;
-    }
 
     const [createErr, preview] = await to(
       prisma.pagePreview.create({
@@ -152,22 +154,21 @@ export const POST = withAuth(async ({ request, auth }) => {
     );
   }
 
-  // Create the preview snapshot - build data object dynamically
+  // Create the preview snapshot
   const themeData = page.project.currentTheme?.json;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const createData: any = {
-    nodesJson: page.nodesJson,
+  const createData: Prisma.PagePreviewCreateInput = {
+    nodesJson: page.nodesJson as Prisma.InputJsonValue,
     pageName: page.name,
-    sourcePageId: page.id,
-    sourceProjectId: page.projectId,
-    createdById: auth.userId,
+    sourcePage: { connect: { id: page.id } },
+    sourceProject: { connect: { id: page.projectId } },
+    createdBy: { connect: { id: auth.userId } },
     expiresAt: expiresAt ? new Date(expiresAt) : null,
     isPublic: isPublic ?? true,
+    ...(page.settings && { settings: page.settings as Prisma.InputJsonValue }),
+    ...(themeData && { 
+      themeJson: (typeof themeData === "string" ? JSON.parse(themeData as string) : themeData) as Prisma.InputJsonValue 
+    }),
   };
-  if (page.settings) createData.settings = page.settings;
-  if (themeData) {
-    createData.themeJson = typeof themeData === "string" ? JSON.parse(themeData) : themeData;
-  }
   
   const [createErr, preview] = await to(
     prisma.pagePreview.create({

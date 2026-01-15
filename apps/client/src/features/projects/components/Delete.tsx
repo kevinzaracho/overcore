@@ -11,11 +11,11 @@ import {
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { isApiError, getErrorMessage } from "@lib/api/api-errors";
+import { getErrorMessage } from "@lib/api/api-errors";
+import { useMutationDeleteProject } from "../api/mutationsProjects";
 
 const MODAL_ID = "delete-project-modal";
 
@@ -120,60 +120,42 @@ function DeleteProjectStep2({
 }) {
   const { t } = useTranslation("projects");
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [confirmText, setConfirmText] = useState("");
 
   const isConfirmValid =
     confirmText.trim().toLowerCase() === projectName.trim().toLowerCase();
 
-  const mutationDeleteProject = useMutation({
-    mutationKey: ["delete-project", projectId],
-    mutationFn: async () => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + `/projects/delete`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ projectId }),
-        }
-      );
+  const mutationDeleteProject = useMutationDeleteProject();
 
-      const json = await response.json();
+  const handleError = (error: Error) => {
+    notifications.show({
+      title: t("error"),
+      message: getErrorMessage(error),
+      color: "red",
+    });
+  };
 
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
+  const handleSuccess = () => {
+    modals.close(MODAL_ID);
 
-      return true;
-    },
-    onError: (error) => {
-      notifications.show({
-        title: t("error"),
-        message: getErrorMessage(error),
-        color: "red",
-      });
-    },
-    onSuccess: () => {
-      modals.close(MODAL_ID);
+    notifications.show({
+      title: t("projectDeleted"),
+      message: t("projectDeletedMessage", { name: projectName }),
+      color: "green",
+    });
 
-      notifications.show({
-        title: t("projectDeleted"),
-        message: t("projectDeletedMessage", { name: projectName }),
-        color: "green",
-      });
-
-      queryClient.invalidateQueries({ queryKey: ["projects/list"] });
-
-      navigate("/");
-    },
-  });
+    navigate("/");
+  };
 
   const handleDelete = () => {
     if (isConfirmValid) {
-      mutationDeleteProject.mutate();
+      mutationDeleteProject.mutate(
+        { projectId },
+        {
+          onError: handleError,
+          onSuccess: handleSuccess,
+        }
+      );
     }
   };
 

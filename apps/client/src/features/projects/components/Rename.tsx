@@ -2,10 +2,10 @@ import { Button, Group, MenuItem, Stack, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconPencil } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { isApiError, getErrorMessage } from "@lib/api/api-errors";
+import { getErrorMessage } from "@lib/api/api-errors";
+import { useMutationRenameProject } from "../api/mutationsProjects";
 
 const modalId = "rename-project-modal";
 
@@ -46,63 +46,36 @@ function ModalRenameProjectContent({
   currentName?: string;
 }) {
   const { t } = useTranslation("projects");
-  const queryClient = useQueryClient();
 
-  const mutationRenameProject = useMutation({
-    mutationKey: ["rename-project", projectId],
-    mutationFn: async ({ name }: { name: string }) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + `/projects/rename`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ projectId, name }),
-          cache: "no-store",
-        }
-      );
+  const mutationRenameProject = useMutationRenameProject();
 
-      const json = await response.json();
+  const handleMutate = () => {
+    modals.updateModal({
+      modalId,
+      withCloseButton: false,
+      closeOnClickOutside: false,
+      closeOnEscape: false,
+    });
+  };
 
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
+  const handleError = (error: Error) => {
+    modals.updateModal({
+      modalId,
+      withCloseButton: true,
+      closeOnClickOutside: true,
+      closeOnEscape: true,
+    });
 
-      return json;
-    },
-    onMutate: () => {
-      modals.updateModal({
-        modalId,
-        withCloseButton: false,
-        closeOnClickOutside: false,
-        closeOnEscape: false,
-      });
-    },
-    onError: (error) => {
-      modals.updateModal({
-        modalId,
-        withCloseButton: true,
-        closeOnClickOutside: true,
-        closeOnEscape: true,
-      });
+    notifications.show({
+      title: t("error"),
+      message: getErrorMessage(error),
+      color: "red",
+    });
+  };
 
-      notifications.show({
-        title: t("error"),
-        message: getErrorMessage(error),
-        color: "red",
-      });
-    },
-    onSuccess: () => {
-      modals.close(modalId);
-
-      queryClient.invalidateQueries({
-        queryKey: ["project-details", projectId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["projects/list"] });
-    },
-  });
+  const handleSuccess = () => {
+    modals.close(modalId);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -135,7 +108,14 @@ function ModalRenameProjectContent({
       return;
     }
 
-    mutationRenameProject.mutate({ name: trimmedName });
+    handleMutate();
+    mutationRenameProject.mutate(
+      { projectId, name: trimmedName },
+      {
+        onError: handleError,
+        onSuccess: handleSuccess,
+      }
+    );
   };
 
   return (

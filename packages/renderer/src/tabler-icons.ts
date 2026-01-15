@@ -6,18 +6,20 @@
  */
 
 import * as TablerIcons from "@tabler/icons-react";
-import type { SVGProps, ForwardRefExoticComponent, RefAttributes } from "react";
+import type { IconProps, Icon } from "@tabler/icons-react";
+import type { ForwardRefExoticComponent, RefAttributes } from "react";
 
-// Type for Tabler icon component
+// Type for Tabler icon component (matches @tabler/icons-react export type)
 export type TablerIconComponent = ForwardRefExoticComponent<
-  Omit<SVGProps<SVGSVGElement>, "ref"> & {
-    size?: string | number;
-    stroke?: string | number;
-  } & RefAttributes<SVGSVGElement>
+  IconProps & RefAttributes<Icon>
 >;
 
-// Get all icon names from the package
-const allIcons = TablerIcons as unknown as Record<string, TablerIconComponent>;
+// Type for the icons module
+type TablerIconsModule = Record<string, TablerIconComponent | undefined>;
+
+// Cast is required because TablerIcons includes non-icon exports (createReactComponent, etc.)
+// We filter these out below using the Icon prefix check
+const allIcons = TablerIcons as unknown as TablerIconsModule;
 
 // Filter to get only Icon* exports (they are objects with $$typeof for React components)
 export const tablerIconNames: string[] = Object.keys(allIcons)

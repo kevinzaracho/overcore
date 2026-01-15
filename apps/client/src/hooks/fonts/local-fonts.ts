@@ -1,11 +1,4 @@
 /**
- * Brand font configuration for Overcore UI
- * Font is loaded dynamically via useBrandFont hook
+ * Re-export from @overcore/fonts for backwards compatibility
  */
-const brandFont = {
-  id: "nunito",
-  name: "Nunito",
-  fontFamily: `'Nunito', sans-serif`,
-} as const;
-
-export { brandFont };
+export { brandFont } from "@overcore/fonts";

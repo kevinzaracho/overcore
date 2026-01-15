@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useMemo } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { PageEditorContext, PageEditorContextValue } from "./PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
@@ -46,10 +46,18 @@ export function PageEditorProviderBase({
   // Undo/Redo functionality
   const { undo, redo, canUndo, canRedo, clearHistory } = usePageEditorHistory();
 
+  // Refs for stable callbacks used in effects
+  const storeRef = useRef(store);
+  storeRef.current = store;
+  const clearHistoryRef = useRef(clearHistory);
+  clearHistoryRef.current = clearHistory;
+  const setSearchParamsRef = useRef(setSearchParams);
+  setSearchParamsRef.current = setSearchParams;
+
   // Load page data into store when query completes
   useEffect(() => {
     if (storage.query.data) {
-      store.setCurrentPage(
+      storeRef.current.setCurrentPage(
         storage.query.data.id,
         storage.query.data.name,
         normalizeNodesJson(storage.query.data.nodesJson),
@@ -57,17 +65,17 @@ export function PageEditorProviderBase({
       );
 
       // Clear undo/redo history after loading page
-      clearHistory();
+      clearHistoryRef.current();
 
       // Restore selected node from URL if present
       const nodeIdFromUrl = searchParams.get("node");
       if (nodeIdFromUrl) {
-        const nodeExists = store.getNodeById(nodeIdFromUrl);
+        const nodeExists = storeRef.current.getNodeById(nodeIdFromUrl);
         if (nodeExists) {
-          store.selectNode(nodeIdFromUrl);
+          storeRef.current.selectNode(nodeIdFromUrl);
         } else {
           // Node doesn't exist, clean up URL
-          setSearchParams(
+          setSearchParamsRef.current(
             (prev) => {
               prev.delete("node");
               return prev;
@@ -77,15 +85,14 @@ export function PageEditorProviderBase({
         }
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storage.query.data]);
+  }, [storage.query.data, searchParams]);
 
   // Sync selectedNodeId to URL
   useEffect(() => {
     const currentNodeInUrl = searchParams.get("node");
 
     if (store.selectedNodeId !== currentNodeInUrl) {
-      setSearchParams(
+      setSearchParamsRef.current(
         (prev) => {
           if (store.selectedNodeId) {
             prev.set("node", store.selectedNodeId);
@@ -101,34 +108,32 @@ export function PageEditorProviderBase({
         { replace: true }
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.selectedNodeId]);
+  }, [store.selectedNodeId, searchParams, storage.preserveLocalParam]);
 
   // Clear store on unmount
   useEffect(() => {
     return () => {
-      store.clearCurrentPage();
+      storeRef.current.clearCurrentPage();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const savePage = useCallback(async () => {
     if (!pageId) return;
 
-    store.setSaving(true);
-    store.setSaveError(false);
+    storeRef.current.setSaving(true);
+    storeRef.current.setSaveError(false);
 
     try {
       await storage.savePage({
         pageId,
         projectId,
-        nodesJson: store.nodesJson,
-        settings: store.getPageSettings(),
+        nodesJson: storeRef.current.nodesJson,
+        settings: storeRef.current.getPageSettings(),
       });
 
-      store.markAsSaved();
-      store.clearDraft();
-      clearHistory();
+      storeRef.current.markAsSaved();
+      storeRef.current.clearDraft();
+      clearHistoryRef.current();
 
       notifications.show({
         title: "Saved",
@@ -136,17 +141,16 @@ export function PageEditorProviderBase({
         color: "green",
       });
     } catch (error) {
-      store.setSaveError(true);
+      storeRef.current.setSaveError(true);
       notifications.show({
         title: "Error",
         message: error instanceof Error ? error.message : "Failed to save page",
         color: "red",
       });
     } finally {
-      store.setSaving(false);
+      storeRef.current.setSaving(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageId, projectId, store.nodesJson, store.getPageSettings, storage.savePage]);
+  }, [pageId, projectId, storage]);
 
   // Delete selected node callback for keyboard shortcut
   const deleteSelectedNode = useCallback(() => {

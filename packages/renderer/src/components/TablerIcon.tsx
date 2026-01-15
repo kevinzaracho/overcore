@@ -6,7 +6,7 @@
  * users to select and configure icons from the Tabler Icons library.
  */
 
-import { createElement, forwardRef } from "react";
+import { createElement } from "react";
 import { getTablerIcon, defaultIconName } from "../tabler-icons";
 
 export interface TablerIconProps {
@@ -29,41 +29,28 @@ export interface TablerIconProps {
  * 
  * This component is designed to be used in the page editor,
  * allowing users to add icons to their designs.
+ * 
+ * Note: Refs are not forwarded because Tabler Icons use a special
+ * Icon type that is not compatible with SVGSVGElement refs.
  */
-export const TablerIcon = forwardRef<SVGSVGElement, TablerIconProps>(
-  function TablerIcon(
-    {
-      icon = defaultIconName,
-      color = "currentColor",
-      size = "1em",
-      strokeWidth = 2,
-      className,
-      style,
-      ...rest
-    },
-    ref
-  ) {
-    const IconComponent = getTablerIcon(icon);
+export function TablerIcon({
+  icon = defaultIconName,
+  color = "currentColor",
+  size = "1em",
+  strokeWidth = 2,
+  className,
+  style,
+  ...rest
+}: TablerIconProps) {
+  const IconComponent = getTablerIcon(icon);
 
-    if (!IconComponent) {
-      // Fallback to a placeholder if icon not found
-      const FallbackIcon = getTablerIcon(defaultIconName);
-      if (!FallbackIcon) {
-        return null;
-      }
-      return createElement(FallbackIcon, {
-        ref,
-        size,
-        stroke: String(strokeWidth),
-        color,
-        className,
-        style: { ...style, color },
-        ...rest,
-      });
+  if (!IconComponent) {
+    // Fallback to a placeholder if icon not found
+    const FallbackIcon = getTablerIcon(defaultIconName);
+    if (!FallbackIcon) {
+      return null;
     }
-
-    return createElement(IconComponent, {
-      ref,
+    return createElement(FallbackIcon, {
       size,
       stroke: String(strokeWidth),
       color,
@@ -72,6 +59,13 @@ export const TablerIcon = forwardRef<SVGSVGElement, TablerIconProps>(
       ...rest,
     });
   }
-);
 
-TablerIcon.displayName = "TablerIcon";
+  return createElement(IconComponent, {
+    size,
+    stroke: String(strokeWidth),
+    color,
+    className,
+    style: { ...style, color },
+    ...rest,
+  });
+}

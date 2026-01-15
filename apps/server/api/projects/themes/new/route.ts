@@ -5,6 +5,7 @@ import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
+import type { Prisma } from "../../../../prisma/generated/client.ts";
 
 export const POST = withProjectOwner(
   async ({ request, projectId }) => {
@@ -43,9 +44,8 @@ export const POST = withProjectOwner(
 
     // Use the provided json or default theme
     // Sanitize by serializing and parsing to remove any functions
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rawThemeData = json ?? DEFAULT_THEME_SERIALIZABLE as any;
-    const themeData = JSON.parse(JSON.stringify(rawThemeData));
+    const rawThemeData = json ?? DEFAULT_THEME_SERIALIZABLE;
+    const themeData = JSON.parse(JSON.stringify(rawThemeData)) as Prisma.InputJsonValue;
 
     const [themeErr, theme] = await to(
       prisma.theme.create({

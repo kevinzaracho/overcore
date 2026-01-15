@@ -145,3 +145,28 @@ export function useTemplateFont(fontId: string | undefined) {
     isLoading: fontId ? isLoading : false,
   };
 }
+
+/**
+ * Brand font configuration for Overcore UI
+ * Used across all apps for consistent branding
+ */
+export const brandFont = {
+  id: "nunito",
+  name: "Nunito",
+  fontFamily: `'Nunito', sans-serif`,
+} as const;
+
+/**
+ * Hook to load the brand font (Nunito) dynamically from Fontsource CDN
+ * This should be called at the app root level to ensure the font is available
+ */
+export function useBrandFont() {
+  const { font, isLoading, error } = useFont(brandFont.id);
+
+  return {
+    font,
+    isLoading,
+    error,
+    fontFamily: brandFont.fontFamily,
+  };
+}

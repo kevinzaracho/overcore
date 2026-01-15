@@ -70,9 +70,10 @@ export interface TypeComponentPropsMap {
 
 export type TypeAvailableComponents = keyof TypeComponentPropsMap;
 
-// Using explicit type annotation to avoid TS2742 error with composite projects
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ComponentsMap = { [K in TypeAvailableComponents]: FC<any> | ComponentType<any> };
+// Typed map of components - each component accepts its corresponding props
+type ComponentsMap = { 
+  [K in TypeAvailableComponents]: FC<TypeComponentPropsMap[K]> | ComponentType<TypeComponentPropsMap[K]> 
+};
 
 export const components: ComponentsMap = {
   Box,
