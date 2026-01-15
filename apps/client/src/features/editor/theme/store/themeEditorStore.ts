@@ -12,7 +12,7 @@ import { immer } from "zustand/middleware/immer";
 import { subscribeWithSelector } from "zustand/middleware";
 import { temporal } from "zundo";
 import type { MantineThemeOverride } from "@shared/schemas";
-import { DEFAULT_THEME } from "@mantine/core";
+import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
 import { deepMerge } from "@lib/utils/deep-merge";
 
 /**
@@ -140,10 +140,11 @@ export const useThemeEditorStore = create<ThemeEditorState & ThemeEditorActions>
         setCurrentTheme: (themeId, data) => {
           set((state) => {
             state.currentThemeId = themeId;
-            // Deep merge with DEFAULT_THEME to ensure all properties exist
+            // Deep merge with DEFAULT_THEME_SERIALIZABLE to ensure all properties exist
             // This prevents "Error loading X" issues when theme only has partial properties
+            // Uses serializable version to avoid sending non-serializable props to server
             const mergedData = data 
-              ? deepMerge({ ...DEFAULT_THEME }, { ...data }) as MantineThemeOverride
+              ? deepMerge({ ...DEFAULT_THEME_SERIALIZABLE }, { ...data }) as MantineThemeOverride
               : null;
             state.themeData = mergedData;
             state.savedThemeData = mergedData ? JSON.parse(JSON.stringify(mergedData)) : null;
