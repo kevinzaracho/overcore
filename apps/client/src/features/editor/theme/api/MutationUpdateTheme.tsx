@@ -1,28 +1,48 @@
-import { useMutation } from "@tanstack/react-query";
 import { useParams } from "react-router";
-import { useQueryThemeEditor } from "../hooks/useQueryThemeEditor";
-import { apiPut } from "@lib/api/api-client";
+import { useMutationUpdateThemeJson } from "@features/projects/api/mutationsThemes";
 
+/**
+ * MutationUpdateTheme - Hook for updating theme JSON in editor
+ * 
+ * This is a wrapper around the centralized useMutationUpdateThemeJson hook
+ * that automatically includes themeId and projectId from route params.
+ */
 export function MutationUpdateTheme() {
-  const { themeId } = useParams<{
+  const { themeId, projectId } = useParams<{
     themeId: string;
+    projectId: string;
   }>();
 
-  const { queryThemeEditor } = useQueryThemeEditor({ themeId });
+  const mutation = useMutationUpdateThemeJson();
 
-  const mutationUpdateTheme = useMutation({
-    mutationKey: ["theme-editor-update", themeId],
-    mutationFn: async ({ json }: { json: unknown }) => {
+  // Create a wrapped mutation that includes projectId and themeId
+  const mutationUpdateTheme = {
+    ...mutation,
+    mutateAsync: async ({ json }: { json: unknown }) => {
       if (!themeId) {
         throw new Error("Theme ID is required");
       }
-
-      return apiPut("/projects/themes/edit", { themeId, json });
+      if (!projectId) {
+        throw new Error("Project ID is required");
+      }
+      return mutation.mutateAsync({
+        themeId,
+        projectId,
+        json: json as Record<string, unknown>,
+      });
     },
-    onSuccess: () => {
-      void queryThemeEditor.refetch();
+    mutate: ({ json }: { json: unknown }) => {
+      if (!themeId || !projectId) {
+        console.error("Theme ID and Project ID are required");
+        return;
+      }
+      mutation.mutate({
+        themeId,
+        projectId,
+        json: json as Record<string, unknown>,
+      });
     },
-  });
+  };
 
   return { mutationUpdateTheme };
 }

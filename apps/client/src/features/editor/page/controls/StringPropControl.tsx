@@ -21,7 +21,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
-import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 
 export interface StringPropControlProps {
   label?: string;
@@ -32,6 +32,90 @@ export interface StringPropControlProps {
   multiline?: boolean;
   /** Node ID - used to detect node changes */
   nodeId?: string;
+}
+
+/**
+ * Internal component for debounced multiline textarea.
+ * Uses key-based reset for node changes (passed as key from parent).
+ * 
+ * This is a "semi-controlled" component:
+ * - Uses prop value directly as the source of truth
+ * - Only overrides with local pending value while user is actively typing
+ * - Pending value is cleared when committed or when prop changes (undo/redo)
+ */
+function DebouncedTextarea({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string | undefined) => void;
+  placeholder?: string;
+}) {
+  // Pending value while user is typing (before debounce commits)
+  // null means no pending - show the prop value
+  const [pendingValue, setPendingValue] = useState<string | null>(null);
+  // Timer ID for debounce cleanup
+  const [timerId, setTimerId] = useState<ReturnType<typeof setTimeout> | null>(null);
+  
+  // When prop value changes externally (undo/redo), clear pending and show new value
+  // This works because React batches this with the render that receives new props
+  const displayValue = pendingValue !== null && pendingValue !== value ? pendingValue : value;
+  
+  const commitToStore = useCallback((newValue: string) => {
+    const valueToCommit = newValue || undefined;
+    onChange(valueToCommit);
+    setPendingValue(null);
+    setTimerId(null);
+  }, [onChange]);
+  
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.currentTarget.value;
+    setPendingValue(newValue);
+    
+    // Clear existing debounce timer and set new one
+    setTimerId((prev) => {
+      if (prev) clearTimeout(prev);
+      return setTimeout(() => {
+        commitToStore(newValue);
+      }, 300);
+    });
+  }, [commitToStore]);
+  
+  const handleBlur = useCallback(() => {
+    // Clear any pending debounce
+    setTimerId((prev) => {
+      if (prev) clearTimeout(prev);
+      return null;
+    });
+    
+    // Commit pending value if exists
+    if (pendingValue !== null && pendingValue !== value) {
+      commitToStore(pendingValue);
+    }
+  }, [pendingValue, value, commitToStore]);
+  
+  // Cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+    };
+  }, [timerId]);
+  
+  return (
+    <Textarea
+      size="xs"
+      value={displayValue}
+      onChange={handleChange}
+      onBlur={handleBlur}
+      placeholder={placeholder}
+      autosize
+      minRows={2}
+      maxRows={6}
+    />
+  );
 }
 
 export function StringPropControl({
@@ -45,86 +129,6 @@ export function StringPropControl({
 }: StringPropControlProps) {
   const [popoverOpened, setPopoverOpened] = useState(false);
   const [localValue, setLocalValue] = useState<string>("");
-  
-  // For multiline: local state for fast typing, with debounced store updates
-  const [multilineLocalValue, setMultilineLocalValue] = useState<string>(value ?? "");
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastCommittedValueRef = useRef<string>(value ?? "");
-  const prevNodeIdRef = useRef<string | undefined>(nodeId);
-  
-  // Sync local state when value changes from external source (store update, node change)
-  // This handles: undo/redo, loading different node, external modifications
-  useEffect(() => {
-    const nodeChanged = nodeId !== prevNodeIdRef.current;
-    prevNodeIdRef.current = nodeId;
-    
-    if (nodeChanged) {
-      // Node changed - immediately sync and clear any pending debounce
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
-      setMultilineLocalValue(value ?? "");
-      lastCommittedValueRef.current = value ?? "";
-    } else {
-      // Same node - only sync if value changed from outside (undo/redo)
-      // Don't sync if the change was caused by our own commit
-      const storeValue = value ?? "";
-      if (storeValue !== lastCommittedValueRef.current) {
-        setMultilineLocalValue(storeValue);
-        lastCommittedValueRef.current = storeValue;
-      }
-    }
-  }, [value, nodeId]);
-  
-  // Debounced commit to store
-  const commitToStore = useCallback((newValue: string) => {
-    const valueToCommit = newValue || undefined;
-    onChange(valueToCommit);
-    lastCommittedValueRef.current = newValue;
-  }, [onChange]);
-  
-  // Handle multiline input change with debounce
-  const handleMultilineChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.currentTarget.value;
-    setMultilineLocalValue(newValue);
-    
-    // Clear existing debounce timer
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-    
-    // Set new debounce timer (300ms)
-    debounceTimerRef.current = setTimeout(() => {
-      commitToStore(newValue);
-      debounceTimerRef.current = null;
-    }, 300);
-  }, [commitToStore]);
-  
-  // Handle blur - commit immediately if there are pending changes
-  const handleMultilineBlur = useCallback(() => {
-    // Clear any pending debounce and commit immediately
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-    
-    // Only commit if value actually changed
-    if (multilineLocalValue !== lastCommittedValueRef.current) {
-      commitToStore(multilineLocalValue);
-    }
-  }, [multilineLocalValue, commitToStore]);
-  
-  // Cleanup debounce timer on unmount - commit any pending changes
-  useEffect(() => {
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-        // Note: We can't commit here because onChange might be stale
-        // The store protection in setCurrentPage handles this case
-      }
-    };
-  }, []);
 
   const handleOpenChange = (opened: boolean) => {
     setPopoverOpened(opened);
@@ -149,6 +153,7 @@ export function StringPropControl({
   }, [localValue, value]);
 
   // For multiline (children prop), use optimized local state with debounce
+  // Key by nodeId to reset state when switching nodes
   if (multiline) {
     return (
       <Box>
@@ -162,15 +167,11 @@ export function StringPropControl({
             {description}
           </Text>
         )}
-        <Textarea
-          size="xs"
-          value={multilineLocalValue}
-          onChange={handleMultilineChange}
-          onBlur={handleMultilineBlur}
+        <DebouncedTextarea
+          key={nodeId}
+          value={value ?? ""}
+          onChange={onChange}
           placeholder={placeholder}
-          autosize
-          minRows={2}
-          maxRows={6}
         />
       </Box>
     );

@@ -83,7 +83,11 @@ export function AuthNewConfirm() {
 
   // Ref for refetch to avoid stale closure in interval
   const refetchRef = useRef(verificationStatusQuery.refetch);
-  refetchRef.current = verificationStatusQuery.refetch;
+  
+  // Update ref in effect to avoid accessing refs during render
+  useEffect(() => {
+    refetchRef.current = verificationStatusQuery.refetch;
+  }, [verificationStatusQuery.refetch]);
 
   // Track if countdown is active for effect dependency
   const isCountdownActive = cooldownSeconds > 0;

@@ -21,6 +21,7 @@ import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-su
 import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
 import { useQueryCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { useQueryLocalTheme, useQueryLocalCurrentTheme } from "@lib/storage";
+import { deepMerge } from "@lib/utils/deep-merge";
 
 export function ProviderMantine({ children }: { children?: ReactNode }) {
   const { themeId, projectId } = useParams<{
@@ -58,19 +59,22 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
   const storeCurrentThemeId = useThemeEditorStore((state) => state.currentThemeId);
   const storeThemeData = useThemeEditorStore((state) => state.themeData);
   const storePreviewOverrides = useThemeEditorStore((state) => state.previewOverrides);
-  const getEffectiveThemeData = useThemeEditorStore((state) => state.getEffectiveThemeData);
 
   // Determine which theme data to use
   // Priority: Store effectiveThemeData (with previews) > Store themeData > Query data
-  // Note: storeThemeData and storePreviewOverrides are included to trigger re-render when store changes
   // Theme JSON from database/store is MantineThemeOverride (partial theme configuration)
   // Cast is needed because store uses @shared/schemas MantineThemeOverride which has compatible but different types
   const themeData = useMemo((): MantineThemeOverride | undefined => {
     // If we're in theme editor mode (themeId matches store), use store data with preview
-    if (themeId && storeCurrentThemeId === themeId) {
-      // Use effective theme data which includes preview overrides
-      const effectiveData = getEffectiveThemeData();
-      return effectiveData as MantineThemeOverride ?? undefined;
+    if (themeId && storeCurrentThemeId === themeId && storeThemeData) {
+      // Calculate effective theme data by merging base with preview overrides
+      if (storePreviewOverrides) {
+        return deepMerge(
+          storeThemeData as Record<string, unknown>,
+          storePreviewOverrides as Record<string, unknown>
+        ) as MantineThemeOverride;
+      }
+      return storeThemeData as MantineThemeOverride;
     }
 
     // === LOCAL PROJECT THEMES ===
@@ -111,7 +115,6 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     storeCurrentThemeId,
     storeThemeData,
     storePreviewOverrides,
-    getEffectiveThemeData,
   ]);
 
   // Load brand font (Nunito) for UI elements

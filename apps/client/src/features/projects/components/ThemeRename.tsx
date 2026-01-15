@@ -2,10 +2,10 @@ import { Button, Group, MenuItem, Stack, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconPencil } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { isApiError, getErrorMessage } from "@lib/api/api-errors";
+import { getErrorMessage } from "@lib/api/api-errors";
+import { useMutationRenameTheme } from "../api/mutationsThemes";
 
 const modalId = "rename-theme-modal";
 
@@ -51,63 +51,36 @@ function ModalRenameThemeContent({
   projectId: string;
 }) {
   const { t } = useTranslation("projects");
-  const queryClient = useQueryClient();
+  
+  const mutationRenameTheme = useMutationRenameTheme();
 
-  const mutationRenameTheme = useMutation({
-    mutationKey: ["rename-theme", themeId],
-    mutationFn: async ({ name }: { name: string }) => {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + `/projects/themes/edit`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ themeId, name }),
-          cache: "no-store",
-        }
-      );
+  const handleMutate = () => {
+    modals.updateModal({
+      modalId,
+      withCloseButton: false,
+      closeOnClickOutside: false,
+      closeOnEscape: false,
+    });
+  };
 
-      const json = await response.json();
+  const handleError = (error: Error) => {
+    modals.updateModal({
+      modalId,
+      withCloseButton: true,
+      closeOnClickOutside: true,
+      closeOnEscape: true,
+    });
 
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
+    notifications.show({
+      title: t("error"),
+      message: getErrorMessage(error),
+      color: "red",
+    });
+  };
 
-      return json;
-    },
-    onMutate: () => {
-      modals.updateModal({
-        modalId,
-        withCloseButton: false,
-        closeOnClickOutside: false,
-        closeOnEscape: false,
-      });
-    },
-    onError: (error) => {
-      modals.updateModal({
-        modalId,
-        withCloseButton: true,
-        closeOnClickOutside: true,
-        closeOnEscape: true,
-      });
-
-      notifications.show({
-        title: t("error"),
-        message: getErrorMessage(error),
-        color: "red",
-      });
-    },
-    onSuccess: () => {
-      modals.close(modalId);
-
-      queryClient.invalidateQueries({
-        queryKey: ["theme-editor", themeId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["themes", projectId] });
-    },
-  });
+  const handleSuccess = () => {
+    modals.close(modalId);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -140,7 +113,14 @@ function ModalRenameThemeContent({
       return;
     }
 
-    mutationRenameTheme.mutate({ name: trimmedName });
+    handleMutate();
+    mutationRenameTheme.mutate(
+      { themeId, name: trimmedName, projectId },
+      {
+        onError: handleError,
+        onSuccess: handleSuccess,
+      }
+    );
   };
 
   return (

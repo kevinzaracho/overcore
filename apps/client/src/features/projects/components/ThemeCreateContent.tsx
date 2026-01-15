@@ -36,17 +36,16 @@ import {
   IconSnowflake,
   type Icon,
 } from "@tabler/icons-react";
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { MantineThemeOverrideSchema } from "@shared/schemas";
 import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
-import type { CreateThemeResponse } from "@shared/types";
 import { CustomTheme } from "./CustomTheme";
-import { isApiError, getErrorMessage } from "@lib/api/api-errors";
+import { getErrorMessage } from "@lib/api/api-errors";
 import { themeTemplates, type ThemeTemplate } from "@overcore/templates";
+import { useMutationCreateTheme } from "../api/mutationsThemes";
 
 // Map template icon strings to actual icons
 const templateIcons: Record<string, Icon> = {
@@ -186,123 +185,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
 
   const navigate = useNavigate();
 
-  const mutationCreateTheme = useMutation({
-    mutationKey: ["create-theme"],
-    mutationFn: async (data: z.infer<typeof NewThemeSchema>) => {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/projects/themes/new",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
-
-      const json = await response.json();
-
-      if (!response.ok || isApiError(json)) {
-        throw new Error(getErrorMessage(json));
-      }
-
-      return json as CreateThemeResponse;
-    },
-    onMutate() {
-      modals.updateModal({
-        modalId: "create-theme",
-        title: t("createTheme"),
-        size: "xl",
-        scrollAreaComponent: ScrollAreaAutosize,
-        closeOnCancel: false,
-        closeOnConfirm: false,
-        closeOnClickOutside: false,
-        closeOnEscape: false,
-        withCloseButton: false,
-      });
-    },
-    onError(error) {
-      console.error("Error creating theme:", error);
-
-      notifications.show({
-        title: t("themeCreationFailed"),
-        message: getErrorMessage(error),
-        color: "red",
-      });
-
-      modals.updateModal({
-        modalId: "create-theme",
-        title: t("createTheme"),
-        size: "xl",
-        scrollAreaComponent: ScrollAreaAutosize,
-        closeOnCancel: true,
-        closeOnConfirm: true,
-        closeOnClickOutside: true,
-        closeOnEscape: true,
-        withCloseButton: true,
-      });
-    },
-    onSuccess({ name, id }) {
-      modals.close("create-theme");
-
-      modals.openConfirmModal({
-        title: t("themeCreated"),
-        children: (
-          <Stack>
-            <Alert
-              icon={<IconCheck size={"1rem"} />}
-              title={t("success")}
-              color="green"
-            >
-              {t("themeCreatedMessage", { name })}
-            </Alert>
-
-            <Text>{t("customizeLater")}</Text>
-          </Stack>
-        ),
-        labels: { cancel: t("backToProject"), confirm: t("openInEditor") },
-        cancelProps: { variant: "default" },
-        onConfirm: () => {
-          navigate(`/project/${projectId}/editor/theme/${id}`);
-        },
-        onCancel: () => {
-          modals.closeAll();
-        },
-      });
-    },
-    onSettled(data, __, ___, ____, context) {
-      context.client.invalidateQueries({ queryKey: ["themes", projectId] });
-
-      // If theme was set as current, invalidate related queries
-      if (data?.isCurrentTheme) {
-        context.client.invalidateQueries({
-          queryKey: ["project-details", projectId],
-        });
-        context.client.invalidateQueries({
-          queryKey: ["projects/themes/current", projectId],
-        });
-        context.client.invalidateQueries({
-          queryKey: ["projects/list"],
-        });
-      }
-
-      modals.updateModal({
-        modalId: "create-theme",
-        title: t("createTheme"),
-        size: "xl",
-        scrollAreaComponent: ScrollAreaAutosize,
-        closeOnCancel: true,
-        closeOnConfirm: true,
-        closeOnClickOutside: true,
-        closeOnEscape: true,
-        withCloseButton: true,
-      });
-    },
-  });
+  const mutationCreateTheme = useMutationCreateTheme();
 
   async function checkBeforeSubmit() {
     const template = themeTemplates.find((t) => t.id === selectedTemplate);
@@ -330,7 +213,69 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       return;
     }
 
-    await mutationCreateTheme.mutateAsync(parseResult.data);
+    // Update modal to show loading state
+    modals.updateModal({
+      modalId: "create-theme",
+      title: t("createTheme"),
+      size: "xl",
+      scrollAreaComponent: ScrollAreaAutosize,
+      closeOnCancel: false,
+      closeOnConfirm: false,
+      closeOnClickOutside: false,
+      closeOnEscape: false,
+      withCloseButton: false,
+    });
+
+    try {
+      const result = await mutationCreateTheme.mutateAsync(parseResult.data);
+
+      modals.close("create-theme");
+
+      modals.openConfirmModal({
+        title: t("themeCreated"),
+        children: (
+          <Stack>
+            <Alert
+              icon={<IconCheck size={"1rem"} />}
+              title={t("success")}
+              color="green"
+            >
+              {t("themeCreatedMessage", { name: result.name })}
+            </Alert>
+
+            <Text>{t("customizeLater")}</Text>
+          </Stack>
+        ),
+        labels: { cancel: t("backToProject"), confirm: t("openInEditor") },
+        cancelProps: { variant: "default" },
+        onConfirm: () => {
+          navigate(`/project/${projectId}/editor/theme/${result.id}`);
+        },
+        onCancel: () => {
+          modals.closeAll();
+        },
+      });
+    } catch (error) {
+      console.error("Error creating theme:", error);
+
+      notifications.show({
+        title: t("themeCreationFailed"),
+        message: getErrorMessage(error),
+        color: "red",
+      });
+
+      modals.updateModal({
+        modalId: "create-theme",
+        title: t("createTheme"),
+        size: "xl",
+        scrollAreaComponent: ScrollAreaAutosize,
+        closeOnCancel: true,
+        closeOnConfirm: true,
+        closeOnClickOutside: true,
+        closeOnEscape: true,
+        withCloseButton: true,
+      });
+    }
   }
 
   // Step 2: JSON Editor with summary (only for custom template)
