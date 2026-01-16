@@ -2263,6 +2263,11 @@ const grow2onTemplate: ThemeTemplate = {
   },
   theme: {
     primaryColor: "pink",
+    defaultGradient: {
+      from: "pink",
+      to: "orange",
+      deg: 135,
+    },
     primaryShade: { light: 8, dark: 8 },
     defaultRadius: "md",
     fontFamily: "roboto",
