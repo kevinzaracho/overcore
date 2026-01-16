@@ -71,6 +71,7 @@ import {
   FlexPropControl,
   FontFamilyPropControl,
   FontSizePropControl,
+  GradientPropControl,
   IconPropControlLazy,
   IconSizePropControl,
   NumberPropControl,
@@ -84,6 +85,7 @@ import {
   SpacingPropControl,
   StringPropControl,
   type SlotValue,
+  type GradientValue,
 } from "../controls";
 
 /**
@@ -560,6 +562,18 @@ function PropControl({
           onChange={handleChange}
           description={prop.description}
           options={prop.options ?? []}
+        />
+      );
+
+    case "gradient":
+      return (
+        <GradientPropControl
+          label={prop.label}
+          value={value as GradientValue | undefined}
+          onChange={handleChange}
+          description={prop.description}
+          onPreview={handlePreview as (v: GradientValue | undefined) => void}
+          onClearPreview={onClearPreview}
         />
       );
 
@@ -1109,6 +1123,24 @@ function StylePropsSection({
 }
 
 /**
+ * Check if a prop should be visible based on its showWhen condition
+ */
+function shouldShowProp(prop: PropDefinition, currentProps: Record<string, unknown>): boolean {
+  if (!prop.showWhen) {
+    return true; // No condition, always show
+  }
+
+  const { prop: conditionProp, equals } = prop.showWhen;
+  const currentValue = currentProps[conditionProp];
+
+  // Check if the current value matches the condition
+  if (Array.isArray(equals)) {
+    return equals.includes(currentValue as string);
+  }
+  return currentValue === equals;
+}
+
+/**
  * Props editor organized by sections:
  * - Component-specific props
  * - Responsive props (hiddenFrom, visibleFrom, lightHidden, darkHidden)
@@ -1126,24 +1158,28 @@ function PropsEditor({ node }: { node: PageNode }) {
   const setPreviewProps = usePageEditorStore((s) => s.setPreviewProps);
   const clearPreviewProps = usePageEditorStore((s) => s.clearPreviewProps);
   
+  // Get current props that are set (moved up so we can filter based on them)
+  const currentProps = useMemo(() => node.props ?? {}, [node.props]);
+
+  // Get and filter component-specific props based on showWhen conditions
   const componentSpecificProps = useMemo(
-    () => getComponentSpecificProps(node.type),
-    [node.type]
+    () => getComponentSpecificProps(node.type).filter(prop => shouldShowProp(prop, currentProps)),
+    [node.type, currentProps]
   );
 
   const responsiveProps = useMemo(
-    () => getResponsiveProps(node.type),
-    [node.type]
+    () => getResponsiveProps(node.type).filter(prop => shouldShowProp(prop, currentProps)),
+    [node.type, currentProps]
   );
 
   const styleProps = useMemo(
-    () => getStyleProps(node.type),
-    [node.type]
+    () => getStyleProps(node.type).filter(prop => shouldShowProp(prop, currentProps)),
+    [node.type, currentProps]
   );
 
   const layoutProps = useMemo(
-    () => getLayoutProps(node.type),
-    [node.type]
+    () => getLayoutProps(node.type).filter(prop => shouldShowProp(prop, currentProps)),
+    [node.type, currentProps]
   );
 
   const handlePropChange = useCallback(
@@ -1163,9 +1199,6 @@ function PropsEditor({ node }: { node: PageNode }) {
   const handleClearPreview = useCallback(() => {
     clearPreviewProps();
   }, [clearPreviewProps]);
-
-  // Get current props that are set
-  const currentProps = useMemo(() => node.props ?? {}, [node.props]);
 
   return (
     <Stack gap="md">

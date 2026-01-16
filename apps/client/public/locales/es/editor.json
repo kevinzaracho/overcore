@@ -238,6 +238,7 @@
   "from": "Desde",
   "to": "Hasta",
   "angle": "Ángulo",
+  "useDefault": "Usar predeterminado",
   "defaultGradientInfoFull": "El gradiente predeterminado usado para componentes de variante gradiente.",
   "primaryShadeInfoFull": "El índice de tono (0-9) del color primario. Puede ser diferente para modos claro y oscuro.",
   "unified": "Unificado",

@@ -28,7 +28,7 @@ import {
   TextInput,
   ThemeIcon,
   Tooltip,
-  useMantineColorScheme,
+  useComputedColorScheme,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import type { PageNode } from "@shared/schemas";
@@ -197,8 +197,8 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
     [node.type]
   );
 
-  // Get current color scheme
-  const { colorScheme } = useMantineColorScheme();
+  // Get current color scheme (computed, not raw - handles 'auto' mode correctly)
+  const colorScheme = useComputedColorScheme();
   const isDarkMode = colorScheme === "dark";
 
   // Check if node has visibility props that hide it in current context
@@ -206,7 +206,9 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
     const props = node.props || {};
     const reasons: string[] = [];
 
-    // Only show if it would be hidden in current mode
+    // Show indicator when the component would be hidden in the current mode
+    // lightHidden: component is hidden when in light mode, so show indicator when in light mode
+    // darkHidden: component is hidden when in dark mode, so show indicator when in dark mode
     if (props.lightHidden && !isDarkMode) reasons.push("Hidden in light mode");
     if (props.darkHidden && isDarkMode) reasons.push("Hidden in dark mode");
 

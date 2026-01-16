@@ -25,7 +25,16 @@ export type PropType =
   | "slot"
   | "breakpoint"
   | "opacity"
-  | "border";
+  | "border"
+  | "gradient";
+
+/** Condition for showing/hiding a prop based on another prop's value */
+export interface PropShowCondition {
+  /** The prop name to check */
+  prop: string;
+  /** The value(s) that must match for this prop to be shown */
+  equals: string | string[];
+}
 
 export interface PropDefinition {
   name: string;
@@ -41,6 +50,8 @@ export interface PropDefinition {
   category: "content" | "layout" | "style" | "behavior" | "responsive";
   /** Priority for sorting: higher values appear first. Component-specific props should have higher priority. */
   priority?: number;
+  /** Condition for when this prop should be visible. If not set, prop is always visible. */
+  showWhen?: PropShowCondition;
 }
 
 // Common spacing options
@@ -364,6 +375,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Icon or element on the left", priority: 95 },
     { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Icon or element on the right", priority: 94 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Button variant style", priority: 90, options: buttonVariantOptions },
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 89, showWhen: { prop: "variant", equals: "gradient" } },
     { name: "color", type: "color", label: "Color", category: "style", description: "Key of theme.colors", priority: 85, options: colorOptions },
     { name: "size", type: "size", label: "Size", category: "style", description: "Controls height, font-size and padding", priority: 80, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 75, options: sizeOptions },
@@ -371,18 +383,20 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Sets disabled attribute", defaultValue: false, priority: 60 },
     { name: "loading", type: "boolean", label: "Loading", category: "behavior", description: "Shows Loader component over the button", defaultValue: false, priority: 50 },
     { name: "justify", type: "select", label: "Justify", category: "layout", description: "Sets justify-content of inner element", priority: 40, options: justifyOptions },
-    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background", defaultValue: false, priority: 30 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background for filled variant", defaultValue: false, priority: 30 },
     ...baseBoxProps,
   ],
 
   ActionIcon: [
     { name: "children", type: "slot", label: "Icon", category: "content", description: "Icon inside the button", priority: 100 },
     { name: "variant", type: "select", label: "Variant", category: "style", options: buttonVariantOptions, priority: 90 },
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 89, showWhen: { prop: "variant", equals: "gradient" } },
     { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 85 },
     { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 80 },
     { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 75 },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
     { name: "loading", type: "boolean", label: "Loading", category: "behavior", defaultValue: false, priority: 50 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background for filled variant", defaultValue: false, priority: 30 },
     ...baseBoxProps,
   ],
 
@@ -608,6 +622,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "text", label: "Text" },
       { value: "gradient", label: "Gradient" },
     ]},
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 39, showWhen: { prop: "variant", equals: "gradient" } },
     ...baseBoxProps,
   ],
 
@@ -637,6 +652,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "text", label: "Text" },
       { value: "gradient", label: "Gradient" },
     ]},
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 39, showWhen: { prop: "variant", equals: "gradient" } },
     ...baseBoxProps,
   ],
 
@@ -707,11 +723,13 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "white", label: "White" },
       { value: "gradient", label: "Gradient" },
     ]},
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 89, showWhen: { prop: "variant", equals: "gradient" } },
     { name: "color", type: "color", label: "Color", category: "style", description: "Badge color", priority: 85, options: colorOptions },
     { name: "size", type: "size", label: "Size", category: "style", description: "Controls font-size, height and padding", priority: 80, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 75, options: sizeOptions },
     { name: "fullWidth", type: "boolean", label: "Full Width", category: "layout", description: "Takes 100% of parent width", defaultValue: false, priority: 70 },
     { name: "circle", type: "boolean", label: "Circle", category: "style", description: "Min-width equals height, no horizontal padding", defaultValue: false, priority: 60 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background for filled variant", defaultValue: false, priority: 30 },
     ...baseBoxProps,
   ],
 
@@ -771,6 +789,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "white", label: "White" },
       { value: "gradient", label: "Gradient" },
     ]},
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 69, showWhen: { prop: "variant", equals: "gradient" } },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background for filled variant", defaultValue: false, priority: 30 },
     ...baseBoxProps,
   ],
 
@@ -816,9 +836,11 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "white", label: "White" },
       { value: "gradient", label: "Gradient" },
     ]},
+    { name: "gradient", type: "gradient", label: "Gradient", category: "style", description: "Gradient configuration for gradient variant", priority: 99, showWhen: { prop: "variant", equals: "gradient" } },
     { name: "color", type: "color", label: "Color", category: "style", description: "Icon color", priority: 95, options: colorOptions },
     { name: "size", type: "size", label: "Size", category: "style", description: "Icon container size", priority: 90, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 85, options: sizeOptions },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color based on background for filled variant", defaultValue: false, priority: 30 },
     ...baseBoxProps,
   ],
 

@@ -238,6 +238,7 @@
   "from": "From",
   "to": "To",
   "angle": "Angle",
+  "useDefault": "Use Default",
   "defaultGradientInfoFull": "The default gradient used for gradient variant components.",
   "primaryShadeInfoFull": "The shade index (0-9) of the primary color. Can be different for light and dark modes.",
   "unified": "Unified",

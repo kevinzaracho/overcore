@@ -10,6 +10,7 @@ export { ColorPropControl, type ColorPropControlProps } from "./ColorPropControl
 export { FlexPropControl } from "./FlexPropControl";
 export { FontFamilyPropControl, type FontFamilyPropControlProps } from "./FontFamilyPropControl";
 export { FontSizePropControl, type FontSizePropControlProps } from "./FontSizePropControl";
+export { GradientPropControl, type GradientPropControlProps, type GradientValue } from "./GradientPropControl";
 export { IconPropControl } from "./IconPropControl";
 export { IconSizePropControl } from "./IconSizePropControl";
 export { NumberPropControl, type NumberPropControlProps } from "./NumberPropControl";
