@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Alert,
   Badge,
   Box,
@@ -14,6 +15,7 @@ import {
   Text,
   TextInput,
   ThemeIcon,
+  Tooltip,
   UnstyledButton,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -21,6 +23,7 @@ import { notifications } from "@mantine/notifications";
 import {
   IconArrowLeft,
   IconCheck,
+  IconDice,
   IconPalette,
   IconCode,
   IconX,
@@ -39,6 +42,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import generate from "@good-ghosting/random-name-generator";
 import { z } from "zod";
 import { MantineThemeOverrideSchema } from "@shared/schemas";
 import { DEFAULT_THEME_SERIALIZABLE } from "@shared/constants";
@@ -383,6 +387,17 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             value={themeName}
             onChange={(e) => setThemeName(e.currentTarget.value)}
             withAsterisk
+            rightSection={
+              <Tooltip label={t("generateRandomName")}>
+                <ActionIcon
+                  variant="subtle"
+                  onClick={() => setThemeName(generate({ words: 3 }).dashed)}
+                  disabled={mutationCreateTheme.isPending}
+                >
+                  <IconDice size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            }
           />
 
           <Switch

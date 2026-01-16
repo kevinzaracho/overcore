@@ -1,9 +1,10 @@
-import { Button, Group, MenuItem, Stack, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Group, MenuItem, Stack, TextInput, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconPencil } from "@tabler/icons-react";
+import { IconDice, IconPencil } from "@tabler/icons-react";
 import { FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import generate from "@good-ghosting/random-name-generator";
 import { useMutationUpdatePage } from "../api/mutationsPages";
 
 const modalId = "rename-page-modal";
@@ -99,6 +100,16 @@ function ModalRenamePageContent({
           onChange={(e) => setName(e.currentTarget.value)}
           data-autofocus
           withAsterisk
+          rightSection={
+            <Tooltip label={t("generateRandomName")}>
+              <ActionIcon
+                variant="subtle"
+                onClick={() => setName(generate({ words: 3 }).dashed)}
+              >
+                <IconDice size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          }
         />
 
         <Group justify="flex-end">

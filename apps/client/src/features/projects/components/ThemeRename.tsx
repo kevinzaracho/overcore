@@ -1,9 +1,10 @@
-import { Button, Group, MenuItem, Stack, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Group, MenuItem, Stack, TextInput, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconPencil } from "@tabler/icons-react";
-import { FormEvent } from "react";
+import { IconDice, IconPencil } from "@tabler/icons-react";
+import { FormEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import generate from "@good-ghosting/random-name-generator";
 import { getErrorMessage } from "@lib/api/api-errors";
 import { useMutationRenameTheme } from "../api/mutationsThemes";
 
@@ -51,6 +52,7 @@ function ModalRenameThemeContent({
   projectId: string;
 }) {
   const { t } = useTranslation("projects");
+  const inputRef = useRef<HTMLInputElement>(null);
   
   const mutationRenameTheme = useMutationRenameTheme();
 
@@ -127,6 +129,7 @@ function ModalRenameThemeContent({
     <form onSubmit={handleSubmit}>
       <Stack>
         <TextInput
+          ref={inputRef}
           name="theme-name"
           label={t("newName")}
           placeholder={t("enterThemeName")}
@@ -135,6 +138,21 @@ function ModalRenameThemeContent({
           data-autofocus
           disabled={mutationRenameTheme.isPending}
           withAsterisk
+          rightSection={
+            <Tooltip label={t("generateRandomName")}>
+              <ActionIcon
+                variant="subtle"
+                onClick={() => {
+                  if (inputRef.current) {
+                    inputRef.current.value = generate({ words: 3 }).dashed;
+                  }
+                }}
+                disabled={mutationRenameTheme.isPending}
+              >
+                <IconDice size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          }
         />
 
         <Group justify="end">

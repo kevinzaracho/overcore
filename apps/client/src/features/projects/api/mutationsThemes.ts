@@ -5,6 +5,7 @@ import type {
   CreateThemeResponse,
   CurrentThemeResponse,
   ProjectListItem,
+  ProjectDetails,
 } from "@shared/types";
 import type { WithOptimisticFlag } from "@shared/types/optimistic";
 import { generateTempId } from "@lib/mutations/createOptimisticMutation";
@@ -121,6 +122,28 @@ export function useMutationCreateTheme() {
               : theme
           )
       );
+
+      // If set as current theme, update project-details cache immediately
+      if (variables.setAsCurrentTheme) {
+        queryClient.setQueryData<ProjectDetails>(
+          ["project-details", variables.projectId],
+          (old) =>
+            old
+              ? {
+                  ...old,
+                  currentTheme: { id: data.id, name: data.name },
+                }
+              : old
+        );
+        queryClient.setQueryData<CurrentThemeResponse>(
+          ["projects/themes/current", variables.projectId],
+          (old) => ({
+            themeId: data.id,
+            name: data.name,
+            json: old?.json ?? {},
+          })
+        );
+      }
     },
 
     onSettled: (_, __, variables) => {
@@ -133,6 +156,10 @@ export function useMutationCreateTheme() {
           queryKey: ["projects/themes/current", variables.projectId],
         });
         queryClient.invalidateQueries({ queryKey: ["projects/list"] });
+        // Also invalidate project-details to update currentTheme in sidebar
+        queryClient.invalidateQueries({
+          queryKey: ["project-details", variables.projectId],
+        });
       }
     },
   });

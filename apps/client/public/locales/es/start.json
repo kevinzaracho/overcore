@@ -18,6 +18,8 @@
   "failedToCreateProject": "Error al crear el proyecto",
   "name": "Nombre",
   "enterProjectName": "Ingresá el nombre del proyecto",
+  "canChangeNameLater": "Podés cambiar esto después",
+  "generateRandomName": "Generar nombre aleatorio",
   "create": "Crear",
   "poweredByAI": "Impulsado por IA",
   "aiPlaceholder1": "Creá un dashboard mostrando ingresos mensuales, usuarios activos y una tabla de actividad reciente.",

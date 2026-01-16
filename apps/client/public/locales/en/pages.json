@@ -19,6 +19,7 @@
   "pageNameEmpty": "Page name cannot be empty",
   "pageName": "Page name",
   "enterPageName": "Enter page name",
+  "generateRandomName": "Generate random name",
   "blankPage": "Blank Page",
   "blankPageDescription": "Start with a completely empty canvas",
   "marketing": "Marketing",

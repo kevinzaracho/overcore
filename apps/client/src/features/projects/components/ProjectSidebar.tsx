@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Badge,
+  Button,
   Group,
   Loader,
   Menu,
@@ -18,6 +19,7 @@ import {
   IconArrowLeft,
   IconComponents,
   IconDotsVertical,
+  IconFolderOff,
 } from "@tabler/icons-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -43,18 +45,55 @@ export function ProjectSidebar() {
 
   // Use local or remote data based on project type
   const { queryProjectDetails } = useQueryProjectDetails();
-  const { data: localProject, isPending: isLocalPending } = useQueryLocalProject(
+  const { data: localProject, isPending: isLocalPending, isError: isLocalError } = useQueryLocalProject(
     isLocalProject ? projectId ?? null : null
   );
 
   // Determine which data to use
   const isLoading = isLocalProject ? isLocalPending : queryProjectDetails.isPending;
+  const isError = isLocalProject 
+    ? (isLocalError || (!isLocalPending && !localProject))
+    : queryProjectDetails.isError;
   const projectName = isLocalProject 
     ? localProject?.name 
     : queryProjectDetails.data?.name;
   const canManage = isLocalProject 
     ? true // Local projects are always manageable
     : isOwner(queryProjectDetails.data?.yourRole);
+
+  // Show error state when project not found
+  if (isError) {
+    return (
+      <ScrollArea w="100%" h="100%">
+        <Stack p="md" gap="md">
+          <Tooltip label={t("backToProjects")}>
+            <ActionIcon component={Link} to="/" size="md" variant="subtle">
+              <IconArrowLeft size="1rem" />
+            </ActionIcon>
+          </Tooltip>
+
+          <Stack align="center" gap="md" py="xl">
+            <IconFolderOff size={64} stroke={1} color="var(--mantine-color-dimmed)" />
+            <Stack align="center" gap="xs">
+              <Title order={4}>{t("projectNotFound")}</Title>
+              <Text c="dimmed" ta="center" size="sm">
+                {t("projectNotFoundMessage")}
+              </Text>
+            </Stack>
+            <Button
+              component={Link}
+              to="/"
+              leftSection={<IconArrowLeft size="1rem" />}
+              variant="light"
+              size="sm"
+            >
+              {t("backToProjects")}
+            </Button>
+          </Stack>
+        </Stack>
+      </ScrollArea>
+    );
+  }
 
   return (
     <ScrollArea w={"100%"} h={"100%"}>

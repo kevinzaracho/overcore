@@ -18,6 +18,8 @@
   "failedToCreateProject": "Failed to create project",
   "name": "Name",
   "enterProjectName": "Enter project name",
+  "canChangeNameLater": "You can change this later",
+  "generateRandomName": "Generate random name",
   "create": "Create",
   "poweredByAI": "Powered by AI",
   "aiPlaceholder1": "Create a dashboard showing monthly revenue, active users, and a recent activity table.",

@@ -1,6 +1,8 @@
 {
   "projects": "Projects",
   "project": "Project",
+  "projectNotFound": "Project not found",
+  "projectNotFoundMessage": "The project you are looking for doesn't exist or you don't have access to it.",
   "createProject": "Create Project",
   "newProject": "New Project",
   "projectCreated": "Project created",
@@ -47,6 +49,7 @@
   "themeCreationFailed": "Failed to create theme",
   "themeName": "Theme name",
   "enterThemeName": "Enter theme name",
+  "generateRandomName": "Generate random name",
   "untitledTheme": "Untitled Theme",
   "setAsActive": "Set as active",
   "activeTheme": "Active",

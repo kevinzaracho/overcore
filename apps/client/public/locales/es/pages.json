@@ -19,6 +19,7 @@
   "pageNameEmpty": "El nombre de la página no puede estar vacío",
   "pageName": "Nombre de la página",
   "enterPageName": "Ingresá el nombre de la página",
+  "generateRandomName": "Generar nombre aleatorio",
   "blankPage": "Página en blanco",
   "blankPageDescription": "Empezá con un lienzo completamente vacío",
   "marketing": "Marketing",

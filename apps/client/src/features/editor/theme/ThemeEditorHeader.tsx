@@ -10,16 +10,20 @@ import {
   MenuItem,
   MenuTarget,
   Skeleton,
-  Title,
+  Text,
   Tooltip,
 } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
   IconArrowLeft,
   IconCode,
+  IconCopyMinus,
+  IconCopyPlus,
   IconDeviceFloppy,
   IconDotsVertical,
+  IconHistory,
   IconPinned,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -29,8 +33,9 @@ import { ThemeRename } from "@features/projects/components/ThemeRename";
 import { ThemeDelete } from "@features/projects/components/ThemeDelete";
 import { useMutationSetCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { isOwner, canEdit } from "@shared/roles";
-import { ExpandCollapse } from "./components/ExpandCollapse";
-import { ThemeHistoryPanel } from "./components/ThemeHistoryPanel";
+import { GenericHistoryDrawer } from "@components/common/GenericHistoryPanel";
+import { useQueryThemeHistory, useMutationRestoreThemeHistory } from "./api/historyApi";
+import type { ThemeHistoryEntry } from "@shared/schemas";
 import { useThemeEditorContext } from "./hooks/useThemeEditorContext";
 import type { ThemeSection } from "./types";
 
@@ -50,12 +55,12 @@ export function ThemeEditorHeader({
   onCollapseAll,
 }: ThemeEditorHeaderProps) {
   const { t } = useTranslation("editor");
-  const { 
-    queryThemeEditor, 
-    openJsonModal, 
-    undo, 
-    redo, 
-    canUndo, 
+  const {
+    queryThemeEditor,
+    openJsonModal,
+    undo,
+    redo,
+    canUndo,
     canRedo,
     saveTheme,
     isDirty,
@@ -64,9 +69,26 @@ export function ThemeEditorHeader({
   } = useThemeEditorContext();
   const { queryProjectDetails } = useQueryProjectDetails();
   const { mutationSetCurrentTheme } = useMutationSetCurrentTheme();
+  const [historyOpened, { open: openHistory, close: closeHistory }] = useDisclosure(false);
+
+  // Config for history drawer
+  const historyConfig = {
+    entityId: themeId,
+    entityIdField: "themeId",
+    useQuery: useQueryThemeHistory,
+    useRestoreMutation: useMutationRestoreThemeHistory,
+    createRestoreParams: (entityId: string, historyId: string) => ({
+      themeId: entityId,
+      historyId,
+    }),
+  };
 
   return (
-    <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
+    <Group
+      w={"100%"}
+      display="grid"
+      style={{ gridTemplateColumns: "auto 1fr auto", overflow: "hidden" }}
+    >
       <Tooltip label={t("backToProject")}>
         <ActionIcon
           component={Link}
@@ -78,55 +100,42 @@ export function ThemeEditorHeader({
         </ActionIcon>
       </Tooltip>
 
-      <Box>
-        <Skeleton w="fit-content" visible={queryProjectDetails.isPending}>
+      <Box style={{ overflow: "hidden", minWidth: 0 }}>
+        <Skeleton visible={queryProjectDetails.isPending}>
           <Tooltip
             label={queryProjectDetails.data?.name || t("untitledProject")}
             openDelay={500}
             disabled={!queryProjectDetails.data}
           >
-            <Title
+            <Text
               c="dimmed"
-              style={{
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-              }}
-              order={6}
+              size="xs"
+              fw={600}
+              truncate="end"
             >
               {queryProjectDetails.data?.name || t("untitledProject")}
-            </Title>
+            </Text>
           </Tooltip>
         </Skeleton>
 
-        <Skeleton mt={-8} w="fit-content" visible={queryThemeEditor.isPending}>
+        <Skeleton visible={queryThemeEditor.isPending}>
           <Tooltip
             label={queryThemeEditor.data?.name || t("untitledTheme")}
             openDelay={500}
             disabled={!queryThemeEditor.data}
           >
-            <Title
-              style={{
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-              }}
-              order={3}
+            <Text
+              size="lg"
+              fw={700}
+              truncate="end"
             >
               {queryThemeEditor.data?.name || t("untitledTheme")}
-            </Title>
+            </Text>
           </Tooltip>
         </Skeleton>
       </Box>
 
-      <Group gap="xs">
-        <ExpandCollapse
-          disabled={queryThemeEditor.isPending}
-          expandedSections={expandedSections}
-          onExpandAll={onExpandAll}
-          onCollapseAll={onCollapseAll}
-        />
-
+      <Group gap="xs" wrap="nowrap">
         {/* Undo/Redo buttons */}
         {canUndo && (
           <Tooltip label={t("undoAction")}>
@@ -187,9 +196,6 @@ export function ThemeEditorHeader({
           </Indicator>
         </Tooltip>
 
-        {/* History panel */}
-        <ThemeHistoryPanel themeId={themeId} projectId={projectId} />
-
         {queryThemeEditor.isRefetching ? <Loader size="xs" /> : null}
 
         {isOwner(queryProjectDetails.data?.yourRole) ? (
@@ -197,15 +203,29 @@ export function ThemeEditorHeader({
             projectId={projectId}
             themeId={themeId}
             themeName={queryThemeEditor.data?.name}
-            isActiveTheme={queryProjectDetails.data?.currentTheme?.id === themeId}
+            isActiveTheme={
+              queryProjectDetails.data?.currentTheme?.id === themeId
+            }
             yourRole={queryProjectDetails.data?.yourRole}
             onEditJson={openJsonModal}
             onSetAsActive={() => {
               mutationSetCurrentTheme.mutate({ projectId, themeId });
             }}
             isSettingActive={mutationSetCurrentTheme.isPending}
+            expandedSections={expandedSections}
+            onExpandAll={onExpandAll}
+            onCollapseAll={onCollapseAll}
+            disabled={queryThemeEditor.isPending}
+            onViewHistory={openHistory}
           />
         ) : null}
+
+        {/* History drawer */}
+        <GenericHistoryDrawer<ThemeHistoryEntry, { themeId: string; historyId: string }>
+          opened={historyOpened}
+          onClose={closeHistory}
+          config={historyConfig}
+        />
       </Group>
     </Group>
   );
@@ -220,6 +240,11 @@ interface ThemeEditorMenuProps {
   onEditJson: () => void;
   onSetAsActive: () => void;
   isSettingActive: boolean;
+  expandedSections: ThemeSection[];
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
+  disabled?: boolean;
+  onViewHistory: () => void;
 }
 
 function ThemeEditorMenu({
@@ -231,8 +256,15 @@ function ThemeEditorMenu({
   onEditJson,
   onSetAsActive,
   isSettingActive,
+  expandedSections,
+  onExpandAll,
+  onCollapseAll,
+  disabled,
+  onViewHistory,
 }: ThemeEditorMenuProps) {
   const { t } = useTranslation("editor");
+  const showCollapseAll = expandedSections.length !== 0;
+
   return (
     <Menu>
       <MenuTarget>
@@ -244,6 +276,23 @@ function ThemeEditorMenu({
       </MenuTarget>
 
       <MenuDropdown>
+        <MenuItem
+          leftSection={showCollapseAll ? <IconCopyMinus size="1rem" /> : <IconCopyPlus size="1rem" />}
+          disabled={disabled}
+          onClick={showCollapseAll ? onCollapseAll : onExpandAll}
+        >
+          {showCollapseAll ? t("collapseAll") : t("expandAll")}
+        </MenuItem>
+
+        <MenuItem
+          leftSection={<IconHistory size="1rem" />}
+          onClick={onViewHistory}
+        >
+          {t("viewHistory")}
+        </MenuItem>
+
+        <MenuDivider />
+
         <ThemeRename
           themeId={themeId}
           currentName={themeName}

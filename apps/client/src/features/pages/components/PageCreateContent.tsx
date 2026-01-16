@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Badge,
   Box,
   Button,
@@ -9,6 +10,7 @@ import {
   Text,
   TextInput,
   ThemeIcon,
+  Tooltip,
   UnstyledButton,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -20,11 +22,13 @@ import {
   IconLogin,
   IconMail,
   IconCheck,
+  IconDice,
   type Icon,
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import generate from "@good-ghosting/random-name-generator";
 import { useMutationCreatePage } from "../api/mutationsPages";
 import { pageTemplates, type PageTemplate } from "../templates";
 
@@ -179,6 +183,16 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
           data-autofocus
           withAsterisk
           {...form.getInputProps("name")}
+          rightSection={
+            <Tooltip label={t("generateRandomName")}>
+              <ActionIcon
+                variant="subtle"
+                onClick={() => form.setFieldValue("name", generate({ words: 3 }).dashed)}
+              >
+                <IconDice size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          }
         />
 
         {/* Template Selection */}

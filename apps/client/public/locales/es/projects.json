@@ -1,6 +1,8 @@
 {
   "projects": "Proyectos",
   "project": "Proyecto",
+  "projectNotFound": "Proyecto no encontrado",
+  "projectNotFoundMessage": "El proyecto que buscás no existe o no tenés acceso a él.",
   "createProject": "Crear proyecto",
   "newProject": "Nuevo proyecto",
   "projectCreated": "Proyecto creado",
@@ -47,6 +49,7 @@
   "themeCreationFailed": "Error al crear el tema",
   "themeName": "Nombre del tema",
   "enterThemeName": "Ingresá el nombre del tema",
+  "generateRandomName": "Generar nombre aleatorio",
   "untitledTheme": "Tema sin título",
   "setAsActive": "Establecer como activo",
   "activeTheme": "Activo",

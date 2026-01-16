@@ -1,7 +1,7 @@
 {
   "name": "@overcore/client",
   "private": true,
-  "version": "2.16.0",
+  "version": "2.17.0",
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
@@ -21,6 +21,7 @@
     "npm": ">=11"
   },
   "dependencies": {
+    "@good-ghosting/random-name-generator": "1.0.3",
     "@mantine/code-highlight": "8.3.8",
     "@mantine/core": "8.3.8",
     "@mantine/dropzone": "8.3.8",
