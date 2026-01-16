@@ -1,7 +1,5 @@
 import {
   ActionIcon,
-  Box,
-  Group,
   Indicator,
   Loader,
   Menu,
@@ -9,15 +7,12 @@ import {
   MenuDropdown,
   MenuItem,
   MenuTarget,
-  Skeleton,
-  Text,
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
-  IconArrowLeft,
   IconCode,
   IconCopyMinus,
   IconCopyPlus,
@@ -26,13 +21,13 @@ import {
   IconHistory,
   IconPinned,
 } from "@tabler/icons-react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { ThemeRename } from "@features/projects/components/ThemeRename";
 import { ThemeDelete } from "@features/projects/components/ThemeDelete";
 import { useMutationSetCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { isOwner, canEdit } from "@shared/roles";
+import { HeaderBar } from "@components/common/HeaderBar";
 import { GenericHistoryDrawer } from "@components/common/GenericHistoryPanel";
 import { useQueryThemeHistory, useMutationRestoreThemeHistory } from "./api/historyApi";
 import type { ThemeHistoryEntry } from "@shared/schemas";
@@ -84,150 +79,111 @@ export function ThemeEditorHeader({
   };
 
   return (
-    <Group
-      w={"100%"}
-      display="grid"
-      style={{ gridTemplateColumns: "auto 1fr auto", overflow: "hidden" }}
+    <HeaderBar
+      back={{
+        tooltip: t("backToProject"),
+        to: `/project/${projectId}`,
+      }}
+      subtitle={{
+        text: queryProjectDetails.data?.name || t("untitledProject"),
+        loading: queryProjectDetails.isPending,
+      }}
+      title={{
+        text: queryThemeEditor.data?.name || t("untitledTheme"),
+        loading: queryThemeEditor.isPending,
+      }}
     >
-      <Tooltip label={t("backToProject")}>
-        <ActionIcon
-          component={Link}
-          to={`/project/${projectId}`}
-          size="md"
-          variant="subtle"
+      {/* Undo/Redo buttons */}
+      {canUndo && (
+        <Tooltip label={t("undoAction")}>
+          <ActionIcon
+            variant="default"
+            size="md"
+            onClick={undo}
+            disabled={queryThemeEditor.isPending}
+            aria-label={t("undoAction")}
+          >
+            <IconArrowBackUp size={16} />
+          </ActionIcon>
+        </Tooltip>
+      )}
+
+      {canRedo && (
+        <Tooltip label={t("redoAction")}>
+          <ActionIcon
+            variant="default"
+            size="md"
+            onClick={redo}
+            disabled={queryThemeEditor.isPending}
+            aria-label={t("redoAction")}
+          >
+            <IconArrowForwardUp size={16} />
+          </ActionIcon>
+        </Tooltip>
+      )}
+
+      {/* Save button */}
+      <Tooltip label={isDirty ? t("saveChanges") : t("allChangesSaved")}>
+        <Indicator
+          size={8}
+          offset={4}
+          position="bottom-end"
+          color={
+            saveError
+              ? "red"
+              : isSaving
+                ? "yellow"
+                : isDirty
+                  ? "yellow"
+                  : "green"
+          }
+          processing={isSaving}
+          disabled={!isDirty && !isSaving && !saveError}
         >
-          <IconArrowLeft size="1rem" />
-        </ActionIcon>
+          <ActionIcon
+            size="md"
+            variant="default"
+            onClick={() => void saveTheme()}
+            disabled={!isDirty || isSaving || queryThemeEditor.isPending}
+            loading={isSaving}
+            aria-label={t("saveChanges")}
+          >
+            <IconDeviceFloppy size={16} />
+          </ActionIcon>
+        </Indicator>
       </Tooltip>
 
-      <Box style={{ overflow: "hidden", minWidth: 0 }}>
-        <Skeleton visible={queryProjectDetails.isPending}>
-          <Tooltip
-            label={queryProjectDetails.data?.name || t("untitledProject")}
-            openDelay={500}
-            disabled={!queryProjectDetails.data}
-          >
-            <Text
-              c="dimmed"
-              size="xs"
-              fw={600}
-              truncate="end"
-            >
-              {queryProjectDetails.data?.name || t("untitledProject")}
-            </Text>
-          </Tooltip>
-        </Skeleton>
+      {queryThemeEditor.isRefetching ? <Loader size="xs" /> : null}
 
-        <Skeleton visible={queryThemeEditor.isPending}>
-          <Tooltip
-            label={queryThemeEditor.data?.name || t("untitledTheme")}
-            openDelay={500}
-            disabled={!queryThemeEditor.data}
-          >
-            <Text
-              size="lg"
-              fw={700}
-              truncate="end"
-            >
-              {queryThemeEditor.data?.name || t("untitledTheme")}
-            </Text>
-          </Tooltip>
-        </Skeleton>
-      </Box>
-
-      <Group gap="xs" wrap="nowrap">
-        {/* Undo/Redo buttons */}
-        {canUndo && (
-          <Tooltip label={t("undoAction")}>
-            <ActionIcon
-              variant="default"
-              size="md"
-              onClick={undo}
-              disabled={queryThemeEditor.isPending}
-              aria-label={t("undoAction")}
-            >
-              <IconArrowBackUp size={16} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-
-        {canRedo && (
-          <Tooltip label={t("redoAction")}>
-            <ActionIcon
-              variant="default"
-              size="md"
-              onClick={redo}
-              disabled={queryThemeEditor.isPending}
-              aria-label={t("redoAction")}
-            >
-              <IconArrowForwardUp size={16} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-
-        {/* Save button */}
-        <Tooltip label={isDirty ? t("saveChanges") : t("allChangesSaved")}>
-          <Indicator
-            size={8}
-            offset={4}
-            position="bottom-end"
-            color={
-              saveError
-                ? "red"
-                : isSaving
-                  ? "yellow"
-                  : isDirty
-                    ? "yellow"
-                    : "green"
-            }
-            processing={isSaving}
-            disabled={!isDirty && !isSaving && !saveError}
-          >
-            <ActionIcon
-              size="md"
-              variant="default"
-              onClick={() => void saveTheme()}
-              disabled={!isDirty || isSaving || queryThemeEditor.isPending}
-              loading={isSaving}
-              aria-label={t("saveChanges")}
-            >
-              <IconDeviceFloppy size={16} />
-            </ActionIcon>
-          </Indicator>
-        </Tooltip>
-
-        {queryThemeEditor.isRefetching ? <Loader size="xs" /> : null}
-
-        {isOwner(queryProjectDetails.data?.yourRole) ? (
-          <ThemeEditorMenu
-            projectId={projectId}
-            themeId={themeId}
-            themeName={queryThemeEditor.data?.name}
-            isActiveTheme={
-              queryProjectDetails.data?.currentTheme?.id === themeId
-            }
-            yourRole={queryProjectDetails.data?.yourRole}
-            onEditJson={openJsonModal}
-            onSetAsActive={() => {
-              mutationSetCurrentTheme.mutate({ projectId, themeId });
-            }}
-            isSettingActive={mutationSetCurrentTheme.isPending}
-            expandedSections={expandedSections}
-            onExpandAll={onExpandAll}
-            onCollapseAll={onCollapseAll}
-            disabled={queryThemeEditor.isPending}
-            onViewHistory={openHistory}
-          />
-        ) : null}
-
-        {/* History drawer */}
-        <GenericHistoryDrawer<ThemeHistoryEntry, { themeId: string; historyId: string }>
-          opened={historyOpened}
-          onClose={closeHistory}
-          config={historyConfig}
+      {isOwner(queryProjectDetails.data?.yourRole) ? (
+        <ThemeEditorMenu
+          projectId={projectId}
+          themeId={themeId}
+          themeName={queryThemeEditor.data?.name}
+          isActiveTheme={
+            queryProjectDetails.data?.currentTheme?.id === themeId
+          }
+          yourRole={queryProjectDetails.data?.yourRole}
+          onEditJson={openJsonModal}
+          onSetAsActive={() => {
+            mutationSetCurrentTheme.mutate({ projectId, themeId });
+          }}
+          isSettingActive={mutationSetCurrentTheme.isPending}
+          expandedSections={expandedSections}
+          onExpandAll={onExpandAll}
+          onCollapseAll={onCollapseAll}
+          disabled={queryThemeEditor.isPending}
+          onViewHistory={openHistory}
         />
-      </Group>
-    </Group>
+      ) : null}
+
+      {/* History drawer */}
+      <GenericHistoryDrawer<ThemeHistoryEntry, { themeId: string; historyId: string }>
+        opened={historyOpened}
+        onClose={closeHistory}
+        config={historyConfig}
+      />
+    </HeaderBar>
   );
 }
 

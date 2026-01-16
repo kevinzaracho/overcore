@@ -18,11 +18,9 @@ import {
   Indicator,
   Menu,
   ScrollArea,
-  Skeleton,
   Stack,
   Text,
   TextInput,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -30,7 +28,6 @@ import { notifications } from "@mantine/notifications";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
-  IconArrowLeft,
   IconDeviceFloppy,
   IconDotsVertical,
   IconHistory,
@@ -38,7 +35,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useCallback } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDisclosure } from "@mantine/hooks";
 import { usePageEditorContext } from "../context/PageEditorContext";
@@ -52,6 +49,7 @@ import {
   useMutationDeletePage,
   useMutationRenamePage,
 } from "@features/pages/api/mutationsPages";
+import { HeaderBar } from "@components/common/HeaderBar";
 import { PreviewPanel } from "./PreviewPanel";
 
 export function PageEditorSidebar() {
@@ -191,159 +189,111 @@ export function PageEditorSidebar() {
     >
       {/* Header - fixed */}
       <Box p="md">
-        <Group display="grid" style={{ gridTemplateColumns: "auto 1fr auto" }}>
-          {/* Back button */}
-          <Tooltip label={t("backToProject")}>
-            <ActionIcon
-              component={Link}
-              to={`/project/${projectId}`}
-              size="md"
-              variant="subtle"
+        <HeaderBar
+          back={{
+            tooltip: t("backToProject"),
+            to: `/project/${projectId}`,
+          }}
+          subtitle={{
+            text: queryProjectDetails.data?.name || t("untitledProject"),
+            loading: queryProjectDetails.isPending,
+          }}
+          title={{
+            text: pageName || t("untitledPage"),
+            loading: queryPageDetails.isPending,
+          }}
+        >
+          {/* Undo/Redo buttons */}
+          {canUndo && (
+            <Tooltip label={`${t("undo")} (${t("undoShortcut")})`}>
+              <ActionIcon size="md" variant="subtle" onClick={undo}>
+                <IconArrowBackUp size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+
+          {canRedo && (
+            <Tooltip label={`${t("redo")} (${t("redoShortcut")})`}>
+              <ActionIcon size="md" variant="subtle" onClick={redo}>
+                <IconArrowForwardUp size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+
+          {/* Save button with indicator */}
+          <Tooltip
+            label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}
+          >
+            <Indicator
+              size={10}
+              color={
+                saveError
+                  ? "red"
+                  : isSaving
+                    ? "yellow"
+                    : isDirty
+                      ? "yellow"
+                      : "green"
+              }
+              processing={isSaving}
+              disabled={!isDirty && !isSaving && !saveError}
             >
-              <IconArrowLeft size="1rem" />
-            </ActionIcon>
+              <ActionIcon
+                size="md"
+                variant="subtle"
+                onClick={handleSave}
+                disabled={!isDirty || isSaving}
+                loading={isSaving}
+              >
+                <IconDeviceFloppy size="1rem" />
+              </ActionIcon>
+            </Indicator>
           </Tooltip>
 
-          {/* Project name + Page name */}
-          <Box>
-            <Skeleton w="fit-content" visible={queryProjectDetails.isPending}>
-              <Tooltip
-                label={queryProjectDetails.data?.name || t("untitledProject")}
-                openDelay={500}
-                disabled={!queryProjectDetails.data}
+          {/* Menu */}
+          <Menu position="bottom-end">
+            <Menu.Target>
+              <Tooltip label={t("moreOptions")}>
+                <ActionIcon size="md" variant="subtle">
+                  <IconDotsVertical size="1rem" />
+                </ActionIcon>
+              </Tooltip>
+            </Menu.Target>
+
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconHistory size="0.875rem" />}
+                onClick={openHistory}
               >
-                <Title
-                  c="dimmed"
-                  style={{
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                  order={6}
-                >
-                  {queryProjectDetails.data?.name || t("untitledProject")}
-                </Title>
-              </Tooltip>
-            </Skeleton>
+                {t("history")}
+              </Menu.Item>
 
-            <Skeleton w="fit-content" visible={queryPageDetails.isPending}>
-              <Tooltip label={pageName || t("untitledPage")} openDelay={500}>
-                <Title
-                  style={{
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                  order={3}
-                >
-                  {pageName || t("untitledPage")}
-                </Title>
-              </Tooltip>
-            </Skeleton>
-          </Box>
-
-          {/* Actions */}
-          <Group gap="xs">
-            {/* Undo/Redo buttons */}
-            {canUndo && (
-              <Tooltip label={`${t("undo")} (${t("undoShortcut")})`}>
-                <ActionIcon
-                  size="md"
-                  variant="subtle"
-                  onClick={undo}
-                >
-                  <IconArrowBackUp size="1rem" />
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {canRedo && (
-              <Tooltip label={`${t("redo")} (${t("redoShortcut")})`}>
-                <ActionIcon
-                  size="md"
-                  variant="subtle"
-                  onClick={redo}
-                >
-                  <IconArrowForwardUp size="1rem" />
-                </ActionIcon>
-              </Tooltip>
-            )}
-
-            {/* Save button with indicator */}
-            <Tooltip
-              label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}
-            >
-              <Indicator
-                size={10}
-                color={
-                  saveError
-                    ? "red"
-                    : isSaving
-                      ? "yellow"
-                      : isDirty
-                        ? "yellow"
-                        : "green"
-                }
-                processing={isSaving}
-                disabled={!isDirty && !isSaving && !saveError}
+              <Menu.Item
+                leftSection={<IconPencil size="0.875rem" />}
+                onClick={handleRename}
               >
-                <ActionIcon
-                  size="md"
-                  variant="subtle"
-                  onClick={handleSave}
-                  disabled={!isDirty || isSaving}
-                  loading={isSaving}
-                >
-                  <IconDeviceFloppy size="1rem" />
-                </ActionIcon>
-              </Indicator>
-            </Tooltip>
+                {t("rename")}
+              </Menu.Item>
 
-            {/* Menu */}
-            <Menu position="bottom-end">
-              <Menu.Target>
-                <Tooltip label={t("moreOptions")}>
-                  <ActionIcon size="md" variant="subtle">
-                    <IconDotsVertical size="1rem" />
-                  </ActionIcon>
-                </Tooltip>
-              </Menu.Target>
+              <Menu.Divider />
 
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconHistory size="0.875rem" />}
-                  onClick={openHistory}
-                >
-                  {t("history")}
-                </Menu.Item>
+              <Menu.Item
+                color="red"
+                leftSection={<IconTrash size="0.875rem" />}
+                onClick={handleDelete}
+              >
+                {t("delete")}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
 
-                <Menu.Item
-                  leftSection={<IconPencil size="0.875rem" />}
-                  onClick={handleRename}
-                >
-                  {t("rename")}
-                </Menu.Item>
-
-                <Menu.Divider />
-
-                <Menu.Item
-                  color="red"
-                  leftSection={<IconTrash size="0.875rem" />}
-                  onClick={handleDelete}
-                >
-                  {t("delete")}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-
-            {/* History Drawer */}
-            <HistoryDrawer
-              opened={historyOpened}
-              onClose={closeHistory}
-              pageId={pageId}
-            />
-          </Group>
-        </Group>
+          {/* History Drawer */}
+          <HistoryDrawer
+            opened={historyOpened}
+            onClose={closeHistory}
+            pageId={pageId}
+          />
+        </HeaderBar>
       </Box>
 
       {/* Divider */}

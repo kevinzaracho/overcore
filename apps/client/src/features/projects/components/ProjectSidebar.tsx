@@ -8,7 +8,6 @@ import {
   MenuDropdown,
   MenuTarget,
   ScrollArea,
-  Skeleton,
   Stack,
   Text,
   ThemeIcon,
@@ -24,6 +23,7 @@ import {
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { GuestWarningBanner } from "@components/layout/sidebar/GuestWarningBanner";
+import { HeaderBar } from "@components/common/HeaderBar";
 import { Delete } from "./Delete";
 import { DeleteLocal } from "./DeleteLocal";
 import { ProjectMembers } from "./ProjectMembers";
@@ -98,87 +98,63 @@ export function ProjectSidebar() {
   return (
     <ScrollArea w={"100%"} h={"100%"}>
       <Stack p="md" gap="md">
-        <Group
-          display={"grid"}
-          style={{ gridTemplateColumns: "auto 1fr auto" }}
-        >
-          <Tooltip label={t("backToProjects")}>
-            <ActionIcon component={Link} to={"/"} size="md" variant="subtle">
-              <IconArrowLeft size={"1rem"} />
-            </ActionIcon>
-          </Tooltip>
-
-          <Group gap="xs" style={{ overflow: "hidden" }}>
-            <Skeleton w={"fit-content"} visible={isLoading}>
-              <Tooltip
-                label={projectName || t("untitledProject")}
-                openDelay={500}
-                disabled={!projectName}
-              >
-                <Title
-                  style={{
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                  order={3}
-                >
-                  {projectName || t("untitledProject")}
-                </Title>
-              </Tooltip>
-            </Skeleton>
-
-            {isLocalProject && (
+        <HeaderBar
+          back={{
+            tooltip: t("backToProjects"),
+            to: "/",
+          }}
+          title={{
+            text: projectName || t("untitledProject"),
+            loading: isLoading,
+            extra: isLocalProject ? (
               <Badge size="xs" color="orange" variant="light">
                 local
               </Badge>
-            )}
-          </Group>
+            ) : undefined,
+          }}
+        >
+          {queryProjectDetails.isRefetching && !isLocalProject ? (
+            <Loader size="xs" />
+          ) : null}
 
-          <Group gap={"xs"}>
-            {queryProjectDetails.isRefetching && !isLocalProject ? (
-              <Loader size={"xs"} />
-            ) : null}
+          {canManage ? (
+            <Menu>
+              <MenuTarget>
+                <Tooltip label={t("moreOptions")}>
+                  <ActionIcon size="md" variant="subtle">
+                    <IconDotsVertical size="1rem" />
+                  </ActionIcon>
+                </Tooltip>
+              </MenuTarget>
 
-            {canManage ? (
-              <Menu>
-                <MenuTarget>
-                  <Tooltip label={t("moreOptions")}>
-                    <ActionIcon size="md" variant="subtle">
-                      <IconDotsVertical size={"1rem"} />
-                    </ActionIcon>
-                  </Tooltip>
-                </MenuTarget>
-
-                <MenuDropdown>
-                  {isLocalProject ? (
-                    <>
-                      <RenameLocal
-                        projectId={projectId!}
-                        currentName={projectName}
-                      />
-                      <DeleteLocal
-                        projectId={projectId!}
-                        projectName={projectName}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <Rename
-                        projectId={projectId!}
-                        currentName={projectName}
-                      />
-                      <Delete
-                        projectId={projectId!}
-                        projectName={projectName}
-                      />
-                    </>
-                  )}
-                </MenuDropdown>
-              </Menu>
-            ) : null}
-          </Group>
-        </Group>
+              <MenuDropdown>
+                {isLocalProject ? (
+                  <>
+                    <RenameLocal
+                      projectId={projectId!}
+                      currentName={projectName}
+                    />
+                    <DeleteLocal
+                      projectId={projectId!}
+                      projectName={projectName}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Rename
+                      projectId={projectId!}
+                      currentName={projectName}
+                    />
+                    <Delete
+                      projectId={projectId!}
+                      projectName={projectName}
+                    />
+                  </>
+                )}
+              </MenuDropdown>
+            </Menu>
+          ) : null}
+        </HeaderBar>
 
         {/* Show guest warning for local projects */}
         {isLocalProject && <GuestWarningBanner />}
