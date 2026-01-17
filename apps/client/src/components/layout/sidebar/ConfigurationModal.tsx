@@ -34,8 +34,10 @@ import {
 import {
   IconDevices,
   IconKeyboard,
+  IconLock,
   IconLogin2,
   IconLogout,
+  IconMail,
   IconPencil,
   IconPhotoCircle,
   IconSettings,
@@ -247,50 +249,83 @@ export function ConfigurationModal({
                     <Divider />
 
                     {/* Actions */}
-                    <Button
-                      variant="light"
-                      leftSection={<IconPhotoCircle size="1rem" />}
-                      onClick={() => {
-                        openModalChangeAvatar();
-                        onClose();
-                      }}
-                    >
-                      {t("sidebar:changeAvatar")}
-                    </Button>
+                    <Group grow>
+                      <Button
+                        variant="light"
+                        color="blue"
+                        leftSection={<IconPhotoCircle size="1rem" />}
+                        onClick={() => {
+                          openModalChangeAvatar();
+                          onClose();
+                        }}
+                      >
+                        {t("sidebar:changeAvatar")}
+                      </Button>
 
-                    <Button
-                      variant="light"
-                      leftSection={<IconPencil size="1rem" />}
-                      onClick={() => {
-                        openChangePassword();
-                        onClose();
-                      }}
-                    >
-                      {t("sidebar:changePassword")}
-                    </Button>
+                      <Button
+                        variant="light"
+                        color="blue"
+                        leftSection={<IconPencil size="1rem" />}
+                        onClick={() => {
+                          // TODO: openChangeUsername()
+                          onClose();
+                        }}
+                      >
+                        {t("sidebar:changeUsername")}
+                      </Button>
+                    </Group>
 
-                    <Divider />
+                    <Group grow>
+                      <Button
+                        variant="light"
+                        color="yellow"
+                        leftSection={<IconMail size="1rem" />}
+                        onClick={() => {
+                          // TODO: openChangeEmail()
+                          onClose();
+                        }}
+                      >
+                        {t("sidebar:changeEmail")}
+                      </Button>
 
-                    <Button
-                      variant="light"
-                      color="red"
-                      leftSection={<IconLogout size="1rem" />}
-                      onClick={() => {
-                        openModalLogout();
-                        onClose();
-                      }}
-                    >
-                      {t("auth:logout")}
-                    </Button>
+                      <Button
+                        variant="light"
+                        color="yellow"
+                        leftSection={<IconLock size="1rem" />}
+                        onClick={() => {
+                          openChangePassword();
+                          onClose();
+                        }}
+                      >
+                        {t("sidebar:changePassword")}
+                      </Button>
+                    </Group>
 
-                    <Button
-                      variant="subtle"
-                      color="red"
-                      size="xs"
-                      leftSection={<IconTrash size="0.875rem" />}
-                    >
-                      {t("sidebar:deleteAccount")}
-                    </Button>
+                    <Group grow>
+                      <Button
+                        variant="light"
+                        color="red"
+                        leftSection={<IconLogout size="1rem" />}
+                        onClick={() => {
+                          openModalLogout();
+                          onClose();
+                        }}
+                      >
+                        {t("auth:logout")}
+                      </Button>
+
+                      <Button
+                        variant="subtle"
+                        color="red"
+                        leftSection={<IconTrash size="1rem" />}
+                        onClick={() => {
+                          // TODO: openDeleteAccount()
+                          onClose();
+                        }}
+                      >
+                        {t("sidebar:deleteAccount")}
+                      </Button>
+                    </Group>
                   </Stack>
                 ) : (
                   <Stack gap="sm">
