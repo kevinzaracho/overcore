@@ -10,7 +10,11 @@
  * Uses manual scroll tracking for ToC navigation within ScrollArea
  */
 
-import { useRef, useState } from "react";
+import { openChangePassword } from "@features/account/components/ChangePassword/openChangePassword";
+import { openManageEasyLogin } from "@features/account/components/ManageEasyLogin/openManageEasyLogin";
+import { openModalChangeAvatar } from "@features/account/components/ModalChangeAvatar";
+import { openModalLogout } from "@features/account/components/openModalLogout";
+import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import {
   Avatar,
   Box,
@@ -20,6 +24,7 @@ import {
   Kbd,
   Loader,
   Modal,
+  Paper,
   ScrollArea,
   Stack,
   Text,
@@ -38,14 +43,10 @@ import {
   IconUser,
   IconUserQuestion,
 } from "@tabler/icons-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { openChangePassword } from "@features/account/components/ChangePassword/openChangePassword";
-import { openManageEasyLogin } from "@features/account/components/ManageEasyLogin/openManageEasyLogin";
-import { openModalChangeAvatar } from "@features/account/components/ModalChangeAvatar";
-import { openModalLogout } from "@features/account/components/openModalLogout";
-import { useGuestMode } from "@features/auth/hooks/useGuestMode";
-import { useQuerySessionUser } from "./useQuerySessionUser";
 import classes from "./ConfigurationModal.module.css";
+import { useQuerySessionUser } from "./useQuerySessionUser";
 
 const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 
@@ -54,7 +55,10 @@ interface ConfigurationModalProps {
   onClose: () => void;
 }
 
-export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps) {
+export function ConfigurationModal({
+  opened,
+  onClose,
+}: ConfigurationModalProps) {
   const { t } = useTranslation(["sidebar", "auth", "common"]);
   const { querySessionUser } = useQuerySessionUser();
   const { isGuestMode, isAuthenticated } = useGuestMode();
@@ -125,20 +129,33 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
     >
       <Group align="flex-start" gap="md" wrap="nowrap">
         {/* Table of Contents - Left side */}
-        <Box w={140} style={{ flexShrink: 0 }}>
+        <Paper
+          shadow="md"
+          withBorder
+          p="sm"
+          radius="md"
+          w={"auto"}
+          style={{ flexShrink: 0 }}
+        >
           <Stack gap={4}>
-            {sections.map((section, index) => (
-              <UnstyledButton
-                key={section.id}
-                className={classes.control}
-                data-active={activeIndex === index || undefined}
-                onClick={() => scrollToSection(index)}
-              >
-                <Text size="sm">{section.label}</Text>
-              </UnstyledButton>
-            ))}
+            {sections.map((section, index) => {
+              const Icon = section.icon;
+              return (
+                <UnstyledButton
+                  key={section.id}
+                  className={classes.control}
+                  data-active={activeIndex === index || undefined}
+                  onClick={() => scrollToSection(index)}
+                >
+                  <Group gap="xs" wrap="nowrap">
+                    <Icon size="1rem" />
+                    <Text size="sm">{section.label}</Text>
+                  </Group>
+                </UnstyledButton>
+              );
+            })}
           </Stack>
-        </Box>
+        </Paper>
 
         {/* Scrollable Content - Right side */}
         <ScrollArea
@@ -151,7 +168,7 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
           <Stack gap="xl" pr="md">
             {/* Account Section */}
             <Box>
-              <Group gap="xs" mb="sm">
+              <Group gap="xs" mb="xs">
                 <IconUser size="1rem" />
                 <Title
                   ref={accountRef}
@@ -162,135 +179,137 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   {t("sidebar:account")}
                 </Title>
               </Group>
+              <Paper shadow="md" p="md" radius="md" withBorder>
+                {/* Guest mode */}
+                {isGuestMode && !isAuthenticated ? (
+                  <Stack gap="sm">
+                    <Group gap="sm">
+                      <Avatar variant="light" color="orange" size={48}>
+                        <IconUserQuestion size="1.5rem" />
+                      </Avatar>
+                      <Stack gap={2}>
+                        <Text fw={600} c="orange">
+                          {t("sidebar:guestModeTitle")}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {t("sidebar:guestModeDescription")}
+                        </Text>
+                      </Stack>
+                    </Group>
 
-              {/* Guest mode */}
-              {isGuestMode && !isAuthenticated ? (
-                <Stack gap="sm">
-                  <Group gap="sm">
-                    <Avatar variant="light" color="orange" size={48}>
-                      <IconUserQuestion size="1.5rem" />
-                    </Avatar>
-                    <Stack gap={2}>
-                      <Text fw={600} c="orange">
-                        {t("sidebar:guestModeTitle")}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {t("sidebar:guestModeDescription")}
-                      </Text>
-                    </Stack>
+                    <Divider />
+
+                    <Button
+                      component="a"
+                      href={authUrl}
+                      leftSection={<IconLogin2 size="1rem" />}
+                    >
+                      {t("auth:login")}
+                    </Button>
+                    <Button
+                      component="a"
+                      href={`${authUrl}/auth/new`}
+                      variant="light"
+                      leftSection={<IconLogin2 size="1rem" />}
+                    >
+                      {t("auth:createAccount")}
+                    </Button>
+                  </Stack>
+                ) : querySessionUser.isPending ? (
+                  <Group justify="center" py="xl">
+                    <Loader size="sm" />
                   </Group>
+                ) : querySessionUser.data?.username ? (
+                  <Stack gap="sm">
+                    {/* User info */}
+                    <Group gap="sm">
+                      {querySessionUser.data.avatarUrl ? (
+                        <Avatar
+                          size={48}
+                          src={querySessionUser.data.avatarUrl}
+                        />
+                      ) : (
+                        <Avatar
+                          variant="gradient"
+                          size={48}
+                          name={querySessionUser.data.username}
+                          color="initials"
+                        />
+                      )}
+                      <Stack gap={2}>
+                        <Text fw={600}>{querySessionUser.data.username}</Text>
+                        <Text size="xs" c="dimmed">
+                          {querySessionUser.data.email || t("sidebar:noEmail")}
+                        </Text>
+                      </Stack>
+                    </Group>
 
-                  <Divider />
+                    <Divider />
 
-                  <Button
-                    component="a"
-                    href={authUrl}
-                    leftSection={<IconLogin2 size="1rem" />}
-                  >
-                    {t("auth:login")}
-                  </Button>
-                  <Button
-                    component="a"
-                    href={`${authUrl}/auth/new`}
-                    variant="light"
-                    leftSection={<IconLogin2 size="1rem" />}
-                  >
-                    {t("auth:createAccount")}
-                  </Button>
-                </Stack>
-              ) : querySessionUser.isPending ? (
-                <Group justify="center" py="xl">
-                  <Loader size="sm" />
-                </Group>
-              ) : querySessionUser.data?.username ? (
-                <Stack gap="sm">
-                  {/* User info */}
-                  <Group gap="sm">
-                    {querySessionUser.data.avatarUrl ? (
-                      <Avatar size={48} src={querySessionUser.data.avatarUrl} />
-                    ) : (
-                      <Avatar
-                        variant="gradient"
-                        size={48}
-                        name={querySessionUser.data.username}
-                        color="initials"
-                      />
-                    )}
-                    <Stack gap={2}>
-                      <Text fw={600}>{querySessionUser.data.username}</Text>
-                      <Text size="xs" c="dimmed">
-                        {querySessionUser.data.email || t("sidebar:noEmail")}
-                      </Text>
-                    </Stack>
-                  </Group>
+                    {/* Actions */}
+                    <Button
+                      variant="light"
+                      leftSection={<IconPhotoCircle size="1rem" />}
+                      onClick={() => {
+                        openModalChangeAvatar();
+                        onClose();
+                      }}
+                    >
+                      {t("sidebar:changeAvatar")}
+                    </Button>
 
-                  <Divider />
+                    <Button
+                      variant="light"
+                      leftSection={<IconPencil size="1rem" />}
+                      onClick={() => {
+                        openChangePassword();
+                        onClose();
+                      }}
+                    >
+                      {t("sidebar:changePassword")}
+                    </Button>
 
-                  {/* Actions */}
-                  <Button
-                    variant="light"
-                    leftSection={<IconPhotoCircle size="1rem" />}
-                    onClick={() => {
-                      openModalChangeAvatar();
-                      onClose();
-                    }}
-                  >
-                    {t("sidebar:changeAvatar")}
-                  </Button>
+                    <Divider />
 
-                  <Button
-                    variant="light"
-                    leftSection={<IconPencil size="1rem" />}
-                    onClick={() => {
-                      openChangePassword();
-                      onClose();
-                    }}
-                  >
-                    {t("sidebar:changePassword")}
-                  </Button>
+                    <Button
+                      variant="light"
+                      color="red"
+                      leftSection={<IconLogout size="1rem" />}
+                      onClick={() => {
+                        openModalLogout();
+                        onClose();
+                      }}
+                    >
+                      {t("auth:logout")}
+                    </Button>
 
-                  <Divider />
-
-                  <Button
-                    variant="light"
-                    color="red"
-                    leftSection={<IconLogout size="1rem" />}
-                    onClick={() => {
-                      openModalLogout();
-                      onClose();
-                    }}
-                  >
-                    {t("auth:logout")}
-                  </Button>
-
-                  <Button
-                    variant="subtle"
-                    color="red"
-                    size="xs"
-                    leftSection={<IconTrash size="0.875rem" />}
-                  >
-                    {t("sidebar:deleteAccount")}
-                  </Button>
-                </Stack>
-              ) : (
-                <Stack gap="sm">
-                  <Text c="dimmed">{t("sidebar:notLoggedIn")}</Text>
-                  <Button
-                    component="a"
-                    href={authUrl}
-                    leftSection={<IconLogin2 size="1rem" />}
-                  >
-                    {t("auth:login")}
-                  </Button>
-                </Stack>
-              )}
+                    <Button
+                      variant="subtle"
+                      color="red"
+                      size="xs"
+                      leftSection={<IconTrash size="0.875rem" />}
+                    >
+                      {t("sidebar:deleteAccount")}
+                    </Button>
+                  </Stack>
+                ) : (
+                  <Stack gap="sm">
+                    <Text c="dimmed">{t("sidebar:notLoggedIn")}</Text>
+                    <Button
+                      component="a"
+                      href={authUrl}
+                      leftSection={<IconLogin2 size="1rem" />}
+                    >
+                      {t("auth:login")}
+                    </Button>
+                  </Stack>
+                )}
+              </Paper>
             </Box>
-
-            <Divider />
 
             {/* Devices Section */}
             <Box>
-              <Group gap="xs" mb="sm">
+              <Group gap="xs" mb="xs">
                 <IconDevices size="1rem" />
                 <Title
                   ref={devicesRef}
@@ -301,35 +320,35 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   {t("sidebar:devices")}
                 </Title>
               </Group>
-              <Stack gap="md">
-                <Text size="sm" c="dimmed">
-                  {t("sidebar:devicesDescription")}
-                </Text>
-
-                {isAuthenticated ? (
-                  <Button
-                    variant="light"
-                    leftSection={<IconDevices size="1rem" />}
-                    onClick={() => {
-                      openManageEasyLogin();
-                      onClose();
-                    }}
-                  >
-                    {t("sidebar:manageDevices")}
-                  </Button>
-                ) : (
+              <Paper shadow="md" p="md" radius="md" withBorder>
+                <Stack gap="md">
                   <Text size="sm" c="dimmed">
-                    {t("sidebar:loginToManageDevices")}
+                    {t("sidebar:devicesDescription")}
                   </Text>
-                )}
-              </Stack>
-            </Box>
 
-            <Divider />
+                  {isAuthenticated ? (
+                    <Button
+                      variant="light"
+                      leftSection={<IconDevices size="1rem" />}
+                      onClick={() => {
+                        openManageEasyLogin();
+                        onClose();
+                      }}
+                    >
+                      {t("sidebar:manageDevices")}
+                    </Button>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      {t("sidebar:loginToManageDevices")}
+                    </Text>
+                  )}
+                </Stack>
+              </Paper>
+            </Box>
 
             {/* Editor Section */}
             <Box>
-              <Group gap="xs" mb="sm">
+              <Group gap="xs" mb="xs">
                 <IconSettings size="1rem" />
                 <Title
                   ref={editorRef}
@@ -340,23 +359,23 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   {t("sidebar:editorSettings")}
                 </Title>
               </Group>
-              <Stack gap="md">
-                <Text size="sm" c="dimmed">
-                  {t("sidebar:editorSettingsDescription")}
-                </Text>
+              <Paper shadow="md" p="md" radius="md" withBorder>
+                <Stack gap="md">
+                  <Text size="sm" c="dimmed">
+                    {t("sidebar:editorSettingsDescription")}
+                  </Text>
 
-                {/* Placeholder for future editor settings */}
-                <Text size="sm" c="dimmed" fs="italic">
-                  {t("sidebar:comingSoon")}
-                </Text>
-              </Stack>
+                  {/* Placeholder for future editor settings */}
+                  <Text size="sm" c="dimmed" fs="italic">
+                    {t("sidebar:comingSoon")}
+                  </Text>
+                </Stack>
+              </Paper>
             </Box>
-
-            <Divider />
 
             {/* Hotkeys Section */}
             <Box>
-              <Group gap="xs" mb="sm">
+              <Group gap="xs" mb="xs">
                 <IconKeyboard size="1rem" />
                 <Title
                   ref={hotkeysRef}
@@ -367,20 +386,40 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   {t("sidebar:hotkeys")}
                 </Title>
               </Group>
-              <Stack gap="md">
-                <Text size="sm" c="dimmed">
-                  {t("sidebar:hotkeysDescription")}
-                </Text>
+              <Paper shadow="md" p="md" radius="md" withBorder>
+                <Stack gap="md">
+                  <Text size="sm" c="dimmed">
+                    {t("sidebar:hotkeysDescription")}
+                  </Text>
 
-                <Stack gap="xs">
-                  <HotkeyRow label={t("sidebar:hotkeysSave")} keys={["⌘", "S"]} />
-                  <HotkeyRow label={t("sidebar:hotkeysUndo")} keys={["⌘", "Z"]} />
-                  <HotkeyRow label={t("sidebar:hotkeysRedo")} keys={["⌘", "⇧", "Z"]} />
-                  <HotkeyRow label={t("sidebar:hotkeysDuplicate")} keys={["⌘", "D"]} />
-                  <HotkeyRow label={t("sidebar:hotkeysDelete")} keys={["⌫"]} />
-                  <HotkeyRow label={t("sidebar:hotkeysEscape")} keys={["Esc"]} />
+                  <Stack gap="xs">
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysSave")}
+                      keys={["⌘", "S"]}
+                    />
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysUndo")}
+                      keys={["⌘", "Z"]}
+                    />
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysRedo")}
+                      keys={["⌘", "⇧", "Z"]}
+                    />
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysDuplicate")}
+                      keys={["⌘", "D"]}
+                    />
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysDelete")}
+                      keys={["⌫"]}
+                    />
+                    <HotkeyRow
+                      label={t("sidebar:hotkeysEscape")}
+                      keys={["Esc"]}
+                    />
+                  </Stack>
                 </Stack>
-              </Stack>
+              </Paper>
             </Box>
 
             {/* Bottom spacing */}
