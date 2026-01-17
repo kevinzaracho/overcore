@@ -1,14 +1,13 @@
 import { Group, Loader, Text } from "@mantine/core";
-import { modals } from "@mantine/modals";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useQueryAuthChecker } from "@features/auth/hooks/useQueryAuthChecker";
 import { useQuerySessionUser } from "@components/layout/sidebar/useQuerySessionUser";
 import { apiPost } from "@lib/api/api-client";
 
+const landingUrl = import.meta.env.VITE_LANDING_URL || "https://overcore.dev";
+
 export function LogoutTitle() {
   const { t } = useTranslation("account");
-  const { queryAuthChecker } = useQueryAuthChecker();
 
   const { querySessionUser } = useQuerySessionUser();
 
@@ -17,9 +16,9 @@ export function LogoutTitle() {
     queryFn: async ({ signal }) => {
       await apiPost("/auth/logout", undefined, { signal });
 
-      await queryAuthChecker.refetch();
-
-      modals.closeAll();
+      // Redirect immediately to landing page review form
+      // Don't refetch auth - it would trigger the auth guard redirect
+      window.location.href = `${landingUrl}/review`;
     },
   });
 

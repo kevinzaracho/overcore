@@ -19,32 +19,21 @@ const TermsOrPrivacy = lazy(() =>
   import("@features/auth/TermsOrPrivacy").then((m) => ({ default: m.TermsOrPrivacy }))
 );
 
-const Shell = lazy(() =>
-  import("@components/layout/shell/Shell").then((m) => ({ default: m.Shell }))
+// New page components with integrated headers
+const StartPage = lazy(() =>
+  import("@features/start/components/StartPage").then((m) => ({ default: m.StartPage }))
 );
-const StartSidebar = lazy(() =>
-  import("@features/start/components/StartSidebar").then((m) => ({ default: m.StartSidebar }))
+const ProjectPage = lazy(() =>
+  import("@features/projects/components/ProjectPage").then((m) => ({ default: m.ProjectPage }))
 );
-const ProjectSidebar = lazy(() =>
-  import("@features/projects/components/ProjectSidebar").then((m) => ({
-    default: m.ProjectSidebar,
-  }))
+const ThemeEditorPage = lazy(() =>
+  import("@features/editor/theme/ThemeEditorPage").then((m) => ({ default: m.ThemeEditorPage }))
 );
-const ThemeEditorSidebar = lazy(() =>
-  import("@features/editor/theme/ThemeEditorSidebar").then((m) => ({
-    default: m.ThemeEditorSidebar,
-  }))
-);
+
 const PageEditorLayout = lazy(() =>
   import("@features/editor/page/PageEditor").then((m) => ({
     default: m.PageEditorLayout,
   }))
-);
-const AsideExamples = lazy(() =>
-  import("@features/examples/components/aside").then((m) => ({ default: m.AsideExamples }))
-);
-const ExamplesWithPadding = lazy(() =>
-  import("@overcore/examples").then((m) => ({ default: m.ExamplesWithPadding }))
 );
 
 function PageLoader() {
@@ -114,9 +103,7 @@ export function RoutesProvider() {
           path="/"
           element={
             <SuspenseWrapper fallback={<ShellLoader />}>
-              <Shell sidebar={<StartSidebar />} aside={<AsideExamples />}>
-                <ExamplesWithPadding />
-              </Shell>
+              <StartPage />
             </SuspenseWrapper>
           }
         />
@@ -126,9 +113,7 @@ export function RoutesProvider() {
             index
             element={
               <SuspenseWrapper fallback={<ShellLoader />}>
-                <Shell sidebar={<ProjectSidebar />} aside={<AsideExamples />}>
-                  <ExamplesWithPadding />
-                </Shell>
+                <ProjectPage />
               </SuspenseWrapper>
             }
           />
@@ -137,12 +122,7 @@ export function RoutesProvider() {
             path="editor/theme/:themeId"
             element={
               <SuspenseWrapper fallback={<ShellLoader />}>
-                <Shell
-                  sidebar={<ThemeEditorSidebar />}
-                  aside={<AsideExamples />}
-                >
-                  <ExamplesWithPadding />
-                </Shell>
+                <ThemeEditorPage />
               </SuspenseWrapper>
             }
           />

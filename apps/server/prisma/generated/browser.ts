@@ -82,3 +82,8 @@ export type PagePreview = Prisma.PagePreviewModel
  * 
  */
 export type ErrorLog = Prisma.ErrorLogModel
+/**
+ * Model ExperienceReview
+ * 
+ */
+export type ExperienceReview = Prisma.ExperienceReviewModel

@@ -80,6 +80,7 @@ services:
         # Build-time variables (baked into the JS bundle)
         - VITE_API_URL=${VITE_API_URL:?}
         - VITE_PREVIEW_URL=${VITE_PREVIEW_URL:?}
+        - VITE_LANDING_URL=${VITE_LANDING_URL:-https://overcore.dev}
     expose:
       - "80"
     healthcheck:
@@ -127,6 +128,7 @@ services:
         # Build-time variables (baked into the JS bundle)
         - VITE_APP_URL=${VITE_APP_URL:-https://app.overcore.dev}
         - VITE_AUTH_URL=${VITE_AUTH_URL:-https://auth.overcore.dev}
+        - VITE_API_URL=${VITE_API_URL:?}
     expose:
       - "80"
     healthcheck:

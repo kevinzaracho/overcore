@@ -1,12 +1,8 @@
 import {
   ActionIcon,
-  Badge,
   Button,
   Group,
   Loader,
-  Menu,
-  MenuDropdown,
-  MenuTarget,
   ScrollArea,
   Stack,
   Text,
@@ -17,25 +13,18 @@ import {
 import {
   IconArrowLeft,
   IconComponents,
-  IconDotsVertical,
   IconFolderOff,
 } from "@tabler/icons-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { GuestWarningBanner } from "@components/layout/sidebar/GuestWarningBanner";
-import { HeaderBar } from "@components/common/HeaderBar";
-import { Delete } from "./Delete";
-import { DeleteLocal } from "./DeleteLocal";
 import { ProjectMembers } from "./ProjectMembers";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
-import { Rename } from "./Rename";
-import { RenameLocal } from "./RenameLocal";
 import { Themes } from "./Themes";
 import { ThemesLocal } from "./ThemesLocal";
 import { PagesSidebar } from "@features/pages/components/pages-sidebar";
 import { PagesSidebarLocal } from "@features/pages/components/pages-sidebar-local";
 import { useQueryLocalProject } from "@lib/storage";
-import { isOwner } from "@shared/roles";
 
 export function ProjectSidebar() {
   const { t } = useTranslation("projects");
@@ -50,16 +39,9 @@ export function ProjectSidebar() {
   );
 
   // Determine which data to use
-  const isLoading = isLocalProject ? isLocalPending : queryProjectDetails.isPending;
   const isError = isLocalProject 
     ? (isLocalError || (!isLocalPending && !localProject))
     : queryProjectDetails.isError;
-  const projectName = isLocalProject 
-    ? localProject?.name 
-    : queryProjectDetails.data?.name;
-  const canManage = isLocalProject 
-    ? true // Local projects are always manageable
-    : isOwner(queryProjectDetails.data?.yourRole);
 
   // Show error state when project not found
   if (isError) {
@@ -98,63 +80,12 @@ export function ProjectSidebar() {
   return (
     <ScrollArea w={"100%"} h={"100%"}>
       <Stack p="md" gap="md">
-        <HeaderBar
-          back={{
-            tooltip: t("backToProjects"),
-            to: "/",
-          }}
-          title={{
-            text: projectName || t("untitledProject"),
-            loading: isLoading,
-            extra: isLocalProject ? (
-              <Badge size="xs" color="orange" variant="light">
-                local
-              </Badge>
-            ) : undefined,
-          }}
-        >
-          {queryProjectDetails.isRefetching && !isLocalProject ? (
+        {/* Loading indicator for remote refetching */}
+        {queryProjectDetails.isRefetching && !isLocalProject && (
+          <Group justify="center">
             <Loader size="xs" />
-          ) : null}
-
-          {canManage ? (
-            <Menu>
-              <MenuTarget>
-                <Tooltip label={t("moreOptions")}>
-                  <ActionIcon size="md" variant="subtle">
-                    <IconDotsVertical size="1rem" />
-                  </ActionIcon>
-                </Tooltip>
-              </MenuTarget>
-
-              <MenuDropdown>
-                {isLocalProject ? (
-                  <>
-                    <RenameLocal
-                      projectId={projectId!}
-                      currentName={projectName}
-                    />
-                    <DeleteLocal
-                      projectId={projectId!}
-                      projectName={projectName}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <Rename
-                      projectId={projectId!}
-                      currentName={projectName}
-                    />
-                    <Delete
-                      projectId={projectId!}
-                      projectName={projectName}
-                    />
-                  </>
-                )}
-              </MenuDropdown>
-            </Menu>
-          ) : null}
-        </HeaderBar>
+          </Group>
+        )}
 
         {/* Show guest warning for local projects */}
         {isLocalProject && <GuestWarningBanner />}

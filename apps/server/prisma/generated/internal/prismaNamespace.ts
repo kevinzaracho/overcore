@@ -396,7 +396,8 @@ export const ModelName = {
   PageHistory: 'PageHistory',
   ThemeHistory: 'ThemeHistory',
   PagePreview: 'PagePreview',
-  ErrorLog: 'ErrorLog'
+  ErrorLog: 'ErrorLog',
+  ExperienceReview: 'ExperienceReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog"
+    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog" | "experienceReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1378,6 +1379,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExperienceReview: {
+      payload: Prisma.$ExperienceReviewPayload<ExtArgs>
+      fields: Prisma.ExperienceReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExperienceReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExperienceReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.ExperienceReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExperienceReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        findMany: {
+          args: Prisma.ExperienceReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>[]
+        }
+        create: {
+          args: Prisma.ExperienceReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        createMany: {
+          args: Prisma.ExperienceReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExperienceReviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>[]
+        }
+        delete: {
+          args: Prisma.ExperienceReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        update: {
+          args: Prisma.ExperienceReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExperienceReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExperienceReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExperienceReviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExperienceReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExperienceReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.ExperienceReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExperienceReview>
+        }
+        groupBy: {
+          args: Prisma.ExperienceReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExperienceReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExperienceReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExperienceReviewCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1595,6 +1670,19 @@ export const ErrorLogScalarFieldEnum = {
 } as const
 
 export type ErrorLogScalarFieldEnum = (typeof ErrorLogScalarFieldEnum)[keyof typeof ErrorLogScalarFieldEnum]
+
+
+export const ExperienceReviewScalarFieldEnum = {
+  id: 'id',
+  rating: 'rating',
+  comment: 'comment',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type ExperienceReviewScalarFieldEnum = (typeof ExperienceReviewScalarFieldEnum)[keyof typeof ExperienceReviewScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1835,6 +1923,7 @@ export type GlobalOmitConfig = {
   themeHistory?: Prisma.ThemeHistoryOmit
   pagePreview?: Prisma.PagePreviewOmit
   errorLog?: Prisma.ErrorLogOmit
+  experienceReview?: Prisma.ExperienceReviewOmit
 }
 
 /* Types for Logging */

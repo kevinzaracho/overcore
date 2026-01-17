@@ -34,5 +34,44 @@
   "guestWarningShort": "Datos solo locales",
   "localProject": "Proyecto local",
   "signInToSync": "Iniciá sesión para sincronizar",
-  "whySignIn": "¿Por qué registrarse?"
+  "whySignIn": "¿Por qué registrarse?",
+
+  "configuration": "Configuración",
+  "openMenu": "Abrir menú",
+  "homeOf": "inicio de {{username}}",
+  "homeMenu": "Menú de inicio",
+  "projectMenu": "Menú de {{name}}",
+  "themeMenu": "Tema: {{name}}",
+  "pageMenu": "Página: {{name}}",
+  
+  "editorSettings": "Editor",
+  "hotkeys": "Atajos",
+  "devicesDescription": "Administrá tus sesiones activas y dispositivos.",
+  "manageDevices": "Administrar dispositivos",
+  "loginToManageDevices": "Iniciá sesión para administrar tus dispositivos",
+  "editorSettingsDescription": "Personalizá tu experiencia de edición.",
+  "hotkeysDescription": "Referencia de atajos de teclado.",
+  "comingSoon": "Próximamente",
+  "notLoggedIn": "No iniciaste sesión",
+  "noEmail": "Sin email",
+  
+  "hotkeysSave": "Guardar cambios",
+  "hotkeysUndo": "Deshacer",
+  "hotkeysRedo": "Rehacer",
+  "hotkeysSearch": "Buscar",
+  "hotkeysToggleSidebar": "Alternar barra lateral",
+  
+  "viewAll": "Ver todos",
+  "allThemes": "Todos los temas",
+  "allPages": "Todas las páginas",
+  "searchThemes": "Buscar temas...",
+  "searchPages": "Buscar páginas...",
+  "noThemesFound": "No se encontraron temas",
+  "noPagesFound": "No se encontraron páginas",
+  "showingCount": "Mostrando {{count}} de {{total}}",
+  "activeTheme": "Activo",
+  "currentlyEditing": "Editando",
+  
+  "collapseAllNodes": "Colapsar todo",
+  "expandAllNodes": "Expandir todo"
 }

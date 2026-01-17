@@ -291,3 +291,27 @@ model ErrorLog {
   @@index([userId])
   @@index([createdAt(sort: Desc)])
 }
+
+// Experience reviews - captures user feedback after logout
+model ExperienceReview {
+  id String @id @default(cuid())
+
+  // Rating value: "gold", "happy", "meh", "sad"
+  rating String
+
+  // Optional feedback text
+  comment String?
+
+  // User context (optional - user may have just logged out)
+  userId    String?
+  sessionId String?
+
+  // Browser/device info
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([rating])
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+}

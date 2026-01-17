@@ -34,5 +34,44 @@
   "guestWarningShort": "Local data only",
   "localProject": "Local project",
   "signInToSync": "Sign in to sync",
-  "whySignIn": "Why sign up?"
+  "whySignIn": "Why sign up?",
+
+  "configuration": "Configuration",
+  "openMenu": "Open menu",
+  "homeOf": "home of {{username}}",
+  "homeMenu": "Home menu",
+  "projectMenu": "{{name}} menu",
+  "themeMenu": "Theme: {{name}}",
+  "pageMenu": "Page: {{name}}",
+  
+  "editorSettings": "Editor",
+  "hotkeys": "Hotkeys",
+  "devicesDescription": "Manage your active sessions and logged-in devices.",
+  "manageDevices": "Manage Devices",
+  "loginToManageDevices": "Sign in to manage your devices",
+  "editorSettingsDescription": "Customize your editor experience.",
+  "hotkeysDescription": "Keyboard shortcuts reference.",
+  "comingSoon": "Coming soon",
+  "notLoggedIn": "Not logged in",
+  "noEmail": "No email",
+  
+  "hotkeysSave": "Save changes",
+  "hotkeysUndo": "Undo",
+  "hotkeysRedo": "Redo",
+  "hotkeysSearch": "Search",
+  "hotkeysToggleSidebar": "Toggle sidebar",
+  
+  "viewAll": "View all",
+  "allThemes": "All Themes",
+  "allPages": "All Pages",
+  "searchThemes": "Search themes...",
+  "searchPages": "Search pages...",
+  "noThemesFound": "No themes found",
+  "noPagesFound": "No pages found",
+  "showingCount": "Showing {{count}} of {{total}}",
+  "activeTheme": "Active",
+  "currentlyEditing": "Editing",
+  
+  "collapseAllNodes": "Collapse all",
+  "expandAllNodes": "Expand all"
 }

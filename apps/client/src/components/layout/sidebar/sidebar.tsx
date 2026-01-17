@@ -2,14 +2,29 @@ import { Box, Divider, Paper, useComputedColorScheme } from "@mantine/core";
 import { ReactNode } from "react";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarTop } from "./sidebar-top";
+import { SidebarHeader } from "./SidebarHeader";
+
+export interface SidebarProps {
+  rect: Omit<DOMRectReadOnly, "toJSON">;
+  childrenSidebar: ReactNode;
+  /**
+   * Header configuration for the new SidebarHeader component.
+   * If not provided, falls back to the legacy SidebarTop.
+   */
+  header?: {
+    title: string;
+    subtitle?: string;
+    titleLoading?: boolean;
+    subtitleLoading?: boolean;
+    menu: ReactNode;
+  };
+}
 
 export function Sidebar({
   rect,
   childrenSidebar,
-}: {
-  rect: Omit<DOMRectReadOnly, "toJSON">;
-  childrenSidebar: ReactNode;
-}) {
+  header,
+}: SidebarProps) {
   const scheme = useComputedColorScheme();
 
   return (
@@ -28,7 +43,17 @@ export function Sidebar({
       w={"100%"}
       h={"100%"}
     >
-      <SidebarTop />
+      {header ? (
+        <SidebarHeader
+          title={header.title}
+          subtitle={header.subtitle}
+          titleLoading={header.titleLoading}
+          subtitleLoading={header.subtitleLoading}
+          menu={header.menu}
+        />
+      ) : (
+        <SidebarTop />
+      )}
 
       <Divider />
 

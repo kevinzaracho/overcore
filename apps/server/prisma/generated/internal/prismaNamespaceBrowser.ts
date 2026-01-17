@@ -63,7 +63,8 @@ export const ModelName = {
   PageHistory: 'PageHistory',
   ThemeHistory: 'ThemeHistory',
   PagePreview: 'PagePreview',
-  ErrorLog: 'ErrorLog'
+  ErrorLog: 'ErrorLog',
+  ExperienceReview: 'ExperienceReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -260,6 +261,19 @@ export const ErrorLogScalarFieldEnum = {
 } as const
 
 export type ErrorLogScalarFieldEnum = (typeof ErrorLogScalarFieldEnum)[keyof typeof ErrorLogScalarFieldEnum]
+
+
+export const ExperienceReviewScalarFieldEnum = {
+  id: 'id',
+  rating: 'rating',
+  comment: 'comment',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type ExperienceReviewScalarFieldEnum = (typeof ExperienceReviewScalarFieldEnum)[keyof typeof ExperienceReviewScalarFieldEnum]
 
 
 export const SortOrder = {

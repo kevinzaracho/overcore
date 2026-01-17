@@ -40,8 +40,10 @@ COPY . .
 # Build-time environment variables (passed from docker-compose)
 ARG VITE_API_URL
 ARG VITE_PREVIEW_URL
+ARG VITE_LANDING_URL
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_PREVIEW_URL=${VITE_PREVIEW_URL}
+ENV VITE_LANDING_URL=${VITE_LANDING_URL}
 
 # Build the client app (prebuild generates licenses.json automatically)
 WORKDIR /app/apps/client

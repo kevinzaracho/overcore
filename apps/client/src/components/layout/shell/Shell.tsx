@@ -9,7 +9,7 @@ import {
 import { useMediaQuery, useResizeObserver } from "@mantine/hooks";
 import { IconGripVertical } from "@tabler/icons-react";
 import { ReactNode, useDeferredValue, useMemo, useState } from "react";
-import { Sidebar } from "../sidebar/sidebar";
+import { Sidebar, SidebarProps } from "../sidebar/sidebar";
 import { ResizeHandle } from "./ResizeHandle";
 import { useResizablePanel } from "@hooks/useResizablePanel";
 
@@ -18,15 +18,20 @@ const MIN_PANEL_WIDTH = 352; // 22rem
 const MAX_PANEL_WIDTH = 640; // 40rem
 const DEFAULT_PANEL_WIDTH = 352; // 22rem
 
+export interface ShellProps {
+  sidebar?: ReactNode;
+  children: ReactNode;
+  aside?: ReactNode;
+  /** Header configuration for the sidebar. If provided, uses new SidebarHeader. */
+  sidebarHeader?: SidebarProps["header"];
+}
+
 export function Shell({
   sidebar,
   children,
   aside,
-}: {
-  sidebar?: ReactNode;
-  children: ReactNode;
-  aside?: ReactNode;
-}) {
+  sidebarHeader,
+}: ShellProps) {
   const [refContent, rect] = useResizeObserver();
 
   const rectDeferred = useDeferredValue(rect);
@@ -137,7 +142,7 @@ export function Shell({
         w={leftPanelWidth}
         h={"100%"}
       >
-        <Sidebar rect={rectDeferred} childrenSidebar={sidebar} />
+        <Sidebar rect={rectDeferred} childrenSidebar={sidebar} header={sidebarHeader} />
         {isSm && (
           <ResizeHandle
             side="right"

@@ -2,4 +2,4 @@
  * Shared configuration exports
  */
 
-export { APP_URL } from "./env";
+export { APP_URL, API_URL } from "./env";
