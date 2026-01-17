@@ -158,7 +158,7 @@ export function SidebarHeader({
       </Group>
 
       {/* Configuration Modal */}
-      <ConfigurationModal opened={configOpened} onClose={closeConfig} />
+      <ConfigurationModal opened={configOpened} onClose={closeConfig} onOpen={openConfig} />
     </>
   );
 }

@@ -126,6 +126,57 @@ export const ChangePasswordSchema = z.object({
 export type ChangePasswordData = z.infer<typeof ChangePasswordSchema>;
 
 // ===========================================
+// Change Username schemas
+// ===========================================
+
+/**
+ * Change username request schema
+ */
+export const ChangeUsernameSchema = z.object({
+  newUsername: UsernameSchema,
+  password: z.string().min(1, "Password is required"),
+});
+
+export type ChangeUsernameData = z.infer<typeof ChangeUsernameSchema>;
+
+// ===========================================
+// Change Email schemas
+// ===========================================
+
+/**
+ * Change email request schema (step 1: request change)
+ */
+export const ChangeEmailRequestSchema = z.object({
+  newEmail: EmailSchema,
+  password: z.string().min(1, "Password is required"),
+});
+
+export type ChangeEmailRequestData = z.infer<typeof ChangeEmailRequestSchema>;
+
+/**
+ * Change email confirm schema (step 2: verify code)
+ */
+export const ChangeEmailConfirmSchema = z.object({
+  code: VerificationCodeSchema,
+});
+
+export type ChangeEmailConfirmData = z.infer<typeof ChangeEmailConfirmSchema>;
+
+// ===========================================
+// Delete Account schemas
+// ===========================================
+
+/**
+ * Delete account request schema
+ */
+export const DeleteAccountSchema = z.object({
+  password: z.string().min(1, "Password is required"),
+  confirmText: z.literal("DELETE"),
+});
+
+export type DeleteAccountData = z.infer<typeof DeleteAccountSchema>;
+
+// ===========================================
 // Session management schemas
 // ===========================================
 

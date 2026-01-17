@@ -94,6 +94,19 @@ model RecoveryCode {
   @@index([expiresAt]) // For cleanup queries
 }
 
+model PendingEmailChange {
+  id       String @id @default(cuid())
+  userId   String @unique // One pending change per user
+  newEmail String
+  code     String
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt]) // For cleanup queries
+}
+
 model Project {
   id   String @id @default(cuid())
   name String

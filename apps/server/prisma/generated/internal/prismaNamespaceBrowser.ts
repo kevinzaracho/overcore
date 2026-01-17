@@ -56,6 +56,7 @@ export const ModelName = {
   EasySignIn: 'EasySignIn',
   RegisteredCode: 'RegisteredCode',
   RecoveryCode: 'RecoveryCode',
+  PendingEmailChange: 'PendingEmailChange',
   Project: 'Project',
   ProjectUserMember: 'ProjectUserMember',
   Theme: 'Theme',
@@ -146,6 +147,18 @@ export const RecoveryCodeScalarFieldEnum = {
 } as const
 
 export type RecoveryCodeScalarFieldEnum = (typeof RecoveryCodeScalarFieldEnum)[keyof typeof RecoveryCodeScalarFieldEnum]
+
+
+export const PendingEmailChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  newEmail: 'newEmail',
+  code: 'code',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type PendingEmailChangeScalarFieldEnum = (typeof PendingEmailChangeScalarFieldEnum)[keyof typeof PendingEmailChangeScalarFieldEnum]
 
 
 export const ProjectScalarFieldEnum = {

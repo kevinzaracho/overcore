@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import HttpBackend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { apiPut } from "@lib/api";
+import { queryClient } from "@providers/query/client";
 import {
   supportedLanguages,
   type SupportedLanguage,
@@ -10,7 +11,7 @@ import {
   parseLanguage,
 } from "@overcore/shared/constants";
 
-export { supportedLanguages, type SupportedLanguage, languageNames };
+export { supportedLanguages, type SupportedLanguage, languageNames, parseLanguage };
 
 i18n
   .use(HttpBackend)
@@ -53,12 +54,17 @@ export async function changeLanguage(
   lng: SupportedLanguage,
   saveToServer = false
 ): Promise<void> {
+  console.log("[i18n] changeLanguage called:", { lng, saveToServer });
   await i18n.changeLanguage(lng);
   document.documentElement.lang = lng;
 
   if (saveToServer) {
     try {
+      console.log("[i18n] Saving to server...");
       await apiPut("/user/locale", { locale: lng });
+      console.log("[i18n] Saved to server successfully");
+      // Invalidate session query to sync the new locale and prevent resync from old value
+      queryClient.invalidateQueries({ queryKey: ["session-user"] });
     } catch (error) {
       console.error("[i18n] Failed to save language preference to server:", error);
     }

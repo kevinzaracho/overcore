@@ -65,6 +65,11 @@ export type RegisteredCode = Prisma.RegisteredCodeModel
  */
 export type RecoveryCode = Prisma.RecoveryCodeModel
 /**
+ * Model PendingEmailChange
+ * 
+ */
+export type PendingEmailChange = Prisma.PendingEmailChangeModel
+/**
  * Model Project
  * 
  */

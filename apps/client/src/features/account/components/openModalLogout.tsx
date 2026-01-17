@@ -3,19 +3,18 @@ import { modals } from "@mantine/modals";
 import i18n from "i18next";
 import { LogoutTitle } from "./LogoutTitle";
 
-export function openModalLogout() {
+export function openModalLogout(onCloseCallback?: () => void) {
   const t = (key: string) => i18n.t(key, { ns: "account" });
-  
+
   modals.openConfirmModal({
     modalId: "logout-confirmation",
     title: t("readyToSignOut"),
     size: "md",
-    withCloseButton: false,
+    onCancel: onCloseCallback,
+    onClose: onCloseCallback,
     children: (
       <>
-        <Text size="sm">
-          {t("signOutMessage")}
-        </Text>
+        <Text size="sm">{t("signOutMessage")}</Text>
         <Text size="xs" c="dimmed" mt="xs">
           {t("signOutSubMessage")}
         </Text>

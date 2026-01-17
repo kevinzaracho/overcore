@@ -569,7 +569,7 @@ function getNodeSiblings(nodes: PageNode[], nodeId: string): PageNode[] {
  */
 function cloneNodeWithNewIds(node: PageNode): PageNode {
   // Clone slot props with new IDs
-  let clonedProps = node.props ? { ...node.props } : undefined;
+  const clonedProps = node.props ? { ...node.props } : undefined;
   if (clonedProps) {
     for (const propName of SLOT_PROPS) {
       const propValue = clonedProps[propName];

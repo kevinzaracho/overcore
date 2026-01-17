@@ -389,6 +389,7 @@ export const ModelName = {
   EasySignIn: 'EasySignIn',
   RegisteredCode: 'RegisteredCode',
   RecoveryCode: 'RecoveryCode',
+  PendingEmailChange: 'PendingEmailChange',
   Project: 'Project',
   ProjectUserMember: 'ProjectUserMember',
   Theme: 'Theme',
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog" | "experienceReview"
+    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "pendingEmailChange" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog" | "experienceReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -784,6 +785,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.RecoveryCodeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.RecoveryCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    PendingEmailChange: {
+      payload: Prisma.$PendingEmailChangePayload<ExtArgs>
+      fields: Prisma.PendingEmailChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PendingEmailChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PendingEmailChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        findFirst: {
+          args: Prisma.PendingEmailChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PendingEmailChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        findMany: {
+          args: Prisma.PendingEmailChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>[]
+        }
+        create: {
+          args: Prisma.PendingEmailChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        createMany: {
+          args: Prisma.PendingEmailChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PendingEmailChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>[]
+        }
+        delete: {
+          args: Prisma.PendingEmailChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        update: {
+          args: Prisma.PendingEmailChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.PendingEmailChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PendingEmailChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PendingEmailChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.PendingEmailChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingEmailChangePayload>
+        }
+        aggregate: {
+          args: Prisma.PendingEmailChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePendingEmailChange>
+        }
+        groupBy: {
+          args: Prisma.PendingEmailChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingEmailChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PendingEmailChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingEmailChangeCountAggregateOutputType> | number
         }
       }
     }
@@ -1557,6 +1632,18 @@ export const RecoveryCodeScalarFieldEnum = {
 export type RecoveryCodeScalarFieldEnum = (typeof RecoveryCodeScalarFieldEnum)[keyof typeof RecoveryCodeScalarFieldEnum]
 
 
+export const PendingEmailChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  newEmail: 'newEmail',
+  code: 'code',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type PendingEmailChangeScalarFieldEnum = (typeof PendingEmailChangeScalarFieldEnum)[keyof typeof PendingEmailChangeScalarFieldEnum]
+
+
 export const ProjectScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1915,6 +2002,7 @@ export type GlobalOmitConfig = {
   easySignIn?: Prisma.EasySignInOmit
   registeredCode?: Prisma.RegisteredCodeOmit
   recoveryCode?: Prisma.RecoveryCodeOmit
+  pendingEmailChange?: Prisma.PendingEmailChangeOmit
   project?: Prisma.ProjectOmit
   projectUserMember?: Prisma.ProjectUserMemberOmit
   theme?: Prisma.ThemeOmit
