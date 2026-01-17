@@ -95,15 +95,3 @@ export function buildEasySignInCookie(
 ): CookieSetOptions {
   return buildCookie(EASY_SIGNIN_COOKIE_SETTINGS, value, expires, maxAgeSeconds);
 }
-
-export function buildEasySignInRemoval(): CookieDeleteOptions {
-  return buildRemoval(EASY_SIGNIN_COOKIE_SETTINGS);
-}
-
-export const COOKIE_SECURITY = {
-  isProduction: IS_PRODUCTION,
-  sameSiteDefault: DEFAULT_COOKIE_SAME_SITE,
-  secureDefault: DEFAULT_COOKIE_SECURE,
-  path: DEFAULT_COOKIE_PATH,
-  domain: DEFAULT_COOKIE_DOMAIN,
-};

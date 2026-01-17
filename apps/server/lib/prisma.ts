@@ -34,8 +34,3 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export default prisma;
-
-/**
- * Type for the extended Prisma client with soft delete support
- */
-export type ExtendedPrismaClient = typeof prisma;

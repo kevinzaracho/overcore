@@ -27,16 +27,6 @@ export interface MoveValidation {
 export type DropPosition = "before" | "inside" | "after";
 
 /**
- * Information about a potential drop target
- */
-export interface DropTarget {
-  nodeId: string;
-  position: DropPosition;
-  parentId: string | null;
-  index: number;
-}
-
-/**
  * Find a node by ID in a tree
  */
 export function findNodeById(nodes: PageNode[], nodeId: string): PageNode | null {
@@ -64,14 +54,6 @@ export function findParentNode(nodes: PageNode[], nodeId: string): PageNode | nu
     }
   }
   return null;
-}
-
-/**
- * Get the type of a node's parent
- */
-export function getParentType(nodes: PageNode[], nodeId: string): string | null {
-  const parent = findParentNode(nodes, nodeId);
-  return parent?.type ?? null;
 }
 
 /**
@@ -274,22 +256,6 @@ export function getDropTargetInfo(
 }
 
 /**
- * Check if two nodes are siblings (have the same parent)
- */
-export function areSiblings(nodesJson: PageNode[], nodeId1: string, nodeId2: string): boolean {
-  const parent1 = findParentNode(nodesJson, nodeId1);
-  const parent2 = findParentNode(nodesJson, nodeId2);
-  
-  // Both at root
-  if (!parent1 && !parent2) return true;
-  
-  // Same parent
-  if (parent1 && parent2 && parent1.id === parent2.id) return true;
-  
-  return false;
-}
-
-/**
  * Get the depth level of a node in the tree
  */
 export function getNodeDepth(nodesJson: PageNode[], nodeId: string, depth = 0): number {
@@ -301,21 +267,4 @@ export function getNodeDepth(nodesJson: PageNode[], nodeId: string, depth = 0): 
     }
   }
   return -1;
-}
-
-/**
- * Get all ancestor IDs of a node (from immediate parent to root)
- */
-export function getAncestorIds(nodesJson: PageNode[], nodeId: string): string[] {
-  const ancestors: string[] = [];
-  let currentId = nodeId;
-  
-  while (true) {
-    const parent = findParentNode(nodesJson, currentId);
-    if (!parent) break;
-    ancestors.push(parent.id);
-    currentId = parent.id;
-  }
-  
-  return ancestors;
 }

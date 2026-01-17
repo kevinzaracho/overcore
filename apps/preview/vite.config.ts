@@ -40,10 +40,6 @@ export default defineConfig({
           "mantine-core": ["@mantine/core", "@mantine/hooks"],
           // Separate React Query
           "react-query": ["@tanstack/react-query"],
-          // Separate 3D rendering
-          "three": ["three", "@react-three/fiber"],
-          // Separate i18n
-          "i18n": ["i18next", "react-i18next", "i18next-browser-languagedetector"],
         },
       },
     },

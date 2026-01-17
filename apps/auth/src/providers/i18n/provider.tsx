@@ -43,5 +43,3 @@ export function I18nProvider({ children }: I18nProviderProps) {
     </I18nextProvider>
   );
 }
-
-export default I18nProvider;

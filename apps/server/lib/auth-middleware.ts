@@ -64,14 +64,6 @@ export function withAuth(handler: AuthenticatedHandler) {
 }
 
 /**
- * Project auth context with role information
- */
-export interface ProjectAuthContext extends AuthContext {
-  projectId: string;
-  role: string;
-}
-
-/**
  * Handler context for project-authenticated handlers
  */
 export interface ProjectHandlerContext {

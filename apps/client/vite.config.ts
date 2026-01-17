@@ -73,10 +73,8 @@ export default defineConfig({
           "react-query": ["@tanstack/react-query"],
           // Separate virtualization
           "virtual": ["@tanstack/react-virtual"],
-          // Separate 3D rendering
-          "three": ["three", "@react-three/fiber"],
           // Separate Monaco Editor (heavy, only used in specific views)
-          "monaco": ["@monaco-editor/react", "monaco-editor-core"],
+          "monaco": ["@monaco-editor/react"],
           // Separate i18n
           "i18n": [
             "i18next",
@@ -86,8 +84,6 @@ export default defineConfig({
           ],
           // Separate animation library
           "framer": ["framer-motion"],
-          // Separate syntax highlighting
-          "shiki": ["shiki", "react-shiki", "@shikijs/monaco"],
         },
       },
     },

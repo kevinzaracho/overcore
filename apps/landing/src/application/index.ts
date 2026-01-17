@@ -8,4 +8,3 @@
  */
 
 export { AppProviders } from "./providers";
-export { appTheme } from "./config";

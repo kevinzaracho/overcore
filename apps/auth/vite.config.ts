@@ -33,7 +33,7 @@ export default defineConfig({
         manualChunks: {
           "tabler-icons": ["@tabler/icons-react"],
           "mantine-core": ["@mantine/core", "@mantine/hooks"],
-          "mantine-ext": ["@mantine/notifications", "@mantine/form"],
+          "mantine-ext": ["@mantine/notifications"],
           "react-query": ["@tanstack/react-query"],
           i18n: ["i18next", "react-i18next", "i18next-http-backend"],
         },

@@ -28,5 +28,3 @@ export function LanguageSelector({ variant = "icon" }: LanguageSelectorProps) {
     />
   );
 }
-
-export default LanguageSelector;

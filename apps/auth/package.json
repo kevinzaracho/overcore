@@ -1,7 +1,7 @@
 {
   "name": "@overcore/auth",
   "private": true,
-  "version": "2.26.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@mantine/core": "8.3.8",
-    "@mantine/form": "8.3.8",
     "@mantine/hooks": "8.3.8",
     "@mantine/modals": "8.3.8",
     "@mantine/notifications": "8.3.8",

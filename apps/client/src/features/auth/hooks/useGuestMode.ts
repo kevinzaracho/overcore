@@ -128,5 +128,3 @@ export function useGuestMode() {
     clearGuestData,
   };
 }
-
-export type GuestModeState = ReturnType<typeof useGuestMode>;

@@ -32,8 +32,6 @@ const config: KnipConfig = {
       entry: ["src/main.tsx", "scripts/*.ts"],
       project: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
       ignoreDependencies: [
-        // zustand: Transitive dependency of zundo, used directly in store files
-        "zustand",
         // @overcore/shared: Monorepo internal package - SHOULD be added to package.json
         "@overcore/shared",
       ],
@@ -41,8 +39,6 @@ const config: KnipConfig = {
 
     "apps/server": {
       entry: [
-        "server.ts",
-        "prisma/seed.ts",
         "scripts/*.ts",
         // File-based API routing: each route.ts is an entry point
         "api/**/route.ts",
@@ -53,6 +49,10 @@ const config: KnipConfig = {
       prisma: {
         config: [],
       },
+      ignoreDependencies: [
+        // @overcore/shared: Monorepo internal package - resolved via workspace references
+        "@overcore/shared",
+      ],
     },
 
     "apps/auth": {
@@ -79,43 +79,29 @@ const config: KnipConfig = {
     // ─────────────────────────────────────────────────────────────
 
     "packages/shared": {
-      // All subpath exports from package.json are entry points
-      entry: [
-        "src/index.ts",
-        "src/components/index.ts",
-        "src/constants/index.ts",
-        "src/hooks/index.ts",
-        "src/schemas/index.ts",
-        "src/types/index.ts",
-        "src/utils/index.ts",
-      ],
       project: ["src/**/*.{ts,tsx}"],
-      // Check unused exports even in entry files (library package)
-      includeEntryExports: true,
+      // Don't check entry exports as this is a public library
+      includeEntryExports: false,
     },
 
     "packages/renderer": {
-      entry: ["src/index.ts"],
       project: ["src/**/*.{ts,tsx}"],
-      includeEntryExports: true,
+      includeEntryExports: false,
     },
 
     "packages/templates": {
-      entry: ["src/index.ts"],
       project: ["src/**/*.ts"],
-      includeEntryExports: true,
+      includeEntryExports: false,
     },
 
     "packages/fonts": {
-      entry: ["src/index.ts"],
       project: ["src/**/*.{ts,tsx}"],
-      includeEntryExports: true,
+      includeEntryExports: false,
     },
 
     "packages/examples": {
-      entry: ["src/index.ts"],
       project: ["src/**/*.{ts,tsx}"],
-      includeEntryExports: true,
+      includeEntryExports: false,
     },
   },
 

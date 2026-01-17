@@ -1398,31 +1398,6 @@ export function getComponentProps(type: string): PropDefinition[] {
 }
 
 /**
- * Get props by category for a component type, sorted by priority
- */
-export function getComponentPropsByCategory(type: string): Record<string, PropDefinition[]> {
-  const props = getComponentProps(type);
-  const categories: Record<string, PropDefinition[]> = {
-    content: [],
-    layout: [],
-    style: [],
-    behavior: [],
-    responsive: [],
-  };
-
-  for (const prop of props) {
-    categories[prop.category].push(prop);
-  }
-
-  // Sort each category by priority (higher first)
-  for (const category of Object.keys(categories)) {
-    categories[category].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-  }
-
-  return categories;
-}
-
-/**
  * Get component-specific props (high priority props that are specific to the component)
  */
 export function getComponentSpecificProps(type: string): PropDefinition[] {
@@ -1453,30 +1428,4 @@ export function getStyleProps(type: string): PropDefinition[] {
 export function getLayoutProps(type: string): PropDefinition[] {
   const props = getComponentProps(type);
   return props.filter(p => p.category === "layout" && (p.priority ?? 0) < 30);
-}
-
-/**
- * Get box/base props (low priority props inherited from Box)
- * @deprecated Use getResponsiveProps, getStyleProps, getLayoutProps instead
- */
-export function getBoxProps(type: string): PropDefinition[] {
-  const props = getComponentProps(type);
-  // Props without priority or low priority are box props
-  return props.filter(p => (p.priority ?? 0) < 30);
-}
-
-/**
- * Get available props that haven't been set yet
- */
-export function getAvailableProps(type: string, currentProps: Record<string, unknown>): PropDefinition[] {
-  const allProps = getComponentProps(type);
-  return allProps.filter(prop => !(prop.name in currentProps));
-}
-
-/**
- * Check if a component type has children prop
- */
-export function supportsChildren(type: string): boolean {
-  const props = getComponentProps(type);
-  return props.some(p => p.name === "children");
 }

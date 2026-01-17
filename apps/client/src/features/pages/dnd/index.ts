@@ -16,32 +16,22 @@ export {
   canMoveNode,
   findNodeById,
   findParentNode,
-  getParentType,
   isDescendantOf,
   getNodeIndex,
   getSiblings,
   calculateDropPosition,
   getDropTargetInfo,
-  areSiblings,
   getNodeDepth,
-  getAncestorIds,
 } from "./drag-drop-utils";
-export type { MoveValidation, DropPosition, DropTarget } from "./drag-drop-utils";
+export type { MoveValidation, DropPosition } from "./drag-drop-utils";
 
 // Nesting Rules
 export {
   requiredParent,
   allowedChildren,
   noChildren,
-  canBeRoot,
   getNestingErrorMessage,
-  requiresParent,
-  canBeAtRoot,
-  hasRestrictedChildren,
-  canHaveChildren,
-  getAllowedChildren,
-  getRequiredParent,
 } from "./component-nesting-rules";
 
 // Components
-export { DropIndicator, ShakeWrapper, DragGhost } from "./DropIndicator";
+export { DropIndicator } from "./DropIndicator";

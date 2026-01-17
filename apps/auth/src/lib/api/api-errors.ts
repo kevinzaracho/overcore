@@ -24,20 +24,3 @@ export function isPasswordResetRequired(errorMessage: string): boolean {
   const lowerMessage = errorMessage.toLowerCase();
   return passwordResetKeywords.some(keyword => lowerMessage.includes(keyword));
 }
-
-/**
- * Helper to parse API response and throw if error
- */
-export async function parseApiResponse<T>(response: Response): Promise<T> {
-  const { isApiError } = await import("@overcore/shared");
-  const json = await response.json();
-
-  if (!response.ok || isApiError(json)) {
-    const errorMessage = isApiError(json)
-      ? json.message 
-      : "Request failed";
-    throw new Error(errorMessage);
-  }
-
-  return json as T;
-}

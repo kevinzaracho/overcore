@@ -30,18 +30,6 @@ export const fadeUpItemVariants: Variants = {
 };
 
 /**
- * Scale in animation for icons/badges
- */
-export const scaleInItemVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { 
-    opacity: 1, 
-    scale: 1, 
-    transition: { duration: 0.3 } 
-  },
-};
-
-/**
  * Create stagger container with custom delay
  */
 export function createStaggerContainer(staggerDelay: number = 0.1): Variants {
@@ -53,29 +41,3 @@ export function createStaggerContainer(staggerDelay: number = 0.1): Variants {
     },
   };
 }
-
-/**
- * Create fade up animation with custom duration
- */
-export function createFadeUpItem(duration: number = 0.5): Variants {
-  return {
-    hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration } 
-    },
-  };
-}
-
-/**
- * Simple fade in from below - for single elements
- */
-export const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { duration: 0.6 } 
-  },
-};
