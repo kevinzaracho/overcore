@@ -16,9 +16,13 @@ export function LogoutTitle() {
     queryFn: async ({ signal }) => {
       await apiPost("/auth/logout", undefined, { signal });
 
+      // Clear guest mode flags to prevent guard from keeping user in app
+      localStorage.removeItem("overcore:guest-mode");
+      localStorage.removeItem("overcore:guest-visited");
+
       // Redirect immediately to landing page review form
-      // Don't refetch auth - it would trigger the auth guard redirect
-      window.location.href = `${landingUrl}/review`;
+      // Use replace to prevent back button issues
+      window.location.replace(`${landingUrl}/review`);
     },
   });
 
