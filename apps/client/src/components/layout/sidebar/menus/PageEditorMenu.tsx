@@ -4,12 +4,15 @@
  * Contains:
  * - Label: "Page menu - [page name]"
  * - Save
+ * - Undo/Redo
  * - History
  * - More submenu (Rename, Delete)
- * - Collapse all / Expand all nodes
  * - Themes submenu
  * - Pages submenu
  * - About, Language, Other
+ * 
+ * This component uses usePageEditorMenuActions to get state and actions
+ * from the Zustand store, allowing it to work independently of PageEditorContext.
  */
 
 import {
@@ -30,11 +33,11 @@ import {
 import { modals } from "@mantine/modals";
 import { useDisclosure } from "@mantine/hooks";
 import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
   IconArrowLeft,
   IconCheck,
   IconColorSwatch,
-  IconCopyMinus,
-  IconCopyPlus,
   IconDeviceFloppy,
   IconDotsVertical,
   IconEdit,
@@ -46,6 +49,7 @@ import {
   IconMenu2,
   IconPinned,
   IconScript,
+  IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -65,24 +69,16 @@ import {
   type SupportedLanguage,
 } from "@lib/i18n";
 import { AboutModalContent } from "../about";
+import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
+import { usePageEditorMenuActions } from "./usePageEditorMenuActions";
 
 interface PageEditorMenuProps {
   projectId: string;
   pageId: string;
   pageName: string;
   isLocalProject?: boolean;
-  isDirty?: boolean;
-  isSaving?: boolean;
-  saveError?: Error | null;
-  onSave?: () => void;
-  onViewHistory?: () => void;
-  onRename?: () => void;
-  onDelete?: () => void;
-  onExpandAll?: () => void;
-  onCollapseAll?: () => void;
-  allExpanded?: boolean;
 }
 
 export function PageEditorMenu({
@@ -90,20 +86,26 @@ export function PageEditorMenu({
   pageId,
   pageName,
   isLocalProject,
-  isDirty,
-  isSaving,
-  saveError,
-  onSave,
-  onViewHistory,
-  onRename,
-  onDelete,
-  onExpandAll,
-  onCollapseAll,
-  allExpanded,
 }: PageEditorMenuProps) {
   const { t } = useTranslation(["sidebar", "auth", "projects", "pages", "editor", "common"]);
   const { isAuthenticated } = useGuestMode();
   const currentLanguage = getCurrentLanguage();
+
+  // Get state and actions from the hook (reads from Zustand store)
+  const {
+    isDirty,
+    isSaving,
+    saveError,
+    canUndo,
+    canRedo,
+    savePage,
+    undo,
+    redo,
+    handleRename,
+    handleDelete,
+    openHistory,
+    HistoryDrawer,
+  } = usePageEditorMenuActions({ projectId, pageId, pageName, isLocalProject });
 
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryPages } = useQueryPages({ projectId });
@@ -185,26 +187,41 @@ export function PageEditorMenu({
           <MenuDivider />
 
           {/* Save */}
-          {onSave && (
-            <MenuItem
-              leftSection={<IconDeviceFloppy size="1rem" />}
-              onClick={onSave}
-              disabled={!isDirty || isSaving}
-              rightSection={isDirty ? "•" : undefined}
-            >
-              {t("editor:saveChanges")}
-            </MenuItem>
-          )}
+          <MenuItem
+            leftSection={<IconDeviceFloppy size="1rem" />}
+            onClick={savePage}
+            disabled={!isDirty || isSaving || isLocalProject}
+            rightSection={isDirty ? "•" : undefined}
+          >
+            {t("editor:saveChanges")}
+          </MenuItem>
+
+          {/* Undo */}
+          <MenuItem
+            leftSection={<IconArrowBackUp size="1rem" />}
+            onClick={undo}
+            disabled={!canUndo}
+          >
+            {t("editor:undo")}
+          </MenuItem>
+
+          {/* Redo */}
+          <MenuItem
+            leftSection={<IconArrowForwardUp size="1rem" />}
+            onClick={redo}
+            disabled={!canRedo}
+          >
+            {t("editor:redo")}
+          </MenuItem>
 
           {/* History */}
-          {onViewHistory && (
-            <MenuItem
-              leftSection={<IconHistory size="1rem" />}
-              onClick={onViewHistory}
-            >
-              {t("editor:history")}
-            </MenuItem>
-          )}
+          <MenuItem
+            leftSection={<IconHistory size="1rem" />}
+            onClick={openHistory}
+            disabled={isLocalProject}
+          >
+            {t("editor:history")}
+          </MenuItem>
 
           {/* More submenu */}
           <MenuSub>
@@ -215,45 +232,22 @@ export function PageEditorMenu({
             </MenuSubTarget>
 
             <MenuSubDropdown>
-              {onRename && (
-                <MenuItem
-                  leftSection={<IconEdit size="1rem" />}
-                  onClick={onRename}
-                >
-                  {t("pages:renamePage")}
-                </MenuItem>
-              )}
+              <MenuItem
+                leftSection={<IconEdit size="1rem" />}
+                onClick={handleRename}
+              >
+                {t("pages:renamePage")}
+              </MenuItem>
 
-              {onDelete && (
-                <MenuItem
-                  leftSection={<IconTrash size="1rem" />}
-                  color="red"
-                  onClick={onDelete}
-                >
-                  {t("pages:deletePage")}
-                </MenuItem>
-              )}
+              <MenuItem
+                leftSection={<IconTrash size="1rem" />}
+                color="red"
+                onClick={handleDelete}
+              >
+                {t("pages:deletePage")}
+              </MenuItem>
             </MenuSubDropdown>
           </MenuSub>
-
-          <MenuDivider />
-
-          {/* Collapse/Expand nodes */}
-          {allExpanded ? (
-            <MenuItem
-              leftSection={<IconCopyMinus size="1rem" />}
-              onClick={onCollapseAll}
-            >
-              {t("sidebar:collapseAllNodes")}
-            </MenuItem>
-          ) : (
-            <MenuItem
-              leftSection={<IconCopyPlus size="1rem" />}
-              onClick={onExpandAll}
-            >
-              {t("sidebar:expandAllNodes")}
-            </MenuItem>
-          )}
 
           <MenuDivider />
 
@@ -272,7 +266,7 @@ export function PageEditorMenu({
                   <MenuItem
                     key={theme.id}
                     component={Link}
-                    to={`/project/${projectId}/theme/${theme.id}${localParam}`}
+                    to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
                     rightSection={isActive ? <IconPinned size="0.875rem" /> : undefined}
                   >
                     {theme.name}
@@ -331,6 +325,14 @@ export function PageEditorMenu({
           </MenuSub>
 
           <MenuDivider />
+
+          {/* Configuration */}
+          <MenuItem
+            leftSection={<IconSettings size="1rem" />}
+            onClick={openConfigurationModal}
+          >
+            {t("sidebar:configuration")}
+          </MenuItem>
 
           {/* About */}
           <MenuItem
@@ -403,6 +405,9 @@ export function PageEditorMenu({
         projectId={projectId}
         isLocalProject={isLocalProject}
       />
+
+      {/* History Drawer */}
+      <HistoryDrawer />
     </>
   );
 }

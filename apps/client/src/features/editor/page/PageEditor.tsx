@@ -10,9 +10,11 @@ import { PageEditorSidebarLocal } from "./components/PageEditorSidebarLocal";
 import { PageEditorInspector } from "./components/PageEditorInspector";
 import { PreviewModeWrapper } from "./components/PreviewModeWrapper";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
+import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryLocalPage } from "@lib/storage";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { Shell } from "@components/layout/shell/Shell";
+import { PageEditorMenu } from "@components/layout/sidebar";
 
 function PageEditorLoading() {
   const scheme = useComputedColorScheme();
@@ -132,9 +134,20 @@ export function PageEditorLayout() {
  * Inner component that can use the store
  */
 function PageEditorLayoutContent() {
+  const { t } = useTranslation(["editor", "projects"]);
+  const { pageId, projectId } = useParams<{ pageId: string; projectId: string }>();
+  const [searchParams] = useSearchParams();
+  const isLocalProject = searchParams.get("local") === "true";
+  
   const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
   const isPreviewMode = usePageEditorStore((s) => s.isPreviewMode);
   const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
+
+  const { queryPageDetails } = useQueryPageDetails({ pageId: pageId ?? null });
+  const { queryProjectDetails } = useQueryProjectDetails();
+  
+  const pageName = queryPageDetails.data?.name ?? t("editor:untitledPage");
+  const projectName = queryProjectDetails.data?.name ?? t("projects:untitledProject");
 
   // Global click handler to clear outline
   const handleGlobalClick = useCallback((e: MouseEvent) => {
@@ -165,7 +178,24 @@ function PageEditorLayoutContent() {
   }
 
   return (
-    <Shell sidebar={<PageEditorSidebar />} aside={<PageEditorInspector />}>
+    <Shell 
+      sidebar={<PageEditorSidebar />} 
+      aside={<PageEditorInspector />}
+      sidebarHeader={{
+        title: pageName,
+        subtitle: projectName,
+        titleLoading: queryPageDetails.isPending,
+        subtitleLoading: queryProjectDetails.isPending,
+        menu: pageId && projectId ? (
+          <PageEditorMenu
+            projectId={projectId}
+            pageId={pageId}
+            pageName={pageName}
+            isLocalProject={isLocalProject}
+          />
+        ) : null,
+      }}
+    >
       <PageEditorContent />
     </Shell>
   );
@@ -175,9 +205,17 @@ function PageEditorLayoutContent() {
  * Inner component for local projects
  */
 function PageEditorLayoutContentLocal() {
+  const { t } = useTranslation(["editor", "projects"]);
+  const { pageId, projectId } = useParams<{ pageId: string; projectId: string }>();
+  
   const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
   const isPreviewMode = usePageEditorStore((s) => s.isPreviewMode);
   const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
+
+  const localPageQuery = useQueryLocalPage(projectId ?? null, pageId ?? null);
+  
+  const pageName = localPageQuery.data?.name ?? t("editor:untitledPage");
+  const projectName = t("projects:localProject");
 
   const handleGlobalClick = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
@@ -204,7 +242,24 @@ function PageEditorLayoutContentLocal() {
   }
 
   return (
-    <Shell sidebar={<PageEditorSidebarLocal />} aside={<PageEditorInspector />}>
+    <Shell 
+      sidebar={<PageEditorSidebarLocal />} 
+      aside={<PageEditorInspector />}
+      sidebarHeader={{
+        title: pageName,
+        subtitle: projectName,
+        titleLoading: localPageQuery.isPending,
+        subtitleLoading: false,
+        menu: pageId && projectId ? (
+          <PageEditorMenu
+            projectId={projectId}
+            pageId={pageId}
+            pageName={pageName}
+            isLocalProject
+          />
+        ) : null,
+      }}
+    >
       <PageEditorContent />
     </Shell>
   );

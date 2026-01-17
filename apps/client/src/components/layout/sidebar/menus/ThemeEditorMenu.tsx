@@ -10,6 +10,9 @@
  * - Themes submenu
  * - Pages submenu
  * - About, Language, Other
+ * 
+ * This component uses useThemeEditorMenuActions to get state and actions
+ * from the Zustand store, allowing it to work independently of ThemeEditorContext.
  */
 
 import {
@@ -30,12 +33,11 @@ import {
 import { modals } from "@mantine/modals";
 import { useDisclosure } from "@mantine/hooks";
 import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
   IconArrowLeft,
   IconCheck,
-  IconCode,
   IconColorSwatch,
-  IconCopyMinus,
-  IconCopyPlus,
   IconDeviceFloppy,
   IconDotsVertical,
   IconEdit,
@@ -47,6 +49,7 @@ import {
   IconMenu2,
   IconPinned,
   IconScript,
+  IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -66,27 +69,16 @@ import {
   type SupportedLanguage,
 } from "@lib/i18n";
 import { AboutModalContent } from "../about";
+import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
+import { useThemeEditorMenuActions } from "./useThemeEditorMenuActions";
 
 interface ThemeEditorMenuProps {
   projectId: string;
   themeId: string;
   themeName: string;
   isLocalProject?: boolean;
-  isActiveTheme?: boolean;
-  isDirty?: boolean;
-  isSaving?: boolean;
-  saveError?: Error | null;
-  onSave?: () => void;
-  onViewHistory?: () => void;
-  onEditJson?: () => void;
-  onSetAsActive?: () => void;
-  onRename?: () => void;
-  onDelete?: () => void;
-  onExpandAll?: () => void;
-  onCollapseAll?: () => void;
-  allExpanded?: boolean;
 }
 
 export function ThemeEditorMenu({
@@ -94,23 +86,28 @@ export function ThemeEditorMenu({
   themeId,
   themeName,
   isLocalProject,
-  isActiveTheme,
-  isDirty,
-  isSaving,
-  saveError,
-  onSave,
-  onViewHistory,
-  onEditJson,
-  onSetAsActive,
-  onRename,
-  onDelete,
-  onExpandAll,
-  onCollapseAll,
-  allExpanded,
 }: ThemeEditorMenuProps) {
   const { t } = useTranslation(["sidebar", "auth", "projects", "pages", "editor", "common"]);
   const { isAuthenticated } = useGuestMode();
   const currentLanguage = getCurrentLanguage();
+
+  // Get state and actions from the hook (reads from Zustand store)
+  const {
+    isDirty,
+    isSaving,
+    saveError,
+    isActiveTheme,
+    canUndo,
+    canRedo,
+    saveTheme,
+    undo,
+    redo,
+    setAsActive,
+    handleRename,
+    handleDelete,
+    openHistory,
+    HistoryDrawer,
+  } = useThemeEditorMenuActions({ projectId, themeId, themeName, isLocalProject });
 
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryPages } = useQueryPages({ projectId });
@@ -192,26 +189,41 @@ export function ThemeEditorMenu({
           <MenuDivider />
 
           {/* Save */}
-          {onSave && (
-            <MenuItem
-              leftSection={<IconDeviceFloppy size="1rem" />}
-              onClick={onSave}
-              disabled={!isDirty || isSaving}
-              rightSection={isDirty ? "•" : undefined}
-            >
-              {t("editor:saveChanges")}
-            </MenuItem>
-          )}
+          <MenuItem
+            leftSection={<IconDeviceFloppy size="1rem" />}
+            onClick={saveTheme}
+            disabled={!isDirty || isSaving || isLocalProject}
+            rightSection={isDirty ? "•" : undefined}
+          >
+            {t("editor:saveChanges")}
+          </MenuItem>
+
+          {/* Undo */}
+          <MenuItem
+            leftSection={<IconArrowBackUp size="1rem" />}
+            onClick={undo}
+            disabled={!canUndo}
+          >
+            {t("editor:undo")}
+          </MenuItem>
+
+          {/* Redo */}
+          <MenuItem
+            leftSection={<IconArrowForwardUp size="1rem" />}
+            onClick={redo}
+            disabled={!canRedo}
+          >
+            {t("editor:redo")}
+          </MenuItem>
 
           {/* History */}
-          {onViewHistory && (
-            <MenuItem
-              leftSection={<IconHistory size="1rem" />}
-              onClick={onViewHistory}
-            >
-              {t("editor:history")}
-            </MenuItem>
-          )}
+          <MenuItem
+            leftSection={<IconHistory size="1rem" />}
+            onClick={openHistory}
+            disabled={isLocalProject}
+          >
+            {t("editor:history")}
+          </MenuItem>
 
           {/* More submenu */}
           <MenuSub>
@@ -222,63 +234,30 @@ export function ThemeEditorMenu({
             </MenuSubTarget>
 
             <MenuSubDropdown>
-              {onEditJson && (
-                <MenuItem
-                  leftSection={<IconCode size="1rem" />}
-                  onClick={onEditJson}
-                >
-                  {t("editor:editAsJson")}
-                </MenuItem>
-              )}
+              <MenuItem
+                leftSection={<IconPinned size="1rem" />}
+                onClick={setAsActive}
+                disabled={isActiveTheme || isLocalProject}
+              >
+                {t("projects:setAsActive")}
+              </MenuItem>
 
-              {onSetAsActive && !isActiveTheme && (
-                <MenuItem
-                  leftSection={<IconPinned size="1rem" />}
-                  onClick={onSetAsActive}
-                >
-                  {t("projects:setAsActive")}
-                </MenuItem>
-              )}
+              <MenuItem
+                leftSection={<IconEdit size="1rem" />}
+                onClick={handleRename}
+              >
+                {t("projects:renameTheme")}
+              </MenuItem>
 
-              {onRename && (
-                <MenuItem
-                  leftSection={<IconEdit size="1rem" />}
-                  onClick={onRename}
-                >
-                  {t("projects:renameTheme")}
-                </MenuItem>
-              )}
-
-              {onDelete && (
-                <MenuItem
-                  leftSection={<IconTrash size="1rem" />}
-                  color="red"
-                  onClick={onDelete}
-                >
-                  {t("projects:deleteTheme")}
-                </MenuItem>
-              )}
+              <MenuItem
+                leftSection={<IconTrash size="1rem" />}
+                color="red"
+                onClick={handleDelete}
+              >
+                {t("projects:deleteTheme")}
+              </MenuItem>
             </MenuSubDropdown>
           </MenuSub>
-
-          <MenuDivider />
-
-          {/* Collapse/Expand */}
-          {allExpanded ? (
-            <MenuItem
-              leftSection={<IconCopyMinus size="1rem" />}
-              onClick={onCollapseAll}
-            >
-              {t("editor:collapseAll")}
-            </MenuItem>
-          ) : (
-            <MenuItem
-              leftSection={<IconCopyPlus size="1rem" />}
-              onClick={onExpandAll}
-            >
-              {t("editor:expandAll")}
-            </MenuItem>
-          )}
 
           <MenuDivider />
 
@@ -298,7 +277,7 @@ export function ThemeEditorMenu({
                   <MenuItem
                     key={theme.id}
                     component={Link}
-                    to={`/project/${projectId}/theme/${theme.id}${localParam}`}
+                    to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
                     rightSection={
                       isCurrentlyEditing ? (
                         <IconEdit size="0.875rem" />
@@ -359,6 +338,14 @@ export function ThemeEditorMenu({
           </MenuSub>
 
           <MenuDivider />
+
+          {/* Configuration */}
+          <MenuItem
+            leftSection={<IconSettings size="1rem" />}
+            onClick={openConfigurationModal}
+          >
+            {t("sidebar:configuration")}
+          </MenuItem>
 
           {/* About */}
           <MenuItem
@@ -431,6 +418,9 @@ export function ThemeEditorMenu({
         projectId={projectId}
         isLocalProject={isLocalProject}
       />
+
+      {/* History Drawer */}
+      <HistoryDrawer />
     </>
   );
 }

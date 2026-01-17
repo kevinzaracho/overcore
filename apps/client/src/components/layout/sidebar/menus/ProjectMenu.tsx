@@ -39,6 +39,7 @@ import {
   IconPinned,
   IconPlus,
   IconScript,
+  IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -58,8 +59,16 @@ import {
   type SupportedLanguage,
 } from "@lib/i18n";
 import { AboutModalContent } from "../about";
+import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
+import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
+import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
+import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
+import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalSetActiveTheme } from "@features/projects/components/openModalSetActiveTheme";
+import { openModalRenamePage } from "@features/pages/components/PageRename";
+import { openModalDeletePage } from "@features/pages/components/PageDelete";
 
 interface ProjectMenuProps {
   projectId: string;
@@ -186,12 +195,8 @@ export function ProjectMenu({
 
             <MenuSubDropdown>
               <MenuItem
-                component={Link}
-                to={`/project/${projectId}${localParam}`}
                 leftSection={<IconPlus size="1rem" />}
-                onClick={() => {
-                  // Will need to trigger create theme modal
-                }}
+                onClick={() => openModalCreateTheme(projectId)}
               >
                 {t("projects:createTheme")}
               </MenuItem>
@@ -215,15 +220,25 @@ export function ProjectMenu({
                   <MenuSubDropdown>
                     <MenuItem
                       component={Link}
-                      to={`/project/${projectId}/theme/${theme.id}${localParam}`}
+                      to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
                     >
                       {t("projects:edit")}
                     </MenuItem>
-                    <MenuItem>
+                    <MenuItem 
+                      disabled={currentThemeId === theme.id}
+                      onClick={() => openModalSetActiveTheme(theme.id, theme.name, projectId)}
+                    >
                       {t("projects:setAsActive")}
                     </MenuItem>
-                    <MenuItem>{t("projects:renameTheme")}</MenuItem>
-                    <MenuItem color="red">{t("projects:deleteTheme")}</MenuItem>
+                    <MenuItem onClick={() => openModalRenameTheme(theme.id, theme.name, projectId)}>
+                      {t("projects:renameTheme")}
+                    </MenuItem>
+                    <MenuItem 
+                      color="red"
+                      onClick={() => openModalDeleteTheme(theme.id, theme.name, projectId, currentThemeId === theme.id)}
+                    >
+                      {t("projects:deleteTheme")}
+                    </MenuItem>
                   </MenuSubDropdown>
                 </MenuSub>
               ))}
@@ -254,6 +269,7 @@ export function ProjectMenu({
             <MenuSubDropdown>
               <MenuItem
                 leftSection={<IconPlus size="1rem" />}
+                onClick={() => openModalCreatePage(projectId)}
               >
                 {t("pages:createPage")}
               </MenuItem>
@@ -273,8 +289,15 @@ export function ProjectMenu({
                     >
                       {t("pages:open")}
                     </MenuItem>
-                    <MenuItem>{t("pages:renamePage")}</MenuItem>
-                    <MenuItem color="red">{t("pages:deletePage")}</MenuItem>
+                    <MenuItem onClick={() => openModalRenamePage(page.id, page.name, projectId)}>
+                      {t("pages:renamePage")}
+                    </MenuItem>
+                    <MenuItem 
+                      color="red"
+                      onClick={() => openModalDeletePage(page.id, page.name, projectId)}
+                    >
+                      {t("pages:deletePage")}
+                    </MenuItem>
                   </MenuSubDropdown>
                 </MenuSub>
               ))}
@@ -295,6 +318,14 @@ export function ProjectMenu({
           </MenuSub>
 
           <MenuDivider />
+
+          {/* Configuration */}
+          <MenuItem
+            leftSection={<IconSettings size="1rem" />}
+            onClick={openConfigurationModal}
+          >
+            {t("sidebar:configuration")}
+          </MenuItem>
 
           {/* About */}
           <MenuItem

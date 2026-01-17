@@ -2,86 +2,32 @@
  * Page Editor Sidebar
  *
  * Sidebar for the page editor with:
- * - Header: back button, project name + page name, expand/collapse, menu
- * - Undo/Redo buttons with keyboard shortcuts
- * - History panel access
  * - Node tree with infinite nesting
+ * - Preview panel
  * - Add root component button
+ * 
+ * Note: Header with menu is now provided via Shell's sidebarHeader prop.
  */
 
 import {
-  ActionIcon,
   Box,
-  Button,
   Divider,
-  Group,
-  Indicator,
-  Menu,
   ScrollArea,
-  Stack,
-  Text,
-  TextInput,
-  Tooltip,
 } from "@mantine/core";
-import { modals } from "@mantine/modals";
-import { notifications } from "@mantine/notifications";
-import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
-  IconDeviceFloppy,
-  IconDotsVertical,
-  IconHistory,
-  IconPencil,
-  IconTrash,
-} from "@tabler/icons-react";
 import { useCallback } from "react";
-import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useDisclosure } from "@mantine/hooks";
 import { usePageEditorContext } from "../context/PageEditorContext";
-import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
-import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
-import { HistoryDrawer } from "@features/pages/components/HistoryPanel";
 import { createNodeWithDefaults } from "@features/pages/default-props";
-import {
-  useMutationDeletePage,
-  useMutationRenamePage,
-} from "@features/pages/api/mutationsPages";
-import { HeaderBar } from "@components/common/HeaderBar";
 import { PreviewPanel } from "./PreviewPanel";
 
 export function PageEditorSidebar() {
   const { t } = useTranslation("editor");
-  const navigate = useNavigate();
   const {
     pageId,
-    pageName,
-    projectId,
-    isDirty,
-    isSaving,
-    saveError,
-    savePage,
     addNode,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
   } = usePageEditorContext();
-
-  const { queryProjectDetails } = useQueryProjectDetails();
-  const { queryPageDetails } = useQueryPageDetails({ pageId });
-  const deletePageMutation = useMutationDeletePage();
-  const renamePageMutation = useMutationRenamePage();
-
-  // History drawer state
-  const [historyOpened, { open: openHistory, close: closeHistory }] =
-    useDisclosure(false);
-
-  const handleSave = () => {
-    savePage();
-  };
 
   const handleAddRootComponent = useCallback(
     (type: string) => {
@@ -91,214 +37,12 @@ export function PageEditorSidebar() {
     [addNode]
   );
 
-  const handleRename = () => {
-    let newName = pageName;
-
-    modals.open({
-      modalId: "rename-page",
-      title: t("renamePage"),
-      children: (
-        <Stack>
-          <TextInput
-            label={t("pageName")}
-            defaultValue={pageName}
-            onChange={(e) => {
-              newName = e.currentTarget.value;
-            }}
-            data-autofocus
-          />
-          <Group justify="flex-end">
-            <Button
-              variant="default"
-              onClick={() => modals.close("rename-page")}
-            >
-              {t("cancel")}
-            </Button>
-            <Button
-              onClick={async () => {
-                if (newName.trim() && newName !== pageName) {
-                  try {
-                    await renamePageMutation.mutateAsync({
-                      pageId,
-                      name: newName.trim(),
-                      projectId,
-                    });
-                    notifications.show({
-                      title: t("pageRenamed"),
-                      message: t("pageRenamedMessage", {
-                        name: newName.trim(),
-                      }),
-                      color: "green",
-                    });
-                  } catch (error) {
-                    notifications.show({
-                      title: t("error"),
-                      message:
-                        error instanceof Error
-                          ? error.message
-                          : t("pageRenameFailed"),
-                      color: "red",
-                    });
-                  }
-                }
-                modals.close("rename-page");
-              }}
-            >
-              {t("rename")}
-            </Button>
-          </Group>
-        </Stack>
-      ),
-    });
-  };
-
-  const handleDelete = () => {
-    modals.openConfirmModal({
-      title: t("deletePage"),
-      children: (
-        <Text size="sm">{t("deletePageConfirm", { name: pageName })}</Text>
-      ),
-      labels: { confirm: t("delete"), cancel: t("cancel") },
-      confirmProps: { color: "red" },
-      onConfirm: async () => {
-        try {
-          await deletePageMutation.mutateAsync({ pageId, projectId });
-          notifications.show({
-            title: t("pageDeleted"),
-            message: t("pageDeletedMessage", { name: pageName }),
-            color: "green",
-          });
-          navigate(`/project/${projectId}`);
-        } catch (error) {
-          notifications.show({
-            title: t("error"),
-            message:
-              error instanceof Error ? error.message : t("pageDeletionFailed"),
-            color: "red",
-          });
-        }
-      },
-    });
-  };
-
   return (
     <Box
       h="100%"
       display="grid"
-      style={{ gridTemplateRows: "auto auto 1fr auto auto auto auto" }}
+      style={{ gridTemplateRows: "1fr auto auto auto" }}
     >
-      {/* Header - fixed */}
-      <Box p="md">
-        <HeaderBar
-          back={{
-            tooltip: t("backToProject"),
-            to: `/project/${projectId}`,
-          }}
-          subtitle={{
-            text: queryProjectDetails.data?.name || t("untitledProject"),
-            loading: queryProjectDetails.isPending,
-          }}
-          title={{
-            text: pageName || t("untitledPage"),
-            loading: queryPageDetails.isPending,
-          }}
-        >
-          {/* Undo/Redo buttons */}
-          {canUndo && (
-            <Tooltip label={`${t("undo")} (${t("undoShortcut")})`}>
-              <ActionIcon size="md" variant="subtle" onClick={undo}>
-                <IconArrowBackUp size="1rem" />
-              </ActionIcon>
-            </Tooltip>
-          )}
-
-          {canRedo && (
-            <Tooltip label={`${t("redo")} (${t("redoShortcut")})`}>
-              <ActionIcon size="md" variant="subtle" onClick={redo}>
-                <IconArrowForwardUp size="1rem" />
-              </ActionIcon>
-            </Tooltip>
-          )}
-
-          {/* Save button with indicator */}
-          <Tooltip
-            label={isDirty ? t("saveChangesHint") : t("allChangesSaved")}
-          >
-            <Indicator
-              size={10}
-              color={
-                saveError
-                  ? "red"
-                  : isSaving
-                    ? "yellow"
-                    : isDirty
-                      ? "yellow"
-                      : "green"
-              }
-              processing={isSaving}
-              disabled={!isDirty && !isSaving && !saveError}
-            >
-              <ActionIcon
-                size="md"
-                variant="subtle"
-                onClick={handleSave}
-                disabled={!isDirty || isSaving}
-                loading={isSaving}
-              >
-                <IconDeviceFloppy size="1rem" />
-              </ActionIcon>
-            </Indicator>
-          </Tooltip>
-
-          {/* Menu */}
-          <Menu position="bottom-end">
-            <Menu.Target>
-              <Tooltip label={t("moreOptions")}>
-                <ActionIcon size="md" variant="subtle">
-                  <IconDotsVertical size="1rem" />
-                </ActionIcon>
-              </Tooltip>
-            </Menu.Target>
-
-            <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<IconHistory size="0.875rem" />}
-                onClick={openHistory}
-              >
-                {t("history")}
-              </Menu.Item>
-
-              <Menu.Item
-                leftSection={<IconPencil size="0.875rem" />}
-                onClick={handleRename}
-              >
-                {t("rename")}
-              </Menu.Item>
-
-              <Menu.Divider />
-
-              <Menu.Item
-                color="red"
-                leftSection={<IconTrash size="0.875rem" />}
-                onClick={handleDelete}
-              >
-                {t("delete")}
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
-
-          {/* History Drawer */}
-          <HistoryDrawer
-            opened={historyOpened}
-            onClose={closeHistory}
-            pageId={pageId}
-          />
-        </HeaderBar>
-      </Box>
-
-      {/* Divider */}
-      <Divider />
-
       {/* Scrollable Component Tree */}
       <ScrollArea
         w="100%"
@@ -306,7 +50,6 @@ export function PageEditorSidebar() {
         overscrollBehavior="contain"
         type="hover"
         offsetScrollbars
-        /* scrollHideDelay={500} */
       >
         <Box p={"md"} style={{ minWidth: "max-content" }}>
           <PageNodeTree showAddButton={false} />

@@ -89,7 +89,7 @@ export function AllThemesModal({
                   <Paper
                     key={theme.id}
                     component={Link}
-                    to={`/project/${projectId}/theme/${theme.id}${localParam}`}
+                    to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
                     onClick={onClose}
                     p="sm"
                     withBorder

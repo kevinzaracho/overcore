@@ -3,8 +3,6 @@ import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ModalEditJSON } from "./components/ModalEditJSON";
-import { ThemeEditorHeader } from "./ThemeEditorHeader";
-import { ThemeEditorHeaderLocal } from "./ThemeEditorHeaderLocal";
 import { ThemeEditorPanel } from "./ThemeEditorPanel";
 import { ThemeEditorProvider } from "./context/ThemeEditorProvider";
 import { ThemeEditorSkeleton } from "./ThemeEditorSkeleton";
@@ -142,24 +140,6 @@ export function ThemeEditorSidebar() {
     <ThemeEditorProvider value={contextValue}>
       <ScrollArea w="100%" h="100%" overscrollBehavior="contain">
         <Stack p="md" gap="md">
-          {isLocalProject ? (
-            <ThemeEditorHeaderLocal
-              projectId={projectId!}
-              themeId={themeId!}
-              expandedSections={expandedSections}
-              onExpandAll={expandAll}
-              onCollapseAll={collapseAll}
-            />
-          ) : (
-            <ThemeEditorHeader
-              projectId={projectId!}
-              themeId={themeId!}
-              expandedSections={expandedSections}
-              onExpandAll={expandAll}
-              onCollapseAll={collapseAll}
-            />
-          )}
-
           {panel}
         </Stack>
       </ScrollArea>
