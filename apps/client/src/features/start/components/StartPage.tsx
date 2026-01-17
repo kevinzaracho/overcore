@@ -1,6 +1,6 @@
 /**
  * StartPage - Complete page component for the home/start page
- * 
+ *
  * Combines the Shell with StartSidebar and the new MainMenu header.
  */
 
@@ -15,7 +15,9 @@ const StartSidebar = lazy(() =>
   import("./StartSidebar").then((m) => ({ default: m.StartSidebar }))
 );
 const AsideExamples = lazy(() =>
-  import("@features/examples/components/aside").then((m) => ({ default: m.AsideExamples }))
+  import("@features/examples/components/aside").then((m) => ({
+    default: m.AsideExamples,
+  }))
 );
 const ExamplesWithPadding = lazy(() =>
   import("@overcore/examples").then((m) => ({ default: m.ExamplesWithPadding }))
@@ -40,8 +42,8 @@ export function StartPage() {
         </Suspense>
       }
       sidebarHeader={{
-        title: "Overcore",
-        subtitle: t("homeOf", { username }),
+        subtitle: "Overcore",
+        title: t("homeOf", { username }),
         subtitleLoading: querySessionUser.isPending,
         menu: <MainMenu />,
       }}

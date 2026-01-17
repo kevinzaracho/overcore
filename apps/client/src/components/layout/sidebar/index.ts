@@ -7,6 +7,7 @@ export * from "./sidebar-footer";
 export * from "./sidebar-top";
 export * from "./SidebarHeader";
 export * from "./ConfigurationModal";
+export * from "./openConfigurationModal";
 export * from "./NavLinksHome";
 export * from "./about";
 export * from "./color-scheme-menu";

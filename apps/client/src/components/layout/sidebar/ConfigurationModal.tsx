@@ -100,12 +100,12 @@ export function ConfigurationModal({
   );
 }
 
-interface ConfigurationModalContentProps {
+export interface ConfigurationModalContentProps {
   onClose: () => void;
   onOpen: () => void;
 }
 
-function ConfigurationModalContent({
+export function ConfigurationModalContent({
   onClose,
   onOpen,
 }: ConfigurationModalContentProps) {

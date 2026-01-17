@@ -32,6 +32,7 @@ import {
   IconMenu2,
   IconPlus,
   IconScript,
+  IconSettings,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -47,11 +48,14 @@ import {
   type SupportedLanguage,
 } from "@lib/i18n";
 import { useQueryProjects } from "@features/start/api/queryProjects";
+import { openModalNewProject } from "@features/start/components/openModalNewProject";
+import { openModalNewLocalProject } from "@features/start/components/openModalNewLocalProject";
 import { AboutModalContent } from "../about";
+import { openConfigurationModal } from "../openConfigurationModal";
 
 export function MainMenu() {
   const { t } = useTranslation(["sidebar", "auth", "projects"]);
-  const { isAuthenticated } = useGuestMode();
+  const { isAuthenticated, isGuestMode } = useGuestMode();
   const currentLanguage = getCurrentLanguage();
   const { queryProjects } = useQueryProjects();
 
@@ -121,8 +125,7 @@ export function MainMenu() {
 
           <MenuSubDropdown>
             <MenuItem
-              component={Link}
-              to="/?createProject=true"
+              onClick={isGuestMode ? openModalNewLocalProject : openModalNewProject}
               leftSection={<IconPlus size="1rem" />}
             >
               {t("projects:createProject")}
@@ -156,6 +159,14 @@ export function MainMenu() {
         </MenuSub>
 
         <MenuDivider />
+
+        {/* Configuration */}
+        <MenuItem
+          leftSection={<IconSettings size="1rem" />}
+          onClick={openConfigurationModal}
+        >
+          {t("sidebar:configuration")}
+        </MenuItem>
 
         {/* About */}
         <MenuItem
