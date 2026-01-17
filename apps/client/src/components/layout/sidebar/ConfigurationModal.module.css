@@ -1,0 +1,10 @@
+.control {
+  padding-left: var(--mantine-spacing-md);
+  border-left: 1px solid alpha(var(--mantine-color-dimmed), 0.25);
+
+  &[data-active] {
+    border-left: 2px solid var(--mantine-primary-color-filled);
+    color: var(--mantine-primary-color-filled);
+    font-weight: 500;
+  }
+}

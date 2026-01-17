@@ -1,13 +1,16 @@
 /**
- * ConfigurationModal - User configuration modal with vertical tabs
+ * ConfigurationModal - User configuration modal with scroll-based navigation
  *
- * Tabs:
+ * Sections:
  * - Account: avatar, logout, login
  * - Devices: manage easy login devices
  * - Editor: editor preferences
  * - Hotkeys: keyboard shortcuts reference
+ *
+ * Uses manual scroll tracking for ToC navigation within ScrollArea
  */
 
+import { useRef, useState } from "react";
 import {
   Avatar,
   Box,
@@ -19,9 +22,9 @@ import {
   Modal,
   ScrollArea,
   Stack,
-  Tabs,
   Text,
   Title,
+  UnstyledButton,
 } from "@mantine/core";
 import {
   IconDevices,
@@ -42,6 +45,7 @@ import { openModalChangeAvatar } from "@features/account/components/ModalChangeA
 import { openModalLogout } from "@features/account/components/openModalLogout";
 import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { useQuerySessionUser } from "./useQuerySessionUser";
+import classes from "./ConfigurationModal.module.css";
 
 const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 
@@ -55,6 +59,62 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
   const { querySessionUser } = useQuerySessionUser();
   const { isGuestMode, isAuthenticated } = useGuestMode();
 
+  // Viewport ref for ScrollArea
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  // Sections for fallback display
+  const sections = [
+    { id: "account", label: t("sidebar:account"), icon: IconUser },
+    { id: "devices", label: t("sidebar:devices"), icon: IconDevices },
+    { id: "editor", label: t("sidebar:editorSettings"), icon: IconSettings },
+    { id: "hotkeys", label: t("sidebar:hotkeys"), icon: IconKeyboard },
+  ];
+
+  // Refs for each section to enable click-to-scroll
+  const accountRef = useRef<HTMLHeadingElement>(null);
+  const devicesRef = useRef<HTMLHeadingElement>(null);
+  const editorRef = useRef<HTMLHeadingElement>(null);
+  const hotkeysRef = useRef<HTMLHeadingElement>(null);
+  const sectionRefs = [accountRef, devicesRef, editorRef, hotkeysRef];
+
+  // Track active section manually based on scroll position
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Handle scroll to update active section
+  const handleScroll = (_position: { x: number; y: number }) => {
+    if (!viewportRef.current) return;
+
+    const viewport = viewportRef.current;
+    const viewportHeight = viewport.clientHeight;
+
+    // Find which section is most visible
+    let newActiveIndex = 0;
+    for (let i = sectionRefs.length - 1; i >= 0; i--) {
+      const ref = sectionRefs[i];
+      if (ref.current) {
+        const rect = ref.current.getBoundingClientRect();
+        const viewportRect = viewport.getBoundingClientRect();
+        const relativeTop = rect.top - viewportRect.top;
+
+        // If the section title is in the top half of the viewport, it's active
+        if (relativeTop <= viewportHeight / 3) {
+          newActiveIndex = i;
+          break;
+        }
+      }
+    }
+
+    setActiveIndex(newActiveIndex);
+  };
+
+  // Scroll to section when clicking ToC item
+  const scrollToSection = (index: number) => {
+    const ref = sectionRefs[index];
+    if (ref.current && viewportRef.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <Modal
       opened={opened}
@@ -63,159 +123,185 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
       size="lg"
       centered
     >
-      <Tabs defaultValue="account" orientation="vertical">
-        <Tabs.List w={160}>
-          <Tabs.Tab value="account" leftSection={<IconUser size="1rem" />}>
-            {t("sidebar:account")}
-          </Tabs.Tab>
-          <Tabs.Tab value="devices" leftSection={<IconDevices size="1rem" />}>
-            {t("sidebar:devices")}
-          </Tabs.Tab>
-          <Tabs.Tab value="editor" leftSection={<IconSettings size="1rem" />}>
-            {t("sidebar:editorSettings")}
-          </Tabs.Tab>
-          <Tabs.Tab value="hotkeys" leftSection={<IconKeyboard size="1rem" />}>
-            {t("sidebar:hotkeys")}
-          </Tabs.Tab>
-        </Tabs.List>
+      <Group align="flex-start" gap="md" wrap="nowrap">
+        {/* Table of Contents - Left side */}
+        <Box w={140} style={{ flexShrink: 0 }}>
+          <Stack gap={4}>
+            {sections.map((section, index) => (
+              <UnstyledButton
+                key={section.id}
+                className={classes.control}
+                data-active={activeIndex === index || undefined}
+                onClick={() => scrollToSection(index)}
+              >
+                <Text size="sm">{section.label}</Text>
+              </UnstyledButton>
+            ))}
+          </Stack>
+        </Box>
 
-        <Box pl="md" style={{ flex: 1 }}>
-          {/* Account Tab */}
-          <Tabs.Panel value="account">
-            <ScrollArea h={400} offsetScrollbars>
-              <Stack gap="md">
-                <Title order={5}>{t("sidebar:account")}</Title>
+        {/* Scrollable Content - Right side */}
+        <ScrollArea
+          h={450}
+          offsetScrollbars
+          style={{ flex: 1 }}
+          viewportRef={viewportRef}
+          onScrollPositionChange={handleScroll}
+        >
+          <Stack gap="xl" pr="md">
+            {/* Account Section */}
+            <Box>
+              <Group gap="xs" mb="sm">
+                <IconUser size="1rem" />
+                <Title
+                  ref={accountRef}
+                  order={5}
+                  data-config-heading={t("sidebar:account")}
+                  style={{ scrollMarginTop: "1rem" }}
+                >
+                  {t("sidebar:account")}
+                </Title>
+              </Group>
 
-                {/* Guest mode */}
-                {isGuestMode && !isAuthenticated ? (
-                  <Stack gap="sm">
-                    <Group gap="sm">
-                      <Avatar variant="light" color="orange" size={48}>
-                        <IconUserQuestion size="1.5rem" />
-                      </Avatar>
-                      <Stack gap={2}>
-                        <Text fw={600} c="orange">
-                          {t("sidebar:guestModeTitle")}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {t("sidebar:guestModeDescription")}
-                        </Text>
-                      </Stack>
-                    </Group>
-
-                    <Divider />
-
-                    <Button
-                      component="a"
-                      href={authUrl}
-                      leftSection={<IconLogin2 size="1rem" />}
-                    >
-                      {t("auth:login")}
-                    </Button>
-                    <Button
-                      component="a"
-                      href={`${authUrl}/auth/new`}
-                      variant="light"
-                      leftSection={<IconLogin2 size="1rem" />}
-                    >
-                      {t("auth:createAccount")}
-                    </Button>
-                  </Stack>
-                ) : querySessionUser.isPending ? (
-                  <Group justify="center" py="xl">
-                    <Loader size="sm" />
+              {/* Guest mode */}
+              {isGuestMode && !isAuthenticated ? (
+                <Stack gap="sm">
+                  <Group gap="sm">
+                    <Avatar variant="light" color="orange" size={48}>
+                      <IconUserQuestion size="1.5rem" />
+                    </Avatar>
+                    <Stack gap={2}>
+                      <Text fw={600} c="orange">
+                        {t("sidebar:guestModeTitle")}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {t("sidebar:guestModeDescription")}
+                      </Text>
+                    </Stack>
                   </Group>
-                ) : querySessionUser.data?.username ? (
-                  <Stack gap="sm">
-                    {/* User info */}
-                    <Group gap="sm">
-                      {querySessionUser.data.avatarUrl ? (
-                        <Avatar size={48} src={querySessionUser.data.avatarUrl} />
-                      ) : (
-                        <Avatar
-                          variant="gradient"
-                          size={48}
-                          name={querySessionUser.data.username}
-                          color="initials"
-                        />
-                      )}
-                      <Stack gap={2}>
-                        <Text fw={600}>{querySessionUser.data.username}</Text>
-                        <Text size="xs" c="dimmed">
-                          {querySessionUser.data.email || t("sidebar:noEmail")}
-                        </Text>
-                      </Stack>
-                    </Group>
 
-                    <Divider />
+                  <Divider />
 
-                    {/* Actions */}
-                    <Button
-                      variant="light"
-                      leftSection={<IconPhotoCircle size="1rem" />}
-                      onClick={() => {
-                        openModalChangeAvatar();
-                        onClose();
-                      }}
-                    >
-                      {t("sidebar:changeAvatar")}
-                    </Button>
+                  <Button
+                    component="a"
+                    href={authUrl}
+                    leftSection={<IconLogin2 size="1rem" />}
+                  >
+                    {t("auth:login")}
+                  </Button>
+                  <Button
+                    component="a"
+                    href={`${authUrl}/auth/new`}
+                    variant="light"
+                    leftSection={<IconLogin2 size="1rem" />}
+                  >
+                    {t("auth:createAccount")}
+                  </Button>
+                </Stack>
+              ) : querySessionUser.isPending ? (
+                <Group justify="center" py="xl">
+                  <Loader size="sm" />
+                </Group>
+              ) : querySessionUser.data?.username ? (
+                <Stack gap="sm">
+                  {/* User info */}
+                  <Group gap="sm">
+                    {querySessionUser.data.avatarUrl ? (
+                      <Avatar size={48} src={querySessionUser.data.avatarUrl} />
+                    ) : (
+                      <Avatar
+                        variant="gradient"
+                        size={48}
+                        name={querySessionUser.data.username}
+                        color="initials"
+                      />
+                    )}
+                    <Stack gap={2}>
+                      <Text fw={600}>{querySessionUser.data.username}</Text>
+                      <Text size="xs" c="dimmed">
+                        {querySessionUser.data.email || t("sidebar:noEmail")}
+                      </Text>
+                    </Stack>
+                  </Group>
 
-                    <Button
-                      variant="light"
-                      leftSection={<IconPencil size="1rem" />}
-                      onClick={() => {
-                        openChangePassword();
-                        onClose();
-                      }}
-                    >
-                      {t("sidebar:changePassword")}
-                    </Button>
+                  <Divider />
 
-                    <Divider />
+                  {/* Actions */}
+                  <Button
+                    variant="light"
+                    leftSection={<IconPhotoCircle size="1rem" />}
+                    onClick={() => {
+                      openModalChangeAvatar();
+                      onClose();
+                    }}
+                  >
+                    {t("sidebar:changeAvatar")}
+                  </Button>
 
-                    <Button
-                      variant="light"
-                      color="red"
-                      leftSection={<IconLogout size="1rem" />}
-                      onClick={() => {
-                        openModalLogout();
-                        onClose();
-                      }}
-                    >
-                      {t("auth:logout")}
-                    </Button>
+                  <Button
+                    variant="light"
+                    leftSection={<IconPencil size="1rem" />}
+                    onClick={() => {
+                      openChangePassword();
+                      onClose();
+                    }}
+                  >
+                    {t("sidebar:changePassword")}
+                  </Button>
 
-                    <Button
-                      variant="subtle"
-                      color="red"
-                      size="xs"
-                      leftSection={<IconTrash size="0.875rem" />}
-                    >
-                      {t("sidebar:deleteAccount")}
-                    </Button>
-                  </Stack>
-                ) : (
-                  <Stack gap="sm">
-                    <Text c="dimmed">{t("sidebar:notLoggedIn")}</Text>
-                    <Button
-                      component="a"
-                      href={authUrl}
-                      leftSection={<IconLogin2 size="1rem" />}
-                    >
-                      {t("auth:login")}
-                    </Button>
-                  </Stack>
-                )}
-              </Stack>
-            </ScrollArea>
-          </Tabs.Panel>
+                  <Divider />
 
-          {/* Devices Tab */}
-          <Tabs.Panel value="devices">
-            <ScrollArea h={400} offsetScrollbars>
+                  <Button
+                    variant="light"
+                    color="red"
+                    leftSection={<IconLogout size="1rem" />}
+                    onClick={() => {
+                      openModalLogout();
+                      onClose();
+                    }}
+                  >
+                    {t("auth:logout")}
+                  </Button>
+
+                  <Button
+                    variant="subtle"
+                    color="red"
+                    size="xs"
+                    leftSection={<IconTrash size="0.875rem" />}
+                  >
+                    {t("sidebar:deleteAccount")}
+                  </Button>
+                </Stack>
+              ) : (
+                <Stack gap="sm">
+                  <Text c="dimmed">{t("sidebar:notLoggedIn")}</Text>
+                  <Button
+                    component="a"
+                    href={authUrl}
+                    leftSection={<IconLogin2 size="1rem" />}
+                  >
+                    {t("auth:login")}
+                  </Button>
+                </Stack>
+              )}
+            </Box>
+
+            <Divider />
+
+            {/* Devices Section */}
+            <Box>
+              <Group gap="xs" mb="sm">
+                <IconDevices size="1rem" />
+                <Title
+                  ref={devicesRef}
+                  order={5}
+                  data-config-heading={t("sidebar:devices")}
+                  style={{ scrollMarginTop: "1rem" }}
+                >
+                  {t("sidebar:devices")}
+                </Title>
+              </Group>
               <Stack gap="md">
-                <Title order={5}>{t("sidebar:devices")}</Title>
                 <Text size="sm" c="dimmed">
                   {t("sidebar:devicesDescription")}
                 </Text>
@@ -237,14 +323,24 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   </Text>
                 )}
               </Stack>
-            </ScrollArea>
-          </Tabs.Panel>
+            </Box>
 
-          {/* Editor Tab */}
-          <Tabs.Panel value="editor">
-            <ScrollArea h={400} offsetScrollbars>
+            <Divider />
+
+            {/* Editor Section */}
+            <Box>
+              <Group gap="xs" mb="sm">
+                <IconSettings size="1rem" />
+                <Title
+                  ref={editorRef}
+                  order={5}
+                  data-config-heading={t("sidebar:editorSettings")}
+                  style={{ scrollMarginTop: "1rem" }}
+                >
+                  {t("sidebar:editorSettings")}
+                </Title>
+              </Group>
               <Stack gap="md">
-                <Title order={5}>{t("sidebar:editorSettings")}</Title>
                 <Text size="sm" c="dimmed">
                   {t("sidebar:editorSettingsDescription")}
                 </Text>
@@ -254,14 +350,24 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   {t("sidebar:comingSoon")}
                 </Text>
               </Stack>
-            </ScrollArea>
-          </Tabs.Panel>
+            </Box>
 
-          {/* Hotkeys Tab */}
-          <Tabs.Panel value="hotkeys">
-            <ScrollArea h={400} offsetScrollbars>
+            <Divider />
+
+            {/* Hotkeys Section */}
+            <Box>
+              <Group gap="xs" mb="sm">
+                <IconKeyboard size="1rem" />
+                <Title
+                  ref={hotkeysRef}
+                  order={5}
+                  data-config-heading={t("sidebar:hotkeys")}
+                  style={{ scrollMarginTop: "1rem" }}
+                >
+                  {t("sidebar:hotkeys")}
+                </Title>
+              </Group>
               <Stack gap="md">
-                <Title order={5}>{t("sidebar:hotkeys")}</Title>
                 <Text size="sm" c="dimmed">
                   {t("sidebar:hotkeysDescription")}
                 </Text>
@@ -275,10 +381,13 @@ export function ConfigurationModal({ opened, onClose }: ConfigurationModalProps)
                   <HotkeyRow label={t("sidebar:hotkeysEscape")} keys={["Esc"]} />
                 </Stack>
               </Stack>
-            </ScrollArea>
-          </Tabs.Panel>
-        </Box>
-      </Tabs>
+            </Box>
+
+            {/* Bottom spacing */}
+            <Box h={20} />
+          </Stack>
+        </ScrollArea>
+      </Group>
     </Modal>
   );
 }
