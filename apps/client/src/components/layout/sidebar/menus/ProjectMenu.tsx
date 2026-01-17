@@ -22,6 +22,7 @@ import {
   MenuSubItem,
   MenuSubTarget,
   MenuTarget,
+  ThemeIcon,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -36,7 +37,6 @@ import {
   IconLanguage,
   IconLicense,
   IconMenu2,
-  IconPinned,
   IconPlus,
   IconScript,
   IconSettings,
@@ -144,7 +144,7 @@ export function ProjectMenu({
     <>
       <Menu position="bottom-start" width={220}>
         <MenuTarget>
-          <Tooltip label={t("sidebar:openMenu")}>
+          <Tooltip label={t("sidebar:openMenu")} openDelay={500}>
             <ActionIcon size="md" variant="subtle">
               <IconMenu2 size="1.25rem" />
             </ActionIcon>
@@ -207,9 +207,9 @@ export function ProjectMenu({
                 <MenuSub key={theme.id}>
                   <MenuSubTarget>
                     <MenuSubItem
-                      rightSection={
+                      leftSection={
                         currentThemeId === theme.id ? (
-                          <IconPinned size="0.875rem" />
+                          <ThemeIcon variant="filled" size="0.5rem" radius="100%" />
                         ) : undefined
                       }
                     >

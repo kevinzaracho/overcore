@@ -107,7 +107,7 @@ export function MainMenu() {
   return (
     <Menu position="bottom-start" width={220}>
       <MenuTarget>
-        <Tooltip label={t("sidebar:openMenu")}>
+        <Tooltip label={t("sidebar:openMenu")} openDelay={500}>
           <ActionIcon size="md" variant="subtle">
             <IconMenu2 size="1.25rem" />
           </ActionIcon>

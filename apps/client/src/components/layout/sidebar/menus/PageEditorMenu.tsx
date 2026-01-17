@@ -28,6 +28,7 @@ import {
   MenuSubItem,
   MenuSubTarget,
   MenuTarget,
+  ThemeIcon,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -47,7 +48,7 @@ import {
   IconLanguage,
   IconLicense,
   IconMenu2,
-  IconPinned,
+  IconPlus,
   IconScript,
   IconSettings,
   IconTrash,
@@ -73,6 +74,13 @@ import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
 import { usePageEditorMenuActions } from "./usePageEditorMenuActions";
+import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
+import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalSetActiveTheme } from "@features/projects/components/openModalSetActiveTheme";
+import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
+import { openModalRenamePage } from "@features/pages/components/PageRename";
+import { openModalDeletePage } from "@features/pages/components/PageDelete";
+import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
 
 interface PageEditorMenuProps {
   projectId: string;
@@ -158,7 +166,7 @@ export function PageEditorMenu({
     <>
       <Menu position="bottom-start" width={220}>
         <MenuTarget>
-          <Tooltip label={t("sidebar:openMenu")}>
+          <Tooltip label={t("sidebar:openMenu")} openDelay={500}>
             <Indicator
               size={8}
               color={saveError ? "red" : isSaving ? "yellow" : isDirty ? "yellow" : "transparent"}
@@ -260,17 +268,51 @@ export function PageEditorMenu({
             </MenuSubTarget>
 
             <MenuSubDropdown>
+              <MenuItem
+                leftSection={<IconPlus size="1rem" />}
+                onClick={() => openModalCreateTheme(projectId)}
+              >
+                {t("projects:createTheme")}
+              </MenuItem>
+
+              {themes.length > 0 && <MenuDivider />}
+
               {themes.slice(0, 10).map((theme) => {
                 const isActive = currentThemeId === theme.id;
                 return (
-                  <MenuItem
-                    key={theme.id}
-                    component={Link}
-                    to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
-                    rightSection={isActive ? <IconPinned size="0.875rem" /> : undefined}
-                  >
-                    {theme.name}
-                  </MenuItem>
+                  <MenuSub key={theme.id}>
+                    <MenuSubTarget>
+                      <MenuSubItem
+                        leftSection={isActive ? <ThemeIcon variant="filled" size="0.5rem" radius="100%" /> : undefined}
+                      >
+                        {theme.name}
+                      </MenuSubItem>
+                    </MenuSubTarget>
+
+                    <MenuSubDropdown>
+                      <MenuItem
+                        component={Link}
+                        to={`/project/${projectId}/editor/theme/${theme.id}${localParam}`}
+                      >
+                        {t("projects:edit")}
+                      </MenuItem>
+                      <MenuItem
+                        disabled={isActive}
+                        onClick={() => openModalSetActiveTheme(theme.id, theme.name, projectId)}
+                      >
+                        {t("projects:setAsActive")}
+                      </MenuItem>
+                      <MenuItem onClick={() => openModalRenameTheme(theme.id, theme.name, projectId)}>
+                        {t("projects:renameTheme")}
+                      </MenuItem>
+                      <MenuItem
+                        color="red"
+                        onClick={() => openModalDeleteTheme(theme.id, theme.name, projectId, isActive)}
+                      >
+                        {t("projects:deleteTheme")}
+                      </MenuItem>
+                    </MenuSubDropdown>
+                  </MenuSub>
                 );
               })}
 
@@ -298,18 +340,46 @@ export function PageEditorMenu({
             </MenuSubTarget>
 
             <MenuSubDropdown>
+              <MenuItem
+                leftSection={<IconPlus size="1rem" />}
+                onClick={() => openModalCreatePage(projectId)}
+              >
+                {t("pages:createPage")}
+              </MenuItem>
+
+              {pages.length > 0 && <MenuDivider />}
+
               {pages.slice(0, 10).map((page) => {
                 const isCurrentlyEditing = page.id === pageId;
                 return (
-                  <MenuItem
-                    key={page.id}
-                    component={Link}
-                    to={`/project/${projectId}/page/${page.id}${localParam}`}
-                    rightSection={isCurrentlyEditing ? <IconEdit size="0.875rem" /> : undefined}
-                    disabled={isCurrentlyEditing}
-                  >
-                    {page.name}
-                  </MenuItem>
+                  <MenuSub key={page.id}>
+                    <MenuSubTarget>
+                      <MenuSubItem
+                        leftSection={isCurrentlyEditing ? <ThemeIcon variant="filled" size="0.5rem" radius="100%" /> : undefined}
+                      >
+                        {page.name}
+                      </MenuSubItem>
+                    </MenuSubTarget>
+
+                    <MenuSubDropdown>
+                      <MenuItem
+                        component={Link}
+                        to={`/project/${projectId}/page/${page.id}${localParam}`}
+                        disabled={isCurrentlyEditing}
+                      >
+                        {t("pages:open")}
+                      </MenuItem>
+                      <MenuItem onClick={() => openModalRenamePage(page.id, page.name, projectId)}>
+                        {t("pages:renamePage")}
+                      </MenuItem>
+                      <MenuItem
+                        color="red"
+                        onClick={() => openModalDeletePage(page.id, page.name, projectId)}
+                      >
+                        {t("pages:deletePage")}
+                      </MenuItem>
+                    </MenuSubDropdown>
+                  </MenuSub>
                 );
               })}
 
@@ -320,6 +390,10 @@ export function PageEditorMenu({
                     {t("sidebar:viewAll")} ({pages.length})
                   </MenuItem>
                 </>
+              )}
+
+              {pages.length === 0 && (
+                <MenuItem disabled>{t("pages:noPagesYet")}</MenuItem>
               )}
             </MenuSubDropdown>
           </MenuSub>
