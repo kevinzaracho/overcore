@@ -51,6 +51,7 @@ import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { useQueryThemes } from "@features/projects/api/queryThemes";
 import { useQueryPages } from "@features/pages/api/queryPages";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
+import { useQueryLocalThemes, useQueryLocalPages } from "@lib/storage";
 import {
   supportedLanguages,
   languageNames,
@@ -92,6 +93,8 @@ export function ProjectMenu({
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryPages } = useQueryPages({ projectId });
   const { queryProjectDetails } = useQueryProjectDetails();
+  const queryLocalThemes = useQueryLocalThemes(isLocalProject ? projectId : null);
+  const queryLocalPages = useQueryLocalPages(isLocalProject ? projectId : null);
 
   const [allThemesOpened, { open: openAllThemes, close: closeAllThemes }] = useDisclosure(false);
   const [allPagesOpened, { open: openAllPages, close: closeAllPages }] = useDisclosure(false);
@@ -135,9 +138,9 @@ export function ProjectMenu({
     });
   };
 
-  const themes = queryThemes.data ?? [];
-  const pages = queryPages.data ?? [];
-  const currentThemeId = queryProjectDetails.data?.currentTheme?.id;
+  const themes = isLocalProject ? (queryLocalThemes.data ?? []) : (queryThemes.data ?? []);
+  const pages = isLocalProject ? (queryLocalPages.data ?? []) : (queryPages.data ?? []);
+  const currentThemeId = isLocalProject ? undefined : queryProjectDetails.data?.currentTheme?.id;
   const localParam = isLocalProject ? "?local=true" : "";
 
   return (
@@ -196,7 +199,7 @@ export function ProjectMenu({
             <MenuSubDropdown>
               <MenuItem
                 leftSection={<IconPlus size="1rem" />}
-                onClick={() => openModalCreateTheme(projectId)}
+                onClick={() => openModalCreateTheme(projectId, isLocalProject)}
               >
                 {t("projects:createTheme")}
               </MenuItem>
@@ -269,7 +272,7 @@ export function ProjectMenu({
             <MenuSubDropdown>
               <MenuItem
                 leftSection={<IconPlus size="1rem" />}
-                onClick={() => openModalCreatePage(projectId)}
+                onClick={() => openModalCreatePage(projectId, isLocalProject)}
               >
                 {t("pages:createPage")}
               </MenuItem>

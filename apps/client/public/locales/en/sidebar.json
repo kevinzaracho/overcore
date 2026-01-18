@@ -35,6 +35,9 @@
   "guestWarning": "If you clear your browser or switch devices, you may lose everything",
   "guestWarningShort": "Local data only",
   "localProject": "Local project",
+  "localProjectWarning": "This project is saved locally in your browser",
+  "localProjectDescription": "Upload it to the cloud to sync across devices and collaborate with others",
+  "uploadToCloud": "Upload to Cloud",
   "signInToSync": "Sign in to sync",
   "whySignIn": "Why sign up?",
 

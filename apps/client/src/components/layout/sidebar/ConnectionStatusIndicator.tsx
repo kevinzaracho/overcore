@@ -15,9 +15,14 @@ export function ConnectionStatusIndicator() {
   const { queryAuthChecker } = useQueryAuthChecker();
   const queryClient = useQueryClient();
 
-  // Don't show offline indicator while the initial check is pending
-  // This prevents a flash of "offline" on page load
-  const isOffline = !queryAuthChecker.isPending && queryAuthChecker.data === "network-error";
+  // Don't show offline indicator while:
+  // - Initial check is pending
+  // - Currently fetching/refetching (might be reconnecting)
+  // Only show when we're sure we have a network error and not actively checking
+  const isOffline = 
+    !queryAuthChecker.isPending && 
+    !queryAuthChecker.isFetching && 
+    queryAuthChecker.data === "network-error";
 
   if (!isOffline) return null;
 

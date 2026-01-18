@@ -62,7 +62,7 @@ interface UploadProgress {
   message: string;
 }
 
-function UploadToCloudContent({
+export function UploadToCloudContent({
   projectId,
   projectName,
 }: {

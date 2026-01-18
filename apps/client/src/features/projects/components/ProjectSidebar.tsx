@@ -18,7 +18,9 @@ import {
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { GuestWarningBanner } from "@components/layout/sidebar/GuestWarningBanner";
+import { LocalProjectBanner } from "@components/layout/sidebar/LocalProjectBanner";
 import { ProjectMembers } from "./ProjectMembers";
+import { useQuerySessionUser } from "@components/layout/sidebar/useQuerySessionUser";
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 import { Themes } from "./Themes";
 import { ThemesLocal } from "./ThemesLocal";
@@ -31,6 +33,7 @@ export function ProjectSidebar() {
   const { projectId } = useParams();
   const [searchParams] = useSearchParams();
   const isLocalProject = searchParams.get("local") === "true";
+  const { querySessionUser } = useQuerySessionUser();
 
   // Use local or remote data based on project type
   const { queryProjectDetails } = useQueryProjectDetails();
@@ -87,8 +90,15 @@ export function ProjectSidebar() {
           </Group>
         )}
 
-        {/* Show guest warning for local projects */}
-        {isLocalProject && <GuestWarningBanner />}
+        {/* Show warning for local projects based on authentication */}
+        {isLocalProject && projectId && (
+          querySessionUser.data 
+            ? <LocalProjectBanner 
+                projectId={projectId} 
+                projectName={localProject?.name || ""} 
+              /> 
+            : <GuestWarningBanner />
+        )}
 
         {/* Only show members for remote projects */}
         {!isLocalProject && <ProjectMembers />}

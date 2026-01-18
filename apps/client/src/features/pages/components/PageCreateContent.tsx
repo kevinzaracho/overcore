@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Alert,
   Badge,
   Box,
   Button,
@@ -23,6 +24,7 @@ import {
   IconMail,
   IconCheck,
   IconDice,
+  IconAlertTriangle,
   type Icon,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -30,10 +32,12 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import generate from "@good-ghosting/random-name-generator";
 import { useMutationCreatePage } from "../api/mutationsPages";
+import { useMutationCreateLocalPage } from "@lib/storage";
 import { pageTemplates, type PageTemplate } from "../templates";
 
 interface PageCreateContentProps {
   projectId: string;
+  isLocal?: boolean;
 }
 
 // Map template icon strings to actual icons
@@ -124,11 +128,14 @@ function TemplateCard({
   );
 }
 
-export function PageCreateContent({ projectId }: PageCreateContentProps) {
-  const { t } = useTranslation("pages");
+export function PageCreateContent({ projectId, isLocal }: PageCreateContentProps) {
+  const { t } = useTranslation(["pages", "sidebar"]);
   const navigate = useNavigate();
   const createPageMutation = useMutationCreatePage();
+  const createLocalPageMutation = useMutationCreateLocalPage();
   const [selectedTemplate, setSelectedTemplate] = useState<string>("blank");
+
+  const mutation = isLocal ? createLocalPageMutation : createPageMutation;
 
   const form = useForm({
     initialValues: {
@@ -147,27 +154,28 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
       // Generate fresh UUIDs for the template nodes to avoid conflicts
       const nodesJson = template ? regenerateNodeIds(template.nodes) : [];
 
-      const result = await createPageMutation.mutateAsync({
+      const result = await mutation.mutateAsync({
         projectId,
         name: values.name.trim(),
         nodesJson,
       });
 
       notifications.show({
-        title: t("pageCreated"),
-        message: t("pageCreatedMessage", { name: values.name }),
+        title: t("pages:pageCreated"),
+        message: t("pages:pageCreatedMessage", { name: values.name }),
         color: "green",
       });
 
       modals.close("create-page");
 
-      // Navigate to the new page editor (absolute path)
-      navigate(`/project/${projectId}/page/${result.id}`);
+      // Navigate to the new page editor
+      const localParam = isLocal ? "?local=true" : "";
+      navigate(`/project/${projectId}/page/${result.id}${localParam}`);
     } catch (error) {
       notifications.show({
-        title: t("error"),
+        title: t("pages:error"),
         message:
-          error instanceof Error ? error.message : t("pageDeletionFailed"),
+          error instanceof Error ? error.message : t("pages:pageDeletionFailed"),
         color: "red",
       });
     }
@@ -176,15 +184,28 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
   return (
     <form onSubmit={form.onSubmit(handleSubmit)}>
       <Stack gap="lg">
+        {/* Local mode warning */}
+        {isLocal && (
+          <Alert
+            icon={<IconAlertTriangle size="1rem" />}
+            color="orange"
+            variant="light"
+          >
+            <Text size="sm">
+              {t("sidebar:guestModeDescription")}
+            </Text>
+          </Alert>
+        )}
+
         {/* Page Name Input */}
         <TextInput
-          label={t("pageName")}
-          placeholder={t("enterPageName")}
+          label={t("pages:pageName")}
+          placeholder={t("pages:enterPageName")}
           data-autofocus
           withAsterisk
           {...form.getInputProps("name")}
           rightSection={
-            <Tooltip label={t("generateRandomName")}>
+            <Tooltip label={t("pages:generateRandomName")}>
               <ActionIcon
                 variant="subtle"
                 onClick={() => form.setFieldValue("name", generate({ words: 3 }).dashed)}
@@ -198,7 +219,7 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
         {/* Template Selection */}
         <Box>
           <Text size="sm" fw={500} mb="xs">
-            {t("chooseTemplate")}
+            {t("pages:chooseTemplate")}
           </Text>
           <SimpleGrid cols={2} spacing="sm">
             {pageTemplates.map((template) => (
@@ -215,10 +236,10 @@ export function PageCreateContent({ projectId }: PageCreateContentProps) {
         {/* Action Buttons */}
         <Group justify="flex-end" mt="md">
           <Button variant="subtle" onClick={() => modals.close("create-page")}>
-            {t("cancel")}
+            {t("pages:cancel")}
           </Button>
-          <Button type="submit" loading={createPageMutation.isPending}>
-            {t("createPage")}
+          <Button type="submit" loading={mutation.isPending} color={isLocal ? "orange" : undefined}>
+            {t("pages:createPage")}
           </Button>
         </Group>
       </Stack>

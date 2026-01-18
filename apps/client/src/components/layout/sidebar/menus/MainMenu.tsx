@@ -11,6 +11,8 @@
 
 import {
   ActionIcon,
+  Badge,
+  Group,
   Menu,
   MenuDivider,
   MenuDropdown,
@@ -21,6 +23,7 @@ import {
   MenuSubItem,
   MenuSubTarget,
   MenuTarget,
+  Text,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -48,6 +51,7 @@ import {
   type SupportedLanguage,
 } from "@lib/i18n";
 import { useQueryProjects } from "@features/start/api/queryProjects";
+import { useQueryLocalProjects } from "@lib/storage";
 import { openModalNewProject } from "@features/start/components/openModalNewProject";
 import { openModalNewLocalProject } from "@features/start/components/openModalNewLocalProject";
 import { AboutModalContent } from "../about";
@@ -58,6 +62,7 @@ export function MainMenu() {
   const { isAuthenticated, isGuestMode } = useGuestMode();
   const currentLanguage = getCurrentLanguage();
   const { queryProjects } = useQueryProjects();
+  const queryLocalProjects = useQueryLocalProjects();
 
   const handleLanguageChange = (lng: SupportedLanguage) => {
     changeLanguage(lng, isAuthenticated);
@@ -103,6 +108,14 @@ export function MainMenu() {
   };
 
   const projects = queryProjects.data ?? [];
+  const localProjects = queryLocalProjects.data ?? [];
+
+  // Combine cloud and local projects
+  type ProjectItem = { id: string; name: string; isLocal: boolean };
+  const allProjects: ProjectItem[] = [
+    ...projects.map((p) => ({ id: p.id, name: p.name, isLocal: false })),
+    ...localProjects.map((p) => ({ id: p.id, name: p.name, isLocal: true })),
+  ];
 
   return (
     <Menu position="bottom-start" width={220}>
@@ -131,19 +144,26 @@ export function MainMenu() {
               {t("projects:createProject")}
             </MenuItem>
 
-            {projects.length > 0 && <MenuDivider />}
+            {allProjects.length > 0 && <MenuDivider />}
 
-            {projects.slice(0, 10).map((project) => (
+            {allProjects.slice(0, 10).map((project) => (
               <MenuItem
                 key={project.id}
                 component={Link}
-                to={`/project/${project.id}`}
+                to={`/project/${project.id}${project.isLocal ? "?local=true" : ""}`}
               >
-                {project.name}
+                <Group gap="xs" wrap="nowrap">
+                  <Text inherit>{project.name}</Text>
+                  {project.isLocal && (
+                    <Badge size="xs" variant="light" color="orange">
+                      Local
+                    </Badge>
+                  )}
+                </Group>
               </MenuItem>
             ))}
 
-            {projects.length > 10 && (
+            {allProjects.length > 10 && (
               <>
                 <MenuDivider />
                 <MenuItem component={Link} to="/">
@@ -152,7 +172,7 @@ export function MainMenu() {
               </>
             )}
 
-            {projects.length === 0 && (
+            {allProjects.length === 0 && (
               <MenuItem disabled>{t("projects:noProjectsYet")}</MenuItem>
             )}
           </MenuSubDropdown>

@@ -37,6 +37,7 @@ import {
   IconCandy,
   IconPlant,
   IconSnowflake,
+  IconAlertTriangle,
   type Icon,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -50,6 +51,7 @@ import { CustomTheme } from "./CustomTheme";
 import { getErrorMessage } from "@lib/api/api-errors";
 import { themeTemplates, type ThemeTemplate } from "@overcore/templates";
 import { useMutationCreateTheme } from "../api/mutationsThemes";
+import { useMutationCreateLocalTheme } from "@lib/storage";
 
 // Map template icon strings to actual icons
 const templateIcons: Record<string, Icon> = {
@@ -174,8 +176,13 @@ function ThemeTemplateCard({
   );
 }
 
-export function ThemeCreateContent({ projectId }: { projectId: string }) {
-  const { t } = useTranslation("projects");
+interface ThemeCreateContentProps {
+  projectId: string;
+  isLocal?: boolean;
+}
+
+export function ThemeCreateContent({ projectId, isLocal }: ThemeCreateContentProps) {
+  const { t } = useTranslation(["projects", "sidebar"]);
   const [selectedTemplate, setSelectedTemplate] =
     useState<string>("mantine-default");
 
@@ -190,6 +197,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
   const navigate = useNavigate();
 
   const mutationCreateTheme = useMutationCreateTheme();
+  const mutationCreateLocalTheme = useMutationCreateLocalTheme();
+  const mutation = isLocal ? mutationCreateLocalTheme : mutationCreateTheme;
 
   async function checkBeforeSubmit() {
     const template = themeTemplates.find((t) => t.id === selectedTemplate);
@@ -220,7 +229,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
     // Update modal to show loading state
     modals.updateModal({
       modalId: "create-theme",
-      title: t("createTheme"),
+      title: t("projects:createTheme"),
       size: "xl",
       scrollAreaComponent: ScrollAreaAutosize,
       closeOnCancel: false,
@@ -230,30 +239,32 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       withCloseButton: false,
     });
 
+    const localParam = isLocal ? "?local=true" : "";
+
     try {
-      const result = await mutationCreateTheme.mutateAsync(parseResult.data);
+      const result = await mutation.mutateAsync(parseResult.data);
 
       modals.close("create-theme");
 
       modals.openConfirmModal({
-        title: t("themeCreated"),
+        title: t("projects:themeCreated"),
         children: (
           <Stack>
             <Alert
               icon={<IconCheck size={"1rem"} />}
-              title={t("success")}
+              title={t("projects:success")}
               color="green"
             >
-              {t("themeCreatedMessage", { name: result.name })}
+              {t("projects:themeCreatedMessage", { name: result.name })}
             </Alert>
 
-            <Text>{t("customizeLater")}</Text>
+            <Text>{t("projects:customizeLater")}</Text>
           </Stack>
         ),
-        labels: { cancel: t("backToProject"), confirm: t("openInEditor") },
+        labels: { cancel: t("projects:backToProject"), confirm: t("projects:openInEditor") },
         cancelProps: { variant: "default" },
         onConfirm: () => {
-          navigate(`/project/${projectId}/editor/theme/${result.id}`);
+          navigate(`/project/${projectId}/editor/theme/${result.id}${localParam}`);
         },
         onCancel: () => {
           modals.closeAll();
@@ -263,14 +274,14 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       console.error("Error creating theme:", error);
 
       notifications.show({
-        title: t("themeCreationFailed"),
+        title: t("projects:themeCreationFailed"),
         message: getErrorMessage(error),
         color: "red",
       });
 
       modals.updateModal({
         modalId: "create-theme",
-        title: t("createTheme"),
+        title: t("projects:createTheme"),
         size: "xl",
         scrollAreaComponent: ScrollAreaAutosize,
         closeOnCancel: true,
@@ -288,7 +299,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (mutationCreateTheme.isPending) return;
+          if (mutation.isPending) return;
           void checkBeforeSubmit();
         }}
       >
@@ -331,7 +342,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
           <CustomTheme
             editorValue={editorValue}
             setEditorValue={setEditorValue}
-            disabled={mutationCreateTheme.isPending}
+            disabled={mutation.isPending}
           />
 
           {/* Actions */}
@@ -340,13 +351,13 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
               variant="subtle"
               leftSection={<IconArrowLeft size="1rem" />}
               onClick={() => setStep("config")}
-              disabled={mutationCreateTheme.isPending}
+              disabled={mutation.isPending}
             >
               {t("back")}
             </Button>
             <Button
-              disabled={mutationCreateTheme.isPending}
-              loading={mutationCreateTheme.isPending}
+              disabled={mutation.isPending}
+              loading={mutation.isPending}
               type="submit"
             >
               {t("createTheme")}
@@ -363,7 +374,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       onSubmit={(e) => {
         e.preventDefault();
 
-        if (mutationCreateTheme.isPending) return;
+        if (mutation.isPending) return;
 
         // If Custom template, go to JSON editor step
         if (selectedTemplate === "custom") {
@@ -376,14 +387,27 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
       }}
     >
       <Stack gap="lg">
+        {/* Local mode warning */}
+        {isLocal && (
+          <Alert
+            icon={<IconAlertTriangle size="1rem" />}
+            color="orange"
+            variant="light"
+          >
+            <Text size="sm">
+              {t("sidebar:guestModeDescription")}
+            </Text>
+          </Alert>
+        )}
+
         {/* Theme Name Section */}
         <Stack gap="xs">
           <TextInput
             name="name"
-            label={t("themeName")}
-            placeholder={t("enterThemeName")}
+            label={t("projects:themeName")}
+            placeholder={t("projects:enterThemeName")}
             data-autofocus
-            disabled={mutationCreateTheme.isPending}
+            disabled={mutation.isPending}
             value={themeName}
             onChange={(e) => setThemeName(e.currentTarget.value)}
             withAsterisk
@@ -392,7 +416,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
                 <ActionIcon
                   variant="subtle"
                   onClick={() => setThemeName(generate({ words: 3 }).dashed)}
-                  disabled={mutationCreateTheme.isPending}
+                  disabled={mutation.isPending}
                 >
                   <IconDice size="1rem" />
                 </ActionIcon>
@@ -407,7 +431,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             onChange={(event) =>
               setSetAsCurrentTheme(event.currentTarget.checked)
             }
-            disabled={mutationCreateTheme.isPending}
+            disabled={mutation.isPending}
           />
         </Stack>
 
@@ -425,7 +449,7 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
                 template={template}
                 isSelected={selectedTemplate === template.id}
                 onSelect={() => setSelectedTemplate(template.id)}
-                disabled={mutationCreateTheme.isPending}
+                disabled={mutation.isPending}
               />
             ))}
           </SimpleGrid>
@@ -437,8 +461,8 @@ export function ThemeCreateContent({ projectId }: { projectId: string }) {
             {t("customizeLater")}
           </Text>
           <Button
-            disabled={mutationCreateTheme.isPending || !themeName.trim()}
-            loading={mutationCreateTheme.isPending}
+            disabled={mutation.isPending || !themeName.trim()}
+            loading={mutation.isPending}
             type="submit"
           >
             {selectedTemplate === "custom" ? t("next") : t("createTheme")}

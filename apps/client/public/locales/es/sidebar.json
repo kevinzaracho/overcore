@@ -35,6 +35,9 @@
   "guestWarning": "Si limpiás el navegador o cambiás de dispositivo, podés perder todo",
   "guestWarningShort": "Datos solo locales",
   "localProject": "Proyecto local",
+  "localProjectWarning": "Este proyecto está guardado localmente en tu navegador",
+  "localProjectDescription": "Subilo a la nube para sincronizar entre dispositivos y colaborar con otros",
+  "uploadToCloud": "Subir a la Nube",
   "signInToSync": "Iniciá sesión para sincronizar",
   "whySignIn": "¿Por qué registrarse?",
 

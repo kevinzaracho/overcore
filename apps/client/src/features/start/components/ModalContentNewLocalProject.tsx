@@ -1,15 +1,24 @@
-import { Alert, Button, Group, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { IconAlertTriangle, IconDice } from "@tabler/icons-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import generate from "@good-ghosting/random-name-generator";
 import { useMutationCreateLocalProject } from "@lib/storage";
 
 export function ModalContentNewLocalProject() {
   const { t } = useTranslation(["start", "sidebar"]);
   const navigate = useNavigate();
   const mutation = useMutationCreateLocalProject();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleGenerateName = () => {
+    if (inputRef.current) {
+      inputRef.current.value = generate({ words: 3 }).dashed;
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,13 +77,26 @@ export function ModalContentNewLocalProject() {
         </Alert>
 
         <TextInput
+          ref={inputRef}
           disabled={mutation.isPending}
           name="name"
           data-autofocus
           label={t("start:name")}
           placeholder={t("start:enterProjectName")}
+          description={t("start:canChangeNameLater")}
           required
           withAsterisk
+          rightSection={
+            <Tooltip label={t("start:generateRandomName")}>
+              <ActionIcon
+                variant="subtle"
+                onClick={handleGenerateName}
+                disabled={mutation.isPending}
+              >
+                <IconDice size="1rem" />
+              </ActionIcon>
+            </Tooltip>
+          }
         />
 
         <Group justify="end">

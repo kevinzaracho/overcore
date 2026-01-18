@@ -11,7 +11,7 @@ import { Shell } from "@components/layout/shell/Shell";
 import { ThemeEditorMenu } from "@components/layout/sidebar";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryThemeEditor } from "./hooks/useQueryThemeEditor";
-import { useQueryLocalTheme } from "@lib/storage";
+import { useQueryLocalTheme, useQueryLocalProject } from "@lib/storage";
 import { SimpleFallback } from "@components/common/loader/SimpleFallback";
 
 const ThemeEditorSidebar = lazy(() =>
@@ -31,6 +31,9 @@ export function ThemeEditorPage() {
   const isLocalProject = searchParams.get("local") === "true";
 
   const { queryProjectDetails } = useQueryProjectDetails();
+  const { data: localProject } = useQueryLocalProject(
+    isLocalProject && projectId ? projectId : null
+  );
   const { data: localTheme, isPending: isLocalThemePending } = useQueryLocalTheme(
     isLocalProject && projectId ? projectId : null,
     isLocalProject && themeId ? themeId : null
@@ -41,7 +44,9 @@ export function ThemeEditorPage() {
     themeId: isLocalProject ? undefined : themeId,
   });
 
-  const projectName = queryProjectDetails.data?.name ?? t("projects:untitledProject");
+  const projectName = isLocalProject 
+    ? (localProject?.name ?? t("projects:untitledProject"))
+    : (queryProjectDetails.data?.name ?? t("projects:untitledProject"));
   const themeName = isLocalProject 
     ? localTheme?.name 
     : queryThemeEditor.data?.name;

@@ -26,6 +26,9 @@ import { useTranslation } from "react-i18next";
 import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { useQuerySessionUser } from "./useQuerySessionUser";
 import { ConfigurationModal } from "./ConfigurationModal";
+import { ConnectionStatusIndicator } from "./ConnectionStatusIndicator";
+import { OperationsIndicators } from "./OperationsIndicators";
+import { UpdateIndicator } from "./UpdateIndicator";
 
 /**
  * TruncatedText - Text component that shows tooltip only when text is truncated
@@ -119,42 +122,49 @@ export function SidebarHeader({
           </Stack>
         </Box>
 
-        {/* Avatar button - opens Configuration modal */}
-        <Tooltip
-          label={isGuestMode ? t("guestModeTitle") : t("configuration")}
-          position="bottom"
-        >
-          <ActionIcon
-            w={32}
-            h={32}
-            variant="transparent"
-            radius="100%"
-            onClick={openConfig}
+        {/* Indicators + Avatar - never shrinks */}
+        <Group wrap="nowrap" gap="xs" style={{ flexShrink: 0 }}>
+          <ConnectionStatusIndicator />
+          <OperationsIndicators />
+          <UpdateIndicator />
+
+          {/* Avatar button - opens Configuration modal */}
+          <Tooltip
+            label={isGuestMode ? t("guestModeTitle") : t("configuration")}
+            position="bottom"
           >
-            <Indicator color={indicatorColor} withBorder>
-              <Box w={32} h={32}>
-                {querySessionUser.isPending ? (
-                  <Avatar variant="default" size={32}>
-                    <Loader size="xs" />
-                  </Avatar>
-                ) : querySessionUser.data?.avatarUrl ? (
-                  <Avatar size={32} src={querySessionUser.data.avatarUrl} />
-                ) : querySessionUser.data?.username ? (
-                  <Avatar
-                    variant="gradient"
-                    size={32}
-                    name={querySessionUser.data.username}
-                    color="initials"
-                  />
-                ) : (
-                  <Avatar variant="light" color="orange" size={32}>
-                    <IconUserQuestion size="1rem" />
-                  </Avatar>
-                )}
-              </Box>
-            </Indicator>
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              w={32}
+              h={32}
+              variant="transparent"
+              radius="100%"
+              onClick={openConfig}
+            >
+              <Indicator color={indicatorColor} withBorder>
+                <Box w={32} h={32}>
+                  {querySessionUser.isPending ? (
+                    <Avatar variant="default" size={32}>
+                      <Loader size="xs" />
+                    </Avatar>
+                  ) : querySessionUser.data?.avatarUrl ? (
+                    <Avatar size={32} src={querySessionUser.data.avatarUrl} />
+                  ) : querySessionUser.data?.username ? (
+                    <Avatar
+                      variant="gradient"
+                      size={32}
+                      name={querySessionUser.data.username}
+                      color="initials"
+                    />
+                  ) : (
+                    <Avatar variant="light" color="orange" size={32}>
+                      <IconUserQuestion size="1rem" />
+                    </Avatar>
+                  )}
+                </Box>
+              </Indicator>
+            </ActionIcon>
+          </Tooltip>
+        </Group>
       </Group>
 
       {/* Configuration Modal */}

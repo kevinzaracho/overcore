@@ -11,7 +11,7 @@ import { PageEditorInspector } from "./components/PageEditorInspector";
 import { PreviewModeWrapper } from "./components/PreviewModeWrapper";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
-import { useQueryLocalPage } from "@lib/storage";
+import { useQueryLocalPage, useQueryLocalProject } from "@lib/storage";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { Shell } from "@components/layout/shell/Shell";
 import { PageEditorMenu } from "@components/layout/sidebar";
@@ -145,9 +145,14 @@ function PageEditorLayoutContent() {
 
   const { queryPageDetails } = useQueryPageDetails({ pageId: pageId ?? null });
   const { queryProjectDetails } = useQueryProjectDetails();
+  const { data: localProject } = useQueryLocalProject(
+    isLocalProject && projectId ? projectId : null
+  );
   
   const pageName = queryPageDetails.data?.name ?? t("editor:untitledPage");
-  const projectName = queryProjectDetails.data?.name ?? t("projects:untitledProject");
+  const projectName = isLocalProject 
+    ? (localProject?.name ?? t("projects:untitledProject"))
+    : (queryProjectDetails.data?.name ?? t("projects:untitledProject"));
 
   // Global click handler to clear outline
   const handleGlobalClick = useCallback((e: MouseEvent) => {
@@ -211,11 +216,13 @@ function PageEditorLayoutContentLocal() {
   const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
   const isPreviewMode = usePageEditorStore((s) => s.isPreviewMode);
   const setPreviewMode = usePageEditorStore((s) => s.setPreviewMode);
+  const currentPageName = usePageEditorStore((s) => s.currentPageName);
 
   const localPageQuery = useQueryLocalPage(projectId ?? null, pageId ?? null);
+  const { data: localProject } = useQueryLocalProject(projectId ?? null);
   
-  const pageName = localPageQuery.data?.name ?? t("editor:untitledPage");
-  const projectName = t("projects:localProject");
+  const pageName = currentPageName || (localPageQuery.data?.name ?? t("editor:untitledPage"));
+  const projectName = localProject?.name ?? t("projects:untitledProject");
 
   const handleGlobalClick = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
