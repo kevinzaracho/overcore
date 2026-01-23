@@ -2,8 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://overcore.dev/</loc>
-    <lastmod>2026-01-09</lastmod>
+    <lastmod>2026-01-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <!-- Additional pages will be added as they are built -->
+  <!-- See docs/seo-landing-pages-plan.md for the roadmap -->
 </urlset>
