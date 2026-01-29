@@ -65,11 +65,11 @@ import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
 import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
 import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
-import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
-import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalRenameTheme } from "@features/projects/components/openModalRenameTheme";
+import { openModalDeleteTheme } from "@features/projects/components/openModalDeleteTheme";
 import { openModalSetActiveTheme } from "@features/projects/components/openModalSetActiveTheme";
-import { openModalRenamePage } from "@features/pages/components/PageRename";
-import { openModalDeletePage } from "@features/pages/components/PageDelete";
+import { openModalRenamePage } from "@features/pages/components/openModalRenamePage";
+import { openModalDeletePage } from "@features/pages/components/openModalDeletePage";
 
 interface ProjectMenuProps {
   projectId: string;

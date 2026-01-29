@@ -12,8 +12,8 @@ import { useThemeEditorHistory } from "@features/editor/theme/hooks/useThemeEdit
 import { MutationUpdateTheme } from "@features/editor/theme/api/MutationUpdateTheme";
 import { useMutationSetCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
-import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
-import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalRenameTheme } from "@features/projects/components/openModalRenameTheme";
+import { openModalDeleteTheme } from "@features/projects/components/openModalDeleteTheme";
 import { GenericHistoryDrawer } from "@components/common/GenericHistoryPanel";
 import { useQueryThemeHistory, useMutationRestoreThemeHistory } from "@features/editor/theme/api/historyApi";
 import type { ThemeHistoryEntry } from "@shared/schemas";

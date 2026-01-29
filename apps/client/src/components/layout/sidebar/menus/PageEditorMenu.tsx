@@ -75,12 +75,12 @@ import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
 import { usePageEditorMenuActions } from "./usePageEditorMenuActions";
-import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
-import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalRenameTheme } from "@features/projects/components/openModalRenameTheme";
+import { openModalDeleteTheme } from "@features/projects/components/openModalDeleteTheme";
 import { openModalSetActiveTheme } from "@features/projects/components/openModalSetActiveTheme";
 import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
-import { openModalRenamePage } from "@features/pages/components/PageRename";
-import { openModalDeletePage } from "@features/pages/components/PageDelete";
+import { openModalRenamePage } from "@features/pages/components/openModalRenamePage";
+import { openModalDeletePage } from "@features/pages/components/openModalDeletePage";
 import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
 
 interface PageEditorMenuProps {

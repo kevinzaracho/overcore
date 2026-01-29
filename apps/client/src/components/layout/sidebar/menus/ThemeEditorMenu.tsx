@@ -76,13 +76,13 @@ import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
 import { useThemeEditorMenuActions } from "./useThemeEditorMenuActions";
-import { openModalRenameTheme } from "@features/projects/components/ThemeRename";
-import { openModalDeleteTheme } from "@features/projects/components/ThemeDelete";
+import { openModalRenameTheme } from "@features/projects/components/openModalRenameTheme";
+import { openModalDeleteTheme } from "@features/projects/components/openModalDeleteTheme";
 import { openModalSetActiveTheme } from "@features/projects/components/openModalSetActiveTheme";
 import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
-import { openModalRenamePage } from "@features/pages/components/PageRename";
+import { openModalRenamePage } from "@features/pages/components/openModalRenamePage";
 import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
-import { openModalDeletePage } from "@features/pages/components/PageDelete";
+import { openModalDeletePage } from "@features/pages/components/openModalDeletePage";
 
 interface ThemeEditorMenuProps {
   projectId: string;

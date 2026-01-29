@@ -1,27 +1,10 @@
-import { ActionIcon, Button, Group, MenuItem, Stack, TextInput, Tooltip } from "@mantine/core";
+import { MenuItem } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import { notifications } from "@mantine/notifications";
-import { IconDice, IconPencil } from "@tabler/icons-react";
-import { FormEvent, useState } from "react";
+import { IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import generate from "@good-ghosting/random-name-generator";
-import { useMutationUpdatePage } from "../api/mutationsPages";
+import { ModalRenamePageContent } from "./ModalRenamePageContent";
 
 const modalId = "rename-page-modal";
-
-export function openModalRenamePage(pageId: string, currentName: string, projectId: string) {
-  modals.open({
-    modalId,
-    title: "Rename Page",
-    children: (
-      <ModalRenamePageContent
-        pageId={pageId}
-        currentName={currentName}
-        projectId={projectId}
-      />
-    ),
-  });
-}
 
 export function PageRename({
   pageId,
@@ -55,86 +38,3 @@ export function PageRename({
   );
 }
 
-function ModalRenamePageContent({
-  pageId,
-  currentName,
-  projectId,
-}: {
-  pageId: string;
-  currentName: string;
-  projectId: string;
-}) {
-  const { t } = useTranslation("pages");
-  const [name, setName] = useState(currentName);
-  const updatePageMutation = useMutationUpdatePage();
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      notifications.show({
-        title: t("error"),
-        message: t("pageNameEmpty"),
-        color: "red",
-      });
-      return;
-    }
-
-    try {
-      await updatePageMutation.mutateAsync({
-        pageId,
-        name: name.trim(),
-        projectId,
-      });
-
-      notifications.show({
-        title: t("pageRenamed"),
-        message: t("pageRenamedMessage", { name: name.trim() }),
-        color: "green",
-      });
-
-      modals.close(modalId);
-    } catch (error) {
-      notifications.show({
-        title: t("error"),
-        message:
-          error instanceof Error ? error.message : t("pageRenameFailed"),
-        color: "red",
-      });
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <Stack>
-        <TextInput
-          label={t("pageName")}
-          placeholder={t("enterPageName")}
-          value={name}
-          onChange={(e) => setName(e.currentTarget.value)}
-          data-autofocus
-          withAsterisk
-          rightSection={
-            <Tooltip label={t("generateRandomName")}>
-              <ActionIcon
-                variant="subtle"
-                onClick={() => setName(generate({ words: 3 }).dashed)}
-              >
-                <IconDice size="1rem" />
-              </ActionIcon>
-            </Tooltip>
-          }
-        />
-
-        <Group justify="flex-end">
-          <Button variant="subtle" onClick={() => modals.close(modalId)}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" loading={updatePageMutation.isPending}>
-            {t("rename")}
-          </Button>
-        </Group>
-      </Stack>
-    </form>
-  );
-}
