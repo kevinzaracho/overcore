@@ -17,7 +17,8 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconBrandX, IconWorldWww } from "@tabler/icons-react";
-import { footerLinks } from "../lib/footer-links";
+import { useTranslation } from "react-i18next";
+import { APP_URL } from "@/shared/config";
 
 function openLegalModal(type: "terms" | "privacy") {
   modals.open({
@@ -35,6 +36,8 @@ function openLegalModal(type: "terms" | "privacy") {
 }
 
 export function Footer() {
+  const { t } = useTranslation("landing");
+
   return (
     <Box
       component="footer"
@@ -51,7 +54,7 @@ export function Footer() {
               </Title>
             </Group>
             <Text size="sm" c="dimmed">
-              The visual platform for building real Mantine UI.
+              {t("footer.tagline")}
             </Text>
             <Group gap="md">
               <Anchor
@@ -70,24 +73,37 @@ export function Footer() {
           <Group gap={60} align="flex-start">
             <Stack gap="xs">
               <Text fw={600} size="sm" mb="xs">
-                Product
+                {t("footer.product")}
               </Text>
-              {footerLinks.product.map((link) => (
-                <Anchor
-                  key={link.label}
-                  href={link.href}
-                  size="sm"
-                  c="dimmed"
-                  underline="hover"
-                >
-                  {link.label}
-                </Anchor>
-              ))}
+              <Anchor
+                href="#features"
+                size="sm"
+                c="dimmed"
+                underline="hover"
+              >
+                {t("footer.features")}
+              </Anchor>
+              <Anchor
+                href="#demo"
+                size="sm"
+                c="dimmed"
+                underline="hover"
+              >
+                {t("footer.playground")}
+              </Anchor>
+              <Anchor
+                href={APP_URL}
+                size="sm"
+                c="dimmed"
+                underline="hover"
+              >
+                {t("footer.openApp")}
+              </Anchor>
             </Stack>
 
             <Stack gap="xs">
               <Text fw={600} size="sm" mb="xs">
-                Legal
+                {t("footer.legal")}
               </Text>
               <Anchor
                 component="button"
@@ -96,7 +112,7 @@ export function Footer() {
                 underline="hover"
                 onClick={() => openLegalModal("terms")}
               >
-                Terms
+                {t("footer.terms")}
               </Anchor>
               <Anchor
                 component="button"
@@ -105,7 +121,7 @@ export function Footer() {
                 underline="hover"
                 onClick={() => openLegalModal("privacy")}
               >
-                Privacy
+                {t("footer.privacy")}
               </Anchor>
             </Stack>
           </Group>
@@ -120,7 +136,7 @@ export function Footer() {
           }}
         >
           <Text size="xs" c="dimmed" ta="center">
-            © {new Date().getFullYear()} Overcore. All rights reserved.
+            {t("footer.copyright", { year: new Date().getFullYear() })}
           </Text>
         </Box>
       </Container>

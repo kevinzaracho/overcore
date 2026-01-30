@@ -14,11 +14,14 @@ import {
   Badge,
 } from "@mantine/core";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { staggerContainerVariants, fadeUpItemVariants } from "@/shared/lib";
 import { features } from "../model/features-data";
 import { FeatureCard } from "./FeatureCard";
 
 export function FeaturesSection() {
+  const { t } = useTranslation("landing");
+
   return (
     <Box component="section" id="features" py={80} bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
       <Container size="lg">
@@ -29,21 +32,20 @@ export function FeaturesSection() {
             radius="xl"
             px="md"
           >
-            What you can do
+            {t("features.badge")}
           </Badge>
           <Title order={2} ta="center">
-            Everything you need to design and ship{" "}
+            {t("features.title")}{" "}
             <Text
               component="span"
               inherit
               variant="gradient"
             >
-              Mantine UI
+              {t("features.titleHighlight")}
             </Text>
           </Title>
           <Text size="lg" c="dimmed" ta="center" maw={600}>
-            Stop wiring UI by hand. Design with live previews across real
-            components, build pages visually, and export code that just works.
+            {t("features.description")}
           </Text>
         </Stack>
 
@@ -55,7 +57,7 @@ export function FeaturesSection() {
         >
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="xl">
             {features.map((feature) => (
-              <motion.div key={feature.title} variants={fadeUpItemVariants}>
+              <motion.div key={feature.titleKey} variants={fadeUpItemVariants}>
                 <FeatureCard feature={feature} />
               </motion.div>
             ))}

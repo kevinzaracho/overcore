@@ -4,6 +4,7 @@
 
 import { Paper, Stack, ThemeIcon, Text, List } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import type { Audience } from "../model/audiences-data";
 
 interface AudienceCardProps {
@@ -11,6 +12,8 @@ interface AudienceCardProps {
 }
 
 export function AudienceCard({ audience }: AudienceCardProps) {
+  const { t } = useTranslation("landing");
+
   return (
     <Paper p="xl" radius="md" shadow="md" h="100%">
       <Stack gap="lg">
@@ -18,10 +21,10 @@ export function AudienceCard({ audience }: AudienceCardProps) {
           <audience.icon size={28} stroke={1.5} />
         </ThemeIcon>
         <Text fw={700} size="xl">
-          {audience.title}
+          {t(audience.titleKey)}
         </Text>
         <Text size="sm" c="dimmed" lh={1.6}>
-          {audience.description}
+          {t(audience.descriptionKey)}
         </Text>
         <List
           spacing="xs"
@@ -33,8 +36,8 @@ export function AudienceCard({ audience }: AudienceCardProps) {
             </ThemeIcon>
           }
         >
-          {audience.points.map((point) => (
-            <List.Item key={point}>{point}</List.Item>
+          {audience.pointKeys.map((pointKey) => (
+            <List.Item key={pointKey}>{t(pointKey)}</List.Item>
           ))}
         </List>
       </Stack>

@@ -7,9 +7,12 @@
 import { Box, Button, Container, Text, Title, Stack } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { APP_URL } from "@/shared/config";
 
 export function CTASection() {
+  const { t } = useTranslation("landing");
+
   return (
     <Box
       component="section"
@@ -25,19 +28,18 @@ export function CTASection() {
         >
           <Stack align="center" gap="xl">
             <Title order={2} ta="center">
-              Stop wiring UI by hand.{" "}
+              {t("cta.title")}{" "}
               <Text
                 component="span"
                 inherit
                 variant="gradient"
               >
-                Start shipping visually.
+                {t("cta.titleHighlight")}
               </Text>
             </Title>
 
             <Text size="lg" c="dimmed" ta="center" maw={500}>
-              Free to start. No credit card required. Full control over your
-              Mantine themes and pages.
+              {t("cta.description")}
             </Text>
 
             <Button
@@ -48,7 +50,7 @@ export function CTASection() {
               rightSection={<IconArrowRight size={20} />}
               radius="xl"
             >
-              Open Overcore
+              {t("cta.button")}
             </Button>
           </Stack>
         </motion.div>

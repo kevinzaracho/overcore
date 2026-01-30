@@ -9,6 +9,10 @@ import { ModalsProvider } from "@mantine/modals";
 import "@mantine/core/styles.css";
 
 import { TemplateProvider } from "./TemplateContext";
+import { I18nProvider } from "./I18nProvider";
+
+// Import i18n configuration (initializes i18next)
+import "@/shared/lib/i18n";
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -20,10 +24,12 @@ interface AppProvidersProps {
  */
 export function AppProviders({ children }: AppProvidersProps) {
   return (
-    <TemplateProvider>
-      <ModalsProvider>
-        {children}
-      </ModalsProvider>
-    </TemplateProvider>
+    <I18nProvider>
+      <TemplateProvider>
+        <ModalsProvider>
+          {children}
+        </ModalsProvider>
+      </TemplateProvider>
+    </I18nProvider>
   );
 }

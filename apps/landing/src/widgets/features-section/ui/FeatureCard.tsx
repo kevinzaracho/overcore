@@ -3,6 +3,7 @@
  */
 
 import { Paper, Stack, ThemeIcon, Text } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import type { Feature } from "../model/features-data";
 
 interface FeatureCardProps {
@@ -10,6 +11,8 @@ interface FeatureCardProps {
 }
 
 export function FeatureCard({ feature }: FeatureCardProps) {
+  const { t } = useTranslation("landing");
+
   return (
     <Paper p="xl" h="100%" shadow="md">
       <Stack gap="md">
@@ -22,10 +25,10 @@ export function FeatureCard({ feature }: FeatureCardProps) {
           <feature.icon size={26} stroke={1.5} />
         </ThemeIcon>
         <Text fw={600} size="lg">
-          {feature.title}
+          {t(feature.titleKey)}
         </Text>
         <Text size="sm" c="dimmed" lh={1.6}>
-          {feature.description}
+          {t(feature.descriptionKey)}
         </Text>
       </Stack>
     </Paper>

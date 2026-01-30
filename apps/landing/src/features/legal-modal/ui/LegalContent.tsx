@@ -6,21 +6,26 @@
 
 import { Stack, Skeleton, Text, Anchor, Group, Typography } from "@mantine/core";
 import { IconExternalLink } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { APP_URL } from "@/shared/config";
 import { useQueryFetchLegal } from "../api/use-query-fetch-legal";
 import type { LegalContentProps } from "../model/types";
 
 export function LegalContent({ type }: LegalContentProps) {
+  const { t } = useTranslation("landing");
   const query = useQueryFetchLegal(type);
   
   const url = type === "terms" ? `${APP_URL}/terms` : `${APP_URL}/privacy`;
-  const title = type === "terms" ? "Terms of Service" : "Privacy Policy";
+  const title = type === "terms" ? t("footer.termsOfService") : t("footer.privacyPolicy");
+  const openInFullPageText = type === "terms" 
+    ? t("footer.openTermsInFullPage") 
+    : t("footer.openPrivacyInFullPage");
 
   return (
     <Stack gap="md">
       <Anchor href={url} target="_blank" rel="noopener noreferrer">
         <Group gap="xs">
-          <Text inherit>Open {title} in full page</Text>
+          <Text inherit>{openInFullPageText}</Text>
           <IconExternalLink size="1rem" />
         </Group>
       </Anchor>
@@ -39,7 +44,7 @@ export function LegalContent({ type }: LegalContentProps) {
 
       {query.isError && (
         <Text size="sm" c="red">
-          Failed to load {title.toLowerCase()}. Please try again later.
+          {t("footer.failedToLoad", { document: title.toLowerCase() })}
         </Text>
       )}
     </Stack>

@@ -7,10 +7,12 @@
 import { Button, Container, Group, Title, Paper } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
 import { IconArrowRight } from "@tabler/icons-react";
-import { Logo, ColorSchemeMenu } from "@/shared/ui";
+import { useTranslation } from "react-i18next";
+import { Logo, ColorSchemeMenu, LanguageMenu } from "@/shared/ui";
 import { APP_URL } from "@/shared/config";
 
 export function Header() {
+  const { t } = useTranslation("common");
   const [scroll] = useWindowScroll();
   const scrolled = scroll.y > 20;
 
@@ -74,6 +76,7 @@ export function Header() {
             }}
           >
             <Group gap="xs">
+              <LanguageMenu />
               <ColorSchemeMenu />
 
               <Button
@@ -84,7 +87,7 @@ export function Header() {
                 radius="xl"
                 size="sm"
               >
-                Open App
+                {t("openApp")}
               </Button>
             </Group>
           </Paper>
@@ -101,6 +104,7 @@ export function Header() {
             }}
           >
             <Group gap="xs">
+              <LanguageMenu />
               <ColorSchemeMenu disableHotkey />
               <Button
                 component="a"
@@ -110,7 +114,7 @@ export function Header() {
                 radius="xl"
                 size="xs"
               >
-                Open App
+                {t("openApp")}
               </Button>
             </Group>
           </Paper>

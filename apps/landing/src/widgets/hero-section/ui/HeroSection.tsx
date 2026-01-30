@@ -22,8 +22,10 @@ import {
 import { ExamplesBackground } from "@overcore/examples";
 import { IconArrowDown, IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 export function HeroSection() {
+  const { t } = useTranslation("landing");
   const scheme = useComputedColorScheme("dark", {
     getInitialValueInEffect: false,
   });
@@ -95,7 +97,7 @@ export function HeroSection() {
                 transition={{ duration: 0.5 }}
               >
                 <Badge variant="gradient" size="lg" radius="xl" px="md">
-                  Built for real Mantine apps
+                  {t("hero.badge")}
                 </Badge>
               </motion.div>
 
@@ -105,9 +107,9 @@ export function HeroSection() {
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
                 <Title order={1} ta="center" fz={{ base: 32, sm: 40, md: 48 }}>
-                  Build Mantine UI visually{" "}
+                  {t("hero.title")}{" "}
                   <Text component="span" inherit variant="gradient">
-                    without losing control.
+                    {t("hero.titleHighlight")}
                   </Text>
                 </Title>
               </motion.div>
@@ -118,9 +120,7 @@ export function HeroSection() {
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
                 <Text size="lg" c="dimmed" ta="center">
-                  Overcore is a visual workspace to design themes, compose
-                  pages, and ship production-ready Mantine UI — powered by real
-                  components and real JSON.
+                  {t("hero.description")}
                 </Text>
               </motion.div>
 
@@ -138,7 +138,7 @@ export function HeroSection() {
                     variant="gradient"
                     rightSection={<IconArrowRight size={"1.25rem"} />}
                   >
-                    Get Started Free
+                    {t("hero.cta")}
                   </Button>
                 </Group>
               </motion.div>
@@ -162,7 +162,7 @@ export function HeroSection() {
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              See it in Action
+              {t("hero.seePlayground")}
             </Button>
           </motion.div>
         </Stack>

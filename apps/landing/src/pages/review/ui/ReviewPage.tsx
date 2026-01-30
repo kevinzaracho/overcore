@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import type { Icon } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { API_URL, APP_URL } from "@/shared/config";
 
 type Rating = "gold" | "happy" | "meh" | "sad";
@@ -23,7 +24,7 @@ type Rating = "gold" | "happy" | "meh" | "sad";
 interface RatingOption {
   value: Rating;
   icon: Icon;
-  label: string;
+  labelKey: string;
   color: string;
   hoverColor: string;
 }
@@ -32,34 +33,35 @@ const RATING_OPTIONS: RatingOption[] = [
   {
     value: "gold",
     icon: IconMoodCrazyHappy,
-    label: "Found gold!",
+    labelKey: "review.foundGold",
     color: "var(--mantine-color-yellow-6)",
     hoverColor: "var(--mantine-color-yellow-5)",
   },
   {
     value: "happy",
     icon: IconMoodSmile,
-    label: "Happy",
+    labelKey: "review.happy",
     color: "var(--mantine-color-green-6)",
     hoverColor: "var(--mantine-color-green-5)",
   },
   {
     value: "meh",
     icon: IconMoodEmpty,
-    label: "Meh",
+    labelKey: "review.meh",
     color: "var(--mantine-color-gray-6)",
     hoverColor: "var(--mantine-color-gray-5)",
   },
   {
     value: "sad",
     icon: IconMoodSad,
-    label: "Sad",
+    labelKey: "review.sad",
     color: "var(--mantine-color-red-6)",
     hoverColor: "var(--mantine-color-red-5)",
   },
 ];
 
 export function ReviewPage() {
+  const { t } = useTranslation("landing");
   const [selectedRating, setSelectedRating] = useState<Rating | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -122,10 +124,10 @@ export function ReviewPage() {
                 <Stack align="center" gap="xl">
                   <Stack align="center" gap="xs">
                     <Title order={2} ta="center">
-                      Hey! 👋
+                      {t("review.greeting")}
                     </Title>
                     <Text size="lg" c="dimmed" ta="center">
-                      How would you rate your Overcore experience so far?
+                      {t("review.question")}
                     </Text>
                   </Stack>
 
@@ -178,7 +180,7 @@ export function ReviewPage() {
                                 c={isHovered || isSelected ? option.color : "dimmed"}
                                 style={{ transition: "color 0.2s ease" }}
                               >
-                                {option.label}
+                                {t(option.labelKey)}
                               </Text>
                             </Stack>
                           </motion.div>
@@ -212,13 +214,13 @@ export function ReviewPage() {
                     />
                   </Box>
                   <Title order={2} ta="center">
-                    Thanks for your feedback!
+                    {t("review.thanksTitle")}
                   </Title>
                   <Text size="lg" c="dimmed" ta="center">
-                    We appreciate you taking the time to share your experience.
+                    {t("review.thanksMessage")}
                   </Text>
                   <Text size="sm" c="dimmed">
-                    Redirecting you back...
+                    {t("review.redirecting")}
                   </Text>
                 </Stack>
               </Paper>

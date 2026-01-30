@@ -2,6 +2,7 @@
  * Audiences data
  * 
  * Target audience information for the Audience section.
+ * Uses translation keys for i18n support.
  */
 
 import type { Icon } from "@tabler/icons-react";
@@ -9,43 +10,40 @@ import { IconCode, IconBrush, IconRocket } from "@tabler/icons-react";
 
 export interface Audience {
   icon: Icon;
-  title: string;
-  description: string;
-  points: string[];
+  titleKey: string;
+  descriptionKey: string;
+  pointKeys: string[];
 }
 
 export const audiences: Audience[] = [
   {
     icon: IconCode,
-    title: "Frontend Developers",
-    description:
-      "Stop context-switching between design tools and code. Overcore gives you a single source of truth that exports working Mantine code.",
-    points: [
-      "Export JSON that drops directly into createTheme()",
-      "Props match Mantine docs exactly",
-      "No broken exports or manual fixes",
+    titleKey: "audience.frontendDevelopers.title",
+    descriptionKey: "audience.frontendDevelopers.description",
+    pointKeys: [
+      "audience.frontendDevelopers.point1",
+      "audience.frontendDevelopers.point2",
+      "audience.frontendDevelopers.point3",
     ],
   },
   {
     icon: IconBrush,
-    title: "Design Engineers",
-    description:
-      "Visual control without leaving the real system.",
-    points: [
-      "Live preview across 80+ real Mantine components",
-      "Type-safe prop editing",
-      "What you see is exactly what ships",
+    titleKey: "audience.designEngineers.title",
+    descriptionKey: "audience.designEngineers.description",
+    pointKeys: [
+      "audience.designEngineers.point1",
+      "audience.designEngineers.point2",
+      "audience.designEngineers.point3",
     ],
   },
   {
     icon: IconRocket,
-    title: "Agencies & Startups",
-    description:
-      "Ship consistent UI across products — fast.",
-    points: [
-      "Multiple themes per project",
-      "Team roles and permissions",
-      "Share live previews with clients instantly",
+    titleKey: "audience.agenciesStartups.title",
+    descriptionKey: "audience.agenciesStartups.description",
+    pointKeys: [
+      "audience.agenciesStartups.point1",
+      "audience.agenciesStartups.point2",
+      "audience.agenciesStartups.point3",
     ],
   },
 ];

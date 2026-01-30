@@ -30,6 +30,7 @@ import {
 import { useInViewport } from "@mantine/hooks";
 import { motion, AnimatePresence } from "framer-motion";
 import { IconArrowRight, IconCheck, IconInfoCircle } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import type { ThemeTemplate } from "@overcore/templates";
 import { useFontById, useTemplateFont } from "@overcore/fonts";
 import { DEFAULT_THEME_SERIALIZABLE } from "@overcore/shared";
@@ -48,6 +49,7 @@ const APP_URL = import.meta.env.VITE_APP_URL ?? "https://app.overcore.dev";
  * to inform users this is a simplified demo version.
  */
 function PlaygroundWithOverlay() {
+  const { t } = useTranslation("landing");
   const { ref, inViewport } = useInViewport();
   const [showOverlay, setShowOverlay] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -154,7 +156,7 @@ function PlaygroundWithOverlay() {
                 >
                   <Alert
                     icon={<IconInfoCircle size={20} />}
-                    title="Preview Mode"
+                    title={t("playground.overlayTitle")}
                     color="blue"
                     radius="md"
                     style={{ maxWidth: 420 }}
@@ -162,16 +164,14 @@ function PlaygroundWithOverlay() {
                   >
                     <Stack gap="sm">
                       <Text size="sm">
-                        This is a lightweight preview of the Overcore editor.
-                        The full version includes advanced theming, more
-                        components, team collaboration, and version history.
+                        {t("playground.overlayDescription")}
                       </Text>
                       <Button
                         size="xs"
                         variant="default"
                         onClick={handleDismiss}
                       >
-                        Got it!
+                        {t("playground.gotIt")}
                       </Button>
                     </Stack>
                   </Alert>
@@ -195,6 +195,7 @@ function getBalancedCols(count: number, max: number): number {
 }
 
 function CreateYourOwnCard() {
+  const { t } = useTranslation("landing");
   const theme = useMantineTheme();
   const gradientStyle = getGradient(theme.defaultGradient, theme);
 
@@ -231,7 +232,7 @@ function CreateYourOwnCard() {
           <IconArrowRight size={16} color="white" stroke={2.5} />
         </Box>
         <Text size="sm" fw={600} c="white">
-          Create Your Own
+          {t("playground.createYourOwn")}
         </Text>
       </Stack>
     </Paper>
@@ -339,6 +340,7 @@ export function Playground({
   activeTemplateId,
   onTemplateChange,
 }: PlaygroundProps) {
+  const { t } = useTranslation("landing");
   const activeTemplate = templates.find((t) => t.id === activeTemplateId);
 
   const count = templates.length + 1;
@@ -368,14 +370,13 @@ export function Playground({
           >
             <Stack gap="sm" align="center" ta="center">
               <Badge variant="light" size="lg" radius="xl">
-                Preview Mode
+                {t("playground.badge")}
               </Badge>
               <Title order={2} size="h1">
-                Experience the Overcore workflow
+                {t("playground.title")}
               </Title>
               <Text c="dimmed" size="lg" maw={600}>
-                Add components, tweak their props, and see instant results. This
-                preview shows the core workflow behind Overcore.
+                {t("playground.description")}
               </Text>
             </Stack>
           </motion.div>

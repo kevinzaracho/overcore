@@ -14,6 +14,7 @@ import {
   Badge,
 } from "@mantine/core";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { createStaggerContainer, fadeUpItemVariants } from "@/shared/lib";
 import { audiences } from "../model/audiences-data";
 import { AudienceCard } from "./AudienceCard";
@@ -21,6 +22,8 @@ import { AudienceCard } from "./AudienceCard";
 const containerVariants = createStaggerContainer(0.15);
 
 export function AudienceSection() {
+  const { t } = useTranslation("landing");
+
   return (
     <Box component="section" py={80} bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))">
       <Container size="lg">
@@ -31,21 +34,20 @@ export function AudienceSection() {
             radius="xl"
             px="md"
           >
-            Who it's for
+            {t("audience.badge")}
           </Badge>
           <Title order={2} ta="center">
-            For people{" "}
+            {t("audience.title")}{" "}
             <Text
               component="span"
               inherit
               variant="gradient"
             >
-              who ship.
+              {t("audience.titleHighlight")}
             </Text>
           </Title>
           <Text size="lg" c="dimmed" ta="center" maw={600}>
-            If you build with React and Mantine and want visual control without
-            sacrificing correctness, Overcore is your new workflow.
+            {t("audience.description")}
           </Text>
         </Stack>
 
@@ -57,7 +59,7 @@ export function AudienceSection() {
         >
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing="xl">
             {audiences.map((audience) => (
-              <motion.div key={audience.title} variants={fadeUpItemVariants}>
+              <motion.div key={audience.titleKey} variants={fadeUpItemVariants}>
                 <AudienceCard audience={audience} />
               </motion.div>
             ))}

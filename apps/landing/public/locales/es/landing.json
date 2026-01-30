@@ -1,0 +1,109 @@
+{
+  "hero": {
+    "badge": "Creado para apps Mantine reales",
+    "title": "Construí UI Mantine visualmente",
+    "titleHighlight": "sin perder el control.",
+    "description": "Overcore es un espacio visual para diseñar temas, componer páginas y enviar UI Mantine lista para producción — impulsado por componentes reales y JSON real.",
+    "cta": "Empezá Gratis",
+    "seePlayground": "Ver Playground"
+  },
+  "features": {
+    "badge": "Qué podés hacer",
+    "title": "Todo lo que necesitás para diseñar y enviar",
+    "titleHighlight": "Mantine UI",
+    "description": "Dejá de escribir UI a mano. Diseñá con vistas previas en vivo en componentes reales, construí páginas visualmente y exportá código que simplemente funciona.",
+    "visualThemeEditor": {
+      "title": "Editor Visual de Temas",
+      "description": "Editá cada token de Mantine visualmente. Colores, tipografía, espaciado, sombras, radios — vé los cambios instantáneamente en más de 80 componentes reales de Mantine."
+    },
+    "visualPageBuilder": {
+      "title": "Constructor Visual de Páginas",
+      "description": "Componé layouts usando componentes reales de Mantine. Arrastrá desde más de 80 componentes, usá más de 4,500 iconos Tabler y vé tu UI renderizarse en tiempo real."
+    },
+    "inspectorPanel": {
+      "title": "Panel Inspector",
+      "description": "Editá las props de los componentes visualmente con controles type-safe. Cada prop coincide con la API de Mantine — sin valores inválidos, sin adivinar."
+    },
+    "realJsonOutput": {
+      "title": "Salida JSON Real",
+      "description": "Overcore es la fuente de verdad. Exportá JSON de tema compatible con createTheme() y páginas como árboles de componentes limpios. Sin capa de traducción."
+    },
+    "builtForTeams": {
+      "title": "Hecho para Equipos",
+      "description": "Proyectos, roles (Propietario, Editor, Lector) y espacios de trabajo compartidos. Colaborá en sistemas de diseño sin pisarte."
+    },
+    "versionHistory": {
+      "title": "Historial de Versiones",
+      "description": "Cada cambio se rastrea. Compará versiones, restaurá estados anteriores y nunca pierdas trabajo."
+    }
+  },
+  "playground": {
+    "badge": "Modo Vista Previa",
+    "title": "Experimentá el flujo de trabajo de Overcore",
+    "description": "Agregá componentes, ajustá sus props y vé resultados instantáneos. Esta vista previa muestra el flujo principal detrás de Overcore.",
+    "createYourOwn": "Creá el Tuyo",
+    "overlayTitle": "Modo Vista Previa",
+    "overlayDescription": "Esta es una vista previa ligera del editor Overcore. La versión completa incluye temas avanzados, más componentes, colaboración en equipo e historial de versiones.",
+    "gotIt": "¡Entendido!"
+  },
+  "audience": {
+    "badge": "Para quién es",
+    "title": "Para gente",
+    "titleHighlight": "que envía.",
+    "description": "Si construís con React y Mantine y querés control visual sin sacrificar la corrección, Overcore es tu nuevo flujo de trabajo.",
+    "frontendDevelopers": {
+      "title": "Desarrolladores Frontend",
+      "description": "Dejá de cambiar de contexto entre herramientas de diseño y código. Overcore te da una única fuente de verdad que exporta código Mantine funcional.",
+      "point1": "Exportá JSON que va directo a createTheme()",
+      "point2": "Las props coinciden exactamente con la documentación de Mantine",
+      "point3": "Sin exports rotos o correcciones manuales"
+    },
+    "designEngineers": {
+      "title": "Ingenieros de Diseño",
+      "description": "Control visual sin salir del sistema real.",
+      "point1": "Vista previa en vivo en más de 80 componentes reales de Mantine",
+      "point2": "Edición de props type-safe",
+      "point3": "Lo que ves es exactamente lo que se envía"
+    },
+    "agenciesStartups": {
+      "title": "Agencias y Startups",
+      "description": "Enviá UI consistente entre productos — rápido.",
+      "point1": "Múltiples temas por proyecto",
+      "point2": "Roles y permisos de equipo",
+      "point3": "Compartí vistas previas en vivo con clientes instantáneamente"
+    }
+  },
+  "cta": {
+    "title": "Dejá de escribir UI a mano.",
+    "titleHighlight": "Empezá a enviar visualmente.",
+    "description": "Gratis para empezar. Sin tarjeta de crédito. Control total sobre tus temas y páginas de Mantine.",
+    "button": "Abrir Overcore"
+  },
+  "footer": {
+    "tagline": "La plataforma visual para construir UI real de Mantine.",
+    "product": "Producto",
+    "features": "Características",
+    "playground": "Playground",
+    "openApp": "Abrir App",
+    "legal": "Legal",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "copyright": "© {{year}} Overcore. Todos los derechos reservados.",
+    "openTermsInFullPage": "Abrir Términos de Servicio en página completa",
+    "openPrivacyInFullPage": "Abrir Política de Privacidad en página completa",
+    "termsOfService": "Términos de Servicio",
+    "privacyPolicy": "Política de Privacidad",
+    "failedToLoad": "Error al cargar {{document}}. Por favor intentá de nuevo más tarde."
+  },
+  "review": {
+    "greeting": "¡Hola! 👋",
+    "question": "¿Cómo calificarías tu experiencia con Overcore hasta ahora?",
+    "foundGold": "¡Encontré oro!",
+    "happy": "Feliz",
+    "meh": "Meh",
+    "sad": "Triste",
+    "thanksTitle": "¡Gracias por tu feedback!",
+    "thanksMessage": "Apreciamos que te hayas tomado el tiempo de compartir tu experiencia.",
+    "redirecting": "Redirigiéndote de vuelta..."
+  }
+}
