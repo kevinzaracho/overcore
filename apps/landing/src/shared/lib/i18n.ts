@@ -25,6 +25,7 @@ i18n
   .init({
     fallbackLng: "en",
     supportedLngs: supportedLanguages,
+    load: "languageOnly", // Use "es" instead of "es-AR"
     debug: false,
 
     ns: ["common", "landing"],

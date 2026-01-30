@@ -20,6 +20,7 @@ i18n
   .init({
     fallbackLng: "en",
     supportedLngs: supportedLanguages,
+    load: "languageOnly", // Use "es" instead of "es-AR"
     debug: false,
 
     ns: ["common", "auth", "sidebar", "account", "projects", "editor", "start", "pages"],

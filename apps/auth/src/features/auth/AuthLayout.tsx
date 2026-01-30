@@ -2,11 +2,13 @@ import {
   alpha,
   Box,
   darken,
+  Group,
   Stack,
   useComputedColorScheme,
 } from "@mantine/core";
 import { Outlet } from "react-router";
 import { ExamplesBackground } from "@overcore/examples";
+import { ColorSchemeMenu } from "@overcore/shared";
 import { LanguageSelector } from "@components/common/LanguageSelector";
 
 export function AuthLayout() {
@@ -26,15 +28,17 @@ export function AuthLayout() {
     >
       <ExamplesBackground />
 
-      {/* Language selector in top right corner */}
-      <Box
+      {/* Language and color scheme selectors in top right corner */}
+      <Group
         pos="absolute"
         top="1rem"
         right="1rem"
+        gap="xs"
         style={{ zIndex: 100 }}
       >
         <LanguageSelector />
-      </Box>
+        <ColorSchemeMenu enableHotkey />
+      </Group>
 
       <Box
         display={"grid"}
