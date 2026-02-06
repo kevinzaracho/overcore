@@ -4,6 +4,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import { temporal, type TemporalState } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
+import { ALL_SLOT_PROP_NAMES } from "@shared/constants";
 
 /**
  * State to track in undo/redo history
@@ -324,9 +325,10 @@ export interface PageEditorActions {
 }
 
 /**
- * Slot prop names that can contain PageNode values
+ * Slot prop names that can contain PageNode values.
+ * Imported from shared constants to keep in sync with componentSlotProps.
  */
-const SLOT_PROPS = ["leftSection", "rightSection", "icon", "children"] as const;
+const SLOT_PROPS = ALL_SLOT_PROP_NAMES;
 
 /**
  * Check if a value is a PageNode (has id and type)

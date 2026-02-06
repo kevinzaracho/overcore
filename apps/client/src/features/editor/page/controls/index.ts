@@ -7,6 +7,7 @@
 export { BooleanPropControl, type BooleanPropControlProps } from "./BooleanPropControl";
 export { BorderPropControl, type BorderPropControlProps } from "./BorderPropControl";
 export { ColorPropControl, type ColorPropControlProps } from "./ColorPropControl";
+export { ComboboxDataPropControl, type ComboboxData, type ComboboxOption } from "./ComboboxDataPropControl";
 export { FlexPropControl } from "./FlexPropControl";
 export { FontFamilyPropControl, type FontFamilyPropControlProps } from "./FontFamilyPropControl";
 export { FontSizePropControl, type FontSizePropControlProps } from "./FontSizePropControl";

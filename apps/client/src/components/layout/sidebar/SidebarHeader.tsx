@@ -78,6 +78,8 @@ export interface SidebarHeaderProps {
   subtitleLoading?: boolean;
   /** Menu content to render */
   menu: ReactNode;
+  /** Optional actions to render between title and avatar */
+  actions?: ReactNode;
 }
 
 export function SidebarHeader({
@@ -86,6 +88,7 @@ export function SidebarHeader({
   titleLoading,
   subtitleLoading,
   menu,
+  actions,
 }: SidebarHeaderProps) {
   const { t } = useTranslation("sidebar");
   const { querySessionUser } = useQuerySessionUser();
@@ -121,6 +124,9 @@ export function SidebarHeader({
             </Skeleton>
           </Stack>
         </Box>
+
+        {/* Custom actions */}
+        {actions}
 
         {/* Indicators + Avatar - never shrinks */}
         <Group wrap="nowrap" gap="xs" style={{ flexShrink: 0 }}>

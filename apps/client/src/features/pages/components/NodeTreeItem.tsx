@@ -32,6 +32,7 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import type { PageNode } from "@shared/schemas";
+import { getComponentSlotProps } from "@shared/constants";
 import {
   IconAlertTriangle,
   IconChevronDown,
@@ -45,6 +46,8 @@ import {
   IconArrowDown,
   IconArrowBarToUp,
   IconArrowBarToDown,
+  IconExternalLink,
+  IconExternalLinkOff,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, {
@@ -67,6 +70,7 @@ import {
   getRequiredChildren,
   requiresRefChild,
 } from "../safe-wrappers";
+import { overlayComponents } from "@renderer/page-renderer";
 
 // Animation variants
 const childrenVariants = {
@@ -152,17 +156,19 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
   const hasChildren = node.children && node.children.length > 0;
   const canNodeHaveChildren = !noChildren.includes(node.type);
   const isHidden = node.meta?._hidden === true;
+  const isForceOpen = node.meta?._forceOpen === true;
+  const isOverlayComponent = overlayComponents.has(node.type);
   const isSlot = Boolean(slotName);
 
   // Check for slot props that have PageNode values (with id)
-  // Order: leftSection first, icon second, rightSection last
+  // Uses the per-component slot props list from shared/constants
   const slotProps = useMemo(() => {
     const slots: { propName: string; node: PageNode }[] = [];
-    // Define order: leftSection, icon, rightSection
-    const slotPropNamesOrdered = ["leftSection", "icon", "rightSection"];
+    // Get slot prop names for this specific component type
+    const slotPropNames = getComponentSlotProps(node.type);
     
     if (node.props) {
-      for (const propName of slotPropNamesOrdered) {
+      for (const propName of slotPropNames) {
         const propValue = node.props[propName];
         if (
           propValue &&
@@ -178,7 +184,7 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
       }
     }
     return slots;
-  }, [node.props]);
+  }, [node.props, node.type]);
 
   // Check if node has slot children (for showing expand indicator)
   const hasSlots = slotProps.length > 0;
@@ -329,6 +335,11 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
     setMenuOpened(false);
     toggleNodeVisibility(node.id);
   }, [toggleNodeVisibility, node.id]);
+
+  const handleToggleForceOpen = useCallback(() => {
+    setMenuOpened(false);
+    updateNodeMeta(node.id, { _forceOpen: !isForceOpen });
+  }, [updateNodeMeta, node.id, isForceOpen]);
 
   const handleMoveUp = useCallback(() => {
     setMenuOpened(false);
@@ -738,6 +749,16 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
                   >
                     {isHidden ? t("showComponent") : t("hideComponent")}
                   </Menu.Item>
+
+                  {/* Toggle force open for overlay components (Modal, Drawer, Popover, etc.) */}
+                  {isOverlayComponent && (
+                    <Menu.Item
+                      leftSection={isForceOpen ? <IconExternalLinkOff size="0.875rem" /> : <IconExternalLink size="0.875rem" />}
+                      onClick={handleToggleForceOpen}
+                    >
+                      {isForceOpen ? t("closeInEditor") : t("openInEditor")}
+                    </Menu.Item>
+                  )}
 
                   {/* Slots cannot be duplicated */}
                   {!isSlot && (

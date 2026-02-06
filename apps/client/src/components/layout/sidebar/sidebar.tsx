@@ -17,6 +17,7 @@ export interface SidebarProps {
     titleLoading?: boolean;
     subtitleLoading?: boolean;
     menu: ReactNode;
+    actions?: ReactNode;
   };
 }
 
@@ -50,6 +51,7 @@ export function Sidebar({
           titleLoading={header.titleLoading}
           subtitleLoading={header.subtitleLoading}
           menu={header.menu}
+          actions={header.actions}
         />
       ) : (
         <SidebarTop />

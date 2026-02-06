@@ -9,6 +9,7 @@ import { PageEditorSidebar } from "./components/PageEditorSidebar";
 import { PageEditorSidebarLocal } from "./components/PageEditorSidebarLocal";
 import { PageEditorInspector } from "./components/PageEditorInspector";
 import { PreviewModeWrapper } from "./components/PreviewModeWrapper";
+import { PreviewPopoverButton } from "./components/PreviewPopoverButton";
 import { useQueryPageDetails } from "@features/pages/api/queryPageDetails";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryLocalPage, useQueryLocalProject } from "@lib/storage";
@@ -199,6 +200,7 @@ function PageEditorLayoutContent() {
             isLocalProject={isLocalProject}
           />
         ) : null,
+        actions: pageId ? <PreviewPopoverButton pageId={pageId} /> : null,
       }}
     >
       <PageEditorContent />
@@ -265,6 +267,7 @@ function PageEditorLayoutContentLocal() {
             isLocalProject
           />
         ) : null,
+        actions: pageId ? <PreviewPopoverButton pageId={pageId} /> : null,
       }}
     >
       <PageEditorContent />

@@ -12,6 +12,7 @@ import { createElement, Fragment } from "react";
 import { Box, Alert } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { PageNode } from "@shared/schemas";
+import { getComponentSlotProps } from "@shared/constants";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
 import { TablerIcon } from "./components/TablerIcon";
@@ -128,7 +129,25 @@ export interface PageRendererOptions {
   fontFamilyMap?: Record<string, string>;
   /** Preview props for live preview - overrides actual props per node */
   previewProps?: Record<string, Record<string, unknown>> | null;
+  /** Canvas container element for portal targeting (Modal/Drawer render inside canvas) */
+  canvasContainer?: HTMLElement | null;
+  /** Callback when an overlay is closed (to toggle _forceOpen off) */
+  onCloseOverlay?: (nodeId: string) => void;
 }
+
+/**
+ * Overlay components that can be force-opened in editor mode
+ * These components have an `opened` prop that controls their visibility
+ */
+export const overlayComponents = new Set([
+  'Modal', 'Drawer', 'Dialog', 'Popover', 'HoverCard', 'Menu', 'Tooltip',
+]);
+
+/**
+ * Full-screen overlay components that need portal targeting to canvas
+ * These render with a backdrop/overlay that would block the entire viewport
+ */
+const fullScreenOverlays = new Set(['Modal', 'Drawer', 'Dialog']);
 
 /**
  * Render an unknown component fallback (inline to avoid Fast Refresh warning)
@@ -160,6 +179,8 @@ export function renderPageNode(
     editorMode = false,
     fontFamilyMap = {},
     previewProps = null,
+    canvasContainer = null,
+    onCloseOverlay,
   } = options;
 
   // Skip hidden nodes (don't render them on the canvas)
@@ -209,9 +230,11 @@ export function renderPageNode(
   );
   const processedProps: Record<string, unknown> = { ...propsWithRequired };
 
-  // Process slot props (leftSection, rightSection, children for ActionIcon, icon for Alert, etc.)
-  const slotProps = ["leftSection", "rightSection", "children", "icon"];
-  for (const slotProp of slotProps) {
+  // Process slot props for this specific component type
+  // Slot props are ReactNode props like leftSection, rightSection, icon, label (for some components)
+  // The list is determined per-component based on PropDefinition.type === "slot" in mantine-props.ts
+  const slotPropsForType = getComponentSlotProps(node.type);
+  for (const slotProp of slotPropsForType) {
     const propValue = processedProps[slotProp];
     if (isSlotValue(propValue)) {
       processedProps[slotProp] = renderSlotValue(propValue, {
@@ -226,6 +249,34 @@ export function renderPageNode(
   // but we store the font ID like "adlam-display"
   if (typeof processedProps.ff === "string" && processedProps.ff in fontFamilyMap) {
     processedProps.ff = fontFamilyMap[processedProps.ff];
+  }
+
+  // Handle overlay components in editor mode
+  // When _forceOpen is set, force the overlay to be open and configure portal targeting
+  if (editorMode && overlayComponents.has(node.type) && node.meta?._forceOpen) {
+    // Force open the overlay
+    processedProps.opened = true;
+    // Handle close to toggle _forceOpen off
+    processedProps.onClose = () => {
+      console.log('[PageRenderer] onClose called for overlay:', node.id, 'onCloseOverlay:', !!onCloseOverlay);
+      onCloseOverlay?.(node.id);
+    };
+    
+    // For full-screen overlays (Modal, Drawer, Dialog), configure for canvas-contained rendering
+    if (fullScreenOverlays.has(node.type)) {
+      // Render portal inside canvas container (canvas has contain: layout to trap fixed positioning)
+      if (canvasContainer) {
+        processedProps.portalProps = { target: canvasContainer };
+      }
+      // Disable scroll lock since we're inside the editor
+      processedProps.lockScroll = false;
+      // Disable focus trap to allow editing other parts of the editor
+      processedProps.trapFocus = false;
+      // Disable close on escape to prevent accidental closes
+      processedProps.closeOnEscape = false;
+      // Disable close on click outside (overlay) to prevent accidental closes
+      processedProps.closeOnClickOutside = false;
+    }
   }
 
   // Process event handler strings

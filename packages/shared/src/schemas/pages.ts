@@ -27,6 +27,7 @@ export const PageNodeMetaSchema = z.object({
   internal: z.boolean().optional(),
   label: z.string().optional(),
   _hidden: z.boolean().optional(),
+  _forceOpen: z.boolean().optional(),
 }).optional();
 
 /**
@@ -43,6 +44,7 @@ export interface PageNode {
     internal?: boolean | undefined;
     label?: string | undefined;
     _hidden?: boolean | undefined;
+    _forceOpen?: boolean | undefined;
   } | undefined;
 }
 

@@ -91,8 +91,9 @@ export const allowedChildren: Record<string, string[]> = {
   Stepper: ["StepperStep"],
   Timeline: ["TimelineItem"],
   
-  // Inputs
-  RadioGroup: ["Radio"],
+  // NOTE: RadioGroup, CheckboxGroup, SwitchGroup, ChipGroup are NOT here
+  // because they find their children recursively at any nesting level.
+  // Users can wrap Radio/Checkbox/Switch/Chip in Group, Stack, Flex, etc.
 };
 
 /**

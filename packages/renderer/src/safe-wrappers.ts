@@ -34,7 +34,8 @@ const parentRequiredChildren: Record<string, string[]> = {
   TableTr: ["TableTh", "TableTd"],
   Stepper: ["StepperStep"],
   Timeline: ["TimelineItem"],
-  RadioGroup: ["Radio"],
+  // NOTE: RadioGroup, CheckboxGroup, SwitchGroup, ChipGroup are NOT here
+  // because they find their children recursively at any nesting level
 };
 
 /**
@@ -66,7 +67,8 @@ const childValidParents: Record<string, string[]> = {
   TableTd: ["TableTr"],
   StepperStep: ["Stepper"],
   TimelineItem: ["Timeline"],
-  Radio: ["RadioGroup"],
+  // NOTE: Radio, Checkbox, Switch, Chip are NOT here because they can be
+  // at any nesting level inside their respective Group components
 };
 
 /**

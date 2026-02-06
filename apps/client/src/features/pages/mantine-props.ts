@@ -26,7 +26,8 @@ export type PropType =
   | "breakpoint"
   | "opacity"
   | "border"
-  | "gradient";
+  | "gradient"
+  | "comboboxData";
 
 /** Condition for showing/hiding a prop based on another prop's value */
 export interface PropShowCondition {
@@ -274,9 +275,18 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     ...baseBoxProps,
   ],
 
+  AspectRatio: [
+    { name: "ratio", type: "number", label: "Ratio", category: "layout", description: "Aspect ratio (e.g., 16/9, 4/3, 1)", defaultValue: 1, priority: 100 },
+    ...baseBoxProps,
+  ],
+
   Container: [
-    { name: "size", type: "size", label: "Size", category: "layout", description: "Max-width of the container", priority: 90, options: sizeOptions },
-    { name: "fluid", type: "boolean", label: "Fluid", category: "layout", description: "Takes 100% width, ignores size prop", defaultValue: false, priority: 80 },
+    { name: "size", type: "size", label: "Size", category: "layout", description: "Max-width of the container", priority: 100, options: sizeOptions },
+    { name: "fluid", type: "boolean", label: "Fluid", category: "layout", description: "Takes 100% width, ignores size prop", defaultValue: false, priority: 90 },
+    { name: "strategy", type: "select", label: "Strategy", category: "layout", description: "Centering strategy", priority: 80, options: [
+      { value: "block", label: "Block" },
+      { value: "grid", label: "Grid" },
+    ]},
     ...baseBoxProps,
   ],
 
@@ -322,10 +332,18 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
 
   Grid: [
     { name: "gutter", type: "spacing", label: "Gutter", category: "layout", description: "Gutter between columns", priority: 100, options: spacingOptions },
-    { name: "columns", type: "number", label: "Columns", category: "layout", description: "Number of columns in each row", defaultValue: 12, priority: 90 },
-    { name: "grow", type: "boolean", label: "Grow", category: "layout", description: "Columns expand to fill space", defaultValue: false, priority: 80 },
-    { name: "justify", type: "select", label: "Justify", category: "layout", priority: 70, options: justifyOptions },
-    { name: "align", type: "select", label: "Align", category: "layout", priority: 60, options: alignOptions },
+    { name: "columns", type: "number", label: "Columns", category: "layout", description: "Number of columns in each row", defaultValue: 12, priority: 95 },
+    { name: "grow", type: "boolean", label: "Grow", category: "layout", description: "Columns expand to fill space", defaultValue: false, priority: 90 },
+    { name: "justify", type: "select", label: "Justify", category: "layout", description: "Sets justify-content", priority: 85, options: justifyOptions },
+    { name: "align", type: "select", label: "Align", category: "layout", description: "Sets align-items", priority: 80, options: alignOptions },
+    { name: "overflow", type: "select", label: "Overflow", category: "layout", description: "Sets overflow CSS property", priority: 75, options: [
+      { value: "visible", label: "Visible" },
+      { value: "hidden", label: "Hidden" },
+    ]},
+    { name: "type", type: "select", label: "Query Type", category: "layout", description: "Type of queries for responsive styles", priority: 70, options: [
+      { value: "media", label: "Media" },
+      { value: "container", label: "Container" },
+    ]},
     ...baseBoxProps,
   ],
 
@@ -340,6 +358,10 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "cols", type: "number", label: "Columns", category: "layout", description: "Number of columns", defaultValue: 1, priority: 100 },
     { name: "spacing", type: "spacing", label: "Spacing", category: "layout", description: "Spacing between columns", priority: 90, options: spacingOptions },
     { name: "verticalSpacing", type: "spacing", label: "Vertical Spacing", category: "layout", description: "Spacing between rows", priority: 80, options: spacingOptions },
+    { name: "type", type: "select", label: "Query Type", category: "layout", description: "Type of queries for responsive styles", priority: 70, options: [
+      { value: "media", label: "Media" },
+      { value: "container", label: "Container" },
+    ]},
     ...baseBoxProps,
   ],
 
@@ -458,7 +480,11 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "min", type: "number", label: "Min", category: "behavior", priority: 60, description: "Minimum possible value" },
     { name: "max", type: "number", label: "Max", category: "behavior", priority: 55, description: "Maximum possible value" },
     { name: "step", type: "number", label: "Step", category: "behavior", priority: 50, description: "Increment/decrement step" },
-    { name: "hideControls", type: "boolean", label: "Hide Controls", category: "style", defaultValue: false, priority: 45, description: "Hide up/down controls" },
+    { name: "allowDecimal", type: "boolean", label: "Allow Decimal", category: "behavior", defaultValue: true, priority: 48, description: "Allow decimal values" },
+    { name: "decimalScale", type: "number", label: "Decimal Scale", category: "behavior", priority: 47, description: "Maximum decimal places" },
+    { name: "stepHoldDelay", type: "number", label: "Step Hold Delay", category: "behavior", priority: 46, description: "Delay before step hold starts (ms)" },
+    { name: "stepHoldInterval", type: "number", label: "Step Hold Interval", category: "behavior", priority: 45, description: "Interval between step increments when holding (ms)" },
+    { name: "hideControls", type: "boolean", label: "Hide Controls", category: "style", defaultValue: false, priority: 44, description: "Hide up/down controls" },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 40 },
     { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 35 },
     { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 30 },
@@ -519,12 +545,14 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "left", label: "Left" },
       { value: "right", label: "Right" },
     ]},
+    { name: "withThumbIndicator", type: "boolean", label: "With Thumb Indicator", category: "style", defaultValue: true, priority: 58, description: "Display indicator inside the thumb" },
     { name: "checked", type: "boolean", label: "Checked", category: "behavior", defaultValue: false, priority: 55 },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 50 },
     ...baseBoxProps,
   ],
 
   Select: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Dropdown options" },
     { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
     { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
     { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
@@ -540,6 +568,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     ]},
     { name: "clearable", type: "boolean", label: "Clearable", category: "behavior", defaultValue: false, priority: 60 },
     { name: "searchable", type: "boolean", label: "Searchable", category: "behavior", defaultValue: false, priority: 55 },
+    { name: "autoSelectOnBlur", type: "boolean", label: "Auto Select on Blur", category: "behavior", defaultValue: false, priority: 52, description: "Select highlighted option on blur" },
+    { name: "limit", type: "number", label: "Limit", category: "behavior", priority: 51, description: "Maximum options to display" },
     { name: "nothingFoundMessage", type: "string", label: "Nothing Found Message", category: "content", priority: 50, description: "Message shown when no options match search" },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 45 },
     { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 40 },
@@ -557,7 +587,9 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "precision", type: "number", label: "Precision", category: "behavior", priority: 70, description: "Decimal digits after point" },
     { name: "showLabelOnHover", type: "boolean", label: "Show Label on Hover", category: "behavior", defaultValue: true, priority: 65, description: "Display label on hover" },
     { name: "labelAlwaysOn", type: "boolean", label: "Label Always On", category: "behavior", defaultValue: false, priority: 60, description: "Label visible when not dragging" },
+    { name: "restrictToMarks", type: "boolean", label: "Restrict to Marks", category: "behavior", defaultValue: false, priority: 58, description: "Restrict value to marks only, ignores step" },
     { name: "inverted", type: "boolean", label: "Inverted", category: "style", defaultValue: false, priority: 55, description: "Invert track value representation" },
+    { name: "thumbLabel", type: "string", label: "Thumb Label", category: "content", priority: 52, description: "Aria label for the thumb (accessibility)" },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 50, description: "Disable slider" },
     ...baseBoxProps,
   ],
@@ -574,12 +606,17 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "precision", type: "number", label: "Precision", category: "behavior", priority: 60, description: "Decimal digits after point" },
     { name: "showLabelOnHover", type: "boolean", label: "Show Label on Hover", category: "behavior", defaultValue: true, priority: 55, description: "Display label on hover" },
     { name: "labelAlwaysOn", type: "boolean", label: "Label Always On", category: "behavior", defaultValue: false, priority: 50, description: "Label visible when not dragging" },
+    { name: "restrictToMarks", type: "boolean", label: "Restrict to Marks", category: "behavior", defaultValue: false, priority: 48, description: "Restrict value to marks only, ignores step" },
+    { name: "pushOnOverlap", type: "boolean", label: "Push on Overlap", category: "behavior", defaultValue: true, priority: 47, description: "Push other thumb when overlapping" },
     { name: "inverted", type: "boolean", label: "Inverted", category: "style", defaultValue: false, priority: 45, description: "Invert track value representation" },
+    { name: "thumbFromLabel", type: "string", label: "First Thumb Label", category: "content", priority: 42, description: "Aria label for the first thumb" },
+    { name: "thumbToLabel", type: "string", label: "Second Thumb Label", category: "content", priority: 41, description: "Aria label for the second thumb" },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 40, description: "Disable slider" },
     ...baseBoxProps,
   ],
 
   MultiSelect: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Dropdown options" },
     { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
     { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
     { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
@@ -596,6 +633,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
     { name: "clearable", type: "boolean", label: "Clearable", category: "behavior", defaultValue: false, priority: 55 },
     { name: "searchable", type: "boolean", label: "Searchable", category: "behavior", defaultValue: false, priority: 50 },
+    { name: "limit", type: "number", label: "Limit", category: "behavior", priority: 49, description: "Maximum options to display" },
     { name: "nothingFoundMessage", type: "string", label: "Nothing Found Message", category: "content", priority: 48, description: "Message shown when no options match search" },
     { name: "hidePickedOptions", type: "boolean", label: "Hide Picked Options", category: "behavior", defaultValue: false, priority: 45 },
     { name: "maxValues", type: "number", label: "Max Values", category: "behavior", description: "Maximum number of values", priority: 40 },
@@ -683,7 +721,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   Text: [
     { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
     { name: "size", type: "size", label: "Size", category: "style", description: "Controls font-size and line-height", priority: 90, options: sizeOptions },
-    { name: "span", type: "boolean", label: "Span", category: "style", description: "Sets line-height to 1 for centering", defaultValue: false, priority: 80 },
+    { name: "span", type: "boolean", label: "Span", category: "style", description: "Shorthand for component='span'", defaultValue: false, priority: 85 },
+    { name: "inline", type: "boolean", label: "Inline", category: "style", description: "Sets line-height to 1 for centering", defaultValue: false, priority: 82 },
     { name: "lineClamp", type: "number", label: "Line Clamp", category: "style", description: "Number of lines after which text will be truncated", priority: 70 },
     { name: "truncate", type: "select", label: "Truncate", category: "style", description: "Side on which text must be truncated", priority: 60, options: [
       { value: "end", label: "End" },
@@ -720,6 +759,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "start", label: "Start" },
     ]},
     { name: "inherit", type: "boolean", label: "Inherit", category: "style", description: "Inherit font properties from parent", defaultValue: false, priority: 50 },
+    { name: "inline", type: "boolean", label: "Inline", category: "style", description: "Sets line-height to 1 for centering", defaultValue: false, priority: 45 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Text variant", priority: 40, options: [
       { value: "text", label: "Text" },
       { value: "gradient", label: "Gradient" },
@@ -733,7 +773,14 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "highlight", type: "string", label: "Highlight", category: "content", priority: 95, description: "Substring to highlight" },
     { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90, description: "Highlight background color" },
     { name: "size", type: "size", label: "Size", category: "style", priority: 85, options: sizeOptions, description: "Controls font-size and line-height" },
+    { name: "span", type: "boolean", label: "Span", category: "style", description: "Shorthand for component='span'", defaultValue: false, priority: 82 },
+    { name: "inline", type: "boolean", label: "Inline", category: "style", description: "Sets line-height to 1 for centering", defaultValue: false, priority: 81 },
     { name: "inherit", type: "boolean", label: "Inherit", category: "style", defaultValue: false, priority: 80, description: "Inherit font properties from parent" },
+    { name: "lineClamp", type: "number", label: "Line Clamp", category: "style", description: "Number of lines after which text will be truncated", priority: 75 },
+    { name: "truncate", type: "select", label: "Truncate", category: "style", description: "Side on which text must be truncated", priority: 70, options: [
+      { value: "end", label: "End" },
+      { value: "start", label: "Start" },
+    ]},
     ...baseBoxProps,
   ],
 
@@ -759,6 +806,7 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   Blockquote: [
     { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
     { name: "cite", type: "string", label: "Cite", category: "content", description: "Reference to a cited quote", priority: 90 },
+    { name: "icon", type: "slot", label: "Icon", category: "content", description: "Icon displayed at top left side", priority: 85 },
     { name: "color", type: "color", label: "Color", category: "style", description: "Color key", priority: 80, options: colorOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 70, options: sizeOptions },
     { name: "iconSize", type: "number", label: "Icon Size", category: "style", description: "Icon width and height", priority: 60 },
@@ -781,11 +829,15 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "color", type: "color", label: "Color", category: "style", description: "Alert color", priority: 80, options: colorOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 70, options: sizeOptions },
     { name: "withCloseButton", type: "boolean", label: "With Close Button", category: "behavior", description: "Display close button", defaultValue: false, priority: 60 },
+    { name: "closeButtonLabel", type: "string", label: "Close Button Label", category: "content", description: "Close button aria-label", priority: 55 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", defaultValue: false, priority: 50 },
     ...baseBoxProps,
   ],
 
   Badge: [
     { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Content displayed on the left side of the label", priority: 98 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Content displayed on the right side of the label", priority: 97 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Badge variant", priority: 90, options: [
       { value: "filled", label: "Filled" },
       { value: "light", label: "Light" },
@@ -822,16 +874,24 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "color", type: "color", label: "Color", category: "style", description: "Progress color", priority: 90, options: colorOptions },
     { name: "size", type: "size", label: "Size", category: "style", description: "Track height", priority: 80, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 70, options: sizeOptions },
+    { name: "orientation", type: "select", label: "Orientation", category: "layout", description: "Progress direction", priority: 65, options: [
+      { value: "horizontal", label: "Horizontal" },
+      { value: "vertical", label: "Vertical" },
+    ]},
     { name: "striped", type: "boolean", label: "Striped", category: "style", description: "Section has stripes", defaultValue: false, priority: 60 },
     { name: "animated", type: "boolean", label: "Animated", category: "behavior", description: "Stripes are animated", defaultValue: false, priority: 50 },
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", description: "Width transition duration in ms", priority: 45 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", defaultValue: false, priority: 40 },
     ...baseBoxProps,
   ],
 
   RingProgress: [
-    { name: "size", type: "number", label: "Size", category: "style", description: "Width and height in px", priority: 100 },
-    { name: "thickness", type: "number", label: "Thickness", category: "style", description: "Ring thickness in px", priority: 95 },
-    { name: "roundCaps", type: "boolean", label: "Round Caps", category: "style", description: "Ring ends are rounded", defaultValue: false, priority: 90 },
-    { name: "rootColor", type: "color", label: "Root Color", category: "style", description: "Background ring color", priority: 85, options: colorOptions },
+    { name: "label", type: "slot", label: "Label", category: "content", description: "Label in center of ring", priority: 100 },
+    { name: "size", type: "number", label: "Size", category: "style", description: "Width and height in px", priority: 95 },
+    { name: "thickness", type: "number", label: "Thickness", category: "style", description: "Ring thickness in px", priority: 90 },
+    { name: "roundCaps", type: "boolean", label: "Round Caps", category: "style", description: "Ring ends are rounded", defaultValue: false, priority: 85 },
+    { name: "rootColor", type: "color", label: "Root Color", category: "style", description: "Background ring color", priority: 80, options: colorOptions },
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", description: "Style transition duration in ms", priority: 75 },
     ...baseBoxProps,
   ],
 
@@ -933,8 +993,18 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "scroll", label: "Scroll" },
       { value: "never", label: "Never" },
     ]},
-    { name: "offsetScrollbars", type: "boolean", label: "Offset Scrollbars", category: "style", description: "Offset scrollbars to avoid content overlap", priority: 90, defaultValue: false },
-    { name: "scrollbarSize", type: "number", label: "Scrollbar Size", category: "style", description: "Scrollbar width in pixels", priority: 80 },
+    { name: "scrollbars", type: "select", label: "Scrollbars", category: "behavior", description: "Axis to render scrollbars", priority: 95, options: [
+      { value: "x", label: "Horizontal" },
+      { value: "y", label: "Vertical" },
+      { value: "xy", label: "Both" },
+    ]},
+    { name: "offsetScrollbars", type: "select", label: "Offset Scrollbars", category: "style", description: "Offset scrollbars with padding", priority: 90, options: [
+      { value: "x", label: "Horizontal" },
+      { value: "y", label: "Vertical" },
+      { value: "present", label: "Present" },
+    ]},
+    { name: "scrollbarSize", type: "number", label: "Scrollbar Size", category: "style", description: "Scrollbar width in pixels", priority: 85 },
+    { name: "scrollHideDelay", type: "number", label: "Scroll Hide Delay", category: "behavior", description: "Hide delay in ms for hover/scroll type", priority: 80 },
     ...baseBoxProps,
   ],
 
@@ -943,14 +1013,17 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", description: "Animation duration (ms)", priority: 90 },
     { name: "transitionTimingFunction", type: "string", label: "Timing Function", category: "behavior", description: "CSS timing function", priority: 85 },
     { name: "animateOpacity", type: "boolean", label: "Animate Opacity", category: "behavior", description: "Also animate opacity", priority: 80, defaultValue: true },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep element in DOM when collapsed", priority: 75, defaultValue: false },
     ...baseBoxProps,
   ],
 
   CloseButton: [
-    { name: "size", type: "size", label: "Size", category: "style", description: "Button size", priority: 100, options: sizeOptions },
-    { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 95, options: sizeOptions },
-    { name: "variant", type: "select", label: "Variant", category: "style", description: "Button style", priority: 90, options: buttonVariantOptions },
-    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable button", priority: 85, defaultValue: false },
+    { name: "icon", type: "slot", label: "Icon", category: "content", description: "React node to replace the default close icon", priority: 100 },
+    { name: "iconSize", type: "string", label: "Icon Size", category: "style", description: "X icon width and height", priority: 98 },
+    { name: "size", type: "size", label: "Size", category: "style", description: "Button size", priority: 95, options: sizeOptions },
+    { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 90, options: sizeOptions },
+    { name: "variant", type: "select", label: "Variant", category: "style", description: "Button style", priority: 85, options: buttonVariantOptions },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable button", priority: 80, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -976,9 +1049,13 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     ]},
     { name: "label", type: "string", label: "Label", category: "content", description: "Text inside indicator", priority: 85 },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 80, options: sizeOptions },
+    { name: "offset", type: "number", label: "Offset", category: "layout", description: "Offset relative to target element", priority: 78 },
     { name: "processing", type: "boolean", label: "Processing", category: "behavior", description: "Show processing animation", priority: 75, defaultValue: false },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Hide indicator", priority: 70, defaultValue: false },
+    { name: "inline", type: "boolean", label: "Inline", category: "layout", description: "Container is an inline element", priority: 68, defaultValue: false },
     { name: "withBorder", type: "boolean", label: "With Border", category: "style", description: "Show border", priority: 65, defaultValue: false },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color based on background", priority: 60, defaultValue: false },
+    { name: "zIndex", type: "number", label: "Z-Index", category: "layout", description: "Indicator z-index", priority: 55 },
     ...baseBoxProps,
   ],
 
@@ -1003,8 +1080,12 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "left", label: "Left" },
       { value: "right", label: "Right" },
     ]},
+    { name: "chevronSize", type: "string", label: "Chevron Size", category: "style", description: "Chevron icon container size", priority: 83 },
+    { name: "chevronIconSize", type: "string", label: "Chevron Icon Size", category: "style", description: "Size of the default chevron icon", priority: 82 },
     { name: "multiple", type: "boolean", label: "Multiple", category: "behavior", description: "Allow multiple items open", priority: 80, defaultValue: false },
     { name: "disableChevronRotation", type: "boolean", label: "Disable Chevron Rotation", category: "behavior", description: "Disable chevron rotation animation", priority: 75, defaultValue: false },
+    { name: "loop", type: "boolean", label: "Loop", category: "behavior", description: "Arrow keys loop through items", priority: 72, defaultValue: true },
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", description: "Transition duration in ms", priority: 70 },
     ...baseBoxProps,
   ],
 
@@ -1014,6 +1095,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
 
   AccordionControl: [
     { name: "children", type: "children", label: "Text", category: "content", description: "Control content", priority: 100 },
+    { name: "icon", type: "slot", label: "Icon", category: "content", description: "Icon displayed next to the label", priority: 95 },
+    { name: "chevron", type: "slot", label: "Chevron", category: "content", description: "Custom chevron icon", priority: 93 },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable control", priority: 90, defaultValue: false },
     ...baseBoxProps,
   ],
@@ -1041,6 +1124,10 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "grow", type: "boolean", label: "Grow", category: "layout", description: "Tabs take full width", priority: 75, defaultValue: false },
     { name: "inverted", type: "boolean", label: "Inverted", category: "style", description: "Invert tabs position", priority: 70, defaultValue: false },
     { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep panels mounted when not active", priority: 65, defaultValue: true },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color for pills variant", priority: 62, defaultValue: false },
+    { name: "loop", type: "boolean", label: "Loop", category: "behavior", description: "Arrow keys loop through items", priority: 60, defaultValue: true },
+    { name: "activateTabWithKeyboard", type: "boolean", label: "Activate With Keyboard", category: "behavior", description: "Activate tab with arrow key press", priority: 58, defaultValue: true },
+    { name: "allowTabDeactivation", type: "boolean", label: "Allow Deactivation", category: "behavior", description: "Tab can be deactivated", priority: 55, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1053,6 +1140,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   TabsTab: [
     { name: "children", type: "children", label: "Text", category: "content", description: "Tab label", priority: 100 },
     { name: "value", type: "string", label: "Value", category: "behavior", description: "Unique tab identifier", priority: 95 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Content on left of label", priority: 92 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Content on right of label", priority: 91 },
     { name: "color", type: "color", label: "Color", category: "style", description: "Tab color override", priority: 90, options: colorOptions },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable tab", priority: 85, defaultValue: false },
     ...baseBoxProps,
@@ -1081,11 +1170,6 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     ...baseBoxProps,
   ],
 
-  AspectRatio: [
-    { name: "ratio", type: "number", label: "Ratio", category: "layout", description: "Width/height ratio", priority: 100, defaultValue: 1 },
-    ...baseBoxProps,
-  ],
-
   BackgroundImage: [
     { name: "src", type: "string", label: "Source", category: "content", description: "Image URL", priority: 100 },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 90, options: sizeOptions },
@@ -1109,6 +1193,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
   NavLink: [
     { name: "label", type: "string", label: "Label", category: "content", description: "Main text", priority: 100 },
     { name: "description", type: "string", label: "Description", category: "content", description: "Secondary text", priority: 95 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", description: "Section on the left side of label", priority: 92 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", description: "Section on the right side of label", priority: 91 },
     { name: "variant", type: "select", label: "Variant", category: "style", description: "Visual style", priority: 90, options: [
       { value: "filled", label: "Filled" },
       { value: "light", label: "Light" },
@@ -1118,12 +1204,16 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "active", type: "boolean", label: "Active", category: "behavior", description: "Active state", priority: 80, defaultValue: false },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable link", priority: 75, defaultValue: false },
     { name: "noWrap", type: "boolean", label: "No Wrap", category: "style", description: "Prevent text wrap", priority: 70, defaultValue: false },
+    { name: "childrenOffset", type: "spacing", label: "Children Offset", category: "layout", description: "Collapsed links left padding", priority: 65, options: spacingOptions },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjusts text color for filled variant", priority: 60, defaultValue: false },
+    { name: "disableRightSectionRotation", type: "boolean", label: "Disable Right Section Rotation", category: "behavior", description: "Prevent right section rotation on collapse", priority: 55, defaultValue: false },
     ...baseBoxProps,
   ],
 
   Notification: [
     { name: "title", type: "string", label: "Title", category: "content", description: "Notification title", priority: 100 },
     { name: "children", type: "children", label: "Message", category: "content", description: "Notification message", priority: 95 },
+    { name: "icon", type: "slot", label: "Icon", category: "content", description: "Icon replaces color line", priority: 92 },
     { name: "color", type: "color", label: "Color", category: "style", description: "Notification color", priority: 90, options: colorOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 85, options: sizeOptions },
     { name: "loading", type: "boolean", label: "Loading", category: "behavior", description: "Show loading state", priority: 80, defaultValue: false },
@@ -1137,10 +1227,14 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "size", type: "size", label: "Size", category: "style", description: "Button size", priority: 95, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 90, options: sizeOptions },
     { name: "color", type: "color", label: "Color", category: "style", description: "Active button color", priority: 85, options: colorOptions },
+    { name: "gap", type: "spacing", label: "Gap", category: "layout", description: "Gap between controls", priority: 82, options: spacingOptions },
     { name: "siblings", type: "number", label: "Siblings", category: "layout", description: "Buttons shown around current page", priority: 80, defaultValue: 1 },
     { name: "boundaries", type: "number", label: "Boundaries", category: "layout", description: "Buttons shown at edges", priority: 75, defaultValue: 1 },
     { name: "withControls", type: "boolean", label: "With Controls", category: "behavior", description: "Show prev/next buttons", priority: 70, defaultValue: true },
     { name: "withEdges", type: "boolean", label: "With Edges", category: "behavior", description: "Show first/last buttons", priority: 65, defaultValue: false },
+    { name: "withPages", type: "boolean", label: "With Pages", category: "behavior", description: "Show page number buttons", priority: 63, defaultValue: true },
+    { name: "hideWithOnePage", type: "boolean", label: "Hide With One Page", category: "behavior", description: "Hide when only one page", priority: 62, defaultValue: false },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", priority: 61, defaultValue: false },
     { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable pagination", priority: 60, defaultValue: false },
     ...baseBoxProps,
   ],
@@ -1158,7 +1252,11 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "left", label: "Left" },
       { value: "right", label: "Right" },
     ]},
+    { name: "iconSize", type: "number", label: "Icon Size", category: "style", description: "Step icon size in pixels", priority: 73 },
+    { name: "contentPadding", type: "spacing", label: "Content Padding", category: "layout", description: "Padding top of content", priority: 72, options: spacingOptions },
     { name: "allowNextStepsSelect", type: "boolean", label: "Allow Next Steps Select", category: "behavior", description: "Allow selecting future steps", priority: 70, defaultValue: true },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", priority: 68, defaultValue: false },
+    { name: "wrap", type: "boolean", label: "Wrap", category: "layout", description: "Wrap steps to next line if no space", priority: 65, defaultValue: true },
     ...baseBoxProps,
   ],
 
@@ -1177,12 +1275,17 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "title", type: "string", label: "Title", category: "content", description: "Modal title", priority: 100 },
     { name: "size", type: "size", label: "Size", category: "style", description: "Modal width", priority: 95, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 90, options: sizeOptions },
+    { name: "padding", type: "spacing", label: "Padding", category: "layout", description: "Content padding", priority: 88, options: spacingOptions },
+    { name: "shadow", type: "size", label: "Shadow", category: "style", description: "Box shadow", priority: 87, options: sizeOptions },
     { name: "centered", type: "boolean", label: "Centered", category: "layout", description: "Center modal vertically", priority: 85, defaultValue: false },
     { name: "fullScreen", type: "boolean", label: "Full Screen", category: "layout", description: "Modal takes full screen", priority: 80, defaultValue: false },
     { name: "withCloseButton", type: "boolean", label: "With Close Button", category: "behavior", description: "Show close button", priority: 75, defaultValue: true },
+    { name: "withOverlay", type: "boolean", label: "With Overlay", category: "style", description: "Show overlay", priority: 73, defaultValue: true },
     { name: "closeOnClickOutside", type: "boolean", label: "Close on Click Outside", category: "behavior", description: "Close when clicking outside", priority: 70, defaultValue: true },
     { name: "closeOnEscape", type: "boolean", label: "Close on Escape", category: "behavior", description: "Close on escape key", priority: 65, defaultValue: true },
-    { name: "overlayProps", type: "string", label: "Overlay Props", category: "style", description: "Props for overlay", priority: 60 },
+    { name: "trapFocus", type: "boolean", label: "Trap Focus", category: "behavior", description: "Trap focus inside modal", priority: 62, defaultValue: true },
+    { name: "lockScroll", type: "boolean", label: "Lock Scroll", category: "behavior", description: "Lock body scroll when open", priority: 60, defaultValue: true },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep in DOM when hidden", priority: 58, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1196,9 +1299,16 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     ]},
     { name: "size", type: "size", label: "Size", category: "style", description: "Drawer width/height", priority: 90, options: sizeOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 85, options: sizeOptions },
+    { name: "padding", type: "spacing", label: "Padding", category: "layout", description: "Content padding", priority: 83, options: spacingOptions },
+    { name: "shadow", type: "size", label: "Shadow", category: "style", description: "Box shadow", priority: 82, options: sizeOptions },
+    { name: "offset", type: "number", label: "Offset", category: "layout", description: "Offset from viewport edge", priority: 81 },
     { name: "withCloseButton", type: "boolean", label: "With Close Button", category: "behavior", description: "Show close button", priority: 80, defaultValue: true },
+    { name: "withOverlay", type: "boolean", label: "With Overlay", category: "style", description: "Show overlay", priority: 78, defaultValue: true },
     { name: "closeOnClickOutside", type: "boolean", label: "Close on Click Outside", category: "behavior", description: "Close when clicking outside", priority: 75, defaultValue: true },
     { name: "closeOnEscape", type: "boolean", label: "Close on Escape", category: "behavior", description: "Close on escape key", priority: 70, defaultValue: true },
+    { name: "trapFocus", type: "boolean", label: "Trap Focus", category: "behavior", description: "Trap focus inside drawer", priority: 67, defaultValue: true },
+    { name: "lockScroll", type: "boolean", label: "Lock Scroll", category: "behavior", description: "Lock body scroll when open", priority: 65, defaultValue: true },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep in DOM when hidden", priority: 62, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1226,6 +1336,9 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "closeOnClickOutside", type: "boolean", label: "Close on Click Outside", category: "behavior", description: "Close when clicking outside", priority: 65, defaultValue: true },
     { name: "closeOnEscape", type: "boolean", label: "Close on Escape", category: "behavior", description: "Close on escape key", priority: 60, defaultValue: true },
     { name: "trapFocus", type: "boolean", label: "Trap Focus", category: "behavior", description: "Trap focus inside", priority: 55, defaultValue: false },
+    { name: "withOverlay", type: "boolean", label: "With Overlay", category: "style", description: "Show overlay behind dropdown", priority: 52, defaultValue: false },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable popover", priority: 50, defaultValue: false },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep in DOM when hidden", priority: 48, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1251,8 +1364,11 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "arrowSize", type: "number", label: "Arrow Size", category: "style", description: "Arrow size in px", priority: 75 },
     { name: "offset", type: "number", label: "Offset", category: "layout", description: "Distance from target", priority: 70 },
     { name: "multiline", type: "boolean", label: "Multiline", category: "style", description: "Allow text wrap", priority: 65, defaultValue: false },
+    { name: "inline", type: "boolean", label: "Inline", category: "layout", description: "For inline target elements", priority: 62, defaultValue: false },
     { name: "openDelay", type: "number", label: "Open Delay", category: "behavior", description: "Delay before opening (ms)", priority: 60 },
     { name: "closeDelay", type: "number", label: "Close Delay", category: "behavior", description: "Delay before closing (ms)", priority: 55 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Tooltip is disabled", priority: 52, defaultValue: false },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", priority: 50, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1313,6 +1429,9 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "closeOnItemClick", type: "boolean", label: "Close on Item Click", category: "behavior", description: "Close when item is clicked", priority: 50, defaultValue: true },
     { name: "closeOnClickOutside", type: "boolean", label: "Close on Click Outside", category: "behavior", description: "Close when clicking outside", priority: 45, defaultValue: true },
     { name: "closeOnEscape", type: "boolean", label: "Close on Escape", category: "behavior", description: "Close on escape key", priority: 40, defaultValue: true },
+    { name: "loop", type: "boolean", label: "Loop", category: "behavior", description: "Arrow keys loop through items", priority: 38, defaultValue: true },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", description: "Disable menu dropdown", priority: 35, defaultValue: false },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", description: "Keep in DOM when hidden", priority: 32, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1369,12 +1488,15 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "right", label: "Right" },
     ]},
     { name: "reverseActive", type: "boolean", label: "Reverse Active", category: "behavior", description: "Reverse active direction", priority: 70, defaultValue: false },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", description: "Adjust text color for filled variant", priority: 65, defaultValue: false },
     ...baseBoxProps,
   ],
 
   TimelineItem: [
     { name: "title", type: "string", label: "Title", category: "content", description: "Item title", priority: 100 },
-    { name: "bullet", type: "string", label: "Bullet", category: "content", description: "Custom bullet content", priority: 90 },
+    { name: "bullet", type: "slot", label: "Bullet", category: "content", description: "Custom bullet content (icon, image, avatar)", priority: 95 },
+    { name: "color", type: "color", label: "Color", category: "style", description: "Item color", priority: 90, options: colorOptions },
+    { name: "radius", type: "size", label: "Radius", category: "style", description: "Bullet border radius", priority: 85, options: sizeOptions },
     { name: "lineVariant", type: "select", label: "Line Variant", category: "style", description: "Line style", priority: 80, options: [
       { value: "solid", label: "Solid" },
       { value: "dashed", label: "Dashed" },
@@ -1399,7 +1521,14 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "top", label: "Top" },
       { value: "bottom", label: "Bottom" },
     ]},
+    { name: "layout", type: "select", label: "Layout", category: "layout", description: "Table layout CSS property", priority: 62, options: [
+      { value: "auto", label: "Auto" },
+      { value: "fixed", label: "Fixed" },
+    ]},
     { name: "stickyHeader", type: "boolean", label: "Sticky Header", category: "behavior", description: "Make header sticky", priority: 60, defaultValue: false },
+    { name: "stickyHeaderOffset", type: "string", label: "Sticky Header Offset", category: "layout", description: "Offset from top when sticky", priority: 58 },
+    { name: "tabularNums", type: "boolean", label: "Tabular Nums", category: "style", description: "Use tabular-nums font variant", priority: 55, defaultValue: false },
+    { name: "borderColor", type: "color", label: "Border Color", category: "style", description: "Color of table borders", priority: 50, options: colorOptions },
     ...baseBoxProps,
   ],
 
@@ -1430,6 +1559,10 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "label", type: "string", label: "Label", category: "content", description: "Radio label", priority: 100 },
     { name: "description", type: "string", label: "Description", category: "content", description: "Description below label", priority: 95 },
     { name: "error", type: "string", label: "Error", category: "content", description: "Error message", priority: 90 },
+    { name: "variant", type: "select", label: "Variant", category: "style", description: "Radio variant", priority: 88, options: [
+      { value: "filled", label: "Filled" },
+      { value: "outline", label: "Outline" },
+    ]},
     { name: "size", type: "size", label: "Size", category: "style", description: "Radio size", priority: 85, options: sizeOptions },
     { name: "color", type: "color", label: "Color", category: "style", description: "Radio color when checked", priority: 80, options: colorOptions },
     { name: "radius", type: "size", label: "Radius", category: "style", description: "Border radius", priority: 75, options: sizeOptions },
@@ -1446,6 +1579,8 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
     { name: "description", type: "string", label: "Description", category: "content", description: "Group description", priority: 95 },
     { name: "error", type: "string", label: "Error", category: "content", description: "Error message", priority: 90 },
     { name: "size", type: "size", label: "Size", category: "style", description: "Radio size", priority: 85, options: sizeOptions },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", description: "Add required attribute", priority: 80, defaultValue: false },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", description: "Display asterisk", priority: 75, defaultValue: false },
     ...baseBoxProps,
   ],
 
@@ -1460,6 +1595,772 @@ export const componentPropsMap: Record<string, PropDefinition[]> = {
       { value: "1.5rem", label: "1.5rem" },
     ]},
     { name: "strokeWidth", type: "number", label: "Stroke Width", category: "style", description: "Icon stroke width", priority: 70 },
+  ],
+
+  // ===== NEW COMPONENTS =====
+
+  // Inputs - New Components
+  AngleSlider: [
+    { name: "size", type: "number", label: "Size", category: "style", priority: 100, description: "Slider size in px", defaultValue: 60 },
+    { name: "thumbSize", type: "number", label: "Thumb Size", category: "style", priority: 95, description: "Thumb size in px" },
+    { name: "step", type: "number", label: "Step", category: "behavior", priority: 90, description: "Step between values", defaultValue: 1 },
+    { name: "withLabel", type: "boolean", label: "With Label", category: "content", priority: 85, description: "Display label inside slider", defaultValue: true },
+    { name: "restrictToMarks", type: "boolean", label: "Restrict to Marks", category: "behavior", priority: 80, description: "Allow selection only from marks array", defaultValue: false },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 70 },
+    ...baseBoxProps,
+  ],
+
+  Rating: [
+    { name: "count", type: "number", label: "Count", category: "content", priority: 100, description: "Number of controls", defaultValue: 5 },
+    { name: "fractions", type: "number", label: "Fractions", category: "behavior", priority: 95, description: "Number of fractions each item can be divided into", defaultValue: 1 },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90, description: "Rating color" },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "highlightSelectedOnly", type: "boolean", label: "Highlight Selected Only", category: "behavior", priority: 80, description: "Only selected symbol changes to full", defaultValue: false },
+    { name: "readOnly", type: "boolean", label: "Read Only", category: "behavior", priority: 75, description: "User cannot interact", defaultValue: false },
+    ...baseBoxProps,
+  ],
+
+  Chip: [
+    { name: "children", type: "children", label: "Label", category: "content", priority: 100 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 95, options: [
+      { value: "filled", label: "Filled" },
+      { value: "outline", label: "Outline" },
+      { value: "light", label: "Light" },
+    ]},
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "type", type: "select", label: "Type", category: "behavior", priority: 75, options: [
+      { value: "checkbox", label: "Checkbox" },
+      { value: "radio", label: "Radio" },
+    ]},
+    { name: "checked", type: "boolean", label: "Checked", category: "behavior", defaultValue: false, priority: 70 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", defaultValue: false, priority: 65, description: "Adjusts text color based on background" },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 60 },
+    ...baseBoxProps,
+  ],
+
+  ChipGroup: [
+    { name: "multiple", type: "boolean", label: "Multiple", category: "behavior", defaultValue: false, priority: 100, description: "Allow multiple selection" },
+    ...baseBoxProps,
+  ],
+
+  CheckboxGroup: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", description: "Add required attribute", priority: 80, defaultValue: false },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", description: "Display asterisk", priority: 75, defaultValue: false },
+    ...baseBoxProps,
+  ],
+
+  ColorPicker: [
+    { name: "format", type: "select", label: "Format", category: "behavior", priority: 100, options: [
+      { value: "hex", label: "Hex" },
+      { value: "rgb", label: "RGB" },
+      { value: "rgba", label: "RGBA" },
+      { value: "hsl", label: "HSL" },
+      { value: "hsla", label: "HSLA" },
+    ]},
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 95 },
+    { name: "withPicker", type: "boolean", label: "With Picker", category: "behavior", defaultValue: true, priority: 90 },
+    { name: "fullWidth", type: "boolean", label: "Full Width", category: "layout", defaultValue: false, priority: 85 },
+    { name: "swatchesPerRow", type: "number", label: "Swatches Per Row", category: "layout", priority: 80, description: "Number of swatches per row", defaultValue: 7 },
+    { name: "focusable", type: "boolean", label: "Focusable", category: "behavior", priority: 75, description: "Interactive elements are focusable", defaultValue: true },
+    ...baseBoxProps,
+  ],
+
+  Fieldset: [
+    { name: "legend", type: "string", label: "Legend", category: "content", priority: 100, description: "Fieldset legend" },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 90, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 85 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  Input: [
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 100 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", priority: 95 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 75, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 70 },
+    { name: "error", type: "boolean", label: "Error", category: "behavior", defaultValue: false, priority: 65 },
+    ...baseBoxProps,
+  ],
+
+  InputWrapper: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 80 },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 75 },
+    ...baseBoxProps,
+  ],
+
+  JsonInput: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 85 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 80 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 75 },
+    { name: "minRows", type: "number", label: "Min Rows", category: "layout", priority: 70 },
+    { name: "maxRows", type: "number", label: "Max Rows", category: "layout", priority: 65 },
+    { name: "autosize", type: "boolean", label: "Autosize", category: "behavior", defaultValue: false, priority: 60 },
+    { name: "formatOnBlur", type: "boolean", label: "Format on Blur", category: "behavior", defaultValue: false, priority: 55 },
+    { name: "validationError", type: "string", label: "Validation Error", category: "content", priority: 50 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 45 },
+    ...baseBoxProps,
+  ],
+
+  NativeSelect: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Select options" },
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 75, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 70 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 65 },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 60 },
+    ...baseBoxProps,
+  ],
+
+  PinInput: [
+    { name: "length", type: "number", label: "Length", category: "layout", defaultValue: 4, priority: 100, description: "Number of inputs" },
+    { name: "type", type: "select", label: "Type", category: "behavior", priority: 95, options: [
+      { value: "alphanumeric", label: "Alphanumeric" },
+      { value: "number", label: "Number" },
+      { value: "regexp", label: "Regexp" },
+    ]},
+    { name: "mask", type: "boolean", label: "Mask", category: "behavior", defaultValue: false, priority: 90, description: "Hide input values" },
+    { name: "oneTimeCode", type: "boolean", label: "One Time Code", category: "behavior", defaultValue: false, priority: 85 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 80 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 75 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 70 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 65 },
+    { name: "error", type: "boolean", label: "Error", category: "behavior", defaultValue: false, priority: 60 },
+    ...baseBoxProps,
+  ],
+
+  SegmentedControl: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Segment options" },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 100 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 95 },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "fullWidth", type: "boolean", label: "Full Width", category: "layout", defaultValue: false, priority: 85 },
+    { name: "orientation", type: "select", label: "Orientation", category: "layout", priority: 80, options: [
+      { value: "horizontal", label: "Horizontal" },
+      { value: "vertical", label: "Vertical" },
+    ]},
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 75 },
+    { name: "readOnly", type: "boolean", label: "Read Only", category: "behavior", defaultValue: false, priority: 70 },
+    { name: "withItemsBorders", type: "boolean", label: "With Items Borders", category: "style", defaultValue: true, priority: 65 },
+    ...baseBoxProps,
+  ],
+
+  SwitchGroup: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", description: "Add required attribute", priority: 80, defaultValue: false },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", description: "Display asterisk", priority: 75, defaultValue: false },
+    ...baseBoxProps,
+  ],
+
+  // Combobox Components
+  Autocomplete: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Autocomplete suggestions" },
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 85 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", priority: 80 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", priority: 75 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 65 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 60, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "limit", type: "number", label: "Limit", category: "behavior", priority: 57, description: "Maximum options to display" },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 55 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 50 },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 45 },
+    ...baseBoxProps,
+  ],
+
+  Combobox: [
+    { name: "store", type: "string", label: "Store", category: "behavior", priority: 100, description: "Combobox store from useCombobox hook" },
+    { name: "position", type: "select", label: "Position", category: "layout", priority: 90, options: [
+      { value: "bottom", label: "Bottom" },
+      { value: "top", label: "Top" },
+      { value: "left", label: "Left" },
+      { value: "right", label: "Right" },
+    ]},
+    { name: "offset", type: "number", label: "Offset", category: "layout", priority: 85 },
+    { name: "withinPortal", type: "boolean", label: "Within Portal", category: "behavior", defaultValue: true, priority: 80 },
+    { name: "width", type: "select", label: "Width", category: "layout", priority: 75, options: [
+      { value: "target", label: "Target" },
+      { value: "max-content", label: "Max Content" },
+    ]},
+    { name: "resetSelectionOnOptionHover", type: "boolean", label: "Reset Selection on Hover", category: "behavior", defaultValue: false, priority: 70 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxTarget: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxDropdown: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxOptions: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxOption: [
+    { name: "value", type: "string", label: "Value", category: "content", priority: 100, description: "Option value" },
+    { name: "active", type: "boolean", label: "Active", category: "behavior", defaultValue: false, priority: 90 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 85 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxSearch: [
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxEmpty: [
+    { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxChevron: [
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 100 },
+    { name: "error", type: "boolean", label: "Error", category: "behavior", defaultValue: false, priority: 90 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxHeader: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxFooter: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxGroup: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  ComboboxEventsTarget: [
+    ...baseBoxProps,
+  ],
+
+  ComboboxDropdownTarget: [
+    ...baseBoxProps,
+  ],
+
+  PillGroup: [
+    { name: "gap", type: "spacing", label: "Gap", category: "layout", options: spacingOptions, priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  PillsInput: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 75, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 70 },
+    ...baseBoxProps,
+  ],
+
+  PillsInputField: [
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 100 },
+    { name: "type", type: "select", label: "Type", category: "behavior", priority: 90, options: [
+      { value: "visible", label: "Visible" },
+      { value: "hidden", label: "Hidden" },
+    ]},
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 85 },
+    ...baseBoxProps,
+  ],
+
+  TagsInput: [
+    { name: "data", type: "comboboxData", label: "Data", category: "content", priority: 105, description: "Autocomplete suggestions for tags" },
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "description", type: "string", label: "Description", category: "content", priority: 95 },
+    { name: "placeholder", type: "string", label: "Placeholder", category: "content", priority: 90 },
+    { name: "error", type: "string", label: "Error", category: "content", priority: 85 },
+    { name: "leftSection", type: "slot", label: "Left Section", category: "content", priority: 80 },
+    { name: "rightSection", type: "slot", label: "Right Section", category: "content", priority: 75 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 70 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 65 },
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 60, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "unstyled", label: "Unstyled" },
+    ]},
+    { name: "maxTags", type: "number", label: "Max Tags", category: "behavior", priority: 55 },
+    { name: "allowDuplicates", type: "boolean", label: "Allow Duplicates", category: "behavior", defaultValue: false, priority: 50 },
+    { name: "acceptValueOnBlur", type: "boolean", label: "Accept Value on Blur", category: "behavior", defaultValue: true, priority: 48, description: "Add value when input loses focus" },
+    { name: "splitChars", type: "string", label: "Split Chars", category: "behavior", priority: 46, description: "Characters that trigger tag creation (e.g. ',')" },
+    { name: "clearable", type: "boolean", label: "Clearable", category: "behavior", defaultValue: false, priority: 45 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 40 },
+    { name: "required", type: "boolean", label: "Required", category: "behavior", defaultValue: false, priority: 35 },
+    { name: "withAsterisk", type: "boolean", label: "With Asterisk", category: "style", defaultValue: false, priority: 30 },
+    ...baseBoxProps,
+  ],
+
+  // Buttons - New Components
+  ActionIconGroup: [
+    { name: "orientation", type: "select", label: "Orientation", category: "layout", priority: 100, options: [
+      { value: "horizontal", label: "Horizontal" },
+      { value: "vertical", label: "Vertical" },
+    ]},
+    { name: "borderWidth", type: "number", label: "Border Width", category: "style", priority: 90 },
+    ...baseBoxProps,
+  ],
+
+  ButtonGroup: [
+    { name: "orientation", type: "select", label: "Orientation", category: "layout", priority: 100, options: [
+      { value: "horizontal", label: "Horizontal" },
+      { value: "vertical", label: "Vertical" },
+    ]},
+    { name: "borderWidth", type: "number", label: "Border Width", category: "style", priority: 90 },
+    ...baseBoxProps,
+  ],
+
+  FileButton: [
+    { name: "accept", type: "string", label: "Accept", category: "behavior", priority: 100, description: "Accepted file types, e.g. image/png,image/jpeg" },
+    { name: "multiple", type: "boolean", label: "Multiple", category: "behavior", defaultValue: false, priority: 95, description: "Allow picking more than one file" },
+    { name: "capture", type: "select", label: "Capture", category: "behavior", priority: 90, description: "Capture from camera/device", options: [
+      { value: "user", label: "User (front camera)" },
+      { value: "environment", label: "Environment (back camera)" },
+    ]},
+    { name: "name", type: "string", label: "Name", category: "behavior", priority: 85, description: "Input name attribute" },
+    { name: "form", type: "string", label: "Form", category: "behavior", priority: 80, description: "Input form attribute" },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 75 },
+    ...baseBoxProps,
+  ],
+
+  UnstyledButton: [
+    { name: "children", type: "children", label: "Content", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  // Navigation - New Components
+  Burger: [
+    { name: "opened", type: "boolean", label: "Opened", category: "behavior", defaultValue: false, priority: 100, description: "Burger state" },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 90 },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 85 },
+    { name: "lineSize", type: "number", label: "Line Size", category: "style", priority: 82, description: "Controls height of lines" },
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", priority: 80, description: "Transition duration in ms" },
+    { name: "transitionTimingFunction", type: "string", label: "Transition Timing", category: "behavior", priority: 75, description: "CSS timing function" },
+    ...baseBoxProps,
+  ],
+
+  TableOfContents: [
+    { name: "variant", type: "select", label: "Variant", category: "style", priority: 100, options: [
+      { value: "default", label: "Default" },
+      { value: "filled", label: "Filled" },
+      { value: "light", label: "Light" },
+      { value: "outline", label: "Outline" },
+    ]},
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "autoContrast", type: "boolean", label: "Auto Contrast", category: "style", priority: 75, description: "Automatically adjust text color for contrast" },
+    { name: "depthOffset", type: "spacing", label: "Depth Offset", category: "layout", options: spacingOptions, priority: 70, description: "Offset per depth level" },
+    { name: "minDepthToOffset", type: "number", label: "Min Depth to Offset", category: "layout", priority: 65, description: "Minimum depth level to apply offset" },
+    ...baseBoxProps,
+  ],
+
+  Tree: [
+    { name: "expandOnClick", type: "boolean", label: "Expand on Click", category: "behavior", defaultValue: true, priority: 100 },
+    { name: "expandOnSpace", type: "boolean", label: "Expand on Space", category: "behavior", defaultValue: false, priority: 95, description: "Expand node on space key" },
+    { name: "selectOnClick", type: "boolean", label: "Select on Click", category: "behavior", defaultValue: false, priority: 90 },
+    { name: "checkOnSpace", type: "boolean", label: "Check on Space", category: "behavior", defaultValue: false, priority: 85, description: "Check node on space key" },
+    { name: "clearSelectionOnOutsideClick", type: "boolean", label: "Clear on Outside Click", category: "behavior", defaultValue: false, priority: 80 },
+    { name: "allowRangeSelection", type: "boolean", label: "Allow Range Selection", category: "behavior", defaultValue: false, priority: 75, description: "Allow selecting range with shift+click" },
+    { name: "levelOffset", type: "spacing", label: "Level Offset", category: "layout", options: spacingOptions, priority: 70, description: "Offset per tree level" },
+    ...baseBoxProps,
+  ],
+
+  PaginationRoot: [
+    { name: "total", type: "number", label: "Total", category: "behavior", priority: 100, description: "Total pages" },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    { name: "disabled", type: "boolean", label: "Disabled", category: "behavior", defaultValue: false, priority: 75 },
+    ...baseBoxProps,
+  ],
+
+  PaginationFirst: [
+    ...baseBoxProps,
+  ],
+
+  PaginationPrevious: [
+    ...baseBoxProps,
+  ],
+
+  PaginationItems: [
+    ...baseBoxProps,
+  ],
+
+  PaginationNext: [
+    ...baseBoxProps,
+  ],
+
+  PaginationLast: [
+    ...baseBoxProps,
+  ],
+
+  StepperCompleted: [
+    { name: "children", type: "children", label: "Content", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  // Feedback - New Components
+  SemiCircleProgress: [
+    { name: "value", type: "number", label: "Value", category: "behavior", priority: 100, description: "Progress value (0-100)" },
+    { name: "size", type: "number", label: "Size", category: "style", priority: 95, description: "Size in px" },
+    { name: "thickness", type: "number", label: "Thickness", category: "style", priority: 90, description: "Thickness in px" },
+    { name: "filledSegmentColor", type: "color", label: "Filled Color", category: "style", options: colorOptions, priority: 85 },
+    { name: "emptySegmentColor", type: "color", label: "Empty Color", category: "style", options: colorOptions, priority: 80 },
+    { name: "orientation", type: "select", label: "Orientation", category: "layout", priority: 75, options: [
+      { value: "up", label: "Up" },
+      { value: "down", label: "Down" },
+    ]},
+    { name: "fillDirection", type: "select", label: "Fill Direction", category: "layout", priority: 72, options: [
+      { value: "left-to-right", label: "Left to Right" },
+      { value: "right-to-left", label: "Right to Left" },
+    ]},
+    { name: "label", type: "slot", label: "Label", category: "content", priority: 70, description: "Label content" },
+    { name: "labelPosition", type: "select", label: "Label Position", category: "layout", priority: 65, options: [
+      { value: "center", label: "Center" },
+      { value: "bottom", label: "Bottom" },
+    ]},
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", priority: 60, description: "Animation duration in ms" },
+    ...baseBoxProps,
+  ],
+
+  ProgressRoot: [
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 100 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 90 },
+    ...baseBoxProps,
+  ],
+
+  ProgressSection: [
+    { name: "value", type: "number", label: "Value", category: "behavior", priority: 100, description: "Section value" },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "striped", type: "boolean", label: "Striped", category: "style", defaultValue: false, priority: 85 },
+    { name: "animated", type: "boolean", label: "Animated", category: "behavior", defaultValue: false, priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  ProgressLabel: [
+    { name: "children", type: "children", label: "Text", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  // Overlays - New Components
+  Affix: [
+    { name: "position", type: "select", label: "Position", category: "layout", priority: 100, options: [
+      { value: "bottom-right", label: "Bottom Right" },
+      { value: "bottom-left", label: "Bottom Left" },
+      { value: "top-right", label: "Top Right" },
+      { value: "top-left", label: "Top Left" },
+    ]},
+    { name: "zIndex", type: "number", label: "Z-Index", category: "layout", priority: 90 },
+    { name: "withinPortal", type: "boolean", label: "Within Portal", category: "behavior", defaultValue: true, priority: 85 },
+    ...baseBoxProps,
+  ],
+
+  Dialog: [
+    { name: "opened", type: "boolean", label: "Opened", category: "behavior", defaultValue: false, priority: 100 },
+    { name: "position", type: "select", label: "Position", category: "layout", priority: 95, options: [
+      { value: "bottom-right", label: "Bottom Right" },
+      { value: "bottom-left", label: "Bottom Left" },
+      { value: "top-right", label: "Top Right" },
+      { value: "top-left", label: "Top Left" },
+      { value: "bottom-center", label: "Bottom Center" },
+      { value: "top-center", label: "Top Center" },
+    ]},
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 90 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 85 },
+    { name: "withBorder", type: "boolean", label: "With Border", category: "style", defaultValue: true, priority: 80 },
+    { name: "withCloseButton", type: "boolean", label: "With Close Button", category: "behavior", defaultValue: true, priority: 75 },
+    { name: "transitionProps", type: "string", label: "Transition Props", category: "behavior", priority: 70 },
+    ...baseBoxProps,
+  ],
+
+  FloatingIndicator: [
+    { name: "transitionDuration", type: "number", label: "Transition Duration", category: "behavior", priority: 100, description: "Transition duration in ms" },
+    ...baseBoxProps,
+  ],
+
+  LoadingOverlay: [
+    { name: "visible", type: "boolean", label: "Visible", category: "behavior", defaultValue: false, priority: 100 },
+    { name: "loaderProps", type: "string", label: "Loader Props", category: "style", priority: 90, description: "Props for Loader component" },
+    { name: "overlayProps", type: "string", label: "Overlay Props", category: "style", priority: 85, description: "Props for Overlay component" },
+    { name: "zIndex", type: "number", label: "Z-Index", category: "layout", priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  Overlay: [
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 100, description: "Overlay color" },
+    { name: "backgroundOpacity", type: "number", label: "Opacity", category: "style", priority: 95, description: "Background opacity (0-1)" },
+    { name: "blur", type: "number", label: "Blur", category: "style", priority: 90, description: "Blur amount in px" },
+    { name: "gradient", type: "string", label: "Gradient", category: "style", priority: 85, description: "CSS gradient" },
+    { name: "radius", type: "size", label: "Radius", category: "style", priority: 82, options: sizeOptions, description: "Border radius" },
+    { name: "center", type: "boolean", label: "Center", category: "layout", defaultValue: false, priority: 80, description: "Center children" },
+    { name: "fixed", type: "boolean", label: "Fixed", category: "layout", defaultValue: false, priority: 75 },
+    { name: "zIndex", type: "number", label: "Z-Index", category: "layout", priority: 70 },
+    ...baseBoxProps,
+  ],
+
+  DrawerRoot: [
+    { name: "opened", type: "boolean", label: "Opened", category: "behavior", defaultValue: false, priority: 100 },
+    { name: "position", type: "select", label: "Position", category: "layout", priority: 95, options: [
+      { value: "left", label: "Left" },
+      { value: "right", label: "Right" },
+      { value: "top", label: "Top" },
+      { value: "bottom", label: "Bottom" },
+    ]},
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 90 },
+    { name: "offset", type: "number", label: "Offset", category: "layout", priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  DrawerOverlay: [
+    ...baseBoxProps,
+  ],
+
+  DrawerContent: [
+    ...baseBoxProps,
+  ],
+
+  DrawerHeader: [
+    ...baseBoxProps,
+  ],
+
+  DrawerTitle: [
+    { name: "children", type: "children", label: "Title", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  DrawerCloseButton: [
+    ...baseBoxProps,
+  ],
+
+  DrawerBody: [
+    ...baseBoxProps,
+  ],
+
+  ModalRoot: [
+    { name: "opened", type: "boolean", label: "Opened", category: "behavior", defaultValue: false, priority: 100 },
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 95 },
+    { name: "centered", type: "boolean", label: "Centered", category: "layout", defaultValue: false, priority: 90 },
+    { name: "fullScreen", type: "boolean", label: "Full Screen", category: "layout", defaultValue: false, priority: 85 },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  ModalOverlay: [
+    ...baseBoxProps,
+  ],
+
+  ModalContent: [
+    ...baseBoxProps,
+  ],
+
+  ModalHeader: [
+    ...baseBoxProps,
+  ],
+
+  ModalTitle: [
+    { name: "children", type: "children", label: "Title", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  ModalCloseButton: [
+    ...baseBoxProps,
+  ],
+
+  ModalBody: [
+    ...baseBoxProps,
+  ],
+
+  TooltipFloating: [
+    { name: "label", type: "string", label: "Label", category: "content", priority: 100 },
+    { name: "color", type: "color", label: "Color", category: "style", options: colorOptions, priority: 90 },
+    { name: "position", type: "select", label: "Position", category: "layout", priority: 85, options: [
+      { value: "top", label: "Top" },
+      { value: "bottom", label: "Bottom" },
+      { value: "left", label: "Left" },
+      { value: "right", label: "Right" },
+    ]},
+    { name: "offset", type: "number", label: "Offset", category: "layout", priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  TooltipGroup: [
+    { name: "openDelay", type: "number", label: "Open Delay", category: "behavior", priority: 100, description: "Open delay in ms" },
+    { name: "closeDelay", type: "number", label: "Close Delay", category: "behavior", priority: 95, description: "Close delay in ms" },
+    ...baseBoxProps,
+  ],
+
+  // Data display - New Components
+  AccordionChevron: [
+    { name: "size", type: "size", label: "Size", category: "style", options: sizeOptions, priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  AvatarGroup: [
+    { name: "spacing", type: "spacing", label: "Spacing", category: "layout", options: spacingOptions, priority: 100, description: "Negative spacing between avatars" },
+    ...baseBoxProps,
+  ],
+
+  ColorSwatch: [
+    { name: "color", type: "string", label: "Color", category: "style", priority: 100, description: "Swatch color (CSS color value)" },
+    { name: "size", type: "string", label: "Size", category: "style", priority: 95, description: "Size in px or CSS value" },
+    { name: "radius", type: "size", label: "Radius", category: "style", options: sizeOptions, priority: 90 },
+    { name: "withShadow", type: "boolean", label: "With Shadow", category: "style", defaultValue: true, priority: 85 },
+    ...baseBoxProps,
+  ],
+
+  NumberFormatter: [
+    { name: "value", type: "number", label: "Value", category: "content", priority: 100, description: "Number to format" },
+    { name: "prefix", type: "string", label: "Prefix", category: "content", priority: 95, description: "Prefix before value" },
+    { name: "suffix", type: "string", label: "Suffix", category: "content", priority: 90, description: "Suffix after value" },
+    { name: "thousandSeparator", type: "string", label: "Thousand Separator", category: "behavior", priority: 85 },
+    { name: "decimalSeparator", type: "string", label: "Decimal Separator", category: "behavior", priority: 80 },
+    { name: "decimalScale", type: "number", label: "Decimal Scale", category: "behavior", priority: 75 },
+    { name: "fixedDecimalScale", type: "boolean", label: "Fixed Decimal Scale", category: "behavior", defaultValue: false, priority: 70 },
+    { name: "allowNegative", type: "boolean", label: "Allow Negative", category: "behavior", description: "Allow negative values", defaultValue: true, priority: 65 },
+    { name: "thousandsGroupStyle", type: "select", label: "Thousands Group Style", category: "behavior", description: "Grouping style", priority: 60, options: [
+      { value: "none", label: "None" },
+      { value: "thousand", label: "Thousand" },
+      { value: "lakh", label: "Lakh" },
+      { value: "wan", label: "Wan" },
+    ]},
+    ...baseBoxProps,
+  ],
+
+  // Typography - New Components
+  TableTfoot: [
+    ...baseBoxProps,
+  ],
+
+  TableCaption: [
+    { name: "children", type: "children", label: "Caption", category: "content", priority: 100 },
+    ...baseBoxProps,
+  ],
+
+  TableScrollContainer: [
+    { name: "minWidth", type: "string", label: "Min Width", category: "layout", priority: 100, description: "Min width for scrolling" },
+    { name: "type", type: "select", label: "Type", category: "behavior", priority: 90, options: [
+      { value: "auto", label: "Auto" },
+      { value: "always", label: "Always" },
+      { value: "scroll", label: "Scroll" },
+      { value: "hover", label: "Hover" },
+      { value: "never", label: "Never" },
+    ]},
+    ...baseBoxProps,
+  ],
+
+  // Miscellaneous - New Components
+  FocusTrap: [
+    { name: "active", type: "boolean", label: "Active", category: "behavior", defaultValue: true, priority: 100, description: "Enable focus trap" },
+    ...baseBoxProps,
+  ],
+
+  Portal: [
+    { name: "target", type: "string", label: "Target", category: "behavior", priority: 100, description: "Portal target element" },
+    { name: "reuseTargetNode", type: "boolean", label: "Reuse Target Node", category: "behavior", description: "Render all portals in same DOM node", priority: 90, defaultValue: true },
+    ...baseBoxProps,
+  ],
+
+  ScrollAreaAutosize: [
+    { name: "type", type: "select", label: "Type", category: "behavior", priority: 100, options: [
+      { value: "auto", label: "Auto" },
+      { value: "always", label: "Always" },
+      { value: "scroll", label: "Scroll" },
+      { value: "hover", label: "Hover" },
+      { value: "never", label: "Never" },
+    ]},
+    { name: "scrollbars", type: "select", label: "Scrollbars", category: "behavior", priority: 95, options: [
+      { value: "x", label: "Horizontal" },
+      { value: "y", label: "Vertical" },
+      { value: "xy", label: "Both" },
+    ]},
+    { name: "maxHeight", type: "string", label: "Max Height", category: "layout", priority: 90 },
+    { name: "offsetScrollbars", type: "boolean", label: "Offset Scrollbars", category: "behavior", defaultValue: false, priority: 85 },
+    ...baseBoxProps,
+  ],
+
+  Transition: [
+    { name: "mounted", type: "boolean", label: "Mounted", category: "behavior", defaultValue: false, priority: 100, description: "Transition state" },
+    { name: "transition", type: "select", label: "Transition", category: "style", priority: 95, options: [
+      { value: "fade", label: "Fade" },
+      { value: "scale", label: "Scale" },
+      { value: "scale-y", label: "Scale Y" },
+      { value: "scale-x", label: "Scale X" },
+      { value: "skew-up", label: "Skew Up" },
+      { value: "skew-down", label: "Skew Down" },
+      { value: "rotate-left", label: "Rotate Left" },
+      { value: "rotate-right", label: "Rotate Right" },
+      { value: "slide-down", label: "Slide Down" },
+      { value: "slide-up", label: "Slide Up" },
+      { value: "slide-left", label: "Slide Left" },
+      { value: "slide-right", label: "Slide Right" },
+      { value: "pop", label: "Pop" },
+      { value: "pop-bottom-left", label: "Pop Bottom Left" },
+      { value: "pop-bottom-right", label: "Pop Bottom Right" },
+      { value: "pop-top-left", label: "Pop Top Left" },
+      { value: "pop-top-right", label: "Pop Top Right" },
+    ]},
+    { name: "duration", type: "number", label: "Duration", category: "behavior", priority: 90, description: "Duration in ms" },
+    { name: "exitDuration", type: "number", label: "Exit Duration", category: "behavior", priority: 88, description: "Exit transition duration in ms" },
+    { name: "enterDelay", type: "number", label: "Enter Delay", category: "behavior", priority: 86, description: "Delay before enter transition" },
+    { name: "exitDelay", type: "number", label: "Exit Delay", category: "behavior", priority: 84, description: "Delay before exit transition" },
+    { name: "timingFunction", type: "string", label: "Timing Function", category: "behavior", priority: 82 },
+    { name: "keepMounted", type: "boolean", label: "Keep Mounted", category: "behavior", defaultValue: false, priority: 80 },
+    ...baseBoxProps,
+  ],
+
+  VisuallyHidden: [
+    { name: "children", type: "children", label: "Content", category: "content", priority: 100, description: "Visually hidden content" },
+    ...baseBoxProps,
   ],
 };
 

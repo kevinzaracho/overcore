@@ -3,10 +3,10 @@
  *
  * Sidebar for the page editor with:
  * - Node tree with infinite nesting
- * - Preview panel
  * - Add root component button
  * 
  * Note: Header with menu is now provided via Shell's sidebarHeader prop.
+ * Note: Preview button is now in the header via PreviewPopoverButton.
  */
 
 import {
@@ -20,14 +20,10 @@ import { usePageEditorContext } from "../context/PageEditorContext";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { createNodeWithDefaults } from "@features/pages/default-props";
-import { PreviewPanel } from "./PreviewPanel";
 
 export function PageEditorSidebar() {
   const { t } = useTranslation("editor");
-  const {
-    pageId,
-    addNode,
-  } = usePageEditorContext();
+  const { addNode } = usePageEditorContext();
 
   const handleAddRootComponent = useCallback(
     (type: string) => {
@@ -41,7 +37,7 @@ export function PageEditorSidebar() {
     <Box
       h="100%"
       display="grid"
-      style={{ gridTemplateRows: "1fr auto auto auto" }}
+      style={{ gridTemplateRows: "1fr auto auto" }}
     >
       {/* Scrollable Component Tree */}
       <ScrollArea
@@ -55,12 +51,6 @@ export function PageEditorSidebar() {
           <PageNodeTree showAddButton={false} />
         </Box>
       </ScrollArea>
-
-      {/* Divider */}
-      <Divider />
-
-      {/* Preview Panel */}
-      <PreviewPanel pageId={pageId} />
 
       {/* Divider */}
       <Divider />
