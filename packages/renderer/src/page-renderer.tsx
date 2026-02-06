@@ -11,8 +11,8 @@ import type { ReactNode, ElementType } from "react";
 import { createElement, Fragment } from "react";
 import { Box, Alert } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
-import type { PageNode } from "@shared/schemas";
-import { getComponentSlotProps } from "@shared/constants";
+import type { PageNode } from "@overcore/shared/schemas";
+import { getComponentSlotProps } from "@overcore/shared/constants";
 import { mantineComponentsMap } from "./mantine-components";
 import { fillRequiredProps } from "./required-props";
 import { TablerIcon } from "./components/TablerIcon";
@@ -258,7 +258,6 @@ export function renderPageNode(
     processedProps.opened = true;
     // Handle close to toggle _forceOpen off
     processedProps.onClose = () => {
-      console.log('[PageRenderer] onClose called for overlay:', node.id, 'onCloseOverlay:', !!onCloseOverlay);
       onCloseOverlay?.(node.id);
     };
     

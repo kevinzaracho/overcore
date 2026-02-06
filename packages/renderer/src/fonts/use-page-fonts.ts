@@ -8,7 +8,7 @@
  */
 
 import { useMemo } from "react";
-import type { PageNode } from "@shared/schemas";
+import type { PageNode } from "@overcore/shared/schemas";
 import { useFonts } from "@overcore/fonts";
 
 /**
