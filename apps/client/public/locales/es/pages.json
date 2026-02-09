@@ -51,8 +51,6 @@
   "componentNotRecognized": "El tipo de componente \"{{type}}\" no es reconocido",
   "hideComponent": "Ocultar",
   "showComponent": "Mostrar",
-  "openInEditor": "Abrir en editor",
-  "closeInEditor": "Cerrar en editor",
   "duplicate": "Duplicar",
   "move": "Mover",
   "moveUp": "Mover arriba",

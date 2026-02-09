@@ -34,8 +34,6 @@ import {
   IconCopy,
   IconDevices,
   IconDotsVertical,
-  IconExternalLink,
-  IconExternalLinkOff,
   IconEye,
   IconEyeOff,
   IconPalette,
@@ -64,7 +62,6 @@ import {
   type PropDefinition,
 } from "@features/pages/mantine-props";
 import type { PageNode } from "@shared/schemas";
-import { overlayComponents } from "@renderer/page-renderer";
 
 // Import prop controls
 import {
@@ -615,7 +612,6 @@ function NodeHeader({
   onUpdateLabel,
   onDuplicate,
   onToggleVisibility,
-  onToggleForceOpen,
   onMoveUp,
   onMoveDown,
   onMoveToStart,
@@ -624,8 +620,6 @@ function NodeHeader({
   canMoveDown,
   canMove,
   isHidden,
-  isForceOpen,
-  isOverlayComponent,
 }: {
   node: PageNode;
   slotName?: string | null;
@@ -634,7 +628,6 @@ function NodeHeader({
   onUpdateLabel: (label: string) => void;
   onDuplicate: () => void;
   onToggleVisibility: () => void;
-  onToggleForceOpen: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
   onMoveToStart: () => void;
@@ -643,8 +636,6 @@ function NodeHeader({
   canMoveDown: boolean;
   canMove: boolean;
   isHidden: boolean;
-  isForceOpen: boolean;
-  isOverlayComponent: boolean;
 }) {
   const { t } = useTranslation("editor");
   const { t: tPages } = useTranslation("pages");
@@ -760,18 +751,6 @@ function NodeHeader({
               >
                 {isHidden ? tPages("showComponent") : tPages("hideComponent")}
               </Menu.Item>
-
-              {isOverlayComponent && (
-                <Menu.Item
-                  leftSection={isForceOpen ? <IconExternalLinkOff size="0.875rem" /> : <IconExternalLink size="0.875rem" />}
-                  onClick={() => {
-                    setMenuOpened(false);
-                    onToggleForceOpen();
-                  }}
-                >
-                  {isForceOpen ? tPages("closeInEditor") : tPages("openInEditor")}
-                </Menu.Item>
-              )}
 
               <Menu.Item
                 leftSection={<IconCopy size="0.875rem" />}
@@ -1350,8 +1329,6 @@ export function PageEditorInspector() {
   const canMoveDown = nodeIndex < siblings.length - 1;
   const canMove = siblings.length > 1;
   const isHidden = selectedNode?.meta?._hidden === true;
-  const isForceOpen = selectedNode?.meta?._forceOpen === true;
-  const isOverlayComponent = selectedNode ? overlayComponents.has(selectedNode.type) : false;
 
   const handleUpdateLabel = useCallback((label: string) => {
     if (!selectedNodeId) return;
@@ -1376,11 +1353,6 @@ export function PageEditorInspector() {
     if (!selectedNodeId) return;
     toggleNodeVisibility(selectedNodeId);
   }, [toggleNodeVisibility, selectedNodeId]);
-
-  const handleToggleForceOpen = useCallback(() => {
-    if (!selectedNodeId) return;
-    updateNodeMeta(selectedNodeId, { _forceOpen: !isForceOpen });
-  }, [updateNodeMeta, selectedNodeId, isForceOpen]);
 
   const handleMoveUp = useCallback(() => {
     if (!selectedNodeId) return;
@@ -1448,7 +1420,6 @@ export function PageEditorInspector() {
             onUpdateLabel={handleUpdateLabel}
             onDuplicate={handleDuplicate}
             onToggleVisibility={handleToggleVisibility}
-            onToggleForceOpen={handleToggleForceOpen}
             onMoveUp={handleMoveUp}
             onMoveDown={handleMoveDown}
             onMoveToStart={handleMoveToStart}
@@ -1457,8 +1428,6 @@ export function PageEditorInspector() {
             canMoveDown={canMoveDown}
             canMove={canMove}
             isHidden={isHidden}
-            isForceOpen={isForceOpen}
-            isOverlayComponent={isOverlayComponent}
           />
           {/* key forces remount when node changes, flushing pending edits */}
           <PropsEditor key={selectedNode.id} node={selectedNode} />

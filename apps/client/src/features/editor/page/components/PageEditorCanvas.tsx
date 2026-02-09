@@ -2,7 +2,7 @@ import { Box, Paper, Center, Loader, DEFAULT_THEME, useMantineTheme } from "@man
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { renderPage } from "@renderer/page-renderer";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { usePageFonts } from "@hooks/fonts/use-page-fonts";
 
 /**
@@ -27,16 +27,7 @@ export function PageEditorCanvas() {
     usePageEditorContext();
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const previewProps = usePageEditorStore((s) => s.previewProps);
-  const updateNodeMeta = usePageEditorStore((s) => s.updateNodeMeta);
   const theme = useMantineTheme();
-  
-  // Canvas container ref for portal targeting (Modal/Drawer render inside canvas)
-  const [canvasContainer, setCanvasContainer] = useState<HTMLDivElement | null>(null);
-
-  // Callback to close overlay (toggle _forceOpen off)
-  const handleCloseOverlay = useCallback((nodeId: string) => {
-    updateNodeMeta(nodeId, { _forceOpen: false });
-  }, [updateNodeMeta]);
 
   // Extract font IDs from preview props for live preview
   const previewFontIds = useMemo(
@@ -84,15 +75,6 @@ export function PageEditorCanvas() {
   // With Ctrl/Cmd held: direct selection (bypasses NCA algorithm)
   const handleCanvasClickCapture = useCallback((e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    
-    // Allow clicks on interactive elements inside overlays (buttons, inputs, etc.)
-    // Check if we're clicking on a Mantine CloseButton or other interactive element
-    const isInteractiveElement = target.closest('button, a, input, select, textarea, [role="button"], .mantine-CloseButton-root, .mantine-Modal-close, .mantine-Drawer-close');
-    if (isInteractiveElement) {
-      // Let the click pass through to the interactive element
-      return;
-    }
-    
     const closestNode = target.closest('[data-node-id]');
     
     if (closestNode) {
@@ -223,13 +205,8 @@ export function PageEditorCanvas() {
         }}
       >
         <Box
-          ref={setCanvasContainer}
           style={{
             minHeight: "100%",
-            position: "relative",
-            // contain: layout makes this a containing block for position: fixed
-            // This traps Modal/Drawer overlays inside the canvas instead of viewport
-            contain: "layout",
             backgroundColor: getCanvasBackground(),
           }}
         >
@@ -239,8 +216,6 @@ export function PageEditorCanvas() {
             outlinedNodeId,
             fontFamilyMap,
             previewProps,
-            canvasContainer,
-            onCloseOverlay: handleCloseOverlay,
           })}
         </Box>
       </Paper>
