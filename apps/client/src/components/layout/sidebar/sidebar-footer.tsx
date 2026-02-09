@@ -9,6 +9,9 @@ import {
 import { useTranslation } from "react-i18next";
 import useOutline from "@components/outline/outline";
 import { ColorSchemeMenu } from "./color-scheme-menu";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
+import { ViewportMenuButton } from "@features/editor/page/iframe/ViewportMenuButton";
+import { VIEWPORT_PRESETS } from "@features/editor/page/iframe/IframeCanvas";
 
 export function SidebarFooter({
   rect,
@@ -19,6 +22,8 @@ export function SidebarFooter({
     <Group justify="center" py={"xs"}>
       <Group>
         <OutlineToggler />
+
+        <ViewportMenuButton />
 
         <ColorSchemeMenu />
       </Group>
@@ -62,6 +67,13 @@ function formatSize(value: number, dpr = getDevicePixelRatio()): string {
 function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
   const { t } = useTranslation("common");
   const dpr = getDevicePixelRatio();
+  const canvasSize = usePageEditorStore((s) => s.canvasSize);
+  const viewportIndex = usePageEditorStore((s) => s.viewportIndex);
+
+  // Prefer canvasSize from iframe, then viewport preset width, then container rect
+  const presetWidth = VIEWPORT_PRESETS[viewportIndex]?.width;
+  const displayWidth = canvasSize?.width ?? presetWidth ?? rect.width;
+  const displayHeight = canvasSize?.height ?? rect.height;
 
   return (
     <Group gap={"xs"}>
@@ -72,7 +84,7 @@ function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
           variant="default"
           color="blue"
         >
-          {formatSize(rect.width, dpr)}
+          {formatSize(displayWidth, dpr)}
         </Badge>
       </Tooltip>
 
@@ -83,7 +95,7 @@ function BadgeSizes({ rect }: { rect: Omit<DOMRectReadOnly, "toJSON"> }) {
           variant="default"
           color="blue"
         >
-          {formatSize(rect.height, dpr)}
+          {formatSize(displayHeight, dpr)}
         </Badge>
       </Tooltip>
 

@@ -55,6 +55,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        canvas: path.resolve(__dirname, "canvas.html"),
+      },
       output: {
         manualChunks: {
           // Separate Tabler icons into their own chunk (they are ~2MB)

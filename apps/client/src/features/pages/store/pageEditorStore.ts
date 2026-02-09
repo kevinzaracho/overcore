@@ -166,6 +166,12 @@ export interface PageEditorState {
   
   /** True when inline preview mode is active (fullscreen preview) */
   isPreviewMode: boolean;
+  
+  /** Current viewport preset index (0=Desktop, 1=Tablet, 2=Mobile) for iframe canvas */
+  viewportIndex: number;
+  
+  /** Current iframe canvas dimensions (reported by the iframe) */
+  canvasSize: { width: number; height: number } | null;
 }
 
 /**
@@ -322,6 +328,12 @@ export interface PageEditorActions {
   
   /** Set the inline preview mode state */
   setPreviewMode: (isPreviewMode: boolean) => void;
+  
+  /** Set the viewport preset index */
+  setViewportIndex: (index: number) => void;
+  
+  /** Update canvas size (from iframe CANVAS_RESIZE message) */
+  setCanvasSize: (size: { width: number; height: number } | null) => void;
 }
 
 /**
@@ -649,6 +661,8 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
       saveError: false,
       previewProps: null,
       isPreviewMode: false,
+      viewportIndex: 0,
+      canvasSize: null,
     
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
@@ -1006,6 +1020,18 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
     setPreviewMode: (isPreviewMode) => {
       set((state) => {
         state.isPreviewMode = isPreviewMode;
+      });
+    },
+    
+    setViewportIndex: (index) => {
+      set((state) => {
+        state.viewportIndex = index;
+      });
+    },
+    
+    setCanvasSize: (size) => {
+      set((state) => {
+        state.canvasSize = size;
       });
     },
   })),

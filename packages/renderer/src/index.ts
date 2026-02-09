@@ -75,3 +75,15 @@ export type { TypeFontSource, TypeFontFromList } from "./fonts/types";
 
 // Theme utilities
 export { useInjectCornerShape } from "./theme/use-inject-corner-shape";
+
+// Canvas Bridge (iframe communication protocol)
+export {
+  sendToCanvas,
+  sendToParent,
+  onBridgeMessage,
+  isBridgeMessage,
+  wrapMessage,
+  type ParentToCanvasMessage,
+  type CanvasToParentMessage,
+  type BridgeMessage,
+} from "./canvas-bridge";

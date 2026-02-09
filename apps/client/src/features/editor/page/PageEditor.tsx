@@ -167,6 +167,10 @@ function PageEditorLayoutContent() {
     const isCanvasNode = target.closest('[data-node-id]');
     if (isCanvasNode) return;
     
+    // Check if click is on the iframe canvas (clicks inside iframe
+    // are handled by the CanvasRenderer via postMessage)
+    if (target.tagName === 'IFRAME' && target.title === 'Page Canvas') return;
+    
     // Clear outline for any other click
     setOutlinedNode(null);
   }, [setOutlinedNode]);
@@ -200,7 +204,9 @@ function PageEditorLayoutContent() {
             isLocalProject={isLocalProject}
           />
         ) : null,
-        actions: pageId ? <PreviewPopoverButton pageId={pageId} /> : null,
+        actions: pageId ? (
+          <PreviewPopoverButton pageId={pageId} />
+        ) : null,
       }}
     >
       <PageEditorContent />
@@ -235,6 +241,9 @@ function PageEditorLayoutContentLocal() {
     const isCanvasNode = target.closest('[data-node-id]');
     if (isCanvasNode) return;
     
+    // Check if click is on the iframe canvas
+    if (target.tagName === 'IFRAME' && target.title === 'Page Canvas') return;
+    
     setOutlinedNode(null);
   }, [setOutlinedNode]);
 
@@ -267,7 +276,9 @@ function PageEditorLayoutContentLocal() {
             isLocalProject
           />
         ) : null,
-        actions: pageId ? <PreviewPopoverButton pageId={pageId} /> : null,
+        actions: pageId ? (
+          <PreviewPopoverButton pageId={pageId} />
+        ) : null,
       }}
     >
       <PageEditorContent />

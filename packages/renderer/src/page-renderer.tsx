@@ -296,7 +296,7 @@ export function renderPageNode(
       processedProps.style = {
         ...((processedProps.style as object) ?? {}),
         outline: "2px solid var(--mantine-color-blue-5)",
-        outlineOffset: "2px",
+        outlineOffset: "-2px",
       };
     }
   }
