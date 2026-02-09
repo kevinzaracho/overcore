@@ -1,5 +1,6 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { immer } from "zustand/middleware/immer";
+import { current } from "immer";
 import { subscribeWithSelector } from "zustand/middleware";
 import { temporal, type TemporalState } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
@@ -831,8 +832,8 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         const node = findNodeById(state.nodesJson, nodeId);
         if (!node) return;
         
-        // Clone the node
-        const nodeCopy = structuredClone(node) as PageNode;
+        // Clone the node (use current() to escape immer draft proxy)
+        const nodeCopy = current(node) as PageNode;
         
         // Remove from current position
         removeNodeFromTree(state.nodesJson, nodeId);
@@ -924,7 +925,8 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
     markAsSaved: () => {
       set((state) => {
         // Update the saved state reference to current state
-        state.savedNodesJson = structuredClone(state.nodesJson);
+        // Use current() to get a plain deep copy from the immer draft
+        state.savedNodesJson = current(state.nodesJson);
         state.savedCanvasSettings = { ...state.canvasSettings };
         state.isDirty = false;
         state.isSettingsDirty = false;
