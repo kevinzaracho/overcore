@@ -55,6 +55,11 @@ export type ParentToCanvasMessage =
       fontFamilyMap: Record<string, string>;
     }
   | {
+      type: "CANVAS_INJECT_FONT_CSS";
+      /** Array of { fontId, css } for @font-face injection in iframe */
+      fonts: Array<{ fontId: string; css: string }>;
+    }
+  | {
       type: "CANVAS_SET_VIEWPORT";
       width: number | null;
       label: string;

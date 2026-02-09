@@ -11,10 +11,11 @@ import "@mantine/dropzone/styles.css";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
-import { ReactNode, useMemo } from "react";
+import { createContext, ReactNode, useContext, useMemo } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { useBrandFont } from "@hooks/fonts/use-brand-font";
 import { useFontsourceById } from "@hooks/fonts/use-fontsource-by-id";
 import { useInjectFontsourceSubset } from "@hooks/fonts/use-inject-fontsource-subset";
@@ -22,6 +23,30 @@ import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
 import { useQueryCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { useQueryLocalTheme, useQueryLocalCurrentTheme } from "@lib/storage";
 import { deepMerge } from "@lib/utils/deep-merge";
+
+/**
+ * Context that provides the raw resolved theme data (MantineThemeOverride)
+ * for the current project/theme, regardless of the editor theme toggle.
+ * Used by IframeCanvas to always send the project theme to the canvas.
+ */
+const ThemeDataContext = createContext<MantineThemeOverride | null>(null);
+
+/** Hook to access the raw project theme data (for iframe canvas) */
+export function useCurrentThemeData(): MantineThemeOverride | null {
+  return useContext(ThemeDataContext);
+}
+
+/**
+ * Context that provides a map of theme-level font IDs → resolved CSS font-family strings.
+ * e.g. { "nunito": "'Nunito', sans-serif" }
+ * Used by IframeCanvas to enrich the fontFamilyMap sent to the canvas iframe.
+ */
+const ThemeFontMapContext = createContext<Record<string, string>>({});
+
+/** Hook to access theme-level font ID → CSS font-family mapping */
+export function useThemeFontMap(): Record<string, string> {
+  return useContext(ThemeFontMapContext);
+}
 
 export function ProviderMantine({ children }: { children?: ReactNode }) {
   const { themeId, projectId } = useParams<{
@@ -176,6 +201,22 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     };
   }, [themeFontFamily, themeFontFamilyMonospace, themeHeadingsFontFamily, themeData?.headings]);
 
+  // Build a map of theme font IDs → resolved CSS font-family strings
+  // This is used by the iframe canvas to resolve theme fonts
+  const themeFontMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    if (themeFontFamily) {
+      map[themeFontFamily.id] = `'${themeFontFamily.family}', ${themeFontFamily.category}`;
+    }
+    if (themeFontFamilyMonospace) {
+      map[themeFontFamilyMonospace.id] = `'${themeFontFamilyMonospace.family}', ${themeFontFamilyMonospace.category}`;
+    }
+    if (themeHeadingsFontFamily) {
+      map[themeHeadingsFontFamily.id] = `'${themeHeadingsFontFamily.family}', ${themeHeadingsFontFamily.category}`;
+    }
+    return map;
+  }, [themeFontFamily, themeFontFamilyMonospace, themeHeadingsFontFamily]);
+
   // Merge theme with font families
   const finalTheme = useMemo(() => {
     if (!themeData) return DEFAULT_THEME;
@@ -188,18 +229,27 @@ export function ProviderMantine({ children }: { children?: ReactNode }) {
     return mergeMantineTheme(DEFAULT_THEME, baseTheme);
   }, [themeData, fontFamilies]);
 
-  return (
-    <MantineProvider defaultColorScheme="auto" theme={finalTheme}>
-      <ModalsProvider
-        labels={{
-          cancel: "Cancel",
-          confirm: "Confirm",
-        }}
-      >
-        <Notifications position="top-right" />
+  // Read editor theme toggle — when OFF, editor UI uses default theme
+  // but canvas (iframe) still gets the project theme via ThemeDataContext
+  const applyThemeToEditor = usePageEditorStore((s) => s.applyThemeToEditor);
+  const editorTheme = applyThemeToEditor ? finalTheme : DEFAULT_THEME;
 
-        {children}
-      </ModalsProvider>
-    </MantineProvider>
+  return (
+    <ThemeDataContext.Provider value={themeData ?? null}>
+    <ThemeFontMapContext.Provider value={themeFontMap}>
+      <MantineProvider defaultColorScheme="auto" theme={editorTheme}>
+        <ModalsProvider
+          labels={{
+            cancel: "Cancel",
+            confirm: "Confirm",
+          }}
+        >
+          <Notifications position="top-right" />
+
+          {children}
+        </ModalsProvider>
+      </MantineProvider>
+    </ThemeFontMapContext.Provider>
+    </ThemeDataContext.Provider>
   );
 }

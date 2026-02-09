@@ -9,7 +9,7 @@
  * calling renderPage() directly, it delegates to the isolated iframe.
  */
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import { Box, Center, Loader, useComputedColorScheme } from "@mantine/core";
 import {
   sendToCanvas,
@@ -18,6 +18,7 @@ import {
 } from "@renderer/canvas-bridge";
 import type { PageNode } from "@overcore/shared/schemas";
 import type { CanvasSettings } from "@features/pages/store/pageEditorStore";
+import { useCurrentThemeData, useThemeFontMap } from "@providers/mantine/provider";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { deepMerge } from "@lib/utils/deep-merge";
@@ -75,6 +76,14 @@ export function IframeCanvas({
   const initSentRef = useRef(false);
   const colorScheme = useComputedColorScheme();
   const setCanvasSize = usePageEditorStore((s) => s.setCanvasSize);
+  const themeFontMap = useThemeFontMap();
+
+  // Merge page-level font map (from node ff props) with theme-level font map
+  // so the iframe can resolve both node fonts AND theme fonts
+  const mergedFontFamilyMap = useMemo(
+    () => ({ ...fontFamilyMap, ...themeFontMap }),
+    [fontFamilyMap, themeFontMap]
+  );
 
   // Reset canvasSize when unmounting so sidebar footer falls back to container rect
   useEffect(() => {
@@ -82,18 +91,24 @@ export function IframeCanvas({
   }, [setCanvasSize]);
 
   // Get theme data for the iframe
-  const themeData = useThemeEditorStore((s) => s.themeData);
+  // Uses the ThemeDataContext which resolves from all sources (server queries, local, store)
+  // This already includes preview overrides when in theme editor mode
+  const contextThemeData = useCurrentThemeData();
+  // Also read store preview overrides for live theme editor preview
   const previewOverrides = useThemeEditorStore((s) => s.previewOverrides);
 
   const effectiveThemeJson = (() => {
-    if (!themeData) return null;
+    if (!contextThemeData) return null;
+    // If there are preview overrides from theme editor, merge them
+    // (ProviderMantine context already includes them, but this ensures
+    // reactivity when only previewOverrides change)
     if (previewOverrides) {
       return deepMerge(
-        themeData as Record<string, unknown>,
+        contextThemeData as Record<string, unknown>,
         previewOverrides as Record<string, unknown>
       ) as Record<string, unknown>;
     }
-    return themeData as Record<string, unknown>;
+    return contextThemeData as Record<string, unknown>;
   })();
 
   // Resolve canvas background to a CSS colour
@@ -144,9 +159,9 @@ export function IframeCanvas({
       themeJson: effectiveThemeJson,
       canvasBackground: resolveBackground(canvasSettings.backgroundColor),
       colorScheme,
-      fontFamilyMap,
+      fontFamilyMap: mergedFontFamilyMap,
     });
-  }, [nodesJson, effectiveThemeJson, canvasSettings.backgroundColor, colorScheme, fontFamilyMap, resolveBackground]);
+  }, [nodesJson, effectiveThemeJson, canvasSettings.backgroundColor, colorScheme, mergedFontFamilyMap, resolveBackground]);
 
   // ─── Sync nodesJson changes ───────────────────────────────────────
   useEffect(() => {
@@ -216,9 +231,54 @@ export function IframeCanvas({
     if (!isReady) return;
     sendToCanvas(iframeRef.current, {
       type: "CANVAS_UPDATE_FONT_MAP",
-      fontFamilyMap,
+      fontFamilyMap: mergedFontFamilyMap,
     });
-  }, [fontFamilyMap, isReady]);
+  }, [mergedFontFamilyMap, isReady]);
+
+  // ─── Mirror @font-face CSS from parent to iframe ─────────────────
+  // Fonts are injected into parent <head> as <style data-fontsource="id">.
+  // The iframe has its own document, so we mirror them via postMessage.
+  useEffect(() => {
+    if (!isReady) return;
+
+    // Collect and send all existing font styles
+    const collectAndSend = () => {
+      const styles = document.querySelectorAll<HTMLStyleElement>("style[data-fontsource]");
+      if (styles.length === 0) return;
+      const fonts = Array.from(styles).map((el) => ({
+        fontId: el.getAttribute("data-fontsource") ?? "",
+        css: el.textContent ?? "",
+      }));
+      sendToCanvas(iframeRef.current, { type: "CANVAS_INJECT_FONT_CSS", fonts });
+    };
+
+    // Send existing fonts immediately
+    collectAndSend();
+
+    // Watch for new font styles added to parent <head>
+    const observer = new MutationObserver((mutations) => {
+      const newFonts: Array<{ fontId: string; css: string }> = [];
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (
+            node instanceof HTMLStyleElement &&
+            node.hasAttribute("data-fontsource")
+          ) {
+            newFonts.push({
+              fontId: node.getAttribute("data-fontsource") ?? "",
+              css: node.textContent ?? "",
+            });
+          }
+        }
+      }
+      if (newFonts.length > 0) {
+        sendToCanvas(iframeRef.current, { type: "CANVAS_INJECT_FONT_CSS", fonts: newFonts });
+      }
+    });
+
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
+  }, [isReady]);
 
   // ─── Viewport width ──────────────────────────────────────────────
   const viewport = VIEWPORT_PRESETS[viewportIndex] ?? VIEWPORT_PRESETS[0];
@@ -228,8 +288,8 @@ export function IframeCanvas({
 
   return (
     <Box
-      h="100%"
       style={{
+        height: "100vh",
         overflow: "auto",
         backgroundColor: "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))",
         display: "flex",

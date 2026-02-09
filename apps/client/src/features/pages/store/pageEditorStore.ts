@@ -67,6 +67,8 @@ function clearDraft(pageId: string): void {
  * Used to determine if a draft has actual changes from the server data
  */
 function areNodesEqual(draft: PageNode[], serverNodes: PageNode[]): boolean {
+  // Fast path: reference equality (immer produces new refs on change)
+  if (draft === serverNodes) return true;
   try {
     return JSON.stringify(draft) === JSON.stringify(serverNodes);
   } catch (error) {
@@ -172,6 +174,9 @@ export interface PageEditorState {
   
   /** Current iframe canvas dimensions (reported by the iframe) */
   canvasSize: { width: number; height: number } | null;
+
+  /** Whether the project theme is applied to the editor UI (not just the canvas) */
+  applyThemeToEditor: boolean;
 }
 
 /**
@@ -334,6 +339,9 @@ export interface PageEditorActions {
   
   /** Update canvas size (from iframe CANVAS_RESIZE message) */
   setCanvasSize: (size: { width: number; height: number } | null) => void;
+
+  /** Toggle whether the project theme is applied to the editor UI */
+  setApplyThemeToEditor: (value: boolean) => void;
 }
 
 /**
@@ -607,6 +615,8 @@ function cloneNodeWithNewIds(node: PageNode): PageNode {
  * Used to avoid storing identical states in history
  */
 function areNodesDeepEqual(a: PageNode[], b: PageNode[]): boolean {
+  // Fast path: reference equality (immer produces new refs on change)
+  if (a === b) return true;
   try {
     return JSON.stringify(a) === JSON.stringify(b);
   } catch (error) {
@@ -663,6 +673,7 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
       isPreviewMode: false,
       viewportIndex: 0,
       canvasSize: null,
+      applyThemeToEditor: localStorage.getItem('overcore_apply_theme_to_editor') !== 'false',
     
     // Page management
     setCurrentPage: (pageId, name, nodes, settings) => {
@@ -679,7 +690,7 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         const savedSettings = {
           backgroundColor: settings?.canvas?.backgroundColor ?? DEFAULT_CANVAS_SETTINGS.backgroundColor,
         };
-        state.savedNodesJson = JSON.parse(JSON.stringify(serverNodes)); // Deep clone
+        state.savedNodesJson = structuredClone(serverNodes); // Deep clone
         state.savedCanvasSettings = { ...savedSettings };
         
         // Clear preview when loading a page
@@ -821,7 +832,7 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         if (!node) return;
         
         // Clone the node
-        const nodeCopy = JSON.parse(JSON.stringify(node)) as PageNode;
+        const nodeCopy = structuredClone(node) as PageNode;
         
         // Remove from current position
         removeNodeFromTree(state.nodesJson, nodeId);
@@ -913,7 +924,7 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
     markAsSaved: () => {
       set((state) => {
         // Update the saved state reference to current state
-        state.savedNodesJson = JSON.parse(JSON.stringify(state.nodesJson));
+        state.savedNodesJson = structuredClone(state.nodesJson);
         state.savedCanvasSettings = { ...state.canvasSettings };
         state.isDirty = false;
         state.isSettingsDirty = false;
@@ -922,7 +933,11 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
     
     checkDirtyState: () => {
       const state = get();
-      // Compare current state with saved state
+      // Fast path: reference equality (immer produces new refs when mutated)
+      if (state.nodesJson === state.savedNodesJson && state.canvasSettings === state.savedCanvasSettings) {
+        return false;
+      }
+      // Slow path: deep comparison for edge cases
       const nodesChanged = JSON.stringify(state.nodesJson) !== JSON.stringify(state.savedNodesJson);
       const settingsChanged = JSON.stringify(state.canvasSettings) !== JSON.stringify(state.savedCanvasSettings);
       return nodesChanged || settingsChanged;
@@ -1034,6 +1049,13 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         state.canvasSize = size;
       });
     },
+
+    setApplyThemeToEditor: (value) => {
+      set((state) => {
+        state.applyThemeToEditor = value;
+      });
+      localStorage.setItem('overcore_apply_theme_to_editor', String(value));
+    },
   })),
       // Temporal middleware options for undo/redo
       {
@@ -1044,10 +1066,11 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         }),
         // Limit history to 50 states to prevent memory issues
         limit: 50,
-        // Use deep equality to avoid storing identical states
+        // Use reference equality first (fast path — immer gives new refs on change)
+        // Only fall back to deep comparison when refs differ but content might be the same
         equality: (pastState, currentState) => 
-          areNodesDeepEqual(pastState.nodesJson, currentState.nodesJson) &&
-          JSON.stringify(pastState.canvasSettings) === JSON.stringify(currentState.canvasSettings),
+          (pastState.nodesJson === currentState.nodesJson || areNodesDeepEqual(pastState.nodesJson, currentState.nodesJson)) &&
+          pastState.canvasSettings === currentState.canvasSettings,
         // Throttle history updates for better performance
         // This prevents saving a new history entry on every keystroke
         handleSet: (handleSet) => {

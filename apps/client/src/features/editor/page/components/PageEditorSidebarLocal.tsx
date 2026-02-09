@@ -10,14 +10,14 @@ import {
   Divider,
   ScrollArea,
 } from "@mantine/core";
-import { useCallback } from "react";
+import { memo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { PageNodeTree } from "@features/pages/components/PageNodeTree";
 import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
 import { createNodeWithDefaults } from "@features/pages/default-props";
 
-export function PageEditorSidebarLocal() {
+export const PageEditorSidebarLocal = memo(function PageEditorSidebarLocal() {
   const { t } = useTranslation("editor");
   const { addNode } = usePageEditorContext();
 
@@ -62,4 +62,4 @@ export function PageEditorSidebarLocal() {
       </Box>
     </Box>
   );
-}
+});

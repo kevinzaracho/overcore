@@ -58,6 +58,8 @@
   "loginToManageDevices": "Sign in to manage your devices",
   "hotkeysDescription": "Keyboard shortcuts reference.",
   "comingSoon": "Coming soon",
+  "applyThemeToEditor": "Apply theme to editor",
+  "applyThemeToEditorDescription": "When enabled, the project theme is also applied to the editor UI. When disabled, only the canvas uses the project theme.",
   "notLoggedIn": "Not logged in",
   "noEmail": "No email",
   

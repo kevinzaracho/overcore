@@ -1,10 +1,9 @@
 /**
  * Preview Mode Wrapper
  *
- * Renders the page in preview mode without editor controls:
- * - Full width canvas (no sidebar or inspector)
- * - Non-editable, view-only mode
- * - Exit button to return to editor
+ * Renders the page in preview mode without editor controls.
+ * Uses an iframe (like the editor canvas) so heavy rendering
+ * doesn't block the main thread — enter/exit is near-instant.
  */
 
 import {
@@ -19,7 +18,9 @@ import {
 import { IconX, IconEye } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { renderPage } from "@renderer/page-renderer";
+import { IframeCanvas } from "../iframe/IframeCanvas";
+import { usePageFonts } from "@hooks/fonts/use-page-fonts";
+import { useMemo, useCallback } from "react";
 
 interface PreviewModeWrapperProps {
   /** Callback when user exits preview mode */
@@ -34,16 +35,23 @@ export function PreviewModeWrapper({ onExit }: PreviewModeWrapperProps) {
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const currentPageName = usePageEditorStore((s) => s.currentPageName);
 
+  // Load fonts for the preview iframe
+  const previewFontIds = useMemo(() => [] as string[], []);
+  const { fontFamilyMap } = usePageFonts(nodesJson, previewFontIds);
+
+  // No-op handlers — preview is read-only
+  const noop = useCallback(() => {}, []);
+  const noopClick = useCallback((_id: string, _ctrl: boolean) => {}, []);
+
   return (
     <Box
       style={{
         position: "relative",
         width: "100%",
-        height: "100%",
-        overflow: "auto",
+        height: "100vh",
       }}
     >
-      {/* Preview Mode Header Bar - Using Affix for proper fixed positioning */}
+      {/* Preview Mode Header Bar */}
       <Affix position={{ top: 12, left: "50%" }} zIndex={1000}>
         <Paper
           style={{
@@ -75,16 +83,18 @@ export function PreviewModeWrapper({ onExit }: PreviewModeWrapperProps) {
         </Paper>
       </Affix>
 
-      {/* Page Content - Read Only */}
-      <Box
-        style={{
-          width: "100%",
-          minHeight: "100%",
-          backgroundColor: canvasSettings?.backgroundColor || undefined,
-        }}
-      >
-        {renderPage(nodesJson, { editorMode: false })}
-      </Box>
+      {/* Page Content — rendered in iframe for performance isolation */}
+      <IframeCanvas
+        nodesJson={nodesJson}
+        selectedNodeId={null}
+        outlinedNodeId={null}
+        canvasSettings={canvasSettings}
+        fontFamilyMap={fontFamilyMap}
+        previewProps={null}
+        viewportIndex={0}
+        onNodeClicked={noopClick}
+        onEmptyClick={noop}
+      />
     </Box>
   );
 }

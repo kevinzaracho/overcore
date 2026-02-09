@@ -47,7 +47,7 @@ import {
   IconArrowBarToUp,
   IconArrowBarToDown,
 } from "@tabler/icons-react";
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, memo } from "react";
 import { useTranslation } from "react-i18next";
 import fuzzysort from "fuzzysort";
 import { usePageEditorStore, findNodeById } from "@features/pages/store/pageEditorStore";
@@ -1295,7 +1295,7 @@ function CanvasSettings() {
  * - Uses Zustand selectors for granular reactivity
  * - Actions are stable references from the store
  */
-export function PageEditorInspector() {
+export const PageEditorInspector = memo(function PageEditorInspector() {
   const { t } = useTranslation("editor");
   
   // Use Zustand selectors for granular reactivity
@@ -1435,4 +1435,4 @@ export function PageEditorInspector() {
       </ScrollArea>
     </Box>
   );
-}
+});

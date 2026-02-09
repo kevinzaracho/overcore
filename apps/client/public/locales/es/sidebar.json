@@ -58,6 +58,8 @@
   "loginToManageDevices": "Iniciá sesión para administrar tus dispositivos",
   "hotkeysDescription": "Referencia de atajos de teclado.",
   "comingSoon": "Próximamente",
+  "applyThemeToEditor": "Aplicar theme al editor",
+  "applyThemeToEditorDescription": "Cuando está activado, el theme del proyecto se aplica también al editor. Cuando está desactivado, solo el canvas usa el theme del proyecto.",
   "notLoggedIn": "No iniciaste sesión",
   "noEmail": "Sin email",
   

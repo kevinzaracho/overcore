@@ -1,6 +1,6 @@
 import { Box, Center, Group, Paper, Skeleton, Stack, Text, useComputedColorScheme } from "@mantine/core";
 import { useParams, useSearchParams } from "react-router";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, startTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { PageEditorProvider } from "./context/PageEditorProvider";
 import { PageEditorProviderLocal } from "./context/PageEditorProviderLocal";
@@ -184,7 +184,7 @@ function PageEditorLayoutContent() {
 
   // Preview mode - full screen without sidebar/inspector
   if (isPreviewMode) {
-    return <PreviewModeWrapper onExit={() => setPreviewMode(false)} />;
+    return <PreviewModeWrapper onExit={() => startTransition(() => setPreviewMode(false))} />;
   }
 
   return (
@@ -256,7 +256,7 @@ function PageEditorLayoutContentLocal() {
 
   // Preview mode - full screen without sidebar/inspector
   if (isPreviewMode) {
-    return <PreviewModeWrapper onExit={() => setPreviewMode(false)} />;
+    return <PreviewModeWrapper onExit={() => startTransition(() => setPreviewMode(false))} />;
   }
 
   return (

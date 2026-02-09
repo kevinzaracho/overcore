@@ -15,7 +15,7 @@
  * - Uses Zustand selectors for minimal re-renders
  */
 
-import { useCallback, useMemo, type DragEvent } from "react";
+import { useCallback, useMemo, useDeferredValue, type DragEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Box, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
@@ -187,9 +187,12 @@ export function PageNodeTree({ showAddButton = true }: { showAddButton?: boolean
   const nodesJson = usePageEditorStore((s) => s.nodesJson);
   const moveNode = usePageEditorStore((s) => s.moveNode);
 
+  // Defer tree updates so they don't block higher-priority renders (canvas, inspector)
+  const deferredNodes = useDeferredValue(nodesJson);
+
   return (
     <DragDropProvider nodesJson={nodesJson} onMoveNode={moveNode}>
-      <PageNodeTreeInner showAddButton={showAddButton} nodesJson={nodesJson} />
+      <PageNodeTreeInner showAddButton={showAddButton} nodesJson={deferredNodes} />
     </DragDropProvider>
   );
 }

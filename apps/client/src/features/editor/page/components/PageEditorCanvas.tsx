@@ -4,7 +4,7 @@ import {
 } from "@mantine/core";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, memo } from "react";
 import { usePageFonts } from "@hooks/fonts/use-page-fonts";
 import { IframeCanvas } from "../iframe/IframeCanvas";
 
@@ -25,7 +25,7 @@ function extractPreviewFontIds(
   return fontIds;
 }
 
-export function PageEditorCanvas() {
+export const PageEditorCanvas = memo(function PageEditorCanvas() {
   const {
     nodesJson,
     selectedNodeId,
@@ -186,4 +186,4 @@ export function PageEditorCanvas() {
       onEmptyClick={handleEmptyClick}
     />
   );
-}
+});

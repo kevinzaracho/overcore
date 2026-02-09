@@ -33,6 +33,7 @@ import {
   ScrollArea,
   Select,
   Stack,
+  Switch,
   Text,
   Title,
   UnstyledButton,
@@ -70,6 +71,7 @@ import {
   parseLanguage,
   type SupportedLanguage,
 } from "@lib/i18n";
+import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 
 const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 
@@ -112,6 +114,8 @@ export function ConfigurationModalContent({
   const { t, i18n } = useTranslation(["sidebar", "auth", "common"]);
   const { querySessionUser } = useQuerySessionUser();
   const { isGuestMode, isAuthenticated } = useGuestMode();
+  const applyThemeToEditor = usePageEditorStore((s) => s.applyThemeToEditor);
+  const setApplyThemeToEditor = usePageEditorStore((s) => s.setApplyThemeToEditor);
 
   // Viewport ref for ScrollArea
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -517,10 +521,14 @@ export function ConfigurationModalContent({
                   {t("sidebar:featuresDescription")}
                 </Text>
 
-                {/* Placeholder for future features settings */}
-                <Text size="sm" c="dimmed" fs="italic">
-                  {t("sidebar:comingSoon")}
-                </Text>
+                <Switch
+                  label={t("sidebar:applyThemeToEditor")}
+                  description={t("sidebar:applyThemeToEditorDescription")}
+                  checked={applyThemeToEditor}
+                  onChange={(event) =>
+                    setApplyThemeToEditor(event.currentTarget.checked)
+                  }
+                />
               </Stack>
             </Paper>
           </Box>

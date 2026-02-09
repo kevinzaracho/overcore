@@ -14,6 +14,7 @@
  */
 
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
+import { useShallow } from "zustand/react/shallow";
 import {
   ActionIcon,
   Badge,
@@ -115,19 +116,37 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
   const isSelected = usePageEditorStore((s) => s.selectedNodeId === node.id);
   const isOutlined = usePageEditorStore((s) => s.outlinedNodeId === node.id);
   
-  // Get stable action references from store (these don't cause re-renders)
-  const selectNode = usePageEditorStore((s) => s.selectNode);
-  const setOutlinedNode = usePageEditorStore((s) => s.setOutlinedNode);
-  const addNode = usePageEditorStore((s) => s.addNode);
-  const removeNode = usePageEditorStore((s) => s.removeNode);
-  const updateNodeMeta = usePageEditorStore((s) => s.updateNodeMeta);
-  const updateNodeProps = usePageEditorStore((s) => s.updateNodeProps);
-  const duplicateNode = usePageEditorStore((s) => s.duplicateNode);
-  const toggleNodeVisibility = usePageEditorStore((s) => s.toggleNodeVisibility);
-  const getNodeIndex = usePageEditorStore((s) => s.getNodeIndex);
-  const getNodeSiblings = usePageEditorStore((s) => s.getNodeSiblings);
-  const getParentNode = usePageEditorStore((s) => s.getParentNode);
-  const moveNode = usePageEditorStore((s) => s.moveNode);
+  // Get all stable action references in a single selector (1 subscription instead of 12)
+  // Actions from Zustand+immer are referentially stable, so this object never triggers re-renders
+  const actions = usePageEditorStore(useShallow((s) => ({
+    selectNode: s.selectNode,
+    setOutlinedNode: s.setOutlinedNode,
+    addNode: s.addNode,
+    removeNode: s.removeNode,
+    updateNodeMeta: s.updateNodeMeta,
+    updateNodeProps: s.updateNodeProps,
+    duplicateNode: s.duplicateNode,
+    toggleNodeVisibility: s.toggleNodeVisibility,
+    getNodeIndex: s.getNodeIndex,
+    getNodeSiblings: s.getNodeSiblings,
+    getParentNode: s.getParentNode,
+    moveNode: s.moveNode,
+  })));
+
+  const {
+    selectNode,
+    setOutlinedNode,
+    addNode,
+    removeNode,
+    updateNodeMeta,
+    updateNodeProps,
+    duplicateNode,
+    toggleNodeVisibility,
+    getNodeIndex,
+    getNodeSiblings,
+    getParentNode,
+    moveNode,
+  } = actions;
 
   // Use optional hook to handle cases where DragDropProvider might not be available
   const dragDropContext = useDragDropOptional();
@@ -576,9 +595,7 @@ function NodeTreeItemInner({ node, depth = 0, slotName, slotParentId }: NodeTree
                       <IconChevronDown size="1rem" />
                     </Box>
                   </ActionIcon>
-                ) : (
-                  <Box w="1rem" />
-                )}
+                ) : null}
 
                 {/* Component icon */}
                 <ThemeIcon size="sm" variant="light" color="gray">

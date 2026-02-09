@@ -151,6 +151,17 @@ export function CanvasRenderer() {
         case "CANVAS_UPDATE_FONT_MAP":
           setState((prev) => ({ ...prev, fontFamilyMap: msg.fontFamilyMap }));
           break;
+
+        case "CANVAS_INJECT_FONT_CSS":
+          // Inject @font-face CSS from parent into iframe document
+          for (const { fontId, css } of msg.fonts) {
+            if (!css || document.querySelector(`style[data-fontsource="${fontId}"]`)) continue;
+            const style = document.createElement("style");
+            style.setAttribute("data-fontsource", fontId);
+            style.textContent = css;
+            document.head.appendChild(style);
+          }
+          break;
       }
     });
 
