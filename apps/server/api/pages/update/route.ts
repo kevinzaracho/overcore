@@ -1,10 +1,10 @@
 import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
-import { canEditProject } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { parseBody } from "@/lib/validation";
 import { UpdatePageSchema } from "@shared/schemas";
+import { hasMinimumRole, ProjectRole } from "@shared/roles";
 import type { Prisma } from "../../../prisma/generated/client.ts";
 
 export const PUT = withAuth(async ({ request, auth }) => {
@@ -19,7 +19,7 @@ export const PUT = withAuth(async ({ request, auth }) => {
 
   const { pageId, name, nodesJson, settings } = parsed.data;
 
-  // Get the page and its project (including current state for history)
+  // Get page data + membership in a SINGLE query (saves one round-trip)
   const [pageErr, page] = await to(
     prisma.page.findUnique({
       where: { id: pageId },
@@ -28,6 +28,14 @@ export const PUT = withAuth(async ({ request, auth }) => {
         projectId: true,
         nodesJson: true,
         settings: true,
+        project: {
+          select: {
+            members: {
+              where: { userId: auth.userId },
+              select: { role: true },
+            },
+          },
+        },
       },
     })
   );
@@ -41,15 +49,9 @@ export const PUT = withAuth(async ({ request, auth }) => {
     return Response.json({ error: true, message: "Page not found" }, { status: 404 });
   }
 
-  // Check if user can edit this project
-  const [canEditErr, canEdit] = await to(canEditProject(auth.userId, page.projectId));
-
-  if (canEditErr) {
-    logger.error("[pages/update] Error checking permissions:", canEditErr);
-    return Response.json({ error: true, message: "Unable to verify permissions" }, { status: 500 });
-  }
-
-  if (!canEdit) {
+  // Check permission from the joined membership data
+  const memberRole = page.project.members[0]?.role;
+  if (!memberRole || !hasMinimumRole(memberRole, ProjectRole.EDITOR)) {
     return Response.json({ error: true, message: "Cannot edit this page" }, { status: 403 });
   }
 

@@ -1,5 +1,6 @@
 import { logger } from "@/lib/logger";
 import { withAuth } from "@/lib/auth-middleware";
+import { cacheProjectRole } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { ProjectRole } from "@shared/roles";
@@ -41,6 +42,9 @@ export const POST = withAuth(async ({ request, auth }) => {
       { status: 500 }
     );
   }
+
+  // Cache the new membership role in Redis
+  await cacheProjectRole(auth.userId, project.id, ProjectRole.OWNER);
 
   return Response.json(
     { id: project.id, name: project.name },

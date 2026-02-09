@@ -7,7 +7,8 @@
 
 import { getAuth, type AuthResult } from "./auth";
 import { unauthorized, forbidden } from "./response";
-import { getUserProjectRole, hasProjectRole, isProjectOwner, canEditProject } from "./auth";
+import { getUserProjectRole } from "./auth";
+import { hasMinimumRole } from "@shared/roles";
 import { ProjectRole } from "@shared/roles";
 
 /**
@@ -162,12 +163,9 @@ export function withProjectAuth(
       return forbidden("Not a member of this project");
     }
 
-    // Check required role if specified
-    if (requiredRole) {
-      const hasRole = await hasProjectRole(auth.userId, projectId, requiredRole);
-      if (!hasRole) {
-        return forbidden(`Requires ${requiredRole} role`);
-      }
+    // Check required role if specified (use already-fetched role, no extra query)
+    if (requiredRole && !hasMinimumRole(role, requiredRole)) {
+      return forbidden(`Requires ${requiredRole} role`);
     }
 
     return handler({

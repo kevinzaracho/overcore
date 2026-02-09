@@ -9,6 +9,8 @@ import {
   isUserCached,
   cacheUserExists,
 } from "./sessionCache.ts";
+import { redis, isRedisAvailable, REDIS_KEYS } from "./redis.ts";
+import { logger } from "./logger.ts";
 
 export type AuthResult =
   | { authenticated: true; userId: string; sessionToken: string }
@@ -101,17 +103,90 @@ export async function getAuth(request: Request): Promise<AuthResult> {
 
 /**
  * Get user's role in a project
+ *
+ * Uses Redis cache-aside pattern:
+ * 1. Check Redis for cached role → if hit, skip PostgreSQL
+ * 2. If miss, query PostgreSQL and populate Redis (TTL 15min)
+ * 3. If Redis down, falls back to PostgreSQL-only
  */
+const PROJECT_ROLE_TTL = 900; // 15 minutes
+
 export async function getUserProjectRole(
   userId: string,
   projectId: string
 ): Promise<string | null> {
+  // ── 1. Try Redis cache ───────────────────────────────────────
+  if (isRedisAvailable()) {
+    try {
+      const cached = await redis.get(REDIS_KEYS.projectRole(userId, projectId));
+      if (cached !== null) {
+        // "none" means we already checked and user is NOT a member
+        return cached === "none" ? null : cached;
+      }
+    } catch (err) {
+      logger.error("[auth] Error reading project role cache:", err);
+    }
+  }
+
+  // ── 2. Redis miss — query PostgreSQL ─────────────────────────
   const membership = await prisma.projectUserMember.findFirst({
     where: { userId, projectId },
     select: { role: true },
   });
 
-  return membership?.role ?? null;
+  const role = membership?.role ?? null;
+
+  // ── 3. Populate Redis cache ──────────────────────────────────
+  if (isRedisAvailable()) {
+    try {
+      await redis.set(
+        REDIS_KEYS.projectRole(userId, projectId),
+        role ?? "none",
+        "EX",
+        PROJECT_ROLE_TTL
+      );
+    } catch (err) {
+      logger.error("[auth] Error caching project role:", err);
+    }
+  }
+
+  return role;
+}
+
+/**
+ * Cache a known project role in Redis (e.g. after creating a project)
+ */
+export async function cacheProjectRole(
+  userId: string,
+  projectId: string,
+  role: string
+): Promise<void> {
+  if (!isRedisAvailable()) return;
+  try {
+    await redis.set(
+      REDIS_KEYS.projectRole(userId, projectId),
+      role,
+      "EX",
+      PROJECT_ROLE_TTL
+    );
+  } catch (err) {
+    logger.error("[auth] Error caching project role:", err);
+  }
+}
+
+/**
+ * Invalidate cached project role (e.g. on project delete, role change)
+ */
+export async function invalidateProjectRole(
+  userId: string,
+  projectId: string
+): Promise<void> {
+  if (!isRedisAvailable()) return;
+  try {
+    await redis.del(REDIS_KEYS.projectRole(userId, projectId));
+  } catch (err) {
+    logger.error("[auth] Error invalidating project role cache:", err);
+  }
 }
 
 /**

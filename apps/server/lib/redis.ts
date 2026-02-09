@@ -159,4 +159,7 @@ export const REDIS_KEYS = {
 
   /** User sessions set: usersessions:{userId} → Set of session tokens */
   userSessions: (userId: string) => `usersessions:${userId}`,
+
+  /** Project membership role: projrole:{userId}:{projectId} → role string */
+  projectRole: (userId: string, projectId: string) => `projrole:${userId}:${projectId}`,
 } as const;
