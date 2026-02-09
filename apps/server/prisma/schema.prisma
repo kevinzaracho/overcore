@@ -328,3 +328,15 @@ model ExperienceReview {
   @@index([userId])
   @@index([createdAt(sort: Desc)])
 }
+
+model PresignedUrlCache {
+  filename  String   @id // The object filename (e.g. "abc123.png")
+  bucket    String   // The bucket name (e.g. "avatar")
+  url       String   // The presigned URL
+  expiresAt DateTime // When the presigned URL expires
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bucket, filename])
+}

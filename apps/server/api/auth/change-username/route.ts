@@ -11,7 +11,7 @@ import type { ChangeUsernameData } from "@shared/schemas";
 
 export async function POST(request: Request) {
   // Rate limiting: 5 username change attempts per minute
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const auth = await getAuth(request);

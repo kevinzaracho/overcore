@@ -16,7 +16,7 @@ const generateCode = customAlphabet("0123456789", 6);
 
 export async function POST(request: Request) {
   // Rate limiting
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const auth = await getAuth(request);
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
 
 // PATCH - Confirm email change with code
 export async function PATCH(request: Request) {
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const auth = await getAuth(request);

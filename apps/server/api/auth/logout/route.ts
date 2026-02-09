@@ -4,6 +4,7 @@ import { parseCookies } from "../../../lib/parseCookies";
 import prisma from "../../../lib/prisma";
 import { to } from "@/lib/to";
 import { withCookieResponse } from "../../../lib/withCookiesResponse";
+import { invalidateSession } from "@/lib/sessionCache";
 
 export async function POST(request: Request) {
   const cookies = parseCookies(request);
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
       where: { token: session.value },
     })
   );
+
+  // Invalidate session in Redis cache
+  await invalidateSession(session.value);
 
   if (deleteErr) {
     logger.error("[logout] Error deleting session:", deleteErr);

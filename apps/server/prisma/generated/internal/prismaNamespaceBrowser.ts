@@ -65,7 +65,8 @@ export const ModelName = {
   ThemeHistory: 'ThemeHistory',
   PagePreview: 'PagePreview',
   ErrorLog: 'ErrorLog',
-  ExperienceReview: 'ExperienceReview'
+  ExperienceReview: 'ExperienceReview',
+  PresignedUrlCache: 'PresignedUrlCache'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -287,6 +288,18 @@ export const ExperienceReviewScalarFieldEnum = {
 } as const
 
 export type ExperienceReviewScalarFieldEnum = (typeof ExperienceReviewScalarFieldEnum)[keyof typeof ExperienceReviewScalarFieldEnum]
+
+
+export const PresignedUrlCacheScalarFieldEnum = {
+  filename: 'filename',
+  bucket: 'bucket',
+  url: 'url',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PresignedUrlCacheScalarFieldEnum = (typeof PresignedUrlCacheScalarFieldEnum)[keyof typeof PresignedUrlCacheScalarFieldEnum]
 
 
 export const SortOrder = {

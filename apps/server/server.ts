@@ -3,6 +3,7 @@ import https from "https";
 import http from "http";
 import { ensureRequiredEnvVars, getNumberEnvVar } from "./lib/env.ts";
 import { ensureMinioConnection } from "./lib/minioClient";
+import { ensureRedisConnection } from "./lib/redis";
 import { loadRoutes, matchRoute } from "./server/router";
 import { logger } from "./lib/logger";
 import fs from "fs";
@@ -50,6 +51,7 @@ async function main() {
   ensureRequiredEnvVars();
 
   await ensureMinioConnection();
+  await ensureRedisConnection();
 
   logger.info("[bootstrap] Loading routes...");
   const routes = await loadRoutes();

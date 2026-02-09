@@ -8,11 +8,12 @@ import prisma from "../../../../../lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "../../../../../lib/rate-limit";
 import { to } from "../../../../../lib/to";
 import { withCookieResponse } from "../../../../../lib/withCookiesResponse";
+import { cacheSession } from "@/lib/sessionCache";
 import type { EasySignInUnavailableReason } from "@shared/types";
 
 export async function POST(request: Request) {
   // Rate limiting: 5 easy sign-in attempts per minute
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const responseWithCookies = parseCookies(request);
@@ -121,6 +122,9 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+
+  // Cache session in Redis
+  await cacheSession(session.token, user.id, expiresAt);
 
   const response = withCookieResponse({ success: true });
   response.cookies.set(buildSessionCookie(session.token, expiresAt));

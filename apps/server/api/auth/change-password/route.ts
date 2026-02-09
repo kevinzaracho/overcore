@@ -8,10 +8,11 @@ import { success, unauthorized, badRequest } from "@/lib/response";
 import { to } from "@/lib/to";
 import { ChangePasswordSchema } from "@shared/schemas";
 import type { ChangePasswordData } from "@shared/schemas";
+import { invalidateOtherUserSessions } from "@/lib/sessionCache";
 
 export async function POST(request: Request) {
   // Rate limiting: 5 password change attempts per minute
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const auth = await getAuth(request);
@@ -79,6 +80,9 @@ export async function POST(request: Request) {
         token: { not: auth.sessionToken }, // Keep current session
       },
     });
+
+    // Invalidate other sessions in Redis
+    await invalidateOtherUserSessions(auth.userId, auth.sessionToken);
   }
 
   return success({ message: "Password changed successfully" });

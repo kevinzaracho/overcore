@@ -9,7 +9,7 @@ import type { ConfirmRecoveryData } from "@shared/schemas";
 
 export async function POST(request: Request) {
   // Rate limiting: prevent brute force attacks on recovery codes
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const [bodyErr, recoveryBody] = await to(request.json() as Promise<ConfirmRecoveryData>);

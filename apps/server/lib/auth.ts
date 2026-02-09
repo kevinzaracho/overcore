@@ -2,6 +2,13 @@ import { COOKIE_NAMES } from "./cookieConfig";
 import { parseCookies } from "./parseCookies";
 import prisma from "./prisma";
 import { ProjectRole, hasMinimumRole } from "@shared/roles";
+import {
+  getCachedSession,
+  cacheSession,
+  invalidateSession,
+  isUserCached,
+  cacheUserExists,
+} from "./sessionCache.ts";
 
 export type AuthResult =
   | { authenticated: true; userId: string; sessionToken: string }
@@ -9,6 +16,11 @@ export type AuthResult =
 
 /**
  * Get authenticated user ID from request
+ *
+ * Uses Redis cache-aside pattern:
+ * 1. Check Redis for cached session → if hit, skip PostgreSQL
+ * 2. If Redis miss, query PostgreSQL and populate Redis cache
+ * 3. If Redis is down, falls back to PostgreSQL-only (transparent)
  */
 export async function getAuth(request: Request): Promise<AuthResult> {
   const cookies = parseCookies(request);
@@ -18,8 +30,41 @@ export async function getAuth(request: Request): Promise<AuthResult> {
     return { authenticated: false, userId: null, sessionToken: null };
   }
 
+  const token = session.value;
+
+  // ── 1. Try Redis cache first ──────────────────────────────────
+  const cached = await getCachedSession(token);
+
+  if (cached) {
+    // Session found in Redis — still verify user exists (also cached)
+    const userKnown = await isUserCached(cached.userId);
+
+    if (userKnown) {
+      // Full cache hit — zero PostgreSQL queries
+      return { authenticated: true, userId: cached.userId, sessionToken: token };
+    }
+
+    // User not in cache — verify in PostgreSQL and cache result
+    const user = await prisma.user.findUnique({
+      where: { id: cached.userId },
+      select: { id: true },
+    });
+
+    if (!user) {
+      // User was deleted — clean up
+      await invalidateSession(token, cached.userId);
+      await prisma.session.delete({ where: { token } }).catch(() => {});
+      return { authenticated: false, userId: null, sessionToken: null };
+    }
+
+    // Cache user existence for next time
+    await cacheUserExists(user.id);
+    return { authenticated: true, userId: cached.userId, sessionToken: token };
+  }
+
+  // ── 2. Redis miss — fallback to PostgreSQL ────────────────────
   const dbSession = await prisma.session.findUnique({
-    where: { token: session.value },
+    where: { token },
     select: { userId: true, expiresAt: true },
   });
 
@@ -29,7 +74,8 @@ export async function getAuth(request: Request): Promise<AuthResult> {
 
   if (dbSession.expiresAt < new Date()) {
     // Clean up expired session
-    await prisma.session.delete({ where: { token: session.value } }).catch(() => {});
+    await prisma.session.delete({ where: { token } }).catch(() => {});
+    await invalidateSession(token, dbSession.userId);
     return { authenticated: false, userId: null, sessionToken: null };
   }
 
@@ -41,11 +87,16 @@ export async function getAuth(request: Request): Promise<AuthResult> {
 
   if (!user) {
     // Clean up session for non-existent/deleted user
-    await prisma.session.delete({ where: { token: session.value } }).catch(() => {});
+    await prisma.session.delete({ where: { token } }).catch(() => {});
+    await invalidateSession(token, dbSession.userId);
     return { authenticated: false, userId: null, sessionToken: null };
   }
 
-  return { authenticated: true, userId: dbSession.userId, sessionToken: session.value };
+  // ── 3. Populate Redis cache for next request ──────────────────
+  await cacheSession(token, dbSession.userId, dbSession.expiresAt);
+  await cacheUserExists(dbSession.userId);
+
+  return { authenticated: true, userId: dbSession.userId, sessionToken: token };
 }
 
 /**

@@ -59,6 +59,9 @@ services:
       - SMTP_USER=${SMTP_USER:?}
       - SMTP_PASS=${SMTP_PASS:?}
       - SMTP_FROM=${SMTP_FROM:?}
+      
+      # Redis (Session cache, rate limiting)
+      - REDIS_URL=${REDIS_URL}
     expose:
       - "3000"
     healthcheck:

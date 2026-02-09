@@ -1,6 +1,6 @@
 import { logger } from "@/lib/logger";
 import { COOKIE_NAMES } from "@/lib/cookieConfig";
-import { minioClient } from "../../../../lib/minioClient";
+import { getAvatarUrl } from "@/lib/avatarUrl";
 import { parseCookies } from "../../../../lib/parseCookies";
 import prisma from "../../../../lib/prisma";
 import { to } from "@/lib/to";
@@ -54,20 +54,11 @@ export async function GET(request: Request) {
     return Response.json({ easySignInAvailable: false, reason: "user_deleted" as EasySignInUnavailableReason }, { status: 200 });
   }
 
-  const expiresIn = 60 * 60 * 24 * 7; // 7 days
-
   const usersWithUA = await Promise.all(
     users.map(async (user) => {
-      let avatarUrl: string | undefined;
-
-      if (user.avatarFilename) {
-        const [avatarErr, url] = await to(
-          minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
-        );
-        if (!avatarErr && url) {
-          avatarUrl = url;
-        }
-      }
+      const avatarUrl = user.avatarFilename
+        ? await getAvatarUrl(user.avatarFilename)
+        : null;
 
       return {
         username: user.username,

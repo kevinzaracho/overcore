@@ -1,13 +1,10 @@
 import { logger } from "@/lib/logger";
 import { isMemberOfProject } from "@/lib/auth";
 import { withAuth } from "@/lib/auth-middleware";
-import { minioClient } from "@/lib/minioClient";
+import { getAvatarUrl } from "@/lib/avatarUrl";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { ViewProjectSchema } from "@shared/schemas";
-
-const AVATAR_BUCKET = "avatar";
-const AVATAR_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export const GET = withAuth(async ({ request, auth }) => {
   const { searchParams } = new URL(request.url);
@@ -94,17 +91,9 @@ export const GET = withAuth(async ({ request, auth }) => {
     project.members
       .filter((member) => member.userId !== auth.userId)
       .map(async (member) => {
-        const avatarFilename = member.user.avatarFilename;
-        let avatarUrl: string | null = null;
-
-        if (avatarFilename) {
-          const [avatarErr, url] = await to(
-            minioClient.presignedGetObject(AVATAR_BUCKET, avatarFilename, AVATAR_EXPIRES_IN_SECONDS)
-          );
-          if (!avatarErr && url) {
-            avatarUrl = url;
-          }
-        }
+        const avatarUrl = member.user.avatarFilename
+          ? await getAvatarUrl(member.user.avatarFilename)
+          : null;
 
         return {
           username: member.user.username,

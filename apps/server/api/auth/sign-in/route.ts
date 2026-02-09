@@ -16,10 +16,11 @@ import {
   EASY_SIGNIN_DURATION_SECONDS,
   getExpirationDate,
 } from "@shared/constants";
+import { cacheSession } from "@/lib/sessionCache";
 
 export async function POST(request: Request) {
   // Rate limiting: 5 attempts per minute per IP
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STRICT);
   if (rateLimitResponse) return rateLimitResponse;
 
   const [payloadError, loginData] = await to(request.json() as Promise<LoginData>);
@@ -153,6 +154,9 @@ export async function POST(request: Request) {
     );
   }
 
+  // Cache session in Redis
+  await cacheSession(session.token, user.id, expiresAt);
+
   const response = withCookieResponse({ success: true });
   response.cookies.set(buildSessionCookie(session.token, expiresAt));
 
@@ -219,7 +223,7 @@ export async function POST(request: Request) {
   }
 
   // Reset rate limit on successful login
-  resetRateLimit(request, RATE_LIMITS.AUTH_STRICT.keyPrefix);
+  await resetRateLimit(request, RATE_LIMITS.AUTH_STRICT.keyPrefix);
 
   return response.finalize();
 }

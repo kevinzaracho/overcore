@@ -12,7 +12,7 @@ import { VERIFICATION_CODE_EXPIRY_MS, getExpirationDate } from "@shared/constant
 
 export async function POST(request: Request) {
   // Rate limiting: 3 sign-up attempts per hour per IP
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.SIGN_UP);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.SIGN_UP);
   if (rateLimitResponse) return rateLimitResponse;
 
   const [bodyErr, rawBody] = await to(request.json() as Promise<SignUpData>);

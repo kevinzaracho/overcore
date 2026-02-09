@@ -6,6 +6,7 @@ import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { RevokeSessionSchema } from "@shared/schemas";
 import type { RevokeSessionData } from "@shared/schemas";
+import { invalidateSession } from "@/lib/sessionCache";
 
 export async function POST(request: Request) {
   const auth = await getAuth(request);
@@ -98,6 +99,9 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+
+  // Invalidate session in Redis cache
+  await invalidateSession(session.token, session.userId);
 
   return Response.json(
     { success: true, message: "Session revoked successfully" },

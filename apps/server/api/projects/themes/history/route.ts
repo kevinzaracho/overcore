@@ -1,13 +1,10 @@
 import { withAuth } from "@/lib/auth-middleware";
 import { isMemberOfProject } from "@/lib/auth";
 import { logger } from "@/lib/logger";
-import { minioClient } from "@/lib/minioClient";
+import { getAvatarUrl } from "@/lib/avatarUrl";
 import prisma from "@/lib/prisma";
 import { to } from "@/lib/to";
 import { GetThemeHistorySchema } from "@shared/schemas";
-
-const AVATAR_BUCKET = "avatar";
-const AVATAR_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export const GET = withAuth(async ({ request, auth }) => {
   const { searchParams } = new URL(request.url);
@@ -112,20 +109,13 @@ export const GET = withAuth(async ({ request, auth }) => {
   const entries = hasMore ? historyEntries.slice(0, limit) : historyEntries;
   const nextCursor = hasMore ? entries[entries.length - 1]?.id : undefined;
 
-  // Generate avatar URLs for each entry
+  // Generate avatar URLs for each entry (deduplicated via cache)
   const entriesWithAvatars = await Promise.all(
     entries.map(async (entry) => {
-      let avatarUrl: string | null = null;
-      
-      if (entry.user?.avatarFilename) {
-        const [avatarErr, url] = await to(
-          minioClient.presignedGetObject(AVATAR_BUCKET, entry.user.avatarFilename, AVATAR_EXPIRES_IN_SECONDS)
-        );
-        if (!avatarErr && url) {
-          avatarUrl = url;
-        }
-      }
-      
+      const avatarUrl = entry.user?.avatarFilename
+        ? await getAvatarUrl(entry.user.avatarFilename)
+        : null;
+
       return {
         ...entry,
         createdAt: entry.createdAt.toISOString(),

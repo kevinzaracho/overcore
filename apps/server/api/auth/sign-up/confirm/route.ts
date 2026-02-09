@@ -8,6 +8,7 @@ import { to } from "../../../../lib/to";
 import { withCookieResponse } from "../../../../lib/withCookiesResponse";
 import { ConfirmSignUpSchema } from "@shared/schemas";
 import type { ConfirmSignUpData } from "@shared/schemas";
+import { cacheSession } from "@/lib/sessionCache";
 
 export async function POST(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -136,6 +137,9 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+
+  // Cache session in Redis
+  await cacheSession(session.token, user.id, expiresAt);
 
   const response = withCookieResponse({ success: true });
   response.cookies.set(buildSessionCookie(session.token, expiresAt));

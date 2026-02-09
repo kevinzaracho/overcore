@@ -17,7 +17,7 @@ import {
 
 export async function POST(request: Request) {
   // Rate limiting: 3 resend attempts per 15 minutes per IP
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.PASSWORD_RECOVERY);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.PASSWORD_RECOVERY);
   if (rateLimitResponse) return rateLimitResponse;
 
   const [bodyError, requestBody] = await to(request.json() as Promise<ResendCodeData>);

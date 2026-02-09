@@ -17,7 +17,7 @@ import {
  */
 export async function GET(request: Request) {
   // Rate limiting
-  const rateLimitResponse = withRateLimit(request, RATE_LIMITS.AUTH_STANDARD);
+  const rateLimitResponse = await withRateLimit(request, RATE_LIMITS.AUTH_STANDARD);
   if (rateLimitResponse) return rateLimitResponse;
 
   const { searchParams } = new URL(request.url);

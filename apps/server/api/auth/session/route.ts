@@ -1,7 +1,7 @@
 import { logger } from "@/lib/logger";
 import { getAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { minioClient } from "../../../lib/minioClient";
+import { getAvatarUrl } from "@/lib/avatarUrl";
 import { to } from "@/lib/to";
 
 export async function GET(request: Request) {
@@ -41,19 +41,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const expiresIn = 60 * 60 * 24 * 7; // 7 days
-
-  let avatarUrl: string | null = null;
-  if (user.avatarFilename) {
-    const [avatarErr, url] = await to(
-      minioClient.presignedGetObject("avatar", user.avatarFilename, expiresIn)
-    );
-    if (avatarErr) {
-      logger.error("[session] Error getting avatar URL:", avatarErr);
-    } else {
-      avatarUrl = url;
-    }
-  }
+  const avatarUrl = user.avatarFilename
+    ? await getAvatarUrl(user.avatarFilename)
+    : null;
 
   return Response.json(
     {

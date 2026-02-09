@@ -92,3 +92,8 @@ export type ErrorLog = Prisma.ErrorLogModel
  * 
  */
 export type ExperienceReview = Prisma.ExperienceReviewModel
+/**
+ * Model PresignedUrlCache
+ * 
+ */
+export type PresignedUrlCache = Prisma.PresignedUrlCacheModel

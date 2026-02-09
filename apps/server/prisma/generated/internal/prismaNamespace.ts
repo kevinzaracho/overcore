@@ -398,7 +398,8 @@ export const ModelName = {
   ThemeHistory: 'ThemeHistory',
   PagePreview: 'PagePreview',
   ErrorLog: 'ErrorLog',
-  ExperienceReview: 'ExperienceReview'
+  ExperienceReview: 'ExperienceReview',
+  PresignedUrlCache: 'PresignedUrlCache'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "pendingEmailChange" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog" | "experienceReview"
+    modelProps: "user" | "session" | "easySignIn" | "registeredCode" | "recoveryCode" | "pendingEmailChange" | "project" | "projectUserMember" | "theme" | "page" | "pageHistory" | "themeHistory" | "pagePreview" | "errorLog" | "experienceReview" | "presignedUrlCache"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1528,6 +1529,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PresignedUrlCache: {
+      payload: Prisma.$PresignedUrlCachePayload<ExtArgs>
+      fields: Prisma.PresignedUrlCacheFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PresignedUrlCacheFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PresignedUrlCacheFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        findFirst: {
+          args: Prisma.PresignedUrlCacheFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PresignedUrlCacheFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        findMany: {
+          args: Prisma.PresignedUrlCacheFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>[]
+        }
+        create: {
+          args: Prisma.PresignedUrlCacheCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        createMany: {
+          args: Prisma.PresignedUrlCacheCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PresignedUrlCacheCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>[]
+        }
+        delete: {
+          args: Prisma.PresignedUrlCacheDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        update: {
+          args: Prisma.PresignedUrlCacheUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        deleteMany: {
+          args: Prisma.PresignedUrlCacheDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PresignedUrlCacheUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PresignedUrlCacheUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>[]
+        }
+        upsert: {
+          args: Prisma.PresignedUrlCacheUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PresignedUrlCachePayload>
+        }
+        aggregate: {
+          args: Prisma.PresignedUrlCacheAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePresignedUrlCache>
+        }
+        groupBy: {
+          args: Prisma.PresignedUrlCacheGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PresignedUrlCacheGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PresignedUrlCacheCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PresignedUrlCacheCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1772,6 +1847,18 @@ export const ExperienceReviewScalarFieldEnum = {
 export type ExperienceReviewScalarFieldEnum = (typeof ExperienceReviewScalarFieldEnum)[keyof typeof ExperienceReviewScalarFieldEnum]
 
 
+export const PresignedUrlCacheScalarFieldEnum = {
+  filename: 'filename',
+  bucket: 'bucket',
+  url: 'url',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PresignedUrlCacheScalarFieldEnum = (typeof PresignedUrlCacheScalarFieldEnum)[keyof typeof PresignedUrlCacheScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2012,6 +2099,7 @@ export type GlobalOmitConfig = {
   pagePreview?: Prisma.PagePreviewOmit
   errorLog?: Prisma.ErrorLogOmit
   experienceReview?: Prisma.ExperienceReviewOmit
+  presignedUrlCache?: Prisma.PresignedUrlCacheOmit
 }
 
 /* Types for Logging */
