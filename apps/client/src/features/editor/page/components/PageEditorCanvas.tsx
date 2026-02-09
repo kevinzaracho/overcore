@@ -1,23 +1,12 @@
 import {
-  Box,
-  Paper,
   Center,
   Loader,
-  DEFAULT_THEME,
-  useMantineTheme,
 } from "@mantine/core";
 import { usePageEditorContext } from "../context/PageEditorContext";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { renderPage } from "@renderer/page-renderer";
 import { useCallback, useMemo } from "react";
 import { usePageFonts } from "@hooks/fonts/use-page-fonts";
 import { IframeCanvas } from "../iframe/IframeCanvas";
-
-/**
- * Feature flag: set to true to use the new iframe-based canvas.
- * Set to false to fall back to the legacy inline renderer.
- */
-const USE_IFRAME_CANVAS = true;
 
 /**
  * Extract font IDs from preview props (for live preview of font changes)
@@ -48,7 +37,6 @@ export function PageEditorCanvas() {
   const canvasSettings = usePageEditorStore((s) => s.canvasSettings);
   const previewProps = usePageEditorStore((s) => s.previewProps);
   const viewportIndex = usePageEditorStore((s) => s.viewportIndex);
-  const theme = useMantineTheme();
 
   // Extract font IDs from preview props for live preview
   const previewFontIds = useMemo(
@@ -98,7 +86,7 @@ export function PageEditorCanvas() {
   );
 
   // NCA-based node selection logic
-  // Used by both legacy canvas (directly) and iframe canvas (via message)
+  // Handles click-to-select via iframe canvas messages
   const handleNodeSelection = useCallback(
     (clickedNodeId: string, ctrlKey: boolean) => {
       // Ctrl/Cmd + click = direct selection (bypass NCA algorithm)
@@ -185,94 +173,17 @@ export function PageEditorCanvas() {
   }
 
   // ─── Iframe-based canvas ──────────────────────────────────────────
-  if (USE_IFRAME_CANVAS) {
-    return (
-      <IframeCanvas
-        nodesJson={nodesJson}
-        selectedNodeId={selectedNodeId}
-        outlinedNodeId={outlinedNodeId}
-        canvasSettings={canvasSettings}
-        fontFamilyMap={fontFamilyMap}
-        previewProps={previewProps}
-        viewportIndex={viewportIndex}
-        onNodeClicked={handleNodeSelection}
-        onEmptyClick={handleEmptyClick}
-      />
-    );
-  }
-
-  // ─── Legacy inline canvas (fallback) ─────────────────────────────
-
-  // Resolve canvas background color
-  const getCanvasBackground = () => {
-    const bg = canvasSettings.backgroundColor;
-    if (bg === "body") {
-      return "var(--mantine-color-body)";
-    }
-
-    const colors = theme.colors ?? DEFAULT_THEME.colors;
-    const primaryShade =
-      typeof theme.primaryShade === "number" ? theme.primaryShade : 6;
-
-    const dotMatch = bg.match(/^([a-zA-Z]+)\.(\d)$/);
-    if (dotMatch) {
-      const [, baseColor, shadeStr] = dotMatch;
-      const shade = parseInt(shadeStr, 10);
-      if (colors[baseColor] && shade >= 0 && shade <= 9) {
-        return colors[baseColor][shade];
-      }
-    }
-
-    if (colors[bg]) {
-      return colors[bg][primaryShade];
-    }
-
-    return bg;
-  };
-
-  const handleLegacyClickCapture = (e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    const closestNode = target.closest("[data-node-id]");
-
-    if (closestNode) {
-      const clickedNodeId = closestNode.getAttribute("data-node-id");
-      if (!clickedNodeId) return;
-
-      e.stopPropagation();
-      e.preventDefault();
-
-      handleNodeSelection(clickedNodeId, e.ctrlKey || e.metaKey);
-    } else {
-      handleEmptyClick();
-    }
-  };
-
   return (
-    <Box h="100%" onClickCapture={handleLegacyClickCapture}>
-      <Paper
-        h="100%"
-        radius={0}
-        style={{
-          overflow: "auto",
-          backgroundColor:
-            "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7))",
-        }}
-      >
-        <Box
-          style={{
-            minHeight: "100%",
-            backgroundColor: getCanvasBackground(),
-          }}
-        >
-          {renderPage(nodesJson, {
-            editorMode: true,
-            selectedNodeId,
-            outlinedNodeId,
-            fontFamilyMap,
-            previewProps,
-          })}
-        </Box>
-      </Paper>
-    </Box>
+    <IframeCanvas
+      nodesJson={nodesJson}
+      selectedNodeId={selectedNodeId}
+      outlinedNodeId={outlinedNodeId}
+      canvasSettings={canvasSettings}
+      fontFamilyMap={fontFamilyMap}
+      previewProps={previewProps}
+      viewportIndex={viewportIndex}
+      onNodeClicked={handleNodeSelection}
+      onEmptyClick={handleEmptyClick}
+    />
   );
 }
