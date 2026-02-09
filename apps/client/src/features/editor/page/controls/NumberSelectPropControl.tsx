@@ -1,19 +1,24 @@
 /**
  * Number Select Prop Control
- * 
+ *
  * A dropdown select for props that expect numeric values.
+ * Uses a Button with Popover pattern for compact display (consistent with all other controls).
  * Used for Title order (1-6), etc.
  */
 
 import {
   Box,
+  Button,
   Group,
-  Select,
+  Popover,
+  SegmentedControl,
+  Stack,
   Text,
 } from "@mantine/core";
+import { useState, useMemo } from "react";
 
 interface NumberSelectPropControlProps {
-  label: string;
+  label?: string;
   value: number | undefined;
   onChange: (value: number | undefined) => void;
   description?: string;
@@ -28,44 +33,112 @@ export function NumberSelectPropControl({
   onChange,
   description,
   options,
-  placeholder = "Select...",
   clearable = true,
 }: NumberSelectPropControlProps) {
-  // Convert number options to string for Select component
-  const selectData = options.map(opt => ({
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  const [localValue, setLocalValue] = useState<string>("");
+
+  // Convert number options to string for SegmentedControl
+  const segmentedData = options.map((opt) => ({
     value: String(opt.value),
     label: opt.label,
   }));
 
-  const handleChange = (v: string | null) => {
-    if (v === null || v === "") {
-      onChange(undefined);
-    } else {
-      onChange(Number(v));
+  const handleOpenChange = (opened: boolean) => {
+    setPopoverOpened(opened);
+    if (opened) {
+      setLocalValue(value !== undefined ? String(value) : "");
     }
   };
 
+  const handleApply = () => {
+    if (localValue === "" || localValue === undefined) {
+      onChange(undefined);
+    } else {
+      onChange(Number(localValue));
+    }
+    setPopoverOpened(false);
+  };
+
+  const handleClear = () => {
+    setLocalValue("");
+    onChange(undefined);
+    setPopoverOpened(false);
+  };
+
+  const hasChanges = useMemo(() => {
+    const currentStored = value !== undefined ? String(value) : "";
+    return localValue !== currentStored;
+  }, [localValue, value]);
+
+  // Find the label for the current value
+  const displayValue = value !== undefined
+    ? options.find((o) => o.value === value)?.label ?? String(value)
+    : "–";
+
+  const popoverContent = (
+    <Popover
+      withArrow
+      opened={popoverOpened}
+      onChange={handleOpenChange}
+      position="left"
+      keepMounted={false}
+    >
+      <Popover.Target>
+        <Button
+          size="xs"
+          variant="default"
+          onClick={() => handleOpenChange(!popoverOpened)}
+        >
+          {displayValue}
+        </Button>
+      </Popover.Target>
+
+      <Popover.Dropdown>
+        <Stack gap="sm">
+          <SegmentedControl
+            size="xs"
+            value={localValue}
+            onChange={setLocalValue}
+            data={segmentedData}
+            fullWidth
+          />
+          <Group justify="space-between">
+            {clearable && (
+              <Button variant="subtle" color="red" size="xs" onClick={handleClear}>
+                Clear
+              </Button>
+            )}
+            <Button
+              size="xs"
+              onClick={handleApply}
+              disabled={!hasChanges}
+              ml={clearable ? undefined : "auto"}
+            >
+              Apply
+            </Button>
+          </Group>
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+
+  // If no label, render just the popover button
+  if (!label && !description) {
+    return popoverContent;
+  }
+
   return (
-    <Group justify="space-between" wrap="nowrap" gap="md">
-      <Box style={{ minWidth: 0, flex: 1 }}>
-        <Text size="sm">{label}</Text>
+    <Group justify="space-between" wrap="nowrap">
+      <Box style={{ minWidth: 0 }}>
+        {label && <Text size="sm">{label}</Text>}
         {description && (
           <Text size="xs" c="dimmed" lineClamp={1}>
             {description}
           </Text>
         )}
       </Box>
-
-      <Select
-        size="xs"
-        value={value !== undefined ? String(value) : null}
-        onChange={handleChange}
-        data={selectData}
-        placeholder={placeholder}
-        clearable={clearable}
-        w={120}
-        comboboxProps={{ withinPortal: true }}
-      />
+      {popoverContent}
     </Group>
   );
 }

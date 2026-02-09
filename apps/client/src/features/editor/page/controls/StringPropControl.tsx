@@ -21,7 +21,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 
 export interface StringPropControlProps {
   label?: string;
@@ -52,63 +52,65 @@ function DebouncedTextarea({
   onChange: (value: string | undefined) => void;
   placeholder?: string;
 }) {
-  // Pending value while user is typing (before debounce commits)
-  // null means no pending - show the prop value
-  const [pendingValue, setPendingValue] = useState<string | null>(null);
-  // Timer ID for debounce cleanup
-  const [timerId, setTimerId] = useState<ReturnType<typeof setTimeout> | null>(null);
-  
-  // When prop value changes externally (undo/redo), clear pending and show new value
-  // This works because React batches this with the render that receives new props
-  const displayValue = pendingValue !== null && pendingValue !== value ? pendingValue : value;
-  
-  const commitToStore = useCallback((newValue: string) => {
-    const valueToCommit = newValue || undefined;
-    onChange(valueToCommit);
-    setPendingValue(null);
-    setTimerId(null);
-  }, [onChange]);
-  
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.currentTarget.value;
-    setPendingValue(newValue);
-    
-    // Clear existing debounce timer and set new one
-    setTimerId((prev) => {
-      if (prev) clearTimeout(prev);
-      return setTimeout(() => {
-        commitToStore(newValue);
-      }, 300);
-    });
-  }, [commitToStore]);
-  
-  const handleBlur = useCallback(() => {
-    // Clear any pending debounce
-    setTimerId((prev) => {
-      if (prev) clearTimeout(prev);
-      return null;
-    });
-    
-    // Commit pending value if exists
-    if (pendingValue !== null && pendingValue !== value) {
-      commitToStore(pendingValue);
+  // Local value is always the source of truth for what's displayed
+  const [localValue, setLocalValue] = useState(value);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFocusedRef = useRef(false);
+
+  // Sync from store ONLY when not focused (external changes like undo/redo)
+  useEffect(() => {
+    if (!isFocusedRef.current) {
+      setLocalValue(value);
     }
-  }, [pendingValue, value, commitToStore]);
-  
-  // Cleanup debounce timer on unmount
+  }, [value]);
+
+  const commitToStore = useCallback(
+    (newValue: string) => {
+      onChange(newValue || undefined);
+    },
+    [onChange],
+  );
+
+  const handleChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const newValue = e.currentTarget.value;
+      setLocalValue(newValue);
+
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        commitToStore(newValue);
+        timerRef.current = null;
+      }, 300);
+    },
+    [commitToStore],
+  );
+
+  const handleFocus = useCallback(() => {
+    isFocusedRef.current = true;
+  }, []);
+
+  const handleBlur = useCallback(() => {
+    isFocusedRef.current = false;
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    commitToStore(localValue);
+  }, [localValue, commitToStore]);
+
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (timerId) {
-        clearTimeout(timerId);
-      }
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [timerId]);
-  
+  }, []);
+
   return (
     <Textarea
       size="xs"
-      value={displayValue}
+      value={localValue}
       onChange={handleChange}
+      onFocus={handleFocus}
       onBlur={handleBlur}
       placeholder={placeholder}
       autosize
@@ -177,12 +179,8 @@ export function StringPropControl({
     );
   }
 
-  // Truncate display value if too long
-  const displayValue = value
-    ? value.length > 15
-      ? `${value.slice(0, 15)}…`
-      : value
-    : "–";
+  // Display value with CSS ellipsis for long text
+  const displayValue = value || "–";
 
   const popoverContent = (
     <Popover
@@ -198,7 +196,16 @@ export function StringPropControl({
           variant="default"
           onClick={() => handleOpenChange(!popoverOpened)}
         >
-          {displayValue}
+          <span
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              maxWidth: 120,
+            }}
+          >
+            {displayValue}
+          </span>
         </Button>
       </Popover.Target>
 
@@ -230,7 +237,7 @@ export function StringPropControl({
   }
 
   return (
-    <Group justify="space-between" wrap="nowrap">
+    <Group justify="space-between" wrap="nowrap" align="center">
       <Box style={{ minWidth: 0 }}>
         {label && <Text size="sm">{label}</Text>}
         {description && (
