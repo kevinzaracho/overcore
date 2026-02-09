@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Outlet, Route, Routes } from "react-router";
-import { OnlyLogged } from "@features/auth/guards/only-logged";
+import { OnlyLogged } from "@features/auth/guards/OnlyLogged";
 import { SimpleFallback } from "@components/common/loader/SimpleFallback";
 import { ShellSkeleton } from "@components/common/loader/ShellSkeleton";
 import { EditorSkeleton } from "@components/common/loader/EditorSkeleton";

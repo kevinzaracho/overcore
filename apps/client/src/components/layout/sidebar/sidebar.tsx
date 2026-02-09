@@ -1,7 +1,7 @@
 import { Box, Divider, Paper, useComputedColorScheme } from "@mantine/core";
 import { ReactNode } from "react";
-import { SidebarFooter } from "./sidebar-footer";
-import { SidebarTop } from "./sidebar-top";
+import { SidebarFooter } from "./SidebarFooter";
+import { SidebarTop } from "./SidebarTop";
 import { SidebarHeader } from "./SidebarHeader";
 
 export interface SidebarProps {

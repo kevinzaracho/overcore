@@ -33,7 +33,7 @@ interface DecryptedTextProps extends HTMLMotionProps<"span"> {
   onEndReveal?: () => void;
 }
 
-export default function DecryptedText({
+export function DecryptedText({
   text,
   speed = 50,
   maxIterations = 10,
@@ -55,6 +55,7 @@ export default function DecryptedText({
     new Set()
   );
   const [hasAnimated, setHasAnimated] = useState<boolean>(false);
+  const [isRevealComplete, setIsRevealComplete] = useState<boolean>(false);
   const containerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -156,7 +157,7 @@ export default function DecryptedText({
             } else {
               if (interval !== undefined) clearInterval(interval);
               setIsScrambling(false);
-              setTimeout(() => onEndReveal?.(), 0); // 💥 parche
+              setIsRevealComplete(true);
               return prevRevealed;
             }
           } else {
@@ -166,7 +167,7 @@ export default function DecryptedText({
               if (interval !== undefined) clearInterval(interval);
               setIsScrambling(false);
               setDisplayText(text);
-              setTimeout(() => onEndReveal?.(), 0); // 💥 parche
+              setIsRevealComplete(true);
             }
             return prevRevealed;
           }
@@ -190,8 +191,15 @@ export default function DecryptedText({
     revealDirection,
     characters,
     useOriginalCharsOnly,
-    onEndReveal,
   ]);
+
+  // Call onEndReveal via effect instead of inside setState updater
+  useEffect(() => {
+    if (isRevealComplete) {
+      onEndReveal?.();
+      setIsRevealComplete(false);
+    }
+  }, [isRevealComplete, onEndReveal]);
 
   useEffect(() => {
     if (animateOn !== "view") return;

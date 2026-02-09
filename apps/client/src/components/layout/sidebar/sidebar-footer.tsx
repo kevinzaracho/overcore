@@ -7,7 +7,7 @@ import {
   IconSquareOff,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import useOutline from "@components/outline/outline";
+import { useOutline } from "@components/outline/outline";
 import { ColorSchemeMenu } from "./color-scheme-menu";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { ViewportMenuButton } from "@features/editor/page/iframe/ViewportMenuButton";

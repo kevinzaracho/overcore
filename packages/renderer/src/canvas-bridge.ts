@@ -153,13 +153,13 @@ export function sendToCanvas(
   message: ParentToCanvasMessage
 ): void {
   if (!iframe?.contentWindow) return;
-  iframe.contentWindow.postMessage(wrapMessage(message), "*");
+  iframe.contentWindow.postMessage(wrapMessage(message), window.location.origin);
 }
 
 /** Send a message from canvas iframe to parent */
 export function sendToParent(message: CanvasToParentMessage): void {
   if (!window.parent || window.parent === window) return;
-  window.parent.postMessage(wrapMessage(message), "*");
+  window.parent.postMessage(wrapMessage(message), window.location.origin);
 }
 
 /** Subscribe to bridge messages (works in both parent and iframe) */
@@ -167,6 +167,7 @@ export function onBridgeMessage<T extends ParentToCanvasMessage | CanvasToParent
   handler: (message: T) => void
 ): () => void {
   const listener = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
     if (isBridgeMessage(event)) {
       handler(event.data.payload as T);
     }

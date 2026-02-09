@@ -9,7 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import packageInfo from "../../../../package.json";
 import { brandFont } from "@hooks/fonts/local-fonts";
-import { RenderMainFavicon } from "./render-main-favicon";
+import { RenderMainFavicon } from "./RenderMainFavicon";
 
 export function AboutModalContent() {
   const { t } = useTranslation("sidebar");

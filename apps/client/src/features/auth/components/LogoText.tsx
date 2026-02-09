@@ -1,6 +1,6 @@
 import { Box, Group, Stack, Title } from "@mantine/core";
 import { brandFont } from "@hooks/fonts/local-fonts";
-import { RenderMainFavicon } from "@components/layout/sidebar/render-main-favicon";
+import { RenderMainFavicon } from "@components/layout/sidebar/RenderMainFavicon";
 
 export function LogoText() {
   return (

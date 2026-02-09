@@ -25,7 +25,6 @@ import {
   ThemeIcon,
   Tooltip,
 } from "@mantine/core";
-import { modals } from "@mantine/modals";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconArrowLeft,
@@ -33,36 +32,19 @@ import {
   IconColorSwatch,
   IconEdit,
   IconFile,
-  IconInfoCircle,
-  IconLanguage,
-  IconLicense,
   IconMenu2,
   IconPlus,
-  IconScript,
-  IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { LogoText } from "@features/auth/components/LogoText";
-import { openLicensesModal } from "@features/auth/openLicensesModal";
-import { TermsOrPrivacy } from "@features/auth/TermsOrPrivacy";
-import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { useQueryThemes } from "@features/projects/api/queryThemes";
 import { useQueryPages } from "@features/pages/api/queryPages";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryLocalThemes, useQueryLocalPages } from "@lib/storage";
-import {
-  supportedLanguages,
-  languageNames,
-  changeLanguage,
-  getCurrentLanguage,
-  type SupportedLanguage,
-} from "@lib/i18n";
-import { AboutModalContent } from "../about";
-import { openConfigurationModal } from "../openConfigurationModal";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
+import { CommonMenuItems } from "./CommonMenuItems";
 import { openModalCreateTheme } from "@features/projects/components/openModalCreateTheme";
 import { openModalCreatePage } from "@features/pages/components/openModalCreatePage";
 import { openModalRenameTheme } from "@features/projects/components/openModalRenameTheme";
@@ -86,9 +68,7 @@ export function ProjectMenu({
   onRename,
   onDelete,
 }: ProjectMenuProps) {
-  const { t } = useTranslation(["sidebar", "auth", "projects", "pages", "common"]);
-  const { isAuthenticated } = useGuestMode();
-  const currentLanguage = getCurrentLanguage();
+  const { t } = useTranslation(["sidebar", "projects", "pages"]);
 
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryPages } = useQueryPages({ projectId });
@@ -98,45 +78,6 @@ export function ProjectMenu({
 
   const [allThemesOpened, { open: openAllThemes, close: closeAllThemes }] = useDisclosure(false);
   const [allPagesOpened, { open: openAllPages, close: closeAllPages }] = useDisclosure(false);
-
-  const handleLanguageChange = (lng: SupportedLanguage) => {
-    changeLanguage(lng, isAuthenticated);
-  };
-
-  const openModalAbout = () => {
-    modals.open({
-      modalId: "about-modal",
-      centered: true,
-      size: "xs",
-      withCloseButton: false,
-      children: <AboutModalContent />,
-      padding: 0,
-      radius: "lg",
-      styles: {
-        content: {
-          overflow: "hidden",
-        },
-      },
-    });
-  };
-
-  const openTerms = () => {
-    modals.open({
-      overlayProps: { backgroundOpacity: 1 },
-      title: <LogoText />,
-      size: "xl",
-      children: <TermsOrPrivacy toLoad="terms" />,
-    });
-  };
-
-  const openPrivacy = () => {
-    modals.open({
-      overlayProps: { backgroundOpacity: 1 },
-      title: <LogoText />,
-      size: "xl",
-      children: <TermsOrPrivacy toLoad="privacy" />,
-    });
-  };
 
   const themes = isLocalProject ? (queryLocalThemes.data ?? []) : (queryThemes.data ?? []);
   const pages = isLocalProject ? (queryLocalPages.data ?? []) : (queryPages.data ?? []);
@@ -322,78 +263,7 @@ export function ProjectMenu({
 
           <MenuDivider />
 
-          {/* Configuration */}
-          <MenuItem
-            leftSection={<IconSettings size="1rem" />}
-            onClick={openConfigurationModal}
-          >
-            {t("sidebar:configuration")}
-          </MenuItem>
-
-          {/* About */}
-          <MenuItem
-            leftSection={<IconInfoCircle size="1rem" />}
-            onClick={openModalAbout}
-          >
-            {t("sidebar:about")}
-          </MenuItem>
-
-          {/* Language submenu */}
-          <MenuSub>
-            <MenuSubTarget>
-              <MenuSubItem leftSection={<IconLanguage size="1rem" />}>
-                {t("common:language")}
-              </MenuSubItem>
-            </MenuSubTarget>
-
-            <MenuSubDropdown>
-              {supportedLanguages.map((lng) => (
-                <MenuItem
-                  key={lng}
-                  onClick={() => handleLanguageChange(lng)}
-                  leftSection={
-                    currentLanguage === lng ? (
-                      <IconCheck size="1rem" />
-                    ) : (
-                      <span style={{ width: "1rem" }} />
-                    )
-                  }
-                >
-                  {languageNames[lng]}
-                </MenuItem>
-              ))}
-            </MenuSubDropdown>
-          </MenuSub>
-
-          {/* Other submenu */}
-          <MenuSub>
-            <MenuSubTarget>
-              <MenuSubItem>{t("sidebar:other")}</MenuSubItem>
-            </MenuSubTarget>
-
-            <MenuSubDropdown>
-              <MenuItem
-                leftSection={<IconScript size="1rem" />}
-                onClick={openTerms}
-              >
-                {t("auth:termsOfService")}
-              </MenuItem>
-
-              <MenuItem
-                leftSection={<IconScript size="1rem" />}
-                onClick={openPrivacy}
-              >
-                {t("auth:privacyPolicy")}
-              </MenuItem>
-
-              <MenuItem
-                leftSection={<IconLicense size="1rem" />}
-                onClick={openLicensesModal}
-              >
-                {t("auth:openSourceLicenses")}
-              </MenuItem>
-            </MenuSubDropdown>
-          </MenuSub>
+          <CommonMenuItems />
         </MenuDropdown>
       </Menu>
 

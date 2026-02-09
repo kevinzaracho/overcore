@@ -2,7 +2,6 @@ import {
   ActionIcon,
   Avatar,
   Box,
-  Button,
   Group,
   Indicator,
   Loader,
@@ -18,7 +17,6 @@ import {
   MenuTarget,
   Stack,
   Text,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -48,7 +46,6 @@ import { LogoText } from "@features/auth/components/LogoText";
 import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { openLicensesModal } from "@features/auth/openLicensesModal";
 import { TermsOrPrivacy } from "@features/auth/TermsOrPrivacy";
-import { brandFont } from "@hooks/fonts/local-fonts";
 import {
   supportedLanguages,
   languageNames,
@@ -56,8 +53,8 @@ import {
   getCurrentLanguage,
   type SupportedLanguage,
 } from "@lib/i18n";
-import { AboutModalContent } from "./about";
-import { RenderMainFavicon } from "./render-main-favicon";
+import { AboutModalContent } from "./About";
+import { LogoButton } from "./LogoButton";
 
 const authUrl = import.meta.env.VITE_AUTH_URL || "https://auth.overcore.dev";
 import { useQuerySessionUser } from "./useQuerySessionUser";
@@ -80,42 +77,6 @@ export function SidebarTop() {
         <ButtonAccount />
       </Group>
     </Group>
-  );
-}
-
-export function LogoButton() {
-  const { t } = useTranslation("sidebar");
-
-  return (
-    <Tooltip label={t("goToStartPage")} openDelay={500}>
-      <Button
-        component={Link}
-        to={"/"}
-        variant="subtle"
-        px={"xs"}
-        py={"0.25rem"}
-        style={{
-          boxSizing: "content-box",
-        }}
-      >
-        <Group align="center">
-          <Box w={"2rem"} h={"2rem"}>
-            <RenderMainFavicon />
-          </Box>
-
-          <Stack gap={0}>
-            <Title
-              order={3}
-              fz={"1.5rem"}
-              ff={brandFont.fontFamily}
-              fw={"bold"}
-            >
-              Overcore
-            </Title>
-          </Stack>
-        </Group>
-      </Button>
-    </Tooltip>
   );
 }
 

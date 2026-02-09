@@ -19,9 +19,9 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { useDisclosure, useResizeObserver } from "@mantine/hooks";
+import { useDisclosure } from "@mantine/hooks";
 import { IconUserQuestion } from "@tabler/icons-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useGuestMode } from "@features/auth/hooks/useGuestMode";
 import { useQuerySessionUser } from "./useQuerySessionUser";
@@ -29,43 +29,7 @@ import { ConfigurationModal } from "./ConfigurationModal";
 import { ConnectionStatusIndicator } from "./ConnectionStatusIndicator";
 import { OperationsIndicators } from "./OperationsIndicators";
 import { UpdateIndicator } from "./UpdateIndicator";
-
-/**
- * TruncatedText - Text component that shows tooltip only when text is truncated
- */
-interface TruncatedTextProps {
-  /** Text content */
-  children: string;
-  /** Is dimmed (subtitle style) */
-  dimmed?: boolean;
-}
-
-function TruncatedText({ children, dimmed }: TruncatedTextProps) {
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [ref, rect] = useResizeObserver();
-
-  useEffect(() => {
-    const element = ref.current;
-    if (element) {
-      setIsOverflowing(element.scrollWidth > element.clientWidth);
-    }
-  }, [ref, rect.width, children]);
-
-  return (
-    <Tooltip label={children} openDelay={500} disabled={!isOverflowing}>
-      <Text
-        ref={ref}
-        truncate="end"
-        size={dimmed ? "xs" : "sm"}
-        fw={dimmed ? 500 : 700}
-        c={dimmed ? "dimmed" : undefined}
-        lh={1.3}
-      >
-        {children}
-      </Text>
-    </Tooltip>
-  );
-}
+import { TruncatedText } from "@components/common/TruncatedText";
 
 export interface SidebarHeaderProps {
   /** Optional dimmed subtitle text (e.g., "home of [username]", "project name") */
@@ -116,7 +80,7 @@ export function SidebarHeader({
           <Stack gap={0}>
             {subtitle !== undefined && (
               <Skeleton visible={subtitleLoading ?? false} height={16}>
-                <TruncatedText dimmed>{subtitle}</TruncatedText>
+                <TruncatedText size="xs" fw={500} c="dimmed">{subtitle}</TruncatedText>
               </Skeleton>
             )}
             <Skeleton visible={titleLoading ?? false} height={20}>

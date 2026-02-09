@@ -61,7 +61,7 @@ import { useTranslation } from "react-i18next";
 import classes from "./ConfigurationModal.module.css";
 import { useQuerySessionUser } from "./useQuerySessionUser";
 import { LogoText } from "@features/auth/components/LogoText";
-import { RenderMainFavicon } from "./render-main-favicon";
+import { RenderMainFavicon } from "./RenderMainFavicon";
 import { brandFont } from "@hooks/fonts/local-fonts";
 import packageInfo from "../../../../package.json";
 import {

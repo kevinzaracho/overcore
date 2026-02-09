@@ -15,7 +15,7 @@ export function RenderMainFavicon() {
   const fill = theme.colors[theme.primaryColor][primaryShade];
   const fillText = theme.colors[theme.primaryColor][0];
 
-  useFaviconFromComponent(<Favicon fill={fill} fillText={fillText} />);
+  useFaviconFromComponent(fill, fillText);
 
   return (
     <>

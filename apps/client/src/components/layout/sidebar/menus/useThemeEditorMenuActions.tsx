@@ -5,7 +5,7 @@
  * without requiring the component to be inside the ThemeEditorContext.
  */
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
 import { useThemeEditorHistory } from "@features/editor/theme/hooks/useThemeEditorHistory";
@@ -77,7 +77,7 @@ export function useThemeEditorMenuActions({
   }, [themeId, themeName, projectId, isActiveTheme]);
 
   // History drawer config
-  const historyConfig = {
+  const historyConfig = useMemo(() => ({
     entityId: themeId,
     entityIdField: "themeId" as const,
     useQuery: useQueryThemeHistory,
@@ -86,9 +86,11 @@ export function useThemeEditorMenuActions({
       themeId: entityId,
       historyId,
     }),
-  };
+  }), [themeId]);
 
-  const HistoryDrawer = () => (
+  // Return rendered JSX element instead of a component function to avoid
+  // unmount/remount on every render of the consumer
+  const historyDrawerElement = (
     <GenericHistoryDrawer<ThemeHistoryEntry, { themeId: string; historyId: string }>
       opened={historyOpened}
       onClose={closeHistory}
@@ -114,7 +116,7 @@ export function useThemeEditorMenuActions({
     handleDelete,
     openHistory,
     closeHistory,
-    // Components
-    HistoryDrawer,
+    // Elements
+    historyDrawerElement,
   };
 }

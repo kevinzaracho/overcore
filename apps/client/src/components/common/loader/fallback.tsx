@@ -13,7 +13,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { brandFont } from "@hooks/fonts/local-fonts";
 import { Favicon } from "@providers/mantine/favicon";
-import DecryptedText from "./decrypted-text";
+import { DecryptedText } from "./DecryptedText";
 
 export function Fallback() {
   return (

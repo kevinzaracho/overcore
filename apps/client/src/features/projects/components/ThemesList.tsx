@@ -22,6 +22,7 @@ import { ThemeDelete } from "./ThemeDelete";
 import { ThemeRename } from "./ThemeRename";
 import { useMutationSetCurrentTheme } from "../hooks/useCurrentTheme";
 import { canEdit, isOwner } from "@shared/roles";
+import { formatRelativeDate } from "@shared/utils";
 
 export function ThemesList({ projectId }: { projectId: string }) {
   const { t } = useTranslation("projects");
@@ -33,22 +34,6 @@ export function ThemesList({ projectId }: { projectId: string }) {
   const userRole = queryProjectDetails.data?.yourRole;
   const userCanEdit = canEdit(userRole);
   const userIsOwner = isOwner(userRole);
-
-  const formatRelativeDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / (1000 * 60));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffMins < 1) return t("timeAgo.justNow");
-    if (diffMins < 60) return t("timeAgo.minutesAgo", { count: diffMins });
-    if (diffHours < 24) return t("timeAgo.hoursAgo", { count: diffHours });
-    if (diffDays < 7) return t("timeAgo.daysAgo", { count: diffDays });
-    
-    return date.toLocaleDateString();
-  };
 
   if (queryThemes.isPending) {
     return (

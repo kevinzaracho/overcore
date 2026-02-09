@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./outline.css";
 
-export default function useOutline() {
+export function useOutline() {
   const [outline, setOutline] = useState(false);
 
   useEffect(() => {
@@ -25,15 +25,14 @@ export default function useOutline() {
 
       e.preventDefault();
 
-      const newValue = !outline;
-      setOutline(newValue);
+      setOutline((prev) => !prev);
     };
     window.addEventListener("keydown", handleOutline);
 
     return () => {
       window.removeEventListener("keydown", handleOutline);
     };
-  }, [outline]);
+  }, []);
 
   /* useEffect(() => {
 		if (!informed) {

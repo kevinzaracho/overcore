@@ -12,7 +12,8 @@ import {
 import { IconArrowRight, IconExternalLink } from "@tabler/icons-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { LogoButton } from "@components/layout/sidebar/sidebar-top";
+import Markdown from "react-markdown";
+import { LogoButton } from "@components/layout/sidebar/LogoButton";
 import { useQueryFetchTermsOrPrivacy } from "./hooks/useQueryFetchTermsOrPrivacy";
 
 export function TermsOrPrivacy({
@@ -36,7 +37,9 @@ export function TermsOrPrivacy({
         ) : null}
 
         {queryFetchTermsOrPrivacy.data ? (
-          <Typography>{queryFetchTermsOrPrivacy.data}</Typography>
+          <Typography>
+            <Markdown>{queryFetchTermsOrPrivacy.data}</Markdown>
+          </Typography>
         ) : null}
       </>
     );

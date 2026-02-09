@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { LazyApp } from "./app.lazy";
-import { Fallback } from "@components/common/loader/fallback";
+import { Fallback } from "@components/common/loader/Fallback";
 import { initLogger } from "@overcore/shared/utils";
 
 // Initialize frontend logger

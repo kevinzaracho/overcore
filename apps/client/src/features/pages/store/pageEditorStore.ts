@@ -6,6 +6,7 @@ import { temporal, type TemporalState } from "zundo";
 import type { PageNode, PageSettings } from "@shared/schemas";
 import { createDefaultPageNodes } from "@shared/schemas";
 import { ALL_SLOT_PROP_NAMES } from "@shared/constants";
+import { isDeepDifferent } from "@lib/utils/is-deep-different";
 
 /**
  * State to track in undo/redo history
@@ -70,15 +71,7 @@ function clearDraft(pageId: string): void {
 function areNodesEqual(draft: PageNode[], serverNodes: PageNode[]): boolean {
   // Fast path: reference equality (immer produces new refs on change)
   if (draft === serverNodes) return true;
-  try {
-    return JSON.stringify(draft) === JSON.stringify(serverNodes);
-  } catch (error) {
-    // Comparison failed - assume they're different to be safe
-    if (import.meta.env.DEV) {
-      console.warn("[PageEditor] Failed to compare nodes:", error);
-    }
-    return false;
-  }
+  return !isDeepDifferent(draft, serverNodes);
 }
 
 /**
@@ -618,14 +611,7 @@ function cloneNodeWithNewIds(node: PageNode): PageNode {
 function areNodesDeepEqual(a: PageNode[], b: PageNode[]): boolean {
   // Fast path: reference equality (immer produces new refs on change)
   if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn("[PageEditor] Failed to compare nodes for history:", error);
-    }
-    return false;
-  }
+  return !isDeepDifferent(a, b);
 }
 
 /**
@@ -940,8 +926,8 @@ export const usePageEditorStore: PageEditorStore = create<PageEditorState & Page
         return false;
       }
       // Slow path: deep comparison for edge cases
-      const nodesChanged = JSON.stringify(state.nodesJson) !== JSON.stringify(state.savedNodesJson);
-      const settingsChanged = JSON.stringify(state.canvasSettings) !== JSON.stringify(state.savedCanvasSettings);
+      const nodesChanged = isDeepDifferent(state.nodesJson, state.savedNodesJson);
+      const settingsChanged = isDeepDifferent(state.canvasSettings, state.savedCanvasSettings);
       return nodesChanged || settingsChanged;
     },
     

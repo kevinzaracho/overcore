@@ -97,7 +97,7 @@ export function IframeCanvas({
   // Also read store preview overrides for live theme editor preview
   const previewOverrides = useThemeEditorStore((s) => s.previewOverrides);
 
-  const effectiveThemeJson = (() => {
+  const effectiveThemeJson = useMemo(() => {
     if (!contextThemeData) return null;
     // If there are preview overrides from theme editor, merge them
     // (ProviderMantine context already includes them, but this ensures
@@ -109,7 +109,7 @@ export function IframeCanvas({
       ) as Record<string, unknown>;
     }
     return contextThemeData as Record<string, unknown>;
-  })();
+  }, [contextThemeData, previewOverrides]);
 
   // Resolve canvas background to a CSS colour
   const resolveBackground = useCallback(

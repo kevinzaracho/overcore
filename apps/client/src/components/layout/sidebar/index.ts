@@ -2,15 +2,16 @@
  * Sidebar components
  */
 
-export * from "./sidebar";
-export * from "./sidebar-footer";
-export * from "./sidebar-top";
+export * from "./Sidebar";
+export * from "./SidebarFooter";
+export * from "./SidebarTop";
+export * from "./LogoButton";
 export * from "./SidebarHeader";
 export * from "./ConfigurationModal";
 export * from "./openConfigurationModal";
 export * from "./NavLinksHome";
-export * from "./about";
-export * from "./color-scheme-menu";
+export * from "./About";
+export * from "./ColorSchemeMenu";
 export * from "./useQuerySessionUser";
 export * from "./useUpdateChecker";
 

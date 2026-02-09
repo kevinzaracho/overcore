@@ -24,8 +24,8 @@ import { useQuerySessionUser } from "@components/layout/sidebar/useQuerySessionU
 import { useQueryProjectDetails } from "../api/queryProjectDetails";
 import { Themes } from "./Themes";
 import { ThemesLocal } from "./ThemesLocal";
-import { PagesSidebar } from "@features/pages/components/pages-sidebar";
-import { PagesSidebarLocal } from "@features/pages/components/pages-sidebar-local";
+import { PagesSidebar } from "@features/pages/components/PagesSidebar";
+import { PagesSidebarLocal } from "@features/pages/components/PagesSidebarLocal";
 import { useQueryLocalProject } from "@lib/storage";
 
 export function ProjectSidebar() {

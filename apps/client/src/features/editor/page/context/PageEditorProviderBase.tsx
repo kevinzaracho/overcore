@@ -54,6 +54,9 @@ export function PageEditorProviderBase({
   const setSearchParamsRef = useRef(setSearchParams);
   setSearchParamsRef.current = setSearchParams;
 
+  // Extract the specific param to avoid re-running effect on every URL change
+  const nodeParamFromUrl = searchParams.get("node");
+
   // Load page data into store when query completes
   useEffect(() => {
     if (storage.query.data) {
@@ -68,11 +71,10 @@ export function PageEditorProviderBase({
       clearHistoryRef.current();
 
       // Restore selected node from URL if present
-      const nodeIdFromUrl = searchParams.get("node");
-      if (nodeIdFromUrl) {
-        const nodeExists = storeRef.current.getNodeById(nodeIdFromUrl);
+      if (nodeParamFromUrl) {
+        const nodeExists = storeRef.current.getNodeById(nodeParamFromUrl);
         if (nodeExists) {
-          storeRef.current.selectNode(nodeIdFromUrl);
+          storeRef.current.selectNode(nodeParamFromUrl);
         } else {
           // Node doesn't exist, clean up URL
           setSearchParamsRef.current(
@@ -85,13 +87,11 @@ export function PageEditorProviderBase({
         }
       }
     }
-  }, [storage.query.data, searchParams]);
+  }, [storage.query.data, nodeParamFromUrl]);
 
   // Sync selectedNodeId to URL
   useEffect(() => {
-    const currentNodeInUrl = searchParams.get("node");
-
-    if (store.selectedNodeId !== currentNodeInUrl) {
+    if (store.selectedNodeId !== nodeParamFromUrl) {
       setSearchParamsRef.current(
         (prev) => {
           if (store.selectedNodeId) {
@@ -108,7 +108,7 @@ export function PageEditorProviderBase({
         { replace: true }
       );
     }
-  }, [store.selectedNodeId, searchParams, storage.preserveLocalParam]);
+  }, [store.selectedNodeId, nodeParamFromUrl, storage.preserveLocalParam]);
 
   // Clear store on unmount
   useEffect(() => {

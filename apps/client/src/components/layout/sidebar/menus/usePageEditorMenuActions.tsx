@@ -5,7 +5,7 @@
  * without requiring the component to be inside the PageEditorContext.
  */
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { usePageEditorHistory } from "@features/pages/store/usePageEditorHistory";
@@ -68,7 +68,7 @@ export function usePageEditorMenuActions({
   }, [pageId, pageName, projectId]);
 
   // History drawer config
-  const historyConfig = {
+  const historyConfig = useMemo(() => ({
     entityId: pageId,
     entityIdField: "pageId" as const,
     useQuery: useQueryPageHistory,
@@ -77,9 +77,11 @@ export function usePageEditorMenuActions({
       pageId: entityId,
       historyId,
     }),
-  };
+  }), [pageId]);
 
-  const HistoryDrawer = () => (
+  // Return rendered JSX element instead of a component function to avoid
+  // unmount/remount on every render of the consumer
+  const historyDrawerElement = (
     <GenericHistoryDrawer<PageHistoryEntry, { pageId: string; historyId: string }>
       opened={historyOpened}
       onClose={closeHistory}
@@ -103,7 +105,7 @@ export function usePageEditorMenuActions({
     handleDelete,
     openHistory,
     closeHistory,
-    // Components
-    HistoryDrawer,
+    // Elements
+    historyDrawerElement,
   };
 }

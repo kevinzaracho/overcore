@@ -89,8 +89,8 @@ function GenericHistoryPanelContent<TEntry extends BaseHistoryEntry, TRestorePar
   const { data, isLoading, error, refetch } = config.useQuery(config.entityId);
   const restoreMutation = config.useRestoreMutation();
   
-  // Set dayjs locale
-  dayjs.locale(i18n.language);
+  // Use instance-level locale to avoid mutating global dayjs state
+  const localizedDayjs = (date: string) => dayjs(date).locale(i18n.language);
   
   const isRestoring = restoreMutation.isPending;
   
@@ -141,7 +141,7 @@ function GenericHistoryPanelContent<TEntry extends BaseHistoryEntry, TRestorePar
   };
   
   const formatDate = (dateString: string) => {
-    const date = dayjs(dateString);
+    const date = localizedDayjs(dateString);
     const now = dayjs();
     
     if (date.isSame(now, "day")) {

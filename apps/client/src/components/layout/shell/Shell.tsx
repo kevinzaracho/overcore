@@ -9,7 +9,7 @@ import {
 import { useMediaQuery, useResizeObserver } from "@mantine/hooks";
 import { IconGripVertical } from "@tabler/icons-react";
 import { ReactNode, useDeferredValue, useMemo, useState } from "react";
-import { Sidebar, SidebarProps } from "../sidebar/sidebar";
+import { Sidebar, SidebarProps } from "../sidebar/Sidebar";
 import { ResizeHandle } from "./ResizeHandle";
 import { useResizablePanel } from "@hooks/useResizablePanel";
 
