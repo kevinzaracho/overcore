@@ -11,7 +11,7 @@ import { useOutline } from "@components/outline/outline";
 import { ColorSchemeMenu } from "./ColorSchemeMenu";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { ViewportMenuButton } from "@features/editor/page/iframe/ViewportMenuButton";
-import { VIEWPORT_PRESETS } from "@features/editor/page/iframe/IframeCanvas";
+import { VIEWPORT_PRESETS } from "@features/editor/page/iframe/viewport-presets";
 
 export function SidebarFooter({
   rect,

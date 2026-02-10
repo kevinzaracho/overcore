@@ -18,24 +18,11 @@ import {
 } from "@renderer/canvas-bridge";
 import type { PageNode } from "@overcore/shared/schemas";
 import type { CanvasSettings } from "@features/pages/store/pageEditorStore";
-import { useCurrentThemeData, useThemeFontMap } from "@providers/mantine/provider";
+import { useCurrentThemeData, useThemeFontMap } from "@providers/mantine/theme-context";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import { deepMerge } from "@lib/utils/deep-merge";
-
-// ─── Viewport Presets ──────────────────────────────────────────────────
-
-export interface ViewportPreset {
-  label: string;
-  width: number | null; // null = 100% (responsive)
-  icon?: string;
-}
-
-export const VIEWPORT_PRESETS: ViewportPreset[] = [
-  { label: "Desktop", width: null },
-  { label: "Tablet", width: 768 },
-  { label: "Mobile", width: 375 },
-];
+import { VIEWPORT_PRESETS } from "./viewport-presets";
 
 // ─── Props ─────────────────────────────────────────────────────────────
 

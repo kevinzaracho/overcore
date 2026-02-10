@@ -28,7 +28,6 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconArrowLeft,
-  IconCheck,
   IconColorSwatch,
   IconEdit,
   IconFile,

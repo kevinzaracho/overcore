@@ -7,18 +7,15 @@
  * - Actions section (any ReactNode children)
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "react-router";
 import {
   ActionIcon,
   Box,
   Group,
   Skeleton,
-  Text,
   Tooltip,
-  type TextProps,
 } from "@mantine/core";
-import { useResizeObserver } from "@mantine/hooks";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { TruncatedText } from "./TruncatedText";
 

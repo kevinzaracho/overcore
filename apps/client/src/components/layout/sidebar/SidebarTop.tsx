@@ -36,7 +36,6 @@ import {
   IconTrash,
   IconUserQuestion,
 } from "@tabler/icons-react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openChangePassword } from "@features/account/components/ChangePassword/openChangePassword";
 import { openManageEasyLogin } from "@features/account/components/ManageEasyLogin/openManageEasyLogin";

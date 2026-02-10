@@ -55,14 +55,19 @@ function DebouncedTextarea({
   // Local value is always the source of truth for what's displayed
   const [localValue, setLocalValue] = useState(value);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isFocusedRef = useRef(false);
+  const [isFocused, setIsFocused] = useState(false);
 
-  // Sync from store ONLY when not focused (external changes like undo/redo)
-  useEffect(() => {
-    if (!isFocusedRef.current) {
+  // Track the previous prop value to detect external changes (undo/redo)
+  const [prevValue, setPrevValue] = useState(value);
+
+  // Sync from store ONLY when not focused (external changes like undo/redo).
+  // React-recommended render-time state adjustment pattern.
+  if (value !== prevValue) {
+    setPrevValue(value);
+    if (!isFocused) {
       setLocalValue(value);
     }
-  }, [value]);
+  }
 
   const commitToStore = useCallback(
     (newValue: string) => {
@@ -86,11 +91,11 @@ function DebouncedTextarea({
   );
 
   const handleFocus = useCallback(() => {
-    isFocusedRef.current = true;
+    setIsFocused(true);
   }, []);
 
   const handleBlur = useCallback(() => {
-    isFocusedRef.current = false;
+    setIsFocused(false);
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;

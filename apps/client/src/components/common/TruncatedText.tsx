@@ -5,7 +5,7 @@
  * when it overflows its container.
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Text, Tooltip, type TextProps } from "@mantine/core";
 import { useResizeObserver } from "@mantine/hooks";
 

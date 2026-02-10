@@ -36,7 +36,6 @@ import {
   IconArrowBackUp,
   IconArrowForwardUp,
   IconArrowLeft,
-  IconCheck,
   IconColorSwatch,
   IconDeviceFloppy,
   IconDotsVertical,

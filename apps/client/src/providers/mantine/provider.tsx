@@ -11,7 +11,7 @@ import "@mantine/dropzone/styles.css";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
-import { createContext, ReactNode, useContext, useMemo } from "react";
+import { ReactNode, useMemo } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useQueryThemeEditor } from "@features/editor/theme/hooks/useQueryThemeEditor";
 import { useThemeEditorStore } from "@features/editor/theme/store/themeEditorStore";
@@ -23,30 +23,7 @@ import { useInjectCornerShape } from "@hooks/useInjectCornerShape";
 import { useQueryCurrentTheme } from "@features/projects/hooks/useCurrentTheme";
 import { useQueryLocalTheme, useQueryLocalCurrentTheme } from "@lib/storage";
 import { deepMerge } from "@lib/utils/deep-merge";
-
-/**
- * Context that provides the raw resolved theme data (MantineThemeOverride)
- * for the current project/theme, regardless of the editor theme toggle.
- * Used by IframeCanvas to always send the project theme to the canvas.
- */
-const ThemeDataContext = createContext<MantineThemeOverride | null>(null);
-
-/** Hook to access the raw project theme data (for iframe canvas) */
-export function useCurrentThemeData(): MantineThemeOverride | null {
-  return useContext(ThemeDataContext);
-}
-
-/**
- * Context that provides a map of theme-level font IDs → resolved CSS font-family strings.
- * e.g. { "nunito": "'Nunito', sans-serif" }
- * Used by IframeCanvas to enrich the fontFamilyMap sent to the canvas iframe.
- */
-const ThemeFontMapContext = createContext<Record<string, string>>({});
-
-/** Hook to access theme-level font ID → CSS font-family mapping */
-export function useThemeFontMap(): Record<string, string> {
-  return useContext(ThemeFontMapContext);
-}
+import { ThemeDataContext, ThemeFontMapContext } from "./theme-context";
 
 export function ProviderMantine({ children }: { children?: ReactNode }) {
   const { themeId, projectId } = useParams<{

@@ -16,7 +16,7 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { usePageEditorStore } from "@features/pages/store/pageEditorStore";
-import { VIEWPORT_PRESETS } from "./IframeCanvas";
+import { VIEWPORT_PRESETS } from "./viewport-presets";
 
 const ICONS = [IconDeviceDesktop, IconDeviceIpadHorizontal, IconDeviceMobile];
 

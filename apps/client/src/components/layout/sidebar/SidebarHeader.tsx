@@ -16,7 +16,6 @@ import {
   Loader,
   Skeleton,
   Stack,
-  Text,
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
