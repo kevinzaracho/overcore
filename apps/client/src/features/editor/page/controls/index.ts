@@ -26,6 +26,12 @@ export { SlotPropControl } from "./SlotPropControl";
 export { SpacingPropControl, type SpacingPropControlProps } from "./SpacingPropControl";
 export { StringPropControl, type StringPropControlProps } from "./StringPropControl";
 
+// Styles API controls
+export { StylePropControl, type StylePropControlProps } from "./StylePropControl";
+export { ClassNamesPropControl, type ClassNamesPropControlProps } from "./ClassNamesPropControl";
+export { StylesPropControl, type StylesPropControlProps } from "./StylesPropControl";
+export { CssVariablesPropControl, type CssVariablesPropControlProps } from "./CssVariablesPropControl";
+
 // Lazy-loaded controls for code-splitting (use these to reduce bundle size)
 export { IconPropControlLazy, SlotPropControlLazy } from "./LazyIconControls";
 

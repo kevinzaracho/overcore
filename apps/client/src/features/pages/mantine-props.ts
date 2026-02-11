@@ -27,7 +27,11 @@ export type PropType =
   | "opacity"
   | "border"
   | "gradient"
-  | "comboboxData";
+  | "comboboxData"
+  | "style"
+  | "classNames"
+  | "styles"
+  | "cssVariables";
 
 /** Condition for showing/hiding a prop based on another prop's value */
 export interface PropShowCondition {
@@ -48,7 +52,7 @@ export interface PropDefinition {
   options?: { value: string; label: string }[];
   /** Options with numeric values for numberSelect type */
   numberOptions?: { value: number; label: string }[];
-  category: "content" | "layout" | "style" | "behavior" | "responsive";
+  category: "content" | "layout" | "style" | "behavior" | "responsive" | "stylesApi";
   /** Priority for sorting: higher values appear first. Component-specific props should have higher priority. */
   priority?: number;
   /** Condition for when this prop should be visible. If not set, prop is always visible. */
@@ -259,11 +263,22 @@ const baseStyleProps: PropDefinition[] = [
   ]},
 ];
 
-// All Box props combined (responsive + layout + style)
+// Styles API props - available to all components that support Styles API
+// These are in the "stylesApi" category and rendered in a dedicated section
+const stylesApiProps: PropDefinition[] = [
+  { name: "style", type: "style", label: "Inline Style", category: "stylesApi", description: "Inline styles applied to root element (CSS properties)" },
+  { name: "className", type: "string", label: "Class Name", category: "stylesApi", description: "CSS class applied to root element" },
+  { name: "classNames", type: "classNames", label: "Class Names", category: "stylesApi", description: "CSS classes for inner elements (selector → class)" },
+  { name: "styles", type: "styles", label: "Styles", category: "stylesApi", description: "Inline styles for inner elements (selector → CSS properties)" },
+  { name: "vars", type: "cssVariables", label: "CSS Variables", category: "stylesApi", description: "CSS variable overrides per selector" },
+];
+
+// All Box props combined (responsive + layout + style + stylesApi)
 const baseBoxProps: PropDefinition[] = [
   ...responsiveProps,
   ...baseLayoutProps,
   ...baseStyleProps,
+  ...stylesApiProps,
 ];
 
 /**
@@ -2402,4 +2417,12 @@ export function getStyleProps(type: string): PropDefinition[] {
 export function getLayoutProps(type: string): PropDefinition[] {
   const props = getComponentProps(type);
   return props.filter(p => p.category === "layout" && (p.priority ?? 0) < 30);
+}
+
+/**
+ * Get Styles API props (style, className, classNames, styles, vars)
+ */
+export function getStylesApiProps(type: string): PropDefinition[] {
+  const props = getComponentProps(type);
+  return props.filter(p => p.category === "stylesApi");
 }

@@ -60,6 +60,16 @@ const config: KnipConfig = {
       project: ["src/**/*.{ts,tsx}"],
     },
 
+    "apps/docs": {
+      entry: ["src/theme/**/*.tsx", "docusaurus.config.ts", "sidebars.ts"],
+      project: ["src/**/*.{ts,tsx}"],
+      ignoreDependencies: [
+        "@docusaurus/module-type-aliases",
+        "@docusaurus/tsconfig",
+        "@docusaurus/types",
+      ],
+    },
+
     "apps/landing": {
       entry: ["src/main.tsx"],
       project: ["src/**/*.{ts,tsx}"],

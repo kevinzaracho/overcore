@@ -1,7 +1,7 @@
 {
   "name": "overcore-monorepo",
   "private": true,
-  "version": "4.1.0",
+  "version": "4.2.0",
   "packageManager": "npm@11.7.0",
   "workspaces": [
     "apps/*",
@@ -19,6 +19,8 @@
     "build:server": "turbo run build --filter=@overcore/server",
     "build:landing": "turbo run build --filter=@overcore/landing",
     "build:auth": "turbo run build --filter=@overcore/auth",
+    "dev:docs": "turbo run dev --filter=@overcore/docs",
+    "build:docs": "turbo run build --filter=@overcore/docs",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
     "prepare": "cp scripts/hooks/pre-commit .git/hooks/pre-commit 2>/dev/null && chmod +x .git/hooks/pre-commit || true",
     "bump": "npx tsx scripts/bump-version.ts",
@@ -26,6 +28,7 @@
     "deadcode:ci": "knip"
   },
   "devDependencies": {
+    "ajv": "8.17.1",
     "knip": "5.81.0",
     "node-gyp": "11.2.0",
     "turbo": "2.8.3",

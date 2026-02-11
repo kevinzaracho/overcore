@@ -1,0 +1,27 @@
+{
+  "id": "components/button",
+  "title": "Button",
+  "description": "El componente Button es uno de los más versátiles de Overcore.",
+  "source": "@site/docs/components/button.md",
+  "sourceDirName": "components",
+  "slug": "/components/button",
+  "permalink": "/components/button",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "sidebar_position": 1,
+    "sidebar_label": "Button"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Conceptos básicos",
+    "permalink": "/concepts/overview"
+  },
+  "next": {
+    "title": "Card",
+    "permalink": "/components/card"
+  }
+}

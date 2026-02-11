@@ -31,6 +31,7 @@ import {
 import { modals } from "@mantine/modals";
 import {
   IconChevronDown,
+  IconCode,
   IconCopy,
   IconDevices,
   IconDotsVertical,
@@ -62,6 +63,7 @@ import {
   type PropDefinition,
 } from "@features/pages/mantine-props";
 import type { PageNode } from "@shared/schemas";
+import { getComponentStylesApi, getAllComponentCssVariables } from "@shared/constants";
 
 // Import prop controls
 import {
@@ -85,6 +87,10 @@ import {
   SizingPropControl,
   SpacingPropControl,
   StringPropControl,
+  StylePropControl as InlineStylePropControl,
+  ClassNamesPropControl,
+  StylesPropControl,
+  CssVariablesPropControl,
   type SlotValue,
   type GradientValue,
   type ComboboxData,
@@ -1194,6 +1200,10 @@ function PropsEditor({ node }: { node: PageNode }) {
     [node.type, currentProps]
   );
 
+  // Styles API info for this component
+  const stylesApiInfo = useMemo(() => getComponentStylesApi(node.type), [node.type]);
+  const stylesApiCssVars = useMemo(() => getAllComponentCssVariables(node.type), [node.type]);
+
   const handlePropChange = useCallback(
     (propName: string, value: unknown) => {
       updateNodeProps(node.id, { [propName]: value });
@@ -1259,7 +1269,145 @@ function PropsEditor({ node }: { node: PageNode }) {
           onClearPreview={handleClearPreview}
         />
       )}
+
+      {/* Styles API Section (classNames, styles, vars, style, className) */}
+      {stylesApiInfo && (
+        <StylesApiSection
+          selectors={stylesApiInfo.selectors}
+          cssVariables={stylesApiCssVars}
+          currentProps={currentProps}
+          onPropChange={handlePropChange}
+        />
+      )}
     </Stack>
+  );
+}
+
+/**
+ * Styles API Section
+ * 
+ * Collapsible section for Mantine Styles API props:
+ * - style: Inline styles on root element
+ * - className: CSS class on root element  
+ * - classNames: CSS classes for inner elements
+ * - styles: Inline styles for inner elements
+ * - vars: CSS variable overrides per selector
+ * 
+ * @see https://mantine.dev/styles/styles-api/
+ */
+function StylesApiSection({
+  selectors,
+  cssVariables,
+  currentProps,
+  onPropChange,
+}: {
+  selectors: string[];
+  cssVariables: Record<string, string[]>;
+  currentProps: Record<string, unknown>;
+  onPropChange: (propName: string, value: unknown) => void;
+}) {
+  const { t } = useTranslation("editor");
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Paper shadow="xs">
+      <Stack gap={0}>
+        <Button
+          onClick={() => setExpanded(!expanded)}
+          px="xs"
+          w="100%"
+          variant="transparent"
+          color="dimmed"
+          c="bright"
+          fullWidth
+          display="block"
+          styles={{
+            inner: {
+              justifyContent: "unset",
+              width: "100%",
+              display: "block",
+            },
+          }}
+        >
+          <Group justify="space-between" w="100%">
+            <Group gap="xs">
+              <IconCode size="1rem" />
+              <Text size="sm">{t("stylesApi", "Styles API")}</Text>
+            </Group>
+
+            <ThemeIcon size="sm" variant="subtle" c="dimmed">
+              <IconChevronDown
+                size="1rem"
+                style={{
+                  transition: "rotate 200ms ease",
+                  rotate: expanded ? "180deg" : undefined,
+                }}
+              />
+            </ThemeIcon>
+          </Group>
+        </Button>
+
+        <Collapse in={expanded}>
+          <Stack p="xs" gap="md">
+            {/* style prop - inline styles on root */}
+            <InlineStylePropControl
+              label="style"
+              value={currentProps.style as Record<string, string | number> | undefined}
+              onChange={(v) => onPropChange("style", v)}
+              description="Inline CSS properties on root element"
+            />
+
+            <Divider />
+
+            {/* className prop - CSS class on root */}
+            <Stack gap="xs">
+              <Text size="sm" fw={500}>className</Text>
+              <StringPropControl
+                value={currentProps.className as string | undefined}
+                onChange={(v) => onPropChange("className", v)}
+              />
+            </Stack>
+
+            <Divider />
+
+            {/* classNames prop - per-selector class names */}
+            <ClassNamesPropControl
+              label="classNames"
+              value={currentProps.classNames as Record<string, string> | undefined}
+              onChange={(v) => onPropChange("classNames", v)}
+              description="CSS classes for component inner elements"
+              selectors={selectors}
+            />
+
+            <Divider />
+
+            {/* styles prop - per-selector inline styles */}
+            <StylesPropControl
+              label="styles"
+              value={currentProps.styles as Record<string, Record<string, string | number>> | undefined}
+              onChange={(v) => onPropChange("styles", v)}
+              description="Inline styles for component inner elements"
+              selectors={selectors}
+            />
+
+            {/* vars prop - per-selector CSS variable overrides */}
+            {Object.keys(cssVariables).length > 0 && (
+              <>
+                <Divider />
+                <CssVariablesPropControl
+                  label="vars"
+                  value={currentProps.vars as Record<string, Record<string, string>> | undefined}
+                  onChange={(v) => onPropChange("vars", v)}
+                  description="CSS variable overrides per selector"
+                  selectors={selectors}
+                  cssVariables={cssVariables}
+                />
+              </>
+            )}
+          </Stack>
+        </Collapse>
+      </Stack>
+    </Paper>
   );
 }
 

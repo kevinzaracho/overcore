@@ -1,0 +1,58 @@
+{
+  "docusaurus-plugin-content-docs": {
+    "default": {
+      "path": "/",
+      "versions": [
+        {
+          "name": "current",
+          "label": "Next",
+          "isLast": true,
+          "path": "/",
+          "mainDocId": "welcome",
+          "docs": [
+            {
+              "id": "components/button",
+              "path": "/components/button",
+              "sidebar": "docs"
+            },
+            {
+              "id": "components/card",
+              "path": "/components/card",
+              "sidebar": "docs"
+            },
+            {
+              "id": "concepts/overview",
+              "path": "/concepts/overview",
+              "sidebar": "docs"
+            },
+            {
+              "id": "getting-started/first-theme",
+              "path": "/getting-started/first-theme",
+              "sidebar": "docs"
+            },
+            {
+              "id": "getting-started/installation",
+              "path": "/getting-started/installation",
+              "sidebar": "docs"
+            },
+            {
+              "id": "welcome",
+              "path": "/",
+              "sidebar": "docs"
+            }
+          ],
+          "draftIds": [],
+          "sidebars": {
+            "docs": {
+              "link": {
+                "path": "/",
+                "label": "Bienvenido"
+              }
+            }
+          }
+        }
+      ],
+      "breadcrumbs": true
+    }
+  }
+}

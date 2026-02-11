@@ -1,0 +1,20 @@
+{
+  "id": "intro",
+  "title": "Introducción",
+  "description": "La documentación completa para dominar Overcore: desde crear tu primer tema hasta construir páginas complejas con el page builder.",
+  "source": "@site/docs/intro.md",
+  "sourceDirName": ".",
+  "slug": "/",
+  "permalink": "/",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "slug": "/",
+    "sidebar_position": 1,
+    "title": "Introducción"
+  },
+  "sidebar": "docs"
+}

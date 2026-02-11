@@ -1,0 +1,27 @@
+{
+  "id": "getting-started/first-theme",
+  "title": "Crea tu primer tema",
+  "description": "En esta guía aprenderás a crear un tema personalizado desde cero.",
+  "source": "@site/docs/getting-started/first-theme.md",
+  "sourceDirName": "getting-started",
+  "slug": "/getting-started/first-theme",
+  "permalink": "/getting-started/first-theme",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2,
+    "sidebar_label": "Tu primer tema"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Instalación",
+    "permalink": "/getting-started/installation"
+  },
+  "next": {
+    "title": "Conceptos básicos",
+    "permalink": "/concepts/overview"
+  }
+}

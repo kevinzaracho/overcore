@@ -1,0 +1,4 @@
+# robots.txt for docs.overcore.dev
+User-agent: *
+Allow: /
+Sitemap: https://docs.overcore.dev/sitemap.xml
