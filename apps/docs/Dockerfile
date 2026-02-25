@@ -22,8 +22,10 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/docs/package.json ./apps/docs/
 
 # Install ALL dependencies (including devDependencies for build)
+# Using full npm ci (not --workspace) to ensure all transitive dependencies
+# like react-router (required by react-router-config via @docusaurus/core) are resolved
 ENV NODE_ENV=development
-RUN npm ci --workspace=@overcore/docs
+RUN npm ci
 ENV NODE_ENV=production
 
 # Copy source code
