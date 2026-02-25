@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+RUN corepack enable && corepack prepare pnpm@10.30.2 --activate
 
 WORKDIR /app
 
@@ -66,7 +66,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable pnpm via corepack (needed for docker-entrypoint.sh)
-RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+RUN corepack enable && corepack prepare pnpm@10.30.2 --activate
 
 WORKDIR /app
 

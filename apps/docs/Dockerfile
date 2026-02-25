@@ -16,7 +16,7 @@
 FROM node:22-bookworm AS builder
 
 # Enable pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+RUN corepack enable && corepack prepare pnpm@10.30.2 --activate
 
 WORKDIR /app
 
