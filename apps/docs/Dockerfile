@@ -18,12 +18,21 @@ FROM node:22-bookworm AS builder
 WORKDIR /app
 
 # Copy package files for dependency installation
+# All workspace package.json files must be present for npm ci to resolve the full lockfile
 COPY package.json package-lock.json .npmrc ./
+COPY apps/auth/package.json ./apps/auth/
+COPY apps/client/package.json ./apps/client/
 COPY apps/docs/package.json ./apps/docs/
+COPY apps/landing/package.json ./apps/landing/
+COPY apps/preview/package.json ./apps/preview/
+COPY apps/server/package.json ./apps/server/
+COPY packages/examples/package.json ./packages/examples/
+COPY packages/fonts/package.json ./packages/fonts/
+COPY packages/renderer/package.json ./packages/renderer/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/templates/package.json ./packages/templates/
 
 # Install ALL dependencies (including devDependencies for build)
-# Using full npm ci (not --workspace) to ensure all transitive dependencies
-# like react-router (required by react-router-config via @docusaurus/core) are resolved
 ENV NODE_ENV=development
 RUN npm ci
 ENV NODE_ENV=production
