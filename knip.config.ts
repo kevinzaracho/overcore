@@ -6,8 +6,8 @@ import type { KnipConfig } from "knip";
  * This configuration enables dead code detection across the entire monorepo.
  *
  * Commands:
- *   npm run deadcode     - Run knip and show all findings
- *   npm run deadcode:ci  - Run knip in CI mode (fails if any issues found)
+ *   pnpm run deadcode     - Run knip and show all findings
+ *   pnpm run deadcode:ci  - Run knip in CI mode (fails if any issues found)
  */
 
 const config: KnipConfig = {

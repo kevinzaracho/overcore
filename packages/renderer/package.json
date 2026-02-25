@@ -21,7 +21,8 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@overcore/fonts": "*",
+    "@overcore/fonts": "workspace:*",
+    "@overcore/shared": "workspace:*",
     "@tabler/icons-react": "^3.35.0"
   },
   "peerDependencies": {

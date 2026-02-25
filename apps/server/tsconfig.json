@@ -28,7 +28,10 @@
     "jsx": "react-jsx",
     
     // Types
-    "types": ["node"]
+    "types": ["node"],
+
+    // Resolve symlinks to their real path (fixes pnpm + undici-types TS2742)
+    "preserveSymlinks": true
   },
   "include": [
     "**/*.ts",

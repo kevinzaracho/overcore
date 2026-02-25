@@ -10,8 +10,7 @@
     "preview": "vite preview"
   },
   "engines": {
-    "node": ">=24",
-    "npm": ">=11"
+    "node": ">=24"
   },
   "dependencies": {
     "@mantine/core": "8.3.8",

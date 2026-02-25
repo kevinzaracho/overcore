@@ -2,7 +2,7 @@
 set -e
 
 echo "🔄 Running database migrations..."
-npx prisma migrate deploy
+pnpm exec prisma migrate deploy
 
 echo "🚀 Starting server..."
-exec npx tsx ./server.ts
+exec pnpm exec tsx ./server.ts

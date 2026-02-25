@@ -1,4 +1,4 @@
-#!/usr/bin/env npx tsx
+#!/usr/bin/env pnpm exec tsx
 /**
  * Automatic Version Bumper with AI
  * 
@@ -7,7 +7,7 @@
  * - minor (0.X.0): New features, improvements
  * - major (X.0.0): Breaking changes, major rewrites
  * 
- * Usage: npx tsx scripts/bump-version.ts
+ * Usage: pnpm exec tsx scripts/bump-version.ts
  */
 
 import "dotenv/config";
@@ -20,11 +20,10 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 const ROOT_PACKAGE_PATH = path.join(ROOT_DIR, "package.json");
 
 /**
- * Get all package.json paths from workspaces defined in root package.json
+ * Get all package.json paths from workspaces defined in pnpm-workspace.yaml
  */
 function getAllPackagePaths(): string[] {
-  const rootPkg = JSON.parse(fs.readFileSync(ROOT_PACKAGE_PATH, "utf-8"));
-  const workspaces: string[] = rootPkg.workspaces || [];
+  const workspaces = ["apps/*", "packages/*"];
   
   const paths: string[] = [ROOT_PACKAGE_PATH];
   
@@ -52,7 +51,7 @@ function getStagedDiff(): string {
   try {
     // Get diff of staged changes, excluding lock files and generated files
     const diff = execSync(
-      'git diff --cached --stat -- . ":(exclude)package-lock.json" ":(exclude)*.lock" ":(exclude)src/generated/*"',
+      'git diff --cached --stat -- . ":(exclude)pnpm-lock.yaml" ":(exclude)*.lock" ":(exclude)src/generated/*"',
       { encoding: "utf-8", maxBuffer: 1024 * 1024 * 10 }
     );
     return diff;

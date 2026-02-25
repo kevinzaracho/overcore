@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "patch": "node scripts/patch-docusaurus.mjs",
-    "dev": "npm run patch && docusaurus start --port 5600",
-    "build": "npm run patch && docusaurus build",
+    "dev": "pnpm run patch && docusaurus start --port 5600",
+    "build": "pnpm run patch && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

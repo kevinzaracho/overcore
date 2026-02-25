@@ -10,17 +10,16 @@
     "preview": "vite preview"
   },
   "engines": {
-    "node": ">=24",
-    "npm": ">=11"
+    "node": ">=24"
   },
   "dependencies": {
     "@mantine/core": "8.3.8",
     "@mantine/hooks": "8.3.8",
     "@mantine/modals": "8.3.8",
     "@mantine/notifications": "8.3.8",
-    "@overcore/examples": "*",
-    "@overcore/fonts": "*",
-    "@overcore/shared": "*",
+    "@overcore/examples": "workspace:*",
+    "@overcore/fonts": "workspace:*",
+    "@overcore/shared": "workspace:*",
     "@tabler/icons-react": "3.35.0",
     "@tanstack/react-query": "5.90.10",
     "dayjs": "1.11.13",

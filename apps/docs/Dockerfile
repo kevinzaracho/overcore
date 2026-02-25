@@ -15,11 +15,14 @@
 # =============================================================================
 FROM node:22-bookworm AS builder
 
+# Enable pnpm via corepack
+RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+
 WORKDIR /app
 
 # Copy package files for dependency installation
-# All workspace package.json files must be present for npm ci to resolve the full lockfile
-COPY package.json package-lock.json .npmrc ./
+# All workspace package.json files must be present for pnpm to resolve the full lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/auth/package.json ./apps/auth/
 COPY apps/client/package.json ./apps/client/
 COPY apps/docs/package.json ./apps/docs/
@@ -34,7 +37,7 @@ COPY packages/templates/package.json ./packages/templates/
 
 # Install ALL dependencies (including devDependencies for build)
 ENV NODE_ENV=development
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 ENV NODE_ENV=production
 
 # Copy source code
@@ -42,7 +45,7 @@ COPY apps/docs/ ./apps/docs/
 
 # Build the docs site
 WORKDIR /app/apps/docs
-RUN npm run build
+RUN pnpm run build
 
 # =============================================================================
 # Stage 2: Production - Nginx to serve static files

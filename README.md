@@ -67,7 +67,7 @@ Complete auth flow built-in:
 | **Database**       | PostgreSQL                                                                   |
 | **Storage**        | MinIO (S3-compatible) for avatars                                            |
 | **Email**          | Nodemailer with SMTP                                                         |
-| **Infrastructure** | Turborepo 2, npm workspaces, TypeScript 5.9                                  |
+| **Infrastructure** | Turborepo 2, pnpm workspaces, TypeScript 5.9                                  |
 
 ---
 
@@ -76,7 +76,7 @@ Complete auth flow built-in:
 ### Prerequisites
 
 - Node.js >= 24
-- npm >= 11
+- pnpm >= 10
 - PostgreSQL database
 - MinIO or S3-compatible storage
 - SMTP server for emails
@@ -89,7 +89,7 @@ git clone https://github.com/kvnzrch/overcore.git
 cd overcore
 
 # Install all dependencies
-npm install
+pnpm install
 ```
 
 ### Environment Setup
@@ -141,24 +141,24 @@ VITE_API_URL=http://localhost:3000
 cd apps/server
 
 # Generate Prisma client
-npx prisma generate
+pnpm exec prisma generate
 
 # Run migrations
-npx prisma migrate dev
+pnpm exec prisma migrate dev
 
 # (Optional) Seed database
-npm run seed
+pnpm run seed
 ```
 
 ### Development
 
 ```bash
 # Run everything (client + server)
-npm run dev
+pnpm run dev
 
 # Or run separately
-npm run dev:client  # Frontend on http://localhost:5200
-npm run dev:server  # Backend on http://localhost:3000
+pnpm run dev:client  # Frontend on http://localhost:5200
+pnpm run dev:server  # Backend on http://localhost:3000
 ```
 
 ---
@@ -300,13 +300,13 @@ interface PageNode {
 
 | Command              | Description                               |
 | -------------------- | ----------------------------------------- |
-| `npm run dev`        | Run client and server in development mode |
-| `npm run dev:client` | Run only the frontend                     |
-| `npm run dev:server` | Run only the backend                      |
-| `npm run build`      | Build all packages                        |
-| `npm run lint`       | Type-check all packages                   |
-| `npm run clean`      | Remove all node_modules                   |
-| `npm run bump`       | Bump version across all packages          |
+| `pnpm run dev`        | Run client and server in development mode |
+| `pnpm run dev:client` | Run only the frontend                     |
+| `pnpm run dev:server` | Run only the backend                      |
+| `pnpm run build`      | Build all packages                        |
+| `pnpm run lint`       | Type-check all packages                   |
+| `pnpm run clean`      | Remove all node_modules                   |
+| `pnpm run bump`       | Bump version across all packages          |
 
 ### Working with Prisma
 
@@ -314,16 +314,16 @@ interface PageNode {
 cd apps/server
 
 # Generate client after schema changes
-npx prisma generate
+pnpm exec prisma generate
 
 # Create and apply migrations
-npx prisma migrate dev --name your_migration_name
+pnpm exec prisma migrate dev --name your_migration_name
 
 # Open Prisma Studio
-npx prisma studio
+pnpm exec prisma studio
 
 # Reset database (careful!)
-npx prisma migrate reset
+pnpm exec prisma migrate reset
 ```
 
 ### Adding Shared Code
@@ -366,15 +366,15 @@ The project is configured for deployment on Coolify:
 **Backend:**
 
 - Type: Node.js Application
-- Install: `npm install`
-- Build: `npm run lint --filter=@overcore/server`
-- Start: `npm run start --workspace=@overcore/server`
+- Install: `pnpm install`
+- Build: `pnpm run lint --filter=@overcore/server`
+- Start: `pnpm run start --filter=@overcore/server`
 - Port: 3000
 
 **Frontend:**
 
 - Type: Static Site
-- Build: `npm run build --workspace=@overcore/client`
+- Build: `pnpm run build --filter=@overcore/client`
 - Output: `apps/client/dist`
 
 ### Production Environment Variables
@@ -457,13 +457,13 @@ The theme editor provides visual controls for all Mantine theme properties:
 ### "Cannot find module '@shared/...'"
 
 ```bash
-npm install  # Run from root
+pnpm install  # Run from root
 ```
 
 ### "Prisma client not generated"
 
 ```bash
-cd apps/server && npx prisma generate
+cd apps/server && pnpm exec prisma generate
 ```
 
 ### "CORS error"

@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "generate-licenses": "tsx scripts/generate-licenses.ts",
-    "predev": "npm run generate-licenses",
+    "predev": "pnpm run generate-licenses",
     "dev": "vite",
-    "prebuild": "npm run generate-licenses",
+    "prebuild": "pnpm run generate-licenses",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -17,8 +17,7 @@
     "update": "ncu -i --format group"
   },
   "engines": {
-    "node": ">=24",
-    "npm": ">=11"
+    "node": ">=24"
   },
   "dependencies": {
     "@good-ghosting/random-name-generator": "1.0.3",
@@ -31,9 +30,10 @@
     "@mantine/notifications": "8.3.8",
     "@mdx-js/rollup": "3.1.1",
     "@monaco-editor/react": "4.7.0",
-    "@overcore/examples": "*",
-    "@overcore/fonts": "*",
-    "@overcore/templates": "*",
+    "@overcore/examples": "workspace:*",
+    "@overcore/fonts": "workspace:*",
+    "@overcore/shared": "workspace:*",
+    "@overcore/templates": "workspace:*",
     "@tabler/icons-react": "3.35.0",
     "@tanstack/react-query": "5.90.10",
     "@tanstack/react-virtual": "3.13.12",

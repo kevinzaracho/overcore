@@ -27,7 +27,7 @@ fi
 echo "🔄 Running automatic version bump..."
 
 # Run the bump script
-npx tsx scripts/bump-version.ts
+pnpm exec tsx scripts/bump-version.ts
 
 # If bump was successful, stage all updated package.json files
 if [ $? -eq 0 ]; then

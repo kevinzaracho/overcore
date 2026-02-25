@@ -19,7 +19,7 @@ Thank you for your interest in contributing to Overcore! This document provides 
 ### Prerequisites
 
 - **Node.js**: v24.x or higher
-- **npm**: v11.x or higher
+- **pnpm**: v10.x or higher
 - **Docker** (optional): For local database and MinIO
 
 ### Installation
@@ -30,17 +30,17 @@ git clone https://github.com/your-org/overcore.git
 cd overcore
 
 # Install dependencies
-npm install
+pnpm install
 
 # Set up environment variables
 cp apps/server/.env.example apps/server/.env
 cp apps/client/.env.example apps/client/.env
 
 # Generate Prisma client
-npm run db:generate --workspace=@overcore/server
+pnpm run db:generate --filter=@overcore/server
 
 # Start development servers
-npm run dev
+pnpm run dev
 ```
 
 ### Environment Configuration
@@ -81,33 +81,33 @@ overcore/
 
 ```bash
 # Run all apps in development mode
-npm run dev
+pnpm run dev
 
 # Run only the client
-npm run dev --workspace=@overcore/client
+pnpm run dev --filter=@overcore/client
 
 # Run only the server
-npm run dev --workspace=@overcore/server
+pnpm run dev --filter=@overcore/server
 ```
 
 ### Building
 
 ```bash
 # Build all packages
-npm run build
+pnpm run build
 
 # Build specific workspace
-npm run build --workspace=@overcore/client
+pnpm run build --filter=@overcore/client
 ```
 
 ### Linting
 
 ```bash
 # Run ESLint on all packages
-npm run lint
+pnpm run lint
 
 # Fix auto-fixable issues
-npm run lint -- --fix
+pnpm run lint -- --fix
 ```
 
 ---
@@ -201,13 +201,13 @@ import type { PageEditorState } from './pageEditorStore';
 
 ```bash
 # Run all tests
-npm run test --workspace=@overcore/client
+pnpm run test --filter=@overcore/client
 
 # Watch mode
-npm run test:watch --workspace=@overcore/client
+pnpm run test:watch --filter=@overcore/client
 
 # Coverage report
-npm run test:coverage --workspace=@overcore/client
+pnpm run test:coverage --filter=@overcore/client
 ```
 
 ### Writing Tests
@@ -295,9 +295,9 @@ test(store): add pageEditorStore unit tests
 
 ### Before Submitting
 
-1. **Ensure tests pass**: `npm run test`
-2. **Ensure lint passes**: `npm run lint`
-3. **Ensure build succeeds**: `npm run build`
+1. **Ensure tests pass**: `pnpm run test`
+2. **Ensure lint passes**: `pnpm run lint`
+3. **Ensure build succeeds**: `pnpm run build`
 4. **Update documentation** if needed
 
 ### PR Checklist

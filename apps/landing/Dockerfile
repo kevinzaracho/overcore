@@ -15,10 +15,13 @@
 # =============================================================================
 FROM node:24-bookworm AS builder
 
+# Enable pnpm via corepack
+RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+
 WORKDIR /app
 
 # Copy package files for dependency installation
-COPY package.json package-lock.json .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/server/package.json ./apps/server/
 COPY apps/client/package.json ./apps/client/
 COPY apps/preview/package.json ./apps/preview/
@@ -27,14 +30,9 @@ COPY packages/shared/package.json ./packages/shared/
 COPY packages/renderer/package.json ./packages/renderer/
 
 # Install ALL dependencies (including devDependencies for build)
-# Fix for npm bug with optional dependencies: https://github.com/npm/cli/issues/4828
-# Force NODE_ENV=development to ensure devDependencies are installed
+# supportedArchitectures in .npmrc handles platform-specific binaries
 ENV NODE_ENV=development
-RUN npm ci && \
-    npm install --no-save --ignore-scripts \
-        @rollup/rollup-linux-x64-gnu \
-        @swc/core-linux-x64-gnu \
-        @esbuild/linux-x64
+RUN pnpm install --frozen-lockfile
 ENV NODE_ENV=production
 
 # Copy the rest of the source code
@@ -46,7 +44,7 @@ ENV VITE_APP_URL=${VITE_APP_URL}
 
 # Build the landing app
 WORKDIR /app/apps/landing
-RUN npm run build
+RUN pnpm run build
 
 # =============================================================================
 # Stage 2: Production - Nginx to serve static files

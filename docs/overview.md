@@ -15,14 +15,14 @@ Overcore es un monorepo orientado a la construcción de experiencias UI avanzada
 - **Base de datos**: PostgreSQL accesible vía `DATABASE_URL`. Soporta SSL y certificados autofirmados (configurables con `DATABASE_SSL` y `DATABASE_ALLOW_SELF_SIGNED_CERT`).
 - **Almacenamiento de archivos**: MinIO/S3-compatible, inicializado automáticamente (requiere `MINIO_*`).
 - **Entrega de correo**: SMTP configurable mediante `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`.
-- **Infra básica**: Turborepo para orquestar scripts, npm workspaces, TypeScript 5.9 centralizado.
+- **Infra básica**: Turborepo para orquestar scripts, pnpm workspaces, TypeScript 5.9 centralizado.
 
 ## Flujo de trabajo
 
 1. Los paquetes compartidos exportan esquemas y helpers versionados que el client y el server consumen mediante el alias `@shared/*`.
 2. La app cliente se sirve con Vite (modo dev en `https://localhost:5200` o el host definido por `VITE_DEV_HOST`) y Coolify la publica como sitio estático usando los artefactos de `dist/`.
 3. El server corre como proceso Node/TSX administrado por Coolify, inicializando Prisma y MinIO antes de levantar el router basado en archivos (`apps/server/server/router.ts`).
-4. Turborepo garantiza que comandos como `npm run dev`, `npm run build` y `npm run lint` respeten la topología de dependencias.
+4. Turborepo garantiza que comandos como `pnpm run dev`, `pnpm run build` y `pnpm run lint` respeten la topología de dependencias.
 
 ## Documentos relacionados
 

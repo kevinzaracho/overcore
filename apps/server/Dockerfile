@@ -20,10 +20,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     && rm -rf /var/lib/apt/lists/*
 
+# Enable pnpm via corepack
+RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+
 WORKDIR /app
 
 # Copy package files for dependency installation
-COPY package.json package-lock.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/server/package.json ./apps/server/
 COPY apps/client/package.json ./apps/client/
 COPY packages/shared/package.json ./packages/shared/
@@ -31,7 +34,7 @@ COPY packages/shared/package.json ./packages/shared/
 # Install dependencies (force include dev dependencies regardless of NODE_ENV)
 # This ensures devDependencies are installed even if NODE_ENV=production is passed at build time
 ENV NODE_ENV=development
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 ENV NODE_ENV=production
 
 # Copy the rest of the source code
@@ -39,7 +42,7 @@ COPY . .
 
 # Generate Prisma client
 WORKDIR /app/apps/server
-RUN npx prisma generate
+RUN pnpm exec prisma generate
 
 # =============================================================================
 # Stage 2: Production - Minimal runtime image

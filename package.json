@@ -2,11 +2,7 @@
   "name": "overcore-monorepo",
   "private": true,
   "version": "4.3.0",
-  "packageManager": "npm@11.7.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.6.5",
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -23,30 +19,30 @@
     "build:docs": "turbo run build --filter=@overcore/docs",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
     "prepare": "cp scripts/hooks/pre-commit .git/hooks/pre-commit 2>/dev/null && chmod +x .git/hooks/pre-commit || true",
-    "bump": "npx tsx scripts/bump-version.ts",
+    "bump": "pnpm exec tsx scripts/bump-version.ts",
     "deadcode": "knip",
     "deadcode:ci": "knip"
   },
   "devDependencies": {
     "ajv": "8.17.1",
     "knip": "5.81.0",
-    "node-gyp": "11.2.0",
     "turbo": "2.8.3",
     "typescript": "5.9.3"
   },
-  "overrides": {
-    "three": "0.181.1",
-    "dotenv": "17.2.3",
-    "eslint": "9.39.1",
-    "@eslint/js": "9.39.1",
-    "eslint-plugin-react-hooks": "7.0.1",
-    "eslint-plugin-react-refresh": "0.4.24",
-    "typescript-eslint": "8.47.0",
-    "@types/react": "19.2.5",
-    "@types/react-dom": "19.2.3"
+  "pnpm": {
+    "overrides": {
+      "three": "0.181.1",
+      "dotenv": "17.2.3",
+      "eslint": "9.39.1",
+      "@eslint/js": "9.39.1",
+      "eslint-plugin-react-hooks": "7.0.1",
+      "eslint-plugin-react-refresh": "0.4.24",
+      "typescript-eslint": "8.47.0",
+      "@types/react": "19.2.5",
+      "@types/react-dom": "19.2.3"
+    }
   },
   "engines": {
-    "node": ">=24",
-    "npm": ">=11"
+    "node": ">=24"
   }
 }
