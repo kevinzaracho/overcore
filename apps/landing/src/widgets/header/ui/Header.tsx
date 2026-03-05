@@ -8,7 +8,8 @@ import { Button, Container, Group, Title, Paper } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { Logo, ColorSchemeMenu, LanguageMenu } from "@/shared/ui";
+import { ColorSchemeMenu, LanguageMenu } from "@/shared/ui";
+import { OvercoreIcon } from "@overcore/brand";
 import { APP_URL } from "@/shared/config";
 
 export function Header() {
@@ -51,7 +52,7 @@ export function Header() {
             }}
           >
             <Group gap="xs" align="center" h={"100%"}>
-              <Logo size={28} />
+              <OvercoreIcon size={28} />
               <Title
                 order={3}
                 fz="1.25rem"

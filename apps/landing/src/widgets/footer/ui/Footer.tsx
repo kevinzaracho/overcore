@@ -5,7 +5,7 @@
  */
 
 import { LegalContent } from "@/features/legal-modal";
-import { Logo } from "@/shared/ui";
+import { OvercoreIcon } from "@overcore/brand";
 import {
   Anchor,
   Box,
@@ -24,7 +24,7 @@ function openLegalModal(type: "terms" | "privacy") {
   modals.open({
     title: (
       <Group gap="xs">
-        <Logo size={28} />
+        <OvercoreIcon size={28} />
         <Title order={4} ff="'Nunito', sans-serif" fw="bold">
           Overcore
         </Title>
@@ -48,7 +48,7 @@ export function Footer() {
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="xl">
           <Stack gap="md">
             <Group gap="xs">
-              <Logo size={28} />
+              <OvercoreIcon size={28} />
               <Title order={4} ff="'Nunito', sans-serif" fw="bold">
                 Overcore
               </Title>

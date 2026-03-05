@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "vite";
 import fs from "fs";
 import path from "path";
+import { viteBrandPlugin } from "@overcore/brand/vite";
 
 const DEV_HOST = process.env.VITE_AUTH_DEV_HOST ?? "auth.overcore.test";
 const DEV_PORT = Number(process.env.VITE_AUTH_DEV_PORT ?? 5500);
@@ -26,7 +27,7 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), viteBrandPlugin()],
   build: {
     rollupOptions: {
       output: {

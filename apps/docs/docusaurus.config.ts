@@ -9,7 +9,7 @@ const LANDING_URL = process.env.DOCS_LANDING_URL ?? (isProd ? "https://overcore.
 const config: Config = {
   title: "Overcore Docs",
   tagline: "De 0% a 100%: dominá el editor de temas y el page builder",
-  favicon: "img/favicon.ico",
+  favicon: "img/favicon.svg",
 
   url: "https://docs.overcore.dev",
   baseUrl: "/",

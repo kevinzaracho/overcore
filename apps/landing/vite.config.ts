@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "vite";
 import fs from "fs";
 import path from "path";
+import { viteBrandPlugin } from "@overcore/brand/vite";
 
 const DEV_HOST = process.env.VITE_LANDING_DEV_HOST ?? "landing.overcore.test";
 const DEV_PORT = Number(process.env.VITE_LANDING_DEV_PORT ?? 5400);
@@ -24,7 +25,7 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), viteBrandPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify("1.0.0"),
     __BUILD_TIME__: JSON.stringify(Date.now()),

@@ -12,7 +12,7 @@ import "@mantine/core/styles.css";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { brandFont } from "@hooks/fonts/local-fonts";
-import { Favicon } from "@providers/mantine/favicon";
+import { OvercoreIcon } from "@overcore/brand";
 import { DecryptedText } from "./DecryptedText";
 
 export function Fallback() {
@@ -97,7 +97,6 @@ function Content() {
       : theme.primaryShade;
 
   const fillColor = theme.colors[theme.primaryColor][shade];
-  const fillText = theme.colors[theme.primaryColor][0];
 
   return (
     <Center h={"100dvh"}>
@@ -105,7 +104,7 @@ function Content() {
         <AnimatePresence presenceAffectsLayout>
           <Group>
             <Box component={motion.div} layout w={"2.5rem"} h={"2.5rem"}>
-              <Favicon fill={fillColor} fillText={fillText} />
+              <OvercoreIcon color={fillColor} size="100%" />
             </Box>
 
             <DecryptedText

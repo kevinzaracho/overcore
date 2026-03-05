@@ -17,6 +17,7 @@
     "@mantine/hooks": "8.3.8",
     "@mantine/modals": "8.3.8",
     "@mantine/notifications": "8.3.8",
+    "@overcore/brand": "workspace:*",
     "@overcore/examples": "workspace:*",
     "@overcore/fonts": "workspace:*",
     "@overcore/shared": "workspace:*",

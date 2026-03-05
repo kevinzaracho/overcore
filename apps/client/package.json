@@ -30,6 +30,7 @@
     "@mantine/notifications": "8.3.8",
     "@mdx-js/rollup": "3.1.1",
     "@monaco-editor/react": "4.7.0",
+    "@overcore/brand": "workspace:*",
     "@overcore/examples": "workspace:*",
     "@overcore/fonts": "workspace:*",
     "@overcore/shared": "workspace:*",

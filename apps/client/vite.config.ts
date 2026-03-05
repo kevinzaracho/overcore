@@ -1,6 +1,7 @@
 import "dotenv/config";
 import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react-swc";
+import { viteBrandPlugin } from "@overcore/brand/vite";
 import { defineConfig, Plugin } from "vite";
 import fs from "fs";
 import path from "path";
@@ -48,7 +49,7 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [mdx(), react(), versionPlugin()],
+  plugins: [mdx(), react(), versionPlugin(), viteBrandPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
     __BUILD_TIME__: JSON.stringify(Date.now()),

@@ -1,9 +1,8 @@
 import { useComputedColorScheme, useMantineTheme } from "@mantine/core";
-import { Favicon } from "./Favicon";
+import { OvercoreIcon } from "@overcore/brand";
 
 export function RenderMainFavicon() {
   const theme = useMantineTheme();
-
   const scheme = useComputedColorScheme();
 
   const primaryShade =
@@ -12,11 +11,6 @@ export function RenderMainFavicon() {
       : theme.primaryShade[scheme];
 
   const fill = theme.colors[theme.primaryColor][primaryShade];
-  const fillText = theme.colors[theme.primaryColor][0];
 
-  return (
-    <>
-      <Favicon fill={fill} fillText={fillText} />
-    </>
-  );
+  return <OvercoreIcon color={fill} size="100%" />;
 }
