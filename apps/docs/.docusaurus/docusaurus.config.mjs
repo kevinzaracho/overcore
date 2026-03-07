@@ -71,7 +71,7 @@ export default {
           "label": "Documentación"
         },
         {
-          "href": "https://app.overcore.test:5200",
+          "href": "https://app.overcore.dev",
           "label": "Abrir App",
           "position": "right"
         }
@@ -95,11 +95,11 @@ export default {
           "items": [
             {
               "label": "App",
-              "href": "https://app.overcore.test:5200"
+              "href": "https://app.overcore.dev"
             },
             {
               "label": "Landing",
-              "href": "https://landing.overcore.test:5400"
+              "href": "https://overcore.dev"
             }
           ]
         }

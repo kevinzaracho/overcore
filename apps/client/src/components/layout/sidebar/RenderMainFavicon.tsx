@@ -15,5 +15,5 @@ export function RenderMainFavicon() {
 
   useDynamicFavicon(fill);
 
-  return <OvercoreIcon color={fill} size="100%" />;
+  return <OvercoreIcon color={fill} size="100%" strokeWidth={2} />;
 }

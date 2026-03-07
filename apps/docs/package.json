@@ -5,7 +5,7 @@
   "scripts": {
     "patch": "node scripts/patch-docusaurus.mjs",
     "generate-favicon": "tsx scripts/generate-favicon.ts",
-    "dev": "pnpm run patch && pnpm run generate-favicon && docusaurus start --port 5600",
+    "dev": "pnpm run patch && pnpm run generate-favicon && docusaurus start --port 5600 --no-open",
     "build": "pnpm run patch && pnpm run generate-favicon && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
