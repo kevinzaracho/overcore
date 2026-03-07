@@ -10,6 +10,17 @@
  * - Box props: Layout and style props inherited from Box
  */
 
+import { getComponentIcon } from "@features/pages/component-icons";
+import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
+import { createNodeWithDefaults } from "@features/pages/default-props";
+import {
+  getComponentSpecificProps,
+  getLayoutProps,
+  getResponsiveProps,
+  getStyleProps,
+  type PropDefinition,
+} from "@features/pages/mantine-props";
+import { findNodeById, usePageEditorStore } from "@features/pages/store/pageEditorStore";
 import {
   ActionIcon,
   Badge,
@@ -22,6 +33,7 @@ import {
   Menu,
   Paper,
   ScrollArea,
+  SegmentedControl,
   Stack,
   Text,
   TextInput,
@@ -29,7 +41,14 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
+import { getAllComponentCssVariables, getComponentStylesApi } from "@shared/constants";
+import type { PageNode } from "@shared/schemas";
 import {
+  IconArrowBarToDown,
+  IconArrowBarToUp,
+  IconArrowDown,
+  IconArrowUp,
+  IconBrush,
   IconChevronDown,
   IconCode,
   IconCopy,
@@ -37,46 +56,34 @@ import {
   IconDotsVertical,
   IconEye,
   IconEyeOff,
+  IconList,
   IconPalette,
   IconPencil,
   IconPhoto,
   IconSearch,
   IconSettings,
   IconTrash,
-  IconArrowUp,
-  IconArrowDown,
-  IconArrowBarToUp,
-  IconArrowBarToDown,
 } from "@tabler/icons-react";
-import React, { useState, useMemo, useCallback, memo } from "react";
-import { useTranslation } from "react-i18next";
 import fuzzysort from "fuzzysort";
-import { usePageEditorStore, findNodeById } from "@features/pages/store/pageEditorStore";
-import { getComponentIcon } from "@features/pages/component-icons";
-import { AddComponentPopup } from "@features/pages/components/AddComponentPopup";
-import { createNodeWithDefaults } from "@features/pages/default-props";
-import {
-  getComponentSpecificProps,
-  getResponsiveProps,
-  getStyleProps,
-  getLayoutProps,
-  type PropDefinition,
-} from "@features/pages/mantine-props";
-import type { PageNode } from "@shared/schemas";
-import { getComponentStylesApi, getAllComponentCssVariables } from "@shared/constants";
+import React, { memo, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { DesignerStyleProps, useStylePropsMode } from "../controls/designer";
 
 // Import prop controls
 import {
   BooleanPropControl,
   BorderPropControl,
+  ClassNamesPropControl,
   ColorPropControl,
   ComboboxDataPropControl,
+  CssVariablesPropControl,
   FlexPropControl,
   FontFamilyPropControl,
   FontSizePropControl,
   GradientPropControl,
   IconPropControlLazy,
   IconSizePropControl,
+  StylePropControl as InlineStylePropControl,
   NumberPropControl,
   NumberSelectPropControl,
   OpacityPropControl,
@@ -87,13 +94,10 @@ import {
   SizingPropControl,
   SpacingPropControl,
   StringPropControl,
-  StylePropControl as InlineStylePropControl,
-  ClassNamesPropControl,
   StylesPropControl,
-  CssVariablesPropControl,
-  type SlotValue,
-  type GradientValue,
   type ComboboxData,
+  type GradientValue,
+  type SlotValue,
 } from "../controls";
 
 /**
@@ -981,6 +985,7 @@ function StylePropsSection({
   onPropChange,
   onPropPreview,
   onClearPreview,
+  componentType,
 }: {
   layoutProps: PropDefinition[];
   styleProps: PropDefinition[];
@@ -988,10 +993,12 @@ function StylePropsSection({
   onPropChange: (propName: string, value: unknown) => void;
   onPropPreview?: (propName: string, value: unknown) => void;
   onClearPreview?: () => void;
+  componentType?: string;
 }) {
   const { t } = useTranslation("editor");
   const [expanded, setExpanded] = useState(true);
   const [search, setSearch] = useState("");
+  const [mode, setMode] = useStylePropsMode();
 
   // Combine all style-related props for filtering
   const allProps = useMemo(() => [...layoutProps, ...styleProps], [layoutProps, styleProps]);
@@ -1058,42 +1065,85 @@ function StylePropsSection({
   return (
     <Paper shadow="xs">
       <Stack gap={0}>
-        <Button
-          onClick={() => setExpanded(!expanded)}
-          px="xs"
-          w="100%"
-          variant="transparent"
-          color="dimmed"
-          c="bright"
-          fullWidth
-          display="block"
-          styles={{
-            inner: {
-              justifyContent: "unset",
-              width: "100%",
-              display: "block",
-            },
-          }}
-        >
-          <Group justify="space-between" w="100%">
-            <Group gap="xs">
-              <IconPalette size="1rem" />
-              <Text size="sm">{t("styleProps")}</Text>
-            </Group>
+        <Group gap={0} wrap="nowrap">
+          <Button
+            onClick={() => setExpanded(!expanded)}
+            px="xs"
+            w="100%"
+            variant="transparent"
+            color="dimmed"
+            c="bright"
+            fullWidth
+            display="block"
+            styles={{
+              inner: {
+                justifyContent: "unset",
+                width: "100%",
+                display: "block",
+              },
+            }}
+          >
+            <Group justify="space-between" w="100%">
+              <Group gap="xs">
+                <IconPalette size="1rem" />
+                <Text size="sm">{t("styleProps")}</Text>
+              </Group>
 
-            <ThemeIcon size="sm" variant="subtle" c="dimmed">
-              <IconChevronDown
-                size="1rem"
-                style={{
-                  transition: "rotate 200ms ease",
-                  rotate: expanded ? "180deg" : undefined,
-                }}
-              />
-            </ThemeIcon>
-          </Group>
-        </Button>
+              <ThemeIcon size="sm" variant="subtle" c="dimmed">
+                <IconChevronDown
+                  size="1rem"
+                  style={{
+                    transition: "rotate 200ms ease",
+                    rotate: expanded ? "180deg" : undefined,
+                  }}
+                />
+              </ThemeIcon>
+            </Group>
+          </Button>
+          
+          {/* Mode toggle: Designer (visual) vs Developer (key-value) */}
+          <Box px={6} style={{ flexShrink: 0 }}>
+            <SegmentedControl
+              size="xs"
+              value={mode}
+              onChange={(val) => setMode(val as "designer" | "developer")}
+              data={[
+                {
+                  value: "designer",
+                  label: (
+                    <Tooltip label="Designer mode" openDelay={600}>
+                      <Group gap={0} justify="center">
+                        <IconBrush size="0.875rem" />
+                      </Group>
+                    </Tooltip>
+                  ),
+                },
+                {
+                  value: "developer",
+                  label: (
+                    <Tooltip label="Developer mode" openDelay={600}>
+                      <Group gap={0} justify="center">
+                        <IconList size="0.875rem" />
+                      </Group>
+                    </Tooltip>
+                  ),
+                },
+              ]}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Box>
+        </Group>
 
         <Collapse in={expanded}>
+          {mode === "designer" ? (
+            <Stack p="xs" gap="sm">
+              <DesignerStyleProps
+                currentProps={currentProps}
+                onPropChange={onPropChange}
+                componentType={componentType}
+              />
+            </Stack>
+          ) : (
           <Stack p="xs" gap="sm">
             {/* Search input */}
             <TextInput
@@ -1134,6 +1184,7 @@ function StylePropsSection({
               </Text>
             )}
           </Stack>
+          )}
         </Collapse>
       </Stack>
     </Paper>
@@ -1267,6 +1318,7 @@ function PropsEditor({ node }: { node: PageNode }) {
           onPropChange={handlePropChange}
           onPropPreview={handlePropPreview}
           onClearPreview={handleClearPreview}
+          componentType={node.type}
         />
       )}
 

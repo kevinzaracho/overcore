@@ -1,0 +1,125 @@
+/* Designer Style Props - Visual mode controls */
+
+/* ===== Unit Input ===== */
+.unitInput {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  background: var(--mantine-color-body);
+  transition: border-color 150ms ease;
+}
+
+.unitInput:focus-within {
+  border-color: var(--mantine-color-primary-5);
+}
+
+.unitInputField {
+  flex: 1;
+  min-width: 0;
+}
+
+.unitInputField input {
+  border: none !important;
+  background: transparent !important;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.unitInputField input:focus {
+  outline: none;
+}
+
+/* Unit popover button (right section of UnitInput) */
+.unitButton {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  height: 100%;
+  font-size: 10px;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  background: var(--mantine-color-gray-0);
+  white-space: nowrap;
+  user-select: none;
+  transition: background 100ms ease;
+}
+
+[data-mantine-color-scheme="dark"] .unitButton {
+  background: var(--mantine-color-dark-5);
+}
+
+.unitButton:hover {
+  background: var(--mantine-color-gray-1);
+}
+
+[data-mantine-color-scheme="dark"] .unitButton:hover {
+  background: var(--mantine-color-dark-4);
+}
+
+/* Unit option in the popover list */
+.unitOption {
+  padding: 4px 12px;
+  border-radius: var(--mantine-radius-xs);
+  cursor: pointer;
+  transition: background 100ms ease;
+}
+
+.unitOption:hover {
+  background: var(--mantine-color-gray-1);
+}
+
+[data-mantine-color-scheme="dark"] .unitOption:hover {
+  background: var(--mantine-color-dark-5);
+}
+
+.unitOptionActive {
+  background: var(--mantine-color-primary-light) !important;
+  color: var(--mantine-color-primary-light-color);
+}
+
+/* ===== Icon Button Group (for alignment, direction, etc.) ===== */
+.iconButtonGroup {
+  display: flex;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  background: var(--mantine-color-body);
+}
+
+.iconButton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 28px;
+  border: none;
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  transition: all 100ms ease;
+  padding: 0;
+}
+
+.iconButton:not(:last-child) {
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.iconButton:hover {
+  background: var(--mantine-color-gray-1);
+  color: var(--mantine-color-text);
+}
+
+[data-mantine-color-scheme="dark"] .iconButton:hover {
+  background: var(--mantine-color-dark-5);
+}
+
+.iconButtonActive {
+  background: var(--mantine-color-primary-light) !important;
+  color: var(--mantine-color-primary-light-color) !important;
+}
