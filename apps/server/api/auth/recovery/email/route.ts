@@ -2,7 +2,7 @@ import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { ZodError } from "zod";
 import z from "zod";
-import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../../lib/email";
+import { sendEmail } from "../../../../lib/email";
 import prisma from "../../../../lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "../../../../lib/rate-limit";
 import { to } from "../../../../lib/to";
@@ -107,14 +107,13 @@ export async function POST(request: Request) {
   }
 
   // Send recovery email
-  console.log("[recovery/email] Attempting to send email to:", recoveryCode.email);
-  console.log("[recovery/email] From address:", DEFAULT_FROM_ADDRESS);
+  logger.info("[recovery/email] Attempting to send email to:", recoveryCode.email);
   
   const [mailErr, mailResult] = await to(
-    emailTransporter.sendMail({
-      from: DEFAULT_FROM_ADDRESS,
-      to: `"${recoveryCode.email}" <${recoveryCode.email}>`,
+    sendEmail({
+      to: recoveryCode.email,
       subject: "Overcore - Password Recovery",
+      priority: "high",
       text: `Hi! Your recovery PIN for Overcore is ${recoveryCode.code}. It will expire in 10 minutes.`,
       html: `<b>Hi! Your recovery PIN for Overcore is ${recoveryCode.code}. It will expire in 10 minutes.</b>`,
     })

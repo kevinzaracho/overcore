@@ -1,9 +1,8 @@
-import { emailTransporter } from "./lib/email";
+import { sendEmail } from "./lib/email";
 
 async function main() {
-  const response = await emailTransporter.sendMail({
-    to: "Kevin Zaracho <kevin.isap99@gmail.com>",
-    from: "Overcore <no-reply@kevinzaracho.com>",
+  const response = await sendEmail({
+    to: "kevin.isap99@gmail.com",
     subject: "Test Email",
     text: "This is a test email sent from Overcore server.",
     html: "<h1>This is a test email sent from Overcore server.</h1>",

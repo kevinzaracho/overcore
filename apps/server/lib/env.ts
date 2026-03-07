@@ -6,11 +6,9 @@ const REQUIRED_ENV_VARS = [
   "MINIO_ACCESS_KEY",
   "MINIO_SECRET_KEY",
   "MINIO_BUCKETS",
-  "SMTP_HOST",
-  "SMTP_PORT",
-  "SMTP_USER",
-  "SMTP_PASS",
-  "SMTP_FROM",
+  "MAILGUN_API_KEY",
+  "MAILGUN_DOMAIN",
+  "MAILGUN_FROM",
 ] as const;
 
 export type RequiredEnvVar = (typeof REQUIRED_ENV_VARS)[number];

@@ -2,7 +2,7 @@ import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { ZodError } from "zod";
 import z from "zod";
-import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../../lib/email";
+import { sendEmail } from "../../../../lib/email";
 import prisma from "../../../../lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "../../../../lib/rate-limit";
 import { to } from "../../../../lib/to";
@@ -148,10 +148,10 @@ export async function POST(request: Request) {
 
   // Send email
   const [mailErr] = await to(
-    emailTransporter.sendMail({
-      from: DEFAULT_FROM_ADDRESS,
-      to: `"${updatedCode.email}" <${updatedCode.email}>`,
+    sendEmail({
+      to: updatedCode.email,
       subject: "Overcore - New Verification Code",
+      priority: "high",
       text: `Hi! Your new PIN for Overcore is ${newCode}. It will expire in 10 minutes.`,
       html: `<b>Hi! Your new PIN for Overcore is ${newCode}. It will expire in 10 minutes.</b>`,
     })

@@ -1,7 +1,7 @@
 import { logger } from "@/lib/logger";
 import { customAlphabet } from "nanoid";
 import { z, ZodError } from "zod";
-import { DEFAULT_FROM_ADDRESS, emailTransporter } from "../../../lib/email";
+import { sendEmail } from "../../../lib/email";
 import { hashPassword } from "../../../lib/password";
 import prisma from "../../../lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "../../../lib/rate-limit";
@@ -93,10 +93,10 @@ export async function POST(request: Request) {
       }
 
       const [mailErr] = await to(
-        emailTransporter.sendMail({
-          from: DEFAULT_FROM_ADDRESS,
-          to: `"${parsedSignUpData.email}" <${parsedSignUpData.email}>`,
+        sendEmail({
+          to: parsedSignUpData.email,
           subject: "Welcome to Overcore",
+          priority: "high",
           text: `Hi! Your PIN for Overcore is ${newCode}. It will expire in 10 minutes.`,
           html: `<b>Hi! Your PIN for Overcore is ${newCode}. It will expire in 10 minutes.</b>`,
         })
@@ -245,10 +245,10 @@ export async function POST(request: Request) {
 
   // Send verification email (outside transaction - if this fails, user can request resend)
   const [mailErr] = await to(
-    emailTransporter.sendMail({
-      from: DEFAULT_FROM_ADDRESS,
-      to: `"${result.registeredCode.email}" <${result.registeredCode.email}>`,
+    sendEmail({
+      to: result.registeredCode.email,
       subject: "Welcome to Overcore",
+      priority: "high",
       text: `Hi! Your PIN for Overcore is ${result.registeredCode.code}. It will expire in 10 minutes.`,
       html: `<b>Hi! Your PIN for Overcore is ${result.registeredCode.code}. It will expire in 10 minutes.</b>`,
     })

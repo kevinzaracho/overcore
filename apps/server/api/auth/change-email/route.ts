@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import { RATE_LIMITS, withRateLimit } from "@/lib/rate-limit";
 import { success, unauthorized, badRequest } from "@/lib/response";
 import { to } from "@/lib/to";
-import { emailTransporter, DEFAULT_FROM_ADDRESS } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
 import { ChangeEmailRequestSchema, ChangeEmailConfirmSchema } from "@shared/schemas";
 import type { ChangeEmailRequestData, ChangeEmailConfirmData } from "@shared/schemas";
 
@@ -109,10 +109,10 @@ export async function POST(request: Request) {
   }
 
   // Send verification email
-  await emailTransporter.sendMail({
-    from: DEFAULT_FROM_ADDRESS,
+  await sendEmail({
     to: parsedData.newEmail,
     subject: "Verify your new email - Overcore",
+    priority: "high",
     text: `Your verification code is: ${code}\n\nThis code will expire in 15 minutes.`,
     html: `
       <h2>Verify your new email</h2>
