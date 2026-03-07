@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./lib/env.ts";
 import https from "https";
 import http from "http";
 import { ensureRequiredEnvVars, getNumberEnvVar } from "./lib/env.ts";

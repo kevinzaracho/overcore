@@ -1,9 +1,11 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "vite";
 import fs from "fs";
 import path from "path";
 import { viteBrandPlugin } from "@overcore/brand/vite";
+
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const DEV_HOST = process.env.VITE_PREVIEW_DEV_HOST ?? process.env.PREVIEW_DEV_HOST ?? "preview.overcore.test";
 const DEV_PORT = Number(process.env.VITE_PREVIEW_DEV_PORT ?? process.env.PREVIEW_DEV_PORT ?? 5300);
@@ -26,6 +28,7 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
+  envDir: path.resolve(__dirname, "../.."),
   plugins: [react(), viteBrandPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify("1.0.0"),

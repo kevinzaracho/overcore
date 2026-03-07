@@ -2,6 +2,15 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
   "concurrency": "20",
+  "globalEnv": [
+    "NODE_ENV",
+    "DATABASE_URL",
+    "VITE_API_URL",
+    "VITE_APP_URL",
+    "VITE_AUTH_URL",
+    "VITE_PREVIEW_URL",
+    "VITE_LANDING_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

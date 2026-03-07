@@ -52,13 +52,11 @@ services:
       - MINIO_CONNECT_DELAY_MS=${MINIO_CONNECT_DELAY_MS:-2000}
       - MINIO_CONNECT_RETRIES=${MINIO_CONNECT_RETRIES:-5}
       
-      # SMTP (Email)
-      - SMTP_HOST=${SMTP_HOST:?}
-      - SMTP_PORT=${SMTP_PORT:?}
-      - SMTP_SECURE=${SMTP_SECURE:-true}
-      - SMTP_USER=${SMTP_USER:?}
-      - SMTP_PASS=${SMTP_PASS:?}
-      - SMTP_FROM=${SMTP_FROM:?}
+      # Email (Mailgun)
+      - MAILGUN_API_KEY=${MAILGUN_API_KEY:?}
+      - MAILGUN_DOMAIN=${MAILGUN_DOMAIN:?}
+      - MAILGUN_FROM=${MAILGUN_FROM:?}
+      - MAILGUN_API_URL=${MAILGUN_API_URL:-https://api.mailgun.net}
       
       # Redis (Session cache, rate limiting)
       - REDIS_URL=${REDIS_URL}

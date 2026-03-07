@@ -1,4 +1,4 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react-swc";
 import { viteBrandPlugin } from "@overcore/brand/vite";
@@ -6,6 +6,8 @@ import { defineConfig, Plugin } from "vite";
 import fs from "fs";
 import path from "path";
 import packageJson from "./package.json";
+
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 // Plugin to generate version.json on build
 function versionPlugin(): Plugin {
@@ -49,6 +51,7 @@ const DEV_ORIGIN =
 
 // https://vite.dev/config/
 export default defineConfig({
+  envDir: path.resolve(__dirname, "../.."),
   plugins: [mdx(), react(), versionPlugin(), viteBrandPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),

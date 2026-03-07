@@ -33,8 +33,7 @@ cd overcore
 pnpm install
 
 # Set up environment variables
-cp apps/server/.env.example apps/server/.env
-cp apps/client/.env.example apps/client/.env
+cp .env.example .env
 
 # Generate Prisma client
 pnpm run db:generate --filter=@overcore/server

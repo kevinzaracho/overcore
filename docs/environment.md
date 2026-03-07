@@ -1,6 +1,16 @@
 # Variables de entorno
 
-Las variables se cargan con `dotenv` desde `apps/server/.env` (o variables del proceso). En el cliente, Vite expone cualquier variable prefijada con `VITE_` definida en `apps/client/.env`.
+Todas las variables de entorno del proyecto se definen en un **único archivo `.env`** en la **raíz del monorepo**. No hay archivos `.env` individuales por app.
+
+```bash
+# Setup inicial
+cp .env.example .env
+# Editá .env con tus valores reales
+```
+
+El archivo `.env.example` en la raíz contiene todas las variables con valores de ejemplo. Todas las apps y scripts cargan este `.env` explícitamente apuntando al root.
+
+> Recordá reiniciar los dev servers cada vez que modifiques variables.
 
 ## Backend (`apps/server`)
 

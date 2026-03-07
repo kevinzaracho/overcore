@@ -10,7 +10,7 @@
 
 import { Autocomplete, Popover, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import classes from "./DesignerStyleProps.module.css";
 
 const SPACING_TOKENS = ["xs", "sm", "md", "lg", "xl"];
@@ -87,28 +87,28 @@ export function UnitInput({
   style,
   onPreview,
 }: UnitInputProps) {
-  const parsed = parseValue(value);
+  const parsed = useMemo(() => parseValue(value), [value]);
   const [inputValue, setInputValue] = useState(parsed.numericValue);
   const [unit, setUnit] = useState(parsed.isKeyword ? (parsed.unit || "") : (parsed.unit || defaultUnit));
   const [isKeyword, setIsKeyword] = useState(parsed.isKeyword);
   const [unitPopoverOpen, setUnitPopoverOpen] = useState(false);
-  const lastValueRef = useRef(value);
+  const [prevValue, setPrevValue] = useState(value);
   const commitTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => {
-    if (value !== lastValueRef.current) {
-      lastValueRef.current = value;
-      const p = parseValue(value);
-      setInputValue(p.numericValue);
-      setUnit(p.isKeyword ? (p.unit || "") : (p.unit || defaultUnit));
-      setIsKeyword(p.isKeyword);
-    }
-  }, [value, defaultUnit]);
+  // Adjust local state during render when the prop changes externally
+  // (React-recommended pattern — avoids an extra effect render cycle)
+  if (value !== prevValue) {
+    setPrevValue(value);
+    const p = parseValue(value);
+    setInputValue(p.numericValue);
+    setUnit(p.isKeyword ? (p.unit || "") : (p.unit || defaultUnit));
+    setIsKeyword(p.isKeyword);
+  }
 
   const commitValue = useCallback(
     (numStr: string, u: string, kw: boolean) => {
       const built = buildValue(numStr, u, kw);
-      lastValueRef.current = built;
+      setPrevValue(built);
       onChange(built);
     },
     [onChange]
@@ -181,12 +181,12 @@ export function UnitInput({
         // If current input is a bare number, clear it (tokens aren't numbers)
         if (/^-?[\d.]+$/.test(inputValue.trim())) {
           setInputValue("");
-          lastValueRef.current = undefined;
+          setPrevValue(undefined);
           onChange(undefined);
         } else {
           // Keep current text as-is
           const built = buildValue(inputValue, "token", true);
-          lastValueRef.current = built;
+          setPrevValue(built);
           onChange(built);
         }
       } else {
@@ -196,11 +196,11 @@ export function UnitInput({
         // If current input is a token like "sm", clear it when switching to numeric
         if (SPACING_TOKENS.includes(inputValue.trim())) {
           setInputValue("");
-          lastValueRef.current = undefined;
+          setPrevValue(undefined);
           onChange(undefined);
         } else {
           const built = buildValue(inputValue, newUnit, false);
-          lastValueRef.current = built;
+          setPrevValue(built);
           onChange(built);
         }
       }
@@ -228,7 +228,7 @@ export function UnitInput({
       setInputValue(val);
       setIsKeyword(true);
       const built = buildValue(val.trim(), "token", true);
-      lastValueRef.current = built;
+      setPrevValue(built);
       onChange(built);
     },
     [onChange]
@@ -238,7 +238,7 @@ export function UnitInput({
   const handleTokenBlur = useCallback(() => {
     if (commitTimeoutRef.current) clearTimeout(commitTimeoutRef.current);
     const built = buildValue(inputValue.trim(), "token", true);
-    lastValueRef.current = built;
+    setPrevValue(built);
     onChange(built);
   }, [inputValue, onChange]);
 

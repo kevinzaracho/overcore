@@ -10,10 +10,12 @@
  * Usage: pnpm exec tsx scripts/bump-version.ts
  */
 
-import "dotenv/config";
+import dotenv from "dotenv";
 import { execSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 import { glob } from "glob";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
