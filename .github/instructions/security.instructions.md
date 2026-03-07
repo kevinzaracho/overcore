@@ -1,3 +1,8 @@
+---
+description: 'Security rules for handling credentials and secrets.'
+applyTo: '**'
+---
+
 # Security Instructions for AI Assistants
 
 ## Credentials Handling Policy

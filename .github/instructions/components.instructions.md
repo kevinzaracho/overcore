@@ -1,3 +1,8 @@
+---
+description: 'Component naming and structure conventions for React components.'
+applyTo: '**/*.tsx'
+---
+
 # Convenciones para componentes
 
 ## Nomenclatura de archivos

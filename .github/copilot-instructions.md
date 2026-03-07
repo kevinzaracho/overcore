@@ -1,100 +1,33 @@
-# GitHub Copilot - Sistema de Instrucciones Personalizadas
+# Overcore — Copilot Guidelines
 
-Documentación completa sobre cómo funciona el sistema de instrucciones de GitHub Copilot y el índice de instrucciones de este repositorio.
+* [Product Vision and Goals](../PRODUCT.md): Understand the high-level vision and objectives of the product to ensure alignment with business goals.
+* [System Architecture and Design Principles](../ARCHITECTURE.md): Overall system architecture, design patterns, and design principles that guide development.
+* [Contributing Guidelines](../CONTRIBUTING.md): Development setup, code style, commit conventions, and PR process.
 
----
+Suggest to update these documents if you find any incomplete or conflicting information during your work.
 
-## 📚 Cómo Funciona el Sistema de Instrucciones
+## Project Quick Reference
 
-GitHub Copilot soporta **3 tipos de instrucciones personalizadas** que se combinan automáticamente:
+- **Monorepo**: Turborepo + pnpm workspaces, TypeScript 5.9, Node 24+.
+- **Frontend**: React 19, Vite 7, Mantine 8, TanStack Query 5, Zustand, React Router 7.
+- **Backend**: Native Node.js HTTP server (no Express), Prisma 7, MinIO, Nodemailer.
+- **Shared**: `packages/shared` with Zod schemas, types, roles — imported via `@shared/*`.
+- **Deployment**: Docker + Coolify, PostgreSQL, nginx for static sites.
 
-### 1. Instrucciones Globales del Repositorio
-| Propiedad | Valor |
-|-----------|-------|
-| **Archivo** | `.github/copilot-instructions.md` |
-| **Alcance** | Todo el repositorio |
-| **Prioridad** | Media (las personales tienen mayor prioridad) |
-| **Uso** | Contexto general, preferencias del proyecto, reglas globales |
+## Coding Conventions
 
-### 2. Instrucciones por Ruta (Path-Specific)
-| Propiedad | Valor |
-|-----------|-------|
-| **Ubicación** | `.github/instructions/*.instructions.md` |
-| **Alcance** | Solo archivos que matcheen el patrón `applyTo` |
-| **Activación** | Automática cuando Copilot trabaja con archivos que coinciden |
+- **Language**: TypeScript strict mode everywhere. Avoid `any`.
+- **Components**: PascalCase filenames, one component per file, function declarations.
+- **State**: Zustand for local/editor state, TanStack Query for server state. Never mix.
+- **Validation**: All API input/output validated with Zod schemas from `@shared`.
+- **Imports**: React → third-party → `@shared` → relative → `import type`.
+- **Commits**: Conventional Commits (`feat(scope):`, `fix(scope):`, etc.).
+- **Documentation**: JSDoc for all public exports.
 
-**Formato del archivo:**
-```markdown
----
-applyTo: "**/*.ts"  # Patrón glob
----
+## Rules
 
-# Instrucciones para archivos TypeScript
-...
-```
-
-**Patrones glob comunes:**
-| Patrón | Descripción |
-|--------|-------------|
-| `**` | Todos los archivos del repo |
-| `**/*.ts` | Todos los archivos .ts |
-| `src/**` | Todo dentro de src/ |
-| `apps/server/**` | Todo dentro de apps/server/ |
-| `**/*.ts,**/*.tsx` | Múltiples patrones (separados por coma) |
-
-**Opciones adicionales del frontmatter:**
-```yaml
----
-applyTo: "**"
-excludeAgent: "code-review"  # Excluir de code review o coding-agent
----
-```
-
-### 3. Instrucciones de Agente (AGENTS.md)
-| Propiedad | Valor |
-|-----------|-------|
-| **Archivo** | `AGENTS.md` (en cualquier directorio) |
-| **Alcance** | El más cercano al contexto actual tiene prioridad |
-| **Alternativas** | También soporta `CLAUDE.md` o `GEMINI.md` en la raíz |
-| **Uso** | Instrucciones específicas para agentes de IA autónomos |
-
----
-
-## 🔄 Orden de Prioridad
-
-Cuando hay múltiples instrucciones, se combinan en este orden (mayor a menor prioridad):
-
-1. **Instrucciones personales del usuario** (configuración de VS Code)
-2. **Instrucciones del repositorio** (este archivo + path-specific)
-3. **Instrucciones de la organización** (si aplica)
-
-> ⚠️ Si hay conflicto, las más específicas (path-specific) prevalecen sobre las globales.
-
----
-
-## 📂 Índice de Instrucciones de Este Repositorio
-
-| Archivo | Descripción | Aplica a |
-|---------|-------------|----------|
-| [ssh-vps.instructions.md](instructions/ssh-vps.instructions.md) | Uso de sshpass para acceso VPS sin advertencias | Todo (`**`) |
-
----
-
-## ➕ Cómo Agregar Nuevas Instrucciones
-
-1. Crear archivo en `.github/instructions/nombre.instructions.md`
-2. Agregar frontmatter con `applyTo`:
-   ```yaml
-   ---
-   applyTo: "patrón-glob"
-   ---
-   ```
-3. Escribir instrucciones en Markdown
-4. Actualizar la tabla de índice arriba
-
----
-
-## 🔗 Referencias
-
-- [Documentación oficial de GitHub](https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot)
-- [Ejemplos de instrucciones](https://docs.github.com/en/copilot/tutorials/customization-library/custom-instructions)
+- Never write credentials, API keys, or secrets in git-tracked files. Use `.env` files only.
+- When creating components, always check if a similar one already exists before creating new.
+- When adding API routes, follow the existing file-based routing pattern in `apps/server/api/`.
+- When modifying Zod schemas in `@shared`, update both client and server consumers.
+- Run `pnpm run lint` and `pnpm run build` before committing to verify changes.
