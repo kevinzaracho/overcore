@@ -60,6 +60,11 @@ const config: KnipConfig = {
       project: ["src/**/*.{ts,tsx}"],
     },
 
+    "apps/admin": {
+      entry: ["src/main.tsx"],
+      project: ["src/**/*.{ts,tsx}"],
+    },
+
     "apps/docs": {
       entry: ["src/theme/**/*.tsx", "docusaurus.config.ts", "sidebars.ts"],
       project: ["src/**/*.{ts,tsx}"],

@@ -66,7 +66,11 @@ export const ModelName = {
   PagePreview: 'PagePreview',
   ErrorLog: 'ErrorLog',
   ExperienceReview: 'ExperienceReview',
-  PresignedUrlCache: 'PresignedUrlCache'
+  PresignedUrlCache: 'PresignedUrlCache',
+  AdminUser: 'AdminUser',
+  AdminSession: 'AdminSession',
+  AdminRegisteredCode: 'AdminRegisteredCode',
+  AdminRecoveryCode: 'AdminRecoveryCode'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -300,6 +304,55 @@ export const PresignedUrlCacheScalarFieldEnum = {
 } as const
 
 export type PresignedUrlCacheScalarFieldEnum = (typeof PresignedUrlCacheScalarFieldEnum)[keyof typeof PresignedUrlCacheScalarFieldEnum]
+
+
+export const AdminUserScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  email: 'email',
+  password: 'password',
+  emailVerified: 'emailVerified',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminUserScalarFieldEnum = (typeof AdminUserScalarFieldEnum)[keyof typeof AdminUserScalarFieldEnum]
+
+
+export const AdminSessionScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  adminUserId: 'adminUserId',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AdminSessionScalarFieldEnum = (typeof AdminSessionScalarFieldEnum)[keyof typeof AdminSessionScalarFieldEnum]
+
+
+export const AdminRegisteredCodeScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  code: 'code',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  emailSentCount: 'emailSentCount',
+  lastEmailSentAt: 'lastEmailSentAt'
+} as const
+
+export type AdminRegisteredCodeScalarFieldEnum = (typeof AdminRegisteredCodeScalarFieldEnum)[keyof typeof AdminRegisteredCodeScalarFieldEnum]
+
+
+export const AdminRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  code: 'code',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AdminRecoveryCodeScalarFieldEnum = (typeof AdminRecoveryCodeScalarFieldEnum)[keyof typeof AdminRecoveryCodeScalarFieldEnum]
 
 
 export const SortOrder = {

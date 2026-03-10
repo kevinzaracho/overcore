@@ -95,3 +95,33 @@ export function buildEasySignInCookie(
 ): CookieSetOptions {
   return buildCookie(EASY_SIGNIN_COOKIE_SETTINGS, value, expires, maxAgeSeconds);
 }
+
+// ─── Admin Session Cookie ───────────────────────────────────────
+
+const ADMIN_SESSION_COOKIE_NAME = process.env.ADMIN_SESSION_COOKIE_NAME ?? "admin_session";
+const ADMIN_SESSION_COOKIE_DOMAIN = process.env.ADMIN_COOKIE_DOMAIN ?? DEFAULT_COOKIE_DOMAIN;
+const ADMIN_SESSION_COOKIE_SAME_SITE =
+  (process.env.ADMIN_SESSION_COOKIE_SAMESITE as SameSiteValue | undefined) ?? DEFAULT_COOKIE_SAME_SITE;
+const ADMIN_SESSION_COOKIE_SECURE = getBooleanEnvVar("ADMIN_SESSION_COOKIE_SECURE", DEFAULT_COOKIE_SECURE);
+const ADMIN_SESSION_COOKIE_HTTP_ONLY = DEFAULT_COOKIE_HTTP_ONLY;
+
+const ADMIN_SESSION_COOKIE_SETTINGS: BaseCookieSettings = {
+  name: ADMIN_SESSION_COOKIE_NAME,
+  domain: ADMIN_SESSION_COOKIE_DOMAIN,
+  path: DEFAULT_COOKIE_PATH,
+  sameSite: ADMIN_SESSION_COOKIE_SAME_SITE,
+  secure: ADMIN_SESSION_COOKIE_SECURE,
+  httpOnly: ADMIN_SESSION_COOKIE_HTTP_ONLY,
+};
+
+export function buildAdminSessionCookie(value: string, expires: Date): CookieSetOptions {
+  return buildCookie(ADMIN_SESSION_COOKIE_SETTINGS, value, expires);
+}
+
+export function buildAdminSessionRemoval(): CookieDeleteOptions {
+  return buildRemoval(ADMIN_SESSION_COOKIE_SETTINGS);
+}
+
+export const ADMIN_COOKIE_NAMES = {
+  adminSession: ADMIN_SESSION_COOKIE_NAME,
+} as const;

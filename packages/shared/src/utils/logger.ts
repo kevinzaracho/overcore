@@ -13,7 +13,7 @@
  */
 
 type LogLevel = "error" | "warn" | "info";
-type AppSource = "client" | "auth" | "landing" | "preview";
+type AppSource = "client" | "auth" | "landing" | "preview" | "admin";
 
 interface LoggerConfig {
   /** Which app is sending logs */

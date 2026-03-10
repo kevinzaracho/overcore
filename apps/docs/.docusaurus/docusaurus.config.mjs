@@ -55,6 +55,18 @@ export default {
   "plugins": [
     "./src/plugins/webpack-fix.ts"
   ],
+  "headTags": [
+    {
+      "tagName": "script",
+      "attributes": {},
+      "innerHTML": "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-PZXLCR2F');"
+    },
+    {
+      "tagName": "noscript",
+      "attributes": {},
+      "innerHTML": "<iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-PZXLCR2F\"\nheight=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe>"
+    }
+  ],
   "themeConfig": {
     "colorMode": {
       "defaultMode": "dark",
@@ -71,7 +83,7 @@ export default {
           "label": "Documentación"
         },
         {
-          "href": "https://app.overcore.dev",
+          "href": "https://app.overcore.test:5200",
           "label": "Abrir App",
           "position": "right"
         }
@@ -95,11 +107,11 @@ export default {
           "items": [
             {
               "label": "App",
-              "href": "https://app.overcore.dev"
+              "href": "https://app.overcore.test:5200"
             },
             {
               "label": "Landing",
-              "href": "https://overcore.dev"
+              "href": "https://landing.overcore.test:5400"
             }
           ]
         }
@@ -363,7 +375,6 @@ export default {
   "customFields": {},
   "themes": [],
   "scripts": [],
-  "headTags": [],
   "stylesheets": [],
   "clientModules": [],
   "titleDelimiter": "|",

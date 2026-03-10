@@ -4,6 +4,9 @@ export * from "./api";
 // Auth types
 export * from "./auth";
 
+// Admin types
+export * from "./admin";
+
 // Legal types
 export * from "./legal";
 

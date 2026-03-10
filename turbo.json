@@ -9,7 +9,8 @@
     "VITE_APP_URL",
     "VITE_AUTH_URL",
     "VITE_PREVIEW_URL",
-    "VITE_LANDING_URL"
+    "VITE_LANDING_URL",
+    "VITE_ADMIN_URL"
   ],
   "tasks": {
     "build": {

@@ -119,3 +119,23 @@ export type ExperienceReview = Prisma.ExperienceReviewModel
  * 
  */
 export type PresignedUrlCache = Prisma.PresignedUrlCacheModel
+/**
+ * Model AdminUser
+ * 
+ */
+export type AdminUser = Prisma.AdminUserModel
+/**
+ * Model AdminSession
+ * 
+ */
+export type AdminSession = Prisma.AdminSessionModel
+/**
+ * Model AdminRegisteredCode
+ * 
+ */
+export type AdminRegisteredCode = Prisma.AdminRegisteredCodeModel
+/**
+ * Model AdminRecoveryCode
+ * 
+ */
+export type AdminRecoveryCode = Prisma.AdminRecoveryCodeModel
