@@ -226,16 +226,16 @@ function PagesList({ projectId }: { projectId: string }) {
               <Group gap="xs">
                 {userCanEdit ? (
                   <Menu>
-                    <MenuTarget>
-                      <Tooltip label={t("moreOptions")}>
+                    <Tooltip label={t("moreOptions")}>
+                      <MenuTarget>
                         <ActionIcon
                           variant="subtle"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <IconDotsVertical size="1rem" />
                         </ActionIcon>
-                      </Tooltip>
-                    </MenuTarget>
+                      </MenuTarget>
+                    </Tooltip>
 
                     <MenuDropdown>
                       <MenuItem

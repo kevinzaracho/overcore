@@ -219,13 +219,13 @@ function PageItemLocal({ page, projectId }: { page: LocalPageSummary; projectId:
 
         <Group gap="xs">
           <Menu>
-            <MenuTarget>
-              <Tooltip label={t("moreOptions")}>
+            <Tooltip label={t("moreOptions")}>
+              <MenuTarget>
                 <ActionIcon variant="subtle">
                   <IconDotsVertical size="1rem" />
                 </ActionIcon>
-              </Tooltip>
-            </MenuTarget>
+              </MenuTarget>
+            </Tooltip>
 
             <MenuDropdown>
               <MenuItem
