@@ -43,6 +43,16 @@ export const ViewProjectSchema = z.object({
 export type ViewProjectData = z.infer<typeof ViewProjectSchema>;
 
 /**
+ * Set home page for a project
+ */
+export const SetHomePageSchema = z.object({
+  projectId: ProjectIdSchema,
+  pageId: z.string().cuid().nullable(),
+});
+
+export type SetHomePageData = z.infer<typeof SetHomePageSchema>;
+
+/**
  * List project themes request schema
  */
 export const ListProjectThemesSchema = z.object({

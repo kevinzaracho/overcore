@@ -37,6 +37,7 @@ export interface ProjectDetails {
   yourRole: ProjectRole;
   members: ProjectMember[];
   currentTheme: CurrentTheme | null;
+  homePageId: string | null;
 }
 
 /**

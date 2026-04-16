@@ -68,5 +68,19 @@
   "success": "Éxito",
   "pageCreationFailed": "Error al crear la página",
   "renameFailed": "Error al renombrar",
-  "create": "Crear"
+  "create": "Crear",
+  "duplicatePage": "Duplicar página",
+  "duplicateAndOpen": "Duplicar y abrir",
+  "pageDuplicated": "Página duplicada",
+  "pageDuplicatedMessage": "La página \"{{name}}\" fue duplicada con éxito",
+  "pageDuplicationFailed": "Error al duplicar la página",
+  "setAsHome": "Establecer como inicio",
+  "removeAsHome": "Quitar como inicio",
+  "homePage": "Inicio",
+  "homePageSet": "Página de inicio establecida",
+  "homePageSetMessage": "\"{{name}}\" ahora es la página de inicio",
+  "homePageRemoved": "Página de inicio removida",
+  "homePageRemovedMessage": "La página de inicio fue removida",
+  "homePageFailed": "Error al actualizar página de inicio",
+  "previewingPage": "Previsualizando: {{name}}"
 }

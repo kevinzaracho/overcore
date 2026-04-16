@@ -112,6 +112,16 @@ export const DeletePageSchema = z.object({
 export type DeletePageData = z.infer<typeof DeletePageSchema>;
 
 /**
+ * Duplicate page request schema
+ */
+export const DuplicatePageSchema = z.object({
+  pageId: PageIdSchema,
+  name: z.string().min(1).max(100).optional(),
+});
+
+export type DuplicatePageData = z.infer<typeof DuplicatePageSchema>;
+
+/**
  * Default empty page nodes (blank page template)
  */
 export function createDefaultPageNodes(): PageNode[] {

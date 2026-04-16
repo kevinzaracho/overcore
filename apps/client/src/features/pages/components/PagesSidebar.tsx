@@ -1,11 +1,14 @@
 import {
   ActionIcon,
   Alert,
+  Badge,
   Button,
   Group,
   Loader,
   Menu,
+  MenuDivider,
   MenuDropdown,
+  MenuItem,
   MenuTarget,
   Paper,
   Skeleton,
@@ -14,11 +17,20 @@ import {
   ThemeIcon,
   Tooltip,
 } from "@mantine/core";
-import { IconDotsVertical, IconFile } from "@tabler/icons-react";
-import { Link } from "react-router";
+import {
+  IconCopy,
+  IconDotsVertical,
+  IconFile,
+  IconHome,
+  IconHomePlus,
+  IconHomeOff,
+} from "@tabler/icons-react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { notifications } from "@mantine/notifications";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
 import { useQueryPages } from "../api/queryPages";
+import { useMutationDuplicatePage, useMutationSetHomePage } from "../api/mutationsPages";
 import { PageCreate } from "./PageCreate";
 import { PageDelete } from "./PageDelete";
 import { PageRename } from "./PageRename";
@@ -66,9 +78,84 @@ function PagesList({ projectId }: { projectId: string }) {
   const { t } = useTranslation("pages");
   const { queryPages } = useQueryPages({ projectId });
   const { queryProjectDetails } = useQueryProjectDetails();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const userRole = queryProjectDetails.data?.yourRole;
   const userCanEdit = canEdit(userRole);
+  const homePageId = queryProjectDetails.data?.homePageId ?? null;
+  const previewPageId = searchParams.get("preview");
+
+  const duplicateMutation = useMutationDuplicatePage();
+  const setHomeMutation = useMutationSetHomePage();
+
+  // The "active" page is either the one in ?preview= or the home page
+  const activePageId = previewPageId ?? homePageId;
+
+  const handlePreview = (pageId: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (pageId === homePageId && !previewPageId) {
+        // Already showing home, do nothing
+        return next;
+      }
+      if (pageId === homePageId) {
+        // Go back to home: remove preview param
+        next.delete("preview");
+      } else {
+        next.set("preview", pageId);
+      }
+      return next;
+    });
+  };
+
+  const handleDuplicate = (pageId: string) => {
+    duplicateMutation.mutate(
+      { pageId, projectId },
+      {
+        onSuccess: (data) => {
+          notifications.show({
+            title: t("pageDuplicated"),
+            message: t("pageDuplicatedMessage", { name: data.name }),
+            color: "green",
+          });
+          navigate(`page/${data.id}`);
+        },
+        onError: () => {
+          notifications.show({
+            title: t("error"),
+            message: t("pageDuplicationFailed"),
+            color: "red",
+          });
+        },
+      }
+    );
+  };
+
+  const handleSetHome = (pageId: string, pageName: string) => {
+    const isAlreadyHome = homePageId === pageId;
+    setHomeMutation.mutate(
+      { projectId, pageId: isAlreadyHome ? null : pageId },
+      {
+        onSuccess: () => {
+          notifications.show({
+            title: isAlreadyHome ? t("homePageRemoved") : t("homePageSet"),
+            message: isAlreadyHome
+              ? t("homePageRemovedMessage")
+              : t("homePageSetMessage", { name: pageName }),
+            color: "green",
+          });
+        },
+        onError: () => {
+          notifications.show({
+            title: t("error"),
+            message: t("homePageFailed"),
+            color: "red",
+          });
+        },
+      }
+    );
+  };
 
   if (queryPages.isPending) {
     return (
@@ -102,55 +189,111 @@ function PagesList({ projectId }: { projectId: string }) {
 
   return (
     <Stack gap="xs">
-      {pages.map((page) => (
-        <Paper key={page.id} shadow="xs" p="md">
-          <Group display="grid" style={{ gridTemplateColumns: "1fr auto" }}>
-            <Stack gap="0.25rem">
-              <Text fw={500}>{page.name}</Text>
-              <Text size="xs" c="dimmed">
-                {t("updated", { time: formatRelativeDate(page.updatedAt) })}
-              </Text>
-            </Stack>
+      {pages.map((page) => {
+        const isActive = activePageId === page.id;
+        const isHome = homePageId === page.id;
 
-            <Group gap="xs">
-              {userCanEdit ? (
-                <Menu>
-                  <MenuTarget>
-                    <Tooltip label={t("moreOptions")}>
-                      <ActionIcon variant="subtle">
-                        <IconDotsVertical size="1rem" />
-                      </ActionIcon>
-                    </Tooltip>
-                  </MenuTarget>
+        return (
+          <Paper
+            key={page.id}
+            shadow="xs"
+            p="md"
+            style={{
+              cursor: "pointer",
+              outline: isActive
+                ? "2px solid var(--mantine-primary-color-filled)"
+                : undefined,
+              outlineOffset: isActive ? "-2px" : undefined,
+              borderRadius: "var(--mantine-radius-md)",
+            }}
+            onClick={() => handlePreview(page.id)}
+          >
+            <Group display="grid" style={{ gridTemplateColumns: "1fr auto" }}>
+              <Stack gap="0.25rem">
+                <Group gap="xs">
+                  <Text fw={500}>{page.name}</Text>
+                  {isHome && (
+                    <Badge size="xs" variant="light" leftSection={<IconHome size="0.6rem" />}>
+                      {t("homePage")}
+                    </Badge>
+                  )}
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {t("updated", { time: formatRelativeDate(page.updatedAt) })}
+                </Text>
+              </Stack>
 
-                  <MenuDropdown>
-                    <PageRename
-                      pageId={page.id}
-                      currentName={page.name}
-                      projectId={projectId}
-                    />
+              <Group gap="xs">
+                {userCanEdit ? (
+                  <Menu>
+                    <MenuTarget>
+                      <Tooltip label={t("moreOptions")}>
+                        <ActionIcon
+                          variant="subtle"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <IconDotsVertical size="1rem" />
+                        </ActionIcon>
+                      </Tooltip>
+                    </MenuTarget>
 
-                    <PageDelete
-                      pageId={page.id}
-                      pageName={page.name}
-                      projectId={projectId}
-                    />
-                  </MenuDropdown>
-                </Menu>
-              ) : null}
+                    <MenuDropdown>
+                      <MenuItem
+                        leftSection={<IconCopy size="1rem" />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDuplicate(page.id);
+                        }}
+                      >
+                        {t("duplicateAndOpen")}
+                      </MenuItem>
 
-              <Button
-                size="xs"
-                component={Link}
-                to={`page/${page.id}`}
-              >
-                {t("open")}
-              </Button>
+                      <MenuItem
+                        leftSection={
+                          isHome ? (
+                            <IconHomeOff size="1rem" />
+                          ) : (
+                            <IconHomePlus size="1rem" />
+                          )
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSetHome(page.id, page.name);
+                        }}
+                      >
+                        {isHome ? t("removeAsHome") : t("setAsHome")}
+                      </MenuItem>
+
+                      <MenuDivider />
+
+                      <PageRename
+                        pageId={page.id}
+                        currentName={page.name}
+                        projectId={projectId}
+                      />
+
+                      <PageDelete
+                        pageId={page.id}
+                        pageName={page.name}
+                        projectId={projectId}
+                      />
+                    </MenuDropdown>
+                  </Menu>
+                ) : null}
+
+                <Button
+                  size="xs"
+                  component={Link}
+                  to={`page/${page.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {t("open")}
+                </Button>
+              </Group>
             </Group>
-          </Group>
-        </Paper>
-      ))}
+          </Paper>
+        );
+      })}
     </Stack>
   );
 }
-

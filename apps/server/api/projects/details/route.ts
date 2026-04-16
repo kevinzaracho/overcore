@@ -45,6 +45,7 @@ export const GET = withAuth(async ({ request, auth }) => {
       select: {
         id: true,
         name: true,
+        homePageId: true,
         currentThemeId: true,
         currentTheme: {
           select: {
@@ -114,6 +115,7 @@ export const GET = withAuth(async ({ request, auth }) => {
           name: project.currentTheme.name,
         }
       : null,
+    homePageId: project.homePageId ?? null,
   };
 
   return Response.json(response, { status: 200 });

@@ -68,5 +68,19 @@
   "success": "Success",
   "pageCreationFailed": "Failed to create page",
   "renameFailed": "Failed to rename",
-  "create": "Create"
+  "create": "Create",
+  "duplicatePage": "Duplicate Page",
+  "duplicateAndOpen": "Duplicate & Open",
+  "pageDuplicated": "Page duplicated",
+  "pageDuplicatedMessage": "Page \"{{name}}\" was duplicated successfully",
+  "pageDuplicationFailed": "Failed to duplicate page",
+  "setAsHome": "Set as Home",
+  "removeAsHome": "Remove as Home",
+  "homePage": "Home",
+  "homePageSet": "Home page set",
+  "homePageSetMessage": "\"{{name}}\" is now the home page",
+  "homePageRemoved": "Home page removed",
+  "homePageRemovedMessage": "Home page has been removed",
+  "homePageFailed": "Failed to update home page",
+  "previewingPage": "Previewing: {{name}}"
 }

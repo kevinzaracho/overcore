@@ -1,7 +1,9 @@
 /**
  * ProjectPage - Complete page component for the project view
- * 
- * Combines the Shell with ProjectSidebar and the new ProjectMenu header.
+ *
+ * - Shows home page preview if project has a homePageId set
+ * - Shows specific page preview via ?preview=pageId query param
+ * - Falls back to ExamplesWithPadding if no home page is set
  */
 
 import { lazy, Suspense } from "react";
@@ -22,12 +24,16 @@ const AsideExamples = lazy(() =>
 const ExamplesWithPadding = lazy(() =>
   import("@overcore/examples").then((m) => ({ default: m.ExamplesWithPadding }))
 );
+const PagePreview = lazy(() =>
+  import("@features/pages/components/PagePreview").then((m) => ({ default: m.PagePreview }))
+);
 
 export function ProjectPage() {
   const { t } = useTranslation(["projects", "sidebar"]);
   const { projectId } = useParams<{ projectId: string }>();
   const [searchParams] = useSearchParams();
   const isLocalProject = searchParams.get("local") === "true";
+  const previewPageId = searchParams.get("preview");
 
   const { queryProjectDetails } = useQueryProjectDetails();
   const { data: localProject, isPending: isLocalPending } = useQueryLocalProject(
@@ -35,9 +41,13 @@ export function ProjectPage() {
   );
 
   const isLoading = isLocalProject ? isLocalPending : queryProjectDetails.isPending;
-  const projectName = isLocalProject 
-    ? localProject?.name 
+  const projectName = isLocalProject
+    ? localProject?.name
     : queryProjectDetails.data?.name;
+
+  // Determine which page to preview
+  const homePageId = queryProjectDetails.data?.homePageId ?? null;
+  const activePreviewId = previewPageId ?? homePageId;
 
   return (
     <Shell
@@ -47,26 +57,34 @@ export function ProjectPage() {
         </Suspense>
       }
       aside={
-        <Suspense fallback={<SimpleFallback />}>
-          <AsideExamples />
-        </Suspense>
+        activePreviewId ? undefined : (
+          <Suspense fallback={<SimpleFallback />}>
+            <AsideExamples />
+          </Suspense>
+        )
       }
       sidebarHeader={{
         title: projectName ?? t("projects:untitledProject"),
         subtitle: "Overcore",
         titleLoading: isLoading,
         menu: projectId ? (
-          <ProjectMenu 
-            projectId={projectId} 
+          <ProjectMenu
+            projectId={projectId}
             projectName={projectName}
             isLocalProject={isLocalProject}
           />
         ) : null,
       }}
     >
-      <Suspense fallback={<SimpleFallback />}>
-        <ExamplesWithPadding />
-      </Suspense>
+      {activePreviewId ? (
+        <Suspense fallback={<SimpleFallback />}>
+          <PagePreview pageId={activePreviewId} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<SimpleFallback />}>
+          <ExamplesWithPadding />
+        </Suspense>
+      )}
     </Shell>
   );
 }

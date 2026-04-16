@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   CreatePageResponse,
   UpdatePageResponse,
+  DuplicatePageResponse,
   PageSummary,
   PageDetailsResponse,
 } from "@shared/types";
@@ -291,6 +292,97 @@ export function useMutationDeletePage() {
           queryKey: ["pages", variables.projectId],
         });
       }
+    },
+  });
+}
+
+/**
+ * Mutation hook to duplicate a page
+ *
+ * Creates a copy of an existing page with all its content.
+ * On success: invalidates pages list to show the new page.
+ */
+export function useMutationDuplicatePage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      pageId,
+      name,
+    }: {
+      pageId: string;
+      name?: string;
+      projectId?: string;
+    }) => {
+      return apiPost<DuplicatePageResponse>("/pages/duplicate", {
+        pageId,
+        name,
+      });
+    },
+
+    onSettled: (_, __, variables) => {
+      if (variables.projectId) {
+        queryClient.invalidateQueries({
+          queryKey: ["pages", variables.projectId],
+        });
+      }
+    },
+  });
+}
+
+/**
+ * Mutation hook to set/remove a project's home page
+ */
+export function useMutationSetHomePage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      projectId,
+      pageId,
+    }: {
+      projectId: string;
+      pageId: string | null;
+    }) => {
+      return apiPut<{ homePageId: string | null }>("/projects/set-home", {
+        projectId,
+        pageId,
+      });
+    },
+
+    onMutate: async ({ projectId, pageId }) => {
+      await queryClient.cancelQueries({
+        queryKey: ["project-details", projectId],
+      });
+
+      const previousDetails = queryClient.getQueryData<import("@shared/types").ProjectDetails>([
+        "project-details",
+        projectId,
+      ]);
+
+      if (previousDetails) {
+        queryClient.setQueryData(["project-details", projectId], {
+          ...previousDetails,
+          homePageId: pageId,
+        });
+      }
+
+      return { previousDetails, projectId };
+    },
+
+    onError: (_error, _variables, context) => {
+      if (context?.previousDetails) {
+        queryClient.setQueryData(
+          ["project-details", context.projectId],
+          context.previousDetails
+        );
+      }
+    },
+
+    onSettled: (_, __, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-details", variables.projectId],
+      });
     },
   });
 }

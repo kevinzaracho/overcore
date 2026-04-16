@@ -6,7 +6,7 @@
  * - Rename
  * - Delete
  * - Themes submenu (create + list up to 10 + view all)
- * - Pages submenu (similar)
+ * - Pages submenu (similar, with duplicate + set as home)
  * - About, Language, Other
  */
 
@@ -26,20 +26,26 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import {
   IconArrowLeft,
   IconColorSwatch,
+  IconCopy,
   IconEdit,
   IconFile,
+  IconHome,
+  IconHomeOff,
+  IconHomePlus,
   IconMenu2,
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useQueryThemes } from "@features/projects/api/queryThemes";
 import { useQueryPages } from "@features/pages/api/queryPages";
 import { useQueryProjectDetails } from "@features/projects/api/queryProjectDetails";
+import { useMutationDuplicatePage, useMutationSetHomePage } from "@features/pages/api/mutationsPages";
 import { useQueryLocalThemes, useQueryLocalPages } from "@lib/storage";
 import { AllThemesModal } from "./AllThemesModal";
 import { AllPagesModal } from "./AllPagesModal";
@@ -68,6 +74,7 @@ export function ProjectMenu({
   onDelete,
 }: ProjectMenuProps) {
   const { t } = useTranslation(["sidebar", "projects", "pages"]);
+  const navigate = useNavigate();
 
   const { queryThemes } = useQueryThemes({ projectId });
   const { queryPages } = useQueryPages({ projectId });
@@ -75,13 +82,65 @@ export function ProjectMenu({
   const queryLocalThemes = useQueryLocalThemes(isLocalProject ? projectId : null);
   const queryLocalPages = useQueryLocalPages(isLocalProject ? projectId : null);
 
+  const duplicateMutation = useMutationDuplicatePage();
+  const setHomeMutation = useMutationSetHomePage();
+
   const [allThemesOpened, { open: openAllThemes, close: closeAllThemes }] = useDisclosure(false);
   const [allPagesOpened, { open: openAllPages, close: closeAllPages }] = useDisclosure(false);
 
   const themes = isLocalProject ? (queryLocalThemes.data ?? []) : (queryThemes.data ?? []);
   const pages = isLocalProject ? (queryLocalPages.data ?? []) : (queryPages.data ?? []);
   const currentThemeId = isLocalProject ? undefined : queryProjectDetails.data?.currentTheme?.id;
+  const homePageId = isLocalProject ? undefined : queryProjectDetails.data?.homePageId;
   const localParam = isLocalProject ? "?local=true" : "";
+
+  const handleDuplicate = (pageId: string) => {
+    duplicateMutation.mutate(
+      { pageId, projectId },
+      {
+        onSuccess: (data) => {
+          notifications.show({
+            title: t("pages:pageDuplicated"),
+            message: t("pages:pageDuplicatedMessage", { name: data.name }),
+            color: "green",
+          });
+          navigate(`/project/${projectId}/page/${data.id}${localParam}`);
+        },
+        onError: () => {
+          notifications.show({
+            title: t("pages:error"),
+            message: t("pages:pageDuplicationFailed"),
+            color: "red",
+          });
+        },
+      }
+    );
+  };
+
+  const handleSetHome = (pageId: string, pageName: string) => {
+    const isAlreadyHome = homePageId === pageId;
+    setHomeMutation.mutate(
+      { projectId, pageId: isAlreadyHome ? null : pageId },
+      {
+        onSuccess: () => {
+          notifications.show({
+            title: isAlreadyHome ? t("pages:homePageRemoved") : t("pages:homePageSet"),
+            message: isAlreadyHome
+              ? t("pages:homePageRemovedMessage")
+              : t("pages:homePageSetMessage", { name: pageName }),
+            color: "green",
+          });
+        },
+        onError: () => {
+          notifications.show({
+            title: t("pages:error"),
+            message: t("pages:homePageFailed"),
+            color: "red",
+          });
+        },
+      }
+    );
+  };
 
   return (
     <>
@@ -167,7 +226,7 @@ export function ProjectMenu({
                     >
                       {t("projects:edit")}
                     </MenuItem>
-                    <MenuItem 
+                    <MenuItem
                       disabled={currentThemeId === theme.id}
                       onClick={() => openModalSetActiveTheme(theme.id, theme.name, projectId)}
                     >
@@ -176,7 +235,7 @@ export function ProjectMenu({
                     <MenuItem onClick={() => openModalRenameTheme(theme.id, theme.name, projectId)}>
                       {t("projects:renameTheme")}
                     </MenuItem>
-                    <MenuItem 
+                    <MenuItem
                       color="red"
                       onClick={() => openModalDeleteTheme(theme.id, theme.name, projectId, currentThemeId === theme.id)}
                     >
@@ -219,31 +278,64 @@ export function ProjectMenu({
 
               {pages.length > 0 && <MenuDivider />}
 
-              {pages.slice(0, 10).map((page) => (
-                <MenuSub key={page.id}>
-                  <MenuSubTarget>
-                    <MenuSubItem>{page.name}</MenuSubItem>
-                  </MenuSubTarget>
+              {pages.slice(0, 10).map((page) => {
+                const isHome = homePageId === page.id;
 
-                  <MenuSubDropdown>
-                    <MenuItem
-                      component={Link}
-                      to={`/project/${projectId}/page/${page.id}${localParam}`}
-                    >
-                      {t("pages:open")}
-                    </MenuItem>
-                    <MenuItem onClick={() => openModalRenamePage(page.id, page.name, projectId)}>
-                      {t("pages:renamePage")}
-                    </MenuItem>
-                    <MenuItem 
-                      color="red"
-                      onClick={() => openModalDeletePage(page.id, page.name, projectId)}
-                    >
-                      {t("pages:deletePage")}
-                    </MenuItem>
-                  </MenuSubDropdown>
-                </MenuSub>
-              ))}
+                return (
+                  <MenuSub key={page.id}>
+                    <MenuSubTarget>
+                      <MenuSubItem
+                        leftSection={
+                          isHome ? (
+                            <IconHome size="0.85rem" />
+                          ) : undefined
+                        }
+                      >
+                        {page.name}
+                      </MenuSubItem>
+                    </MenuSubTarget>
+
+                    <MenuSubDropdown>
+                      <MenuItem
+                        component={Link}
+                        to={`/project/${projectId}/page/${page.id}${localParam}`}
+                      >
+                        {t("pages:open")}
+                      </MenuItem>
+                      <MenuItem
+                        leftSection={<IconCopy size="1rem" />}
+                        onClick={() => handleDuplicate(page.id)}
+                      >
+                        {t("pages:duplicateAndOpen")}
+                      </MenuItem>
+                      {!isLocalProject && (
+                        <MenuItem
+                          leftSection={
+                            isHome ? (
+                              <IconHomeOff size="1rem" />
+                            ) : (
+                              <IconHomePlus size="1rem" />
+                            )
+                          }
+                          onClick={() => handleSetHome(page.id, page.name)}
+                        >
+                          {isHome ? t("pages:removeAsHome") : t("pages:setAsHome")}
+                        </MenuItem>
+                      )}
+                      <MenuDivider />
+                      <MenuItem onClick={() => openModalRenamePage(page.id, page.name, projectId)}>
+                        {t("pages:renamePage")}
+                      </MenuItem>
+                      <MenuItem
+                        color="red"
+                        onClick={() => openModalDeletePage(page.id, page.name, projectId)}
+                      >
+                        {t("pages:deletePage")}
+                      </MenuItem>
+                    </MenuSubDropdown>
+                  </MenuSub>
+                );
+              })}
 
               {pages.length > 10 && (
                 <>

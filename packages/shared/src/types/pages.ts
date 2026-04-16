@@ -37,3 +37,11 @@ export interface UpdatePageResponse {
   name: string;
   updatedAt: string;
 }
+
+/**
+ * Duplicate page response
+ */
+export interface DuplicatePageResponse {
+  id: string;
+  name: string;
+}

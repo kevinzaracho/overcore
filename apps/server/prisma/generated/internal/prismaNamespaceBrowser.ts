@@ -170,6 +170,7 @@ export const ProjectScalarFieldEnum = {
   id: 'id',
   name: 'name',
   currentThemeId: 'currentThemeId',
+  homePageId: 'homePageId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'

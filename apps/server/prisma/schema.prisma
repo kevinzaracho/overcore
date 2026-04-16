@@ -114,6 +114,9 @@ model Project {
   currentTheme   Theme?  @relation("CurrentTheme", fields: [currentThemeId], references: [id], onDelete: SetNull)
   currentThemeId String?
 
+  homePage   Page?   @relation("HomePage", fields: [homePageId], references: [id], onDelete: SetNull)
+  homePageId String?
+
   themes   Theme[]
   pages    Page[]
   members  ProjectUserMember[]
@@ -174,6 +177,8 @@ model Page {
 
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId String
+
+  projectsWithHomePage Project[] @relation("HomePage")
 
   nodesJson Json  // Árbol completo de nodos PageNode
   settings  Json? // Canvas settings (backgroundColor, etc.)
